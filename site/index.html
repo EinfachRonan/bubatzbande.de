@@ -265,6 +265,32 @@ footer{margin:50px 18px 10px;color:var(--mu2);font-size:12px;font-weight:900;tex
 .crew a:hover{animation-play-state:paused}
 @keyframes flt{50%{translate:0 -6px}}
 @media (prefers-reduced-motion:reduce){.stage>img,.wall .row,.gc .pic img,.gc .pic::before,.crew a,.crew a::before{animation:none!important}}
+/* ===== Cleaner (Dez. 2026) ===== */
+.sec{align-items:center}
+h2{font-size:28px}
+.more{font:400 17px var(--hd);color:var(--ac);letter-spacing:.3px}
+.more:hover{color:var(--ac2)}
+.stage .in{padding-bottom:70px}
+.stage p{font-size:15px;opacity:.92}
+.shelf{margin-top:64px}.hall{margin-top:64px}.cast{margin-top:64px}.chest{margin-top:64px}
+.hall.solo{grid-template-columns:1fr;max-width:800px}
+@media (min-width:900px){.gg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gc:hover{transform:translateY(-6px)}
+.gc .pic::before{animation:none;translate:-120% 0;transition:translate .7s}
+.gc:hover .pic::before{translate:120% 0}
+.gc .p{display:none}
+.gc.all{background:linear-gradient(160deg,#2a2218,#17120c);justify-content:center}
+.gc.all::after{display:none}
+.gc.all .bd{align-items:flex-start;gap:6px;padding:20px}
+.gc.all .n{font:400 64px/1 var(--hd);color:var(--gold);text-shadow:3px 3px 0 var(--ink)}
+.gc.all h3{font-size:28px}
+.gc.all p{color:var(--mu);-webkit-line-clamp:3}
+.gc.all .go{margin-top:10px}
+.crew a,.crew a:nth-child(odd),.crew a:nth-child(even){transform:none;animation:none}
+.crew a:hover{transform:translateY(-6px)}
+.crew a::before{animation:none;transition:translate .7s}.crew a:hover::before{translate:120% 0}
+.col{padding:18px 20px}
+footer{margin-top:60px}
 </style>
 </head>
 <body class="anim">
@@ -272,24 +298,23 @@ footer{margin:50px 18px 10px;color:var(--mu2);font-size:12px;font-weight:900;tex
 <section class="stage"><img src="krieg/img/hero.jpg" alt="Die Bubatzbande"><div class="wall" aria-hidden="true"><div class="row"><img src="krieg/img/kobold.jpg" alt=""><img src="krieg/img/don.jpg" alt=""><img src="krieg/img/artur.jpg" alt=""><img src="krieg/img/fokuhila.jpg" alt=""><img src="krieg/img/nille.jpg" alt=""><img src="krieg/img/koenig.jpg" alt=""><img src="krieg/img/geist.jpg" alt=""><img src="krieg/img/marwin.jpg" alt=""><img src="krieg/img/allan.jpg" alt=""><img src="krieg/img/molly.jpg" alt=""><img src="krieg/img/kobold.jpg" alt=""><img src="krieg/img/don.jpg" alt=""><img src="krieg/img/artur.jpg" alt=""><img src="krieg/img/fokuhila.jpg" alt=""><img src="krieg/img/nille.jpg" alt=""><img src="krieg/img/koenig.jpg" alt=""><img src="krieg/img/geist.jpg" alt=""><img src="krieg/img/marwin.jpg" alt=""><img src="krieg/img/allan.jpg" alt=""><img src="krieg/img/molly.jpg" alt=""></div><div class="row"><img src="krieg/img/artur.jpg" alt=""><img src="krieg/img/allan.jpg" alt=""><img src="krieg/img/fokuhila.jpg" alt=""><img src="krieg/img/marwin.jpg" alt=""><img src="krieg/img/molly.jpg" alt=""><img src="krieg/img/geist.jpg" alt=""><img src="krieg/img/nille.jpg" alt=""><img src="krieg/img/koenig.jpg" alt=""><img src="krieg/img/don.jpg" alt=""><img src="krieg/img/kobold.jpg" alt=""><img src="krieg/img/artur.jpg" alt=""><img src="krieg/img/allan.jpg" alt=""><img src="krieg/img/fokuhila.jpg" alt=""><img src="krieg/img/marwin.jpg" alt=""><img src="krieg/img/molly.jpg" alt=""><img src="krieg/img/geist.jpg" alt=""><img src="krieg/img/nille.jpg" alt=""><img src="krieg/img/koenig.jpg" alt=""><img src="krieg/img/don.jpg" alt=""><img src="krieg/img/kobold.jpg" alt=""></div><div class="row"><img src="krieg/img/don.jpg" alt=""><img src="krieg/img/molly.jpg" alt=""><img src="krieg/img/allan.jpg" alt=""><img src="krieg/img/artur.jpg" alt=""><img src="krieg/img/nille.jpg" alt=""><img src="krieg/img/fokuhila.jpg" alt=""><img src="krieg/img/geist.jpg" alt=""><img src="krieg/img/koenig.jpg" alt=""><img src="krieg/img/marwin.jpg" alt=""><img src="krieg/img/kobold.jpg" alt=""><img src="krieg/img/don.jpg" alt=""><img src="krieg/img/molly.jpg" alt=""><img src="krieg/img/allan.jpg" alt=""><img src="krieg/img/artur.jpg" alt=""><img src="krieg/img/nille.jpg" alt=""><img src="krieg/img/fokuhila.jpg" alt=""><img src="krieg/img/geist.jpg" alt=""><img src="krieg/img/koenig.jpg" alt=""><img src="krieg/img/marwin.jpg" alt=""><img src="krieg/img/kobold.jpg" alt=""></div><div class="row"><img src="krieg/img/molly.jpg" alt=""><img src="krieg/img/allan.jpg" alt=""><img src="krieg/img/don.jpg" alt=""><img src="krieg/img/kobold.jpg" alt=""><img src="krieg/img/fokuhila.jpg" alt=""><img src="krieg/img/nille.jpg" alt=""><img src="krieg/img/artur.jpg" alt=""><img src="krieg/img/koenig.jpg" alt=""><img src="krieg/img/marwin.jpg" alt=""><img src="krieg/img/geist.jpg" alt=""><img src="krieg/img/molly.jpg" alt=""><img src="krieg/img/allan.jpg" alt=""><img src="krieg/img/don.jpg" alt=""><img src="krieg/img/kobold.jpg" alt=""><img src="krieg/img/fokuhila.jpg" alt=""><img src="krieg/img/nille.jpg" alt=""><img src="krieg/img/artur.jpg" alt=""><img src="krieg/img/koenig.jpg" alt=""><img src="krieg/img/marwin.jpg" alt=""><img src="krieg/img/geist.jpg" alt=""></div></div><canvas id="embers" aria-hidden="true"></canvas>
   <div class="in"><h1 class="logo">Bubatz<span>Bande</span></h1>
   <p>Die Crew aus der Kräuterhöhle. <span id="chG">5 Spiele</span>, eine Bestenliste, 30 Sammelkarten.</p>
-  <div class="cta"><a class="btn" id="stGo" href="#spiele">▶ Jetzt spielen</a><a class="btn ghost" href="#spiele">Alle Spiele ↓</a></div>
+  <div class="cta"><a class="btn" id="stGo" href="#spiele">▶ Jetzt spielen</a><a class="btn ghost" href="spiele.html">Alle Spiele</a></div>
   <a class="tick" id="stTick" href="#"></a></div>
-  <span class="down" aria-hidden="true">⌄</span>
 </section>
 <section class="spotS" aria-label="Spiel der Stunde"><div id="topG"></div></section>
-<section class="shelf" id="spiele"><div class="wrap rv"><div class="sec"><div><span class="kick">Das Regal</span><h2>Alle <em>Spiele</em></h2></div><small id="allN"></small></div></div>
+<section class="shelf" id="spiele"><div class="wrap rv"><div class="sec"><h2>Mehr <em>Spiele</em></h2><a class="more" href="spiele.html" id="allN">Alle Spiele ›</a></div></div>
   <div class="gg" id="games" aria-label="Alle Spiele"></div></section>
 <section class="wrap hall">
-  <div class="rv"><div class="sec"><div><span class="kick">Gesamt · alle Spiele</span><h2>Ruhmes<em>halle</em></h2></div></div><div id="rank"><p class="podnote">Lade …</p></div></div>
-  <div class="rv"><div class="sec"><div><span class="kick">Nur du</span><h2>Deine <em>Bestwerte</em></h2></div><small id="bsN"></small></div><div class="stats" id="stats"></div></div>
+  <div class="rv"><div class="sec"><h2>Ruhmes<em>halle</em></h2><small>alle Spiele</small></div><div id="rank"><p class="podnote">Lade …</p></div></div>
+  <div class="rv" id="bsBox"><div class="sec"><h2>Deine <em>Bestwerte</em></h2><small id="bsN"></small></div><div class="stats" id="stats"></div></div>
 </section>
-<section class="wrap cast rv"><div class="sec"><div><span class="kick">Die Besetzung</span><h2>Die <em>Bande</em></h2></div><small><a href="bande/">Alle Karten ›</a></small></div><div class="crew"><a href="bande/" style="--k:0"><img src="krieg/img/koenig.jpg" alt="" loading="lazy"><b>Der König</b></a><a href="bande/" style="--k:1"><img src="krieg/img/artur.jpg" alt="" loading="lazy"><b>Artur King Kebab</b></a><a href="bande/" style="--k:2"><img src="krieg/img/allan.jpg" alt="" loading="lazy"><b>Allan King Kebab</b></a><a href="bande/" style="--k:3"><img src="krieg/img/don.jpg" alt="" loading="lazy"><b>DonPatron</b></a><a href="bande/" style="--k:4"><img src="krieg/img/fokuhila.jpg" alt="" loading="lazy"><b>Fokuhilamann</b></a><a href="bande/" style="--k:5"><img src="krieg/img/molly.jpg" alt="" loading="lazy"><b>Mr. Mollymann</b></a><a href="bande/" style="--k:6"><img src="krieg/img/marwin.jpg" alt="" loading="lazy"><b>Marwin der Pionier</b></a><a href="bande/" style="--k:7"><img src="krieg/img/nille.jpg" alt="" loading="lazy"><b>Kleine Nille</b></a><a href="bande/" style="--k:8"><img src="krieg/img/kobold.jpg" alt="" loading="lazy"><b>Der grüne Kobold</b></a><a href="bande/" style="--k:9"><img src="krieg/img/geist.jpg" alt="" loading="lazy"><b>Der Graue Geist</b></a></div></section>
+<section class="wrap cast rv"><div class="sec"><h2>Die <em>Bande</em></h2><a class="more" href="bande/">Alle Karten ›</a></div><div class="crew"><a href="bande/" style="--k:0"><img src="krieg/img/koenig.jpg" alt="" loading="lazy"><b>Der König</b></a><a href="bande/" style="--k:1"><img src="krieg/img/artur.jpg" alt="" loading="lazy"><b>Artur King Kebab</b></a><a href="bande/" style="--k:2"><img src="krieg/img/allan.jpg" alt="" loading="lazy"><b>Allan King Kebab</b></a><a href="bande/" style="--k:3"><img src="krieg/img/don.jpg" alt="" loading="lazy"><b>DonPatron</b></a><a href="bande/" style="--k:4"><img src="krieg/img/fokuhila.jpg" alt="" loading="lazy"><b>Fokuhilamann</b></a><a href="bande/" style="--k:5"><img src="krieg/img/molly.jpg" alt="" loading="lazy"><b>Mr. Mollymann</b></a><a href="bande/" style="--k:6"><img src="krieg/img/marwin.jpg" alt="" loading="lazy"><b>Marwin der Pionier</b></a><a href="bande/" style="--k:7"><img src="krieg/img/nille.jpg" alt="" loading="lazy"><b>Kleine Nille</b></a><a href="bande/" style="--k:8"><img src="krieg/img/kobold.jpg" alt="" loading="lazy"><b>Der grüne Kobold</b></a><a href="bande/" style="--k:9"><img src="krieg/img/geist.jpg" alt="" loading="lazy"><b>Der Graue Geist</b></a></div></section>
 <section class="wrap chest rv"><a class="col" href="bande/"><div class="fan"><img src="bande/img/mr-mollymann.jpg" alt=""><img src="bande/img/der-koenig-von-deutschland.jpg" alt=""><img src="bande/img/der-graue-geist.jpg" alt=""></div>
   <div class="tx"><b>Die Schatztruhe</b><p>Bandengold aus allen Spielen sammeln, Kräuterbeutel öffnen, alle 30 Karten holen.</p><small id="cCards">0/30 Karten</small></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></section>
 <footer>bubatzbande.de · Königreiche &amp; Chaos</footer>
 <span id="nH" hidden></span><span id="nG" hidden></span>
 <div class="tabs"><nav aria-label="Hauptmenü">
-  <button data-tab="games" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Spiele</button>
+  <a href="spiele.html" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Spiele</a>
   <a href="bande/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="12" height="17" rx="2"/><path d="M8 3.5l11 2.5-3 15"/></svg>Sammlung</a>
   <button data-tab="rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg>Rangliste</button>
   <button data-tab="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.5 5"/></svg>Freunde</button>
@@ -309,55 +334,9 @@ footer{margin:50px 18px 10px;color:var(--mu2);font-size:12px;font-weight:900;tex
 <script src="art.js?v=20261111b"></script>
 <script src="bb.js?v=20261125c"></script>
 <script src="lofi.js?v=20261125a"></script>
+<script src="games.js?v=20261201a"></script>
 <script>
 'use strict';
-const IMG = k => 'krieg/img/' + k + '.jpg';
-// Aktive Spiele (Erntezeit seit 20.11.2026 wieder für alle). Archiv (vorerst raus, Code bleibt): Bandenkrieg, Kräuter-Match, Bandenhof, Kneipen-Duell, Bubatz-Quiz
-const GAMES = [
-  { k: 'drill', url: 'drill/', name: 'Galaxie-Bohrer', img: 'drill/key.jpg', vid: 'drill/preview.mp4', pos: '50% 40%', text: 'Dein Schiff bohrt Planeten, auch offline.', tag: 'Idle', neu: 1, cls: 'big' },
-  { k: 'runner', url: 'runner/', name: 'Kobold-Runner', img: 'krieg/img/kobold.jpg', pos: '50% 25%', text: 'Springen, rutschen, Gold sammeln.', tag: 'Endlos', cls: 'tall' },
-  { k: 'schach', url: 'schach/', name: 'Schlagabtausch', img: 'krieg/img/koenig.jpg', pos: '50% 25%', text: '3D-Schach mit Ego-Duellen.', tag: 'Online', cls: 'tall' },
-  { k: 'kh', url: 'kraeuterhoehle/', name: 'Die Legenden der Kräuterhöhle', img: 'krieg/img/hoehle.jpg', pos: '50% 55%', text: 'Pakete knacken, Bande sammeln, die Höhle verteidigen.', tag: 'Auto-Battler · v0.6', cls: 'xl' },
-  { k: 'ernte', url: 'ernte/', name: 'Erntezeit', img: 'ernte/key.jpg', pos: '50% 40%', text: 'Zombie-Bauern, Traktor-Boss – auch zu zweit im Koop.', tag: 'Shooter · Koop', neu: 1, cls: 'xl' }
-];
-// Geheim-Spiele: erscheinen nur, wenn per „Code eingeben“ freigeschaltet (mit Konto im Profil, sonst auf diesem Gerät)
-const SECRET = [
-  { k: 'kl', url: 'klinik/', name: 'Station 666', img: 'klinik/key.jpg', pos: '50% 50%', text: 'Horror: eine verlassene Klinik, kein Strom – und sie läuft noch durch die Flure.', tag: 'Testphase · v0.6', sec: 1, cls: 'xl' },
-  { k: 'kt', url: 'titanen/', name: 'Kräuter-Titanen', img: 'titanen/key.jpg', pos: '50% 70%', text: 'Tap-Kampf wie Tap Titans: Kobold tippen, Bande anheuern, Bosse vor Ablauf der Zeit legen.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
-  { k: 'hl', url: 'hoehlenlauf/', name: 'Höhlenlauf', img: 'hoehlenlauf/key.jpg', pos: '50% 45%', text: 'Taverne, Begleiter, Energiekerne – kämpf dich durch die Höhle.', tag: 'Testphase · v0.1', sec: 1, cls: 'xl' },
-  { k: 'hw', url: 'wacht/', name: 'Höhlenwacht', img: 'wacht/key.jpg', pos: '50% 0%', text: 'Idle-Auto-Battler: die Bande kämpft allein, du grindest Beute, schmiedest und ziehst dich in die Taverne zurück.', tag: 'Testphase · v1.7', sec: 1, cls: 'xl' },
-  { k: 'ks', url: 'schenke/', name: 'Kräuterschenke', img: 'schenke/key.jpg', pos: '50% 40%', text: 'Goblins jagen, grillen, brauen, die Bande bewirten – bau Garten, Braustube und Team aus.', tag: 'Testphase · v0.6', sec: 1, cls: 'xl' },
-];
-// Marios eigene Spiele (Ordner site/m-*): Liste erzeugt die Mario-Schleuse. Beta = nur per Code, freigeben für alle macht Ronan in mario-frei.json
-let MARIO = [], MFREI = [];
-const mGame = (g, frei) => ({ k: g.k, url: g.url, name: g.name, img: g.img, pos: '50% 50%', text: g.text || '', tag: (frei ? '' : 'Testphase · ') + (g.art ? g.art + ' · ' : '') + 'v' + g.v + ' · von Mario', sec: frei ? 0 : 1, cls: 'xl' });
-Promise.all(['mario-spiele.json', 'mario-frei.json'].map(f => fetch(f + '?' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []))).then(([a, f]) => { MARIO = Array.isArray(a) ? a : []; MFREI = Array.isArray(f) ? f : []; draw(); });
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const $ = id => document.getElementById(id);
-const B = () => window.BB;
-const pic = g => g.art || IMG(g.who);
-// Bild oder kurze Spielvorschau (Video, stumm, in Schleife)
-const media = (g, lazy) => g.vid ? `<video src="${g.vid}" poster="${g.img}" autoplay muted loop playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block"></video>` : `<img src="${g.img}" alt=""${lazy ? ' loading="lazy"' : ''} style="object-position:${g.pos}">`;
-// Lofi-Radio (selbst erzeugt, kein Copyright) – Knopf im Kopf
-const musB = () => { const o = window.BBLofi ? BBLofi.on() : 0; return `<button class="ib mu ${o ? 'on' : ''}" data-mu aria-pressed="${o ? 'true' : 'false'}" aria-label="Lofi-Musik ${o ? 'aus' : 'an'}" title="Lofi-Radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">${o ? '<path class="eq" d="M6 19V9"/><path class="eq" d="M12 19V5"/><path class="eq" d="M18 19V11"/>' : '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'}</svg></button>`; };
-// Update-Zeiten der Spiele-Ordner (Unix-Sekunden)
-let UPD = {};
-const upT = g => UPD[g.url.replace(/\/.*$/, '')] || 0;
-function upF(t) {
-  const d = new Date(t * 1000), n = new Date(), hm = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
-  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), diff = Math.round((day(n) - day(d)) / 864e5);
-  return diff === 0 ? 'heute, ' + hm : diff === 1 ? 'gestern, ' + hm : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ', ' + hm;
-}
-// Persönlich: wie oft der Spieler selbst ein Spiel gespielt hat (Konto-Statistik pl_<ordner>)
-const lpMe = g => { try { return (window.BB && BB.lastPlayed) ? BB.lastPlayed(g.url.replace(/\/.*$/, '')) : 0; } catch (e) { return 0; } };
-const plMe = g => { try { return (window.BB && BB.plays) ? BB.plays(g.url.replace(/\/.*$/, '')) : 0; } catch (e) { return 0; } };
-fetch('updates.json?' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(j => { UPD = j || {}; draw(); }).catch(() => {});
-// Bestenliste-Knopf an jeder Spiel-Kachel (nur für Spiele mit Bestenliste)
-const hasLb = g => { try { const b = window.BB; return !!(b && b.GAMES && b.GAMES[g.k] && !b.GAMES[g.k].off); } catch (e) { return false; } };
-['topG', 'games'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('click', e => { const t = e.target.closest('[data-lb]'); if (!t) return; e.preventDefault(); e.stopPropagation(); try { BB.open('board', t.dataset.lb); } catch (er) {} }); });
-const GLOW = { drill: '#8b5cff', runner: '#7ad94f', schach: '#f2a93b', kh: '#3fbf7a', ernte: '#e8643a', kl: '#d8364a', kt: '#5fd36a', hl: '#e0a040', hw: '#5aa0ff', ks: '#e0a83a' };
-const glow = g => GLOW[g.k] || '#b6f36a';
-const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 function draw() {
   const b = B(), P = b ? b.profile : null, bg = b && b.meta ? b.meta.bg || 0 : 0;
   // Kopf
@@ -391,18 +370,19 @@ function draw() {
   document.documentElement.style.setProperty('--glow', glow(top));
   $('topG').innerHTML = `<a class="top1" href="${top.url}"><div class="pic">${media(top)}</div><div class="shade"></div><div class="badge"><span${isNew ? ' class="nu"' : ''}>${isNew ? '🆕 New Update' : isHot ? '▶ Zuletzt gespielt' : upT(top) ? 'Neuestes Update' : 'Top-Spiel'}</span>${top.sec ? '<span class="sc">Geheim</span>' : ''}</div><div class="bd"><span class="stk${isNew ? '' : ' hot'}">${isNew ? '💥 Neues Update!' : isHot ? '▶ Zuletzt gespielt' : '⭐ Spiel der Stunde'}</span><div class="kk">${esc(top.tag)}</div><h3>${esc(top.name)}</h3><p>${esc(top.text)}</p>${upT(top) ? `<span class="up">Zuletzt geupdatet: ${upF(upT(top))}</span>` : ''}<div class="ft"><span class="btn">${go.replace('<svg', '<svg width="18" height="18"')} Los geht’s!</span>${hasLb(top) ? `<span class="lbx" data-lb="${top.k}">🏆 Bestenliste</span>` : ''}${isHot && lpMe(top) ? `<span class="bsx">Zuletzt: ${upF(lpMe(top) / 1000)}</span>` : ''}${tb ? `<span class="bsx">🏆 ${tb}</span>` : ''}</div></div></a>`;
   const fresh = g => upT(g) && Date.now() / 1000 - upT(g) < 3 * 86400;
-  $('games').innerHTML = rest.map((g, i) => { const bs = bsOf(g);
-    return `<a class="gc" href="${g.url}" style="--i:${i};--k:${i};--g:${glow(g)}"><div class="pic">${media(g, 1)}<div class="tg">${fresh(g) ? '<span class="nw">Neu</span>' : ''}${g.sec ? '<span class="sc">Geheim</span>' : ''}<span>${esc(g.tag.replace(/^Testphase · /, 'Test · '))}</span></div>${hasLb(g) ? `<span class="lbi" data-lb="${g.k}" role="button" aria-label="Bestenliste ${esc(g.name)}" title="Bestenliste">🏆</span>` : ''}</div><div class="bd"><h3>${esc(g.name)}</h3><p>${esc(g.text)}</p><div class="ft">${bs ? `<span class="bst">🏆 ${bs}</span>` : `<span class="cta">${lpMe(g) ? 'Weiterspielen' : 'Jetzt spielen'}</span>`}<span class="go">${go}</span></div></div></a>`; }).join('');
+  $('games').innerHTML = rest.slice(0, 3).map((g, i) => { const bs = bsOf(g);
+    return `<a class="gc" href="${g.url}" style="--i:${i};--k:${i};--g:${glow(g)}"><div class="pic">${media(g, 1)}<div class="tg">${fresh(g) ? '<span class="nw">Neu</span>' : ''}${g.sec ? '<span class="sc">Geheim</span>' : ''}<span>${esc(g.tag.replace(/^Testphase · /, 'Test · '))}</span></div>${hasLb(g) ? `<span class="lbi" data-lb="${g.k}" role="button" aria-label="Bestenliste ${esc(g.name)}" title="Bestenliste">🏆</span>` : ''}</div><div class="bd"><h3>${esc(g.name)}</h3><p>${esc(g.text)}</p><div class="ft">${bs ? `<span class="bst">🏆 ${bs}</span>` : `<span class="cta">${lpMe(g) ? 'Weiterspielen' : 'Jetzt spielen'}</span>`}<span class="go">${go}</span></div></div></a>`; }).join('') + `<a class="gc all" href="spiele.html"><div class="bd"><span class="n">${all.length}</span><h3>Alle Spiele</h3><p>Komplette Liste mit allen Infos</p><span class="go">${go}</span></div></a>`;
   $('chG').textContent = all.length + ' Spiele';
   $('stGo').href = top.url;
   $('stTick').href = top.url; $('stTick').innerHTML = isNew ? `<b>NEU</b> Update für ${esc(top.name)}` : isHot ? `<b>WEITER</b> ${esc(top.name)}` : '';
-  $('allN').textContent = rest.length + ' weitere';
+  $('allN').textContent = 'Alle ' + all.length + ' ›';
   // Deine Bestwerte
   const nb = b ? GAMES.filter(g => b.best(g.k)).length : 0; $('bsN').textContent = nb + ' von ' + GAMES.length;
-  $('stats').className = nb ? 'stats' : 'stats one';
+  $('stats').className = 'stats'; $('bsBox').hidden = !nb; document.querySelector('.hall').classList.toggle('solo', !nb);
   if (!nb) { $('bsN').textContent = ''; $('stats').innerHTML = `<a class="inv" href="${top.url}"><span class="ic">🏆</span><div><b>Noch keine Bestwerte</b><p>Spiel eine Runde ${esc(top.name)} und hol dir deinen ersten Eintrag.</p></div><span class="go">${go}</span></a>`; }
   else $('stats').innerHTML = GAMES.map(g => { const bs = b && b.best(g.k), G = b && b.GAMES ? b.GAMES[g.k] : null;
     return `<a class="st ${bs ? '' : 'no'}" href="${g.url}"><small>${esc(g.name)}</small><b>${bs ? b.fmt(g.k, bs.s) : '–'}</b><em>${bs ? esc((G && G.unit) || 'Bestwert') : 'noch nicht gespielt'}</em></a>`; }).join('');
+  if (typeof listDraw === 'function') listDraw(all, b, bsOf, fresh, go, isNew ? top : null);
   $('cCards').textContent = (b && b.meta ? Object.keys(b.meta.cards).length : 0) + ' / 30 Karten';
 }
 async function rank() {

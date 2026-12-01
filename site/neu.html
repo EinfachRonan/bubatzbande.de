@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Bubatzbande">
+<meta name="application-name" content="Bubatzbande">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bubatzbande</title>
+<meta name="theme-color" content="#120f0a">
+
+<style>
+/* ===== Startseite „Bande-Welt“ – Comic-Look: Höhle, Fackellicht, Comic-Panels, Gold & Kräutergrün ===== */
+@font-face{font-family:Lilita;src:url(fonts/lilita.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-700.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-900.woff2) format("woff2");font-weight:900;font-display:swap}
+:root{--bg:#120f0a;--card:#211b13;--card2:#2a2218;--line:#0a0805;--ink:#0a0805;--tx:#f7eedb;--mu:#c2b393;--mu2:#8a7c62;--ac:#8ee04f;--ac2:#a9f06e;--gold:#ffc83d;--gold2:#ffe08a;--red:#ff5b3d;--hd:Lilita,"Nunito",sans-serif;--glow:#ffb347}
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--tx);font:600 15px/1.45 Nunito,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:calc(92px + env(safe-area-inset-bottom));
+  background:radial-gradient(900px 520px at 12% -8%,rgba(255,170,60,.22),transparent 70%),radial-gradient(800px 500px at 100% 10%,rgba(120,220,80,.10),transparent 70%),radial-gradient(1200px 900px at 50% 120%,rgba(255,120,40,.10),transparent 70%),#120f0a;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}
+.app{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 0 0}
+h2{margin:0;font:400 24px/1 var(--hd);letter-spacing:.3px;color:var(--gold);text-shadow:2px 2px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink)}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:34px 18px 14px}
+.sec small{color:var(--mu);font-size:13px;font-weight:800}
+.sec h2::before{content:"";display:inline-block;width:12px;height:12px;margin-right:10px;vertical-align:3px;background:var(--ac);border:2px solid var(--ink);transform:rotate(45deg);box-shadow:2px 2px 0 var(--ink)}
+/* Comic-Panel: dicke Kontur + versetzter Schatten */
+.pan{background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink)}
+/* Knöpfe */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:14px;background:var(--gold);color:var(--ink);font:400 19px/1 var(--hd);letter-spacing:.4px;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink),inset 0 -4px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.45);transition:transform .1s,box-shadow .1s,background .15s}
+.btn:hover{background:var(--gold2);transform:translateY(-1px);box-shadow:0 5px 0 var(--ink),inset 0 -4px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.45)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink),inset 0 -2px 0 rgba(0,0,0,.18)}
+.btn.sm{min-height:40px;padding:0 16px;font-size:16px}
+.btn.green{background:var(--ac)}.btn.green:hover{background:var(--ac2)}
+.btn.ghost{background:var(--card2);color:var(--tx)}.btn.ghost:hover{background:#3a2f21}
+.ib{width:42px;height:42px;border-radius:12px;background:var(--card2);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:flex;align-items:center;justify-content:center;color:var(--tx)}.ib svg{width:19px;height:19px}
+.ib:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.pill{display:flex;align-items:center;gap:6px;height:42px;padding:0 12px;border-radius:12px;background:var(--card2);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-weight:900;font-size:15px;color:var(--gold)}
+.pill svg{width:16px;height:16px}
+/* Kopf: Holzschild-Logo */
+.top{display:flex;align-items:center;gap:10px;padding:6px 18px 10px}
+.top .av{width:48px;height:48px;border-radius:50%;overflow:hidden;border:3px solid var(--ink);box-shadow:0 0 0 3px var(--gold),3px 4px 0 3px var(--ink);flex:none;background:var(--card);padding:0;display:block}
+.top .av img{width:100%;height:100%;object-fit:cover;display:block}
+.top .who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;margin-left:6px}
+.top .who b{font:400 24px/1 var(--hd);letter-spacing:.5px;color:var(--gold);text-shadow:2px 2px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .rk{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mu);font-weight:800}
+.top .bar{flex:1;max-width:140px;height:8px;border-radius:99px;background:#0a0805;border:2px solid var(--ink);overflow:hidden}.top .bar i{display:block;height:100%;background:var(--ac)}
+@media (max-width:599px){.top{gap:7px;padding:4px 14px 8px}.top .who b{font-size:21px}.top.out .rk{display:none}.top .btn.sm{padding:0 12px;font-size:15px}.top .ib,.top .pill{height:40px}.top .ib{width:40px}.top .av{width:42px;height:42px}}
+/* Bande-Banner */
+.hero{position:relative;margin:6px 14px 0;border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);overflow:hidden;isolation:isolate;min-height:300px;display:flex;align-items:flex-end;background:#1a140c}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;z-index:-2}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(18,15,10,0) 35%,rgba(18,15,10,.75) 70%,rgba(18,15,10,.96) 100%)}
+.hero .in{padding:18px 18px 20px;width:100%}
+.hero h1{margin:0;font:400 40px/.95 var(--hd);letter-spacing:.5px;color:#fff;text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),0 3px 0 var(--ink)}
+.hero h1 span{color:var(--gold)}
+.hero p{margin:8px 0 0;color:#efe3c8;font-size:14.5px;font-weight:800;max-width:44ch;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.bubble{position:absolute;right:14px;top:14px;max-width:200px;background:#fff;color:var(--ink);font:400 17px/1.1 var(--hd);padding:10px 14px;border:3px solid var(--ink);border-radius:18px;box-shadow:3px 3px 0 var(--ink);transform:rotate(3deg);animation:bob 3.2s ease-in-out infinite}
+.bubble::after{content:"";position:absolute;left:26px;bottom:-14px;width:18px;height:18px;background:#fff;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:skewX(25deg) rotate(45deg)}
+@keyframes bob{50%{transform:rotate(2deg) translateY(-4px)}}
+.intro{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.intro .chip{display:inline-flex;align-items:center;gap:6px;background:rgba(10,8,5,.7);border:2px solid var(--ink);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:900;color:var(--gold)}
+#nH{display:none}#nG{display:none}
+/* Top-Spiel als großes Comic-Panel */
+#topG{margin:0 14px}
+.top1{position:relative;display:block;border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);overflow:hidden;background:var(--card);transition:transform .15s,box-shadow .15s}
+.top1:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+.top1:active{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--ink)}
+.top1 .pic{position:relative;border-bottom:3px solid var(--ink);background:#000}
+.top1 .pic img,.top1 .pic video{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover}
+.top1 .shade{display:none}
+.top1 .badge{position:absolute;left:12px;top:12px;z-index:2;display:flex;gap:6px}
+.top1 .badge span{font:400 15px/1 var(--hd);letter-spacing:.5px;padding:7px 12px;border-radius:10px;background:var(--ac);color:var(--ink);border:3px solid var(--ink);box-shadow:2px 3px 0 var(--ink);transform:rotate(-3deg)}
+.top1 .badge span.sc{background:var(--gold);transform:rotate(2deg)}
+.top1 .badge span.nu{background:var(--red);color:#fff;animation:wig 1.8s ease-in-out infinite}
+@keyframes wig{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(-1deg) scale(1.06)}}
+.top1 .bd{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px}
+.top1 .kk{align-self:flex-start;font-size:12px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:var(--ink);background:var(--gold);border:2px solid var(--ink);border-radius:8px;padding:2px 8px}
+.top1 h3{margin:0;font:400 38px/.98 var(--hd);letter-spacing:.4px;color:#fff;text-shadow:3px 3px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink)}
+.top1 p{margin:0;color:var(--mu);font-size:15px;font-weight:700}
+.top1 .ft{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.top1 .ft .btn{min-height:52px;padding:0 28px;font-size:21px}
+.top1 .lbx{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:0 18px;border-radius:14px;background:var(--card2);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font:400 18px/1 var(--hd);color:var(--tx)}
+.top1 .lbx:hover{background:#3a2f21}
+.bsx{font-size:12.5px;font-weight:900;color:var(--mu);background:var(--card2);border:2px solid var(--ink);border-radius:99px;padding:5px 11px}
+.up{font-size:12.5px;color:var(--gold);font-weight:900;display:inline-flex;align-items:center;gap:6px}.up::before{content:"★"}
+@media (max-width:599px){.top1 .ft .btn,.top1 .lbx{flex:1 1 0;padding:0 10px}.top1 .ft .bsx{flex-basis:100%;text-align:center}.top1 h3{font-size:34px}}
+@media (max-width:599px){
+  .top .who b{font-size:19px}.top .btn.sm{padding:0 10px;font-size:14px;min-height:38px}.top .ib,.top .pill{height:38px}.top .ib{width:38px}.top .av{width:40px;height:40px}
+  .hero{min-height:390px}.hero>img{object-position:30% 20%}
+  .hero h1{font-size:36px}
+  .bubble{font-size:14px;max-width:140px;padding:8px 11px;right:10px;top:10px}
+  .hero .in{padding:14px 16px 16px}
+}
+/* Spiele als Comic-Karten (leicht schief) */
+.gg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;margin:0 14px}
+.gc{position:relative;display:flex;flex-direction:column;background:var(--card);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);overflow:hidden;transition:transform .15s,box-shadow .15s;transform:rotate(-.6deg)}
+.gc:nth-child(even){transform:rotate(.6deg)}
+.gc:hover{transform:rotate(0) translate(-2px,-3px);box-shadow:7px 8px 0 var(--ink)}
+.gc:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.gc .pic{position:relative;aspect-ratio:4/3;overflow:hidden;background:#000;border-bottom:3px solid var(--ink)}
+.gc .pic img,.gc .pic video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.gc:hover .pic img{transform:scale(1.06)}
+.gc .pic .tg{position:absolute;left:7px;top:7px;right:48px;display:flex;gap:4px;flex-wrap:nowrap;overflow:hidden}
+.gc .pic .tg span{font-size:10.5px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;border-radius:7px;padding:2px 7px;background:rgba(10,8,5,.82);color:var(--tx);border:2px solid var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:none;max-width:100%}
+.gc .pic .tg span.sc{background:var(--gold);color:var(--ink)}
+.gc .tg .nw{background:var(--red)!important;color:#fff!important;transform:rotate(-4deg)}
+.gc .lbi{position:absolute;right:7px;top:7px;z-index:2;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;background:var(--gold);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);transition:transform .12s}
+.gc .lbi:hover{transform:scale(1.12) rotate(-8deg)}
+.gc .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.gc h3{margin:0;font:400 20px/1.05 var(--hd);letter-spacing:.3px;color:#fff;text-shadow:2px 2px 0 var(--ink)}
+.gc p{margin:0;font-size:12.5px;color:var(--mu);font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gc .ft{margin-top:auto;padding-top:10px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.gc .ft .cta{font:400 16px/1 var(--hd);color:var(--ac);letter-spacing:.3px}
+.gc .ft .bst{font-size:12px;font-weight:900;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc .go{flex:none;width:38px;height:38px;border-radius:12px;background:var(--ac);color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:flex;align-items:center;justify-content:center;transition:transform .12s}.gc .go svg{width:15px;height:15px}
+.gc:hover .go{transform:scale(1.1)}
+/* Die Bande: Charakter-Leiste */
+.crew{display:flex;gap:12px;overflow-x:auto;padding:4px 18px 10px;margin:0;scrollbar-width:none;scroll-snap-type:x mandatory}
+.crew::-webkit-scrollbar{display:none}
+.crew a{flex:none;width:86px;text-align:center;scroll-snap-align:start}
+.crew img{width:78px;height:78px;border-radius:50%;object-fit:cover;display:block;margin:0 auto;border:3px solid var(--ink);box-shadow:0 0 0 3px var(--gold),3px 4px 0 3px var(--ink);transition:transform .15s}
+.crew a:hover img{transform:translateY(-4px) rotate(-4deg)}
+.crew b{display:block;margin-top:9px;font:400 14px/1.05 var(--hd);color:var(--tx);letter-spacing:.3px}
+/* Bestwerte */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 14px}
+.stats.one{grid-template-columns:1fr}
+.st{background:var(--card);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.st small{font-size:12px;color:var(--mu);font-weight:800}.st b{font:400 24px var(--hd);color:var(--gold);text-shadow:2px 2px 0 var(--ink)}.st em{font-style:normal;font-size:12px;color:var(--mu);font-weight:700}
+.st.no b{color:var(--mu2);text-shadow:none}
+.inv{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:repeating-linear-gradient(-45deg,#2a2218 0 14px,#251e15 14px 28px);border:3px dashed var(--gold)}
+.inv .ic{font-size:30px;flex:none;filter:drop-shadow(2px 2px 0 var(--ink))}.inv div{flex:1;min-width:0}.inv b{font:400 20px var(--hd);color:var(--gold);text-shadow:2px 2px 0 var(--ink)}.inv p{margin:2px 0 0;font-size:13px;color:var(--mu);font-weight:700}
+.inv .go{flex:none;width:44px;height:44px;border-radius:12px;background:var(--ac);color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:flex;align-items:center;justify-content:center}.inv .go svg{width:17px;height:17px}
+/* Ruhmeshalle (Rangliste) */
+.box{margin:0 14px;background:linear-gradient(180deg,#2b2217,#211a11);border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:6px 14px 12px}
+.rr{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:2px dashed rgba(255,200,61,.15);cursor:pointer}
+.rr:last-of-type{border-bottom:0}
+.rr .n{width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;font:400 16px var(--hd);color:var(--mu);border-radius:50%;border:2px solid var(--ink);background:#1a140d}
+.rr.t1 .n{background:var(--gold);color:var(--ink)}.rr.t2 .n{background:#d9dee3;color:var(--ink)}.rr.t3 .n{background:#e0a36f;color:var(--ink)}
+.rr img{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;background:var(--card2);border:2px solid var(--ink)}
+.rr b{flex:1;min-width:0;font-weight:900;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr em{font-style:normal;font-size:12px;color:var(--mu)}
+.rr .s{font:400 17px var(--hd);min-width:44px;text-align:right;color:var(--gold)}
+.rr.you{background:rgba(142,224,79,.12);margin:0 -14px;padding:9px 14px;border-radius:12px}.rr.you b{color:var(--ac)}
+.lnk{display:block;width:100%;margin-top:6px;padding:12px 0 4px;border:0;background:none;color:var(--ac);font:400 17px var(--hd);letter-spacing:.3px;text-align:left}
+.empty{display:flex;align-items:center;gap:12px;padding:14px 0;color:var(--mu);font-size:14px;font-weight:700}.empty .ic{font-size:28px}
+/* Sammlung */
+.col{margin:0 14px;display:flex;align-items:center;gap:16px;background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:14px 16px;transition:transform .15s}
+.col:hover{transform:translate(-2px,-2px)}
+.col .fan{display:flex;flex:none;padding-left:4px}.col .fan img{width:46px;height:64px;object-fit:cover;border-radius:8px;border:3px solid var(--ink);margin-left:-16px;box-shadow:2px 2px 0 var(--ink)}.col .fan img:first-child{margin-left:0;transform:rotate(-8deg)}.col .fan img:last-child{transform:rotate(8deg)}
+.col .tx{flex:1;min-width:0}.col b{font:400 20px var(--hd);color:var(--gold);text-shadow:2px 2px 0 var(--ink)}.col p{margin:2px 0 0;font-size:13px;color:var(--mu);font-weight:700}
+.col svg{width:20px;height:20px;color:var(--gold)}
+footer{margin:34px 18px 10px;color:var(--mu2);font-size:12px;font-weight:800;text-align:center}
+/* Untere Leiste */
+.tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;background:#211a11;border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink),0 10px 30px rgba(0,0,0,.6)}
+.tabs nav{max-width:560px;margin:0 auto;height:64px;display:flex;justify-content:space-around;align-items:center}
+.tabs nav>*{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:60px;min-height:48px;justify-content:center;font:400 13px var(--hd);letter-spacing:.3px;color:var(--mu);background:none;border:0;padding:0}
+.tabs nav>.on{color:var(--gold)}
+.tabs svg{width:23px;height:23px}
+#bbChip{display:none!important}
+.ib.mu.on{color:var(--ink);background:var(--ac)}
+.ib.mu.on svg .eq{animation:eq 1.1s ease-in-out infinite;transform-origin:center bottom}
+.ib.mu.on svg .eq:nth-child(2){animation-delay:-.35s}.ib.mu.on svg .eq:nth-child(3){animation-delay:-.7s}
+@keyframes eq{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+/* Einstellungen & Musik-Fenster */
+.set{position:fixed;inset:0;z-index:9000;background:rgba(5,4,2,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center}
+.set.on{display:flex}
+.sheet{width:100%;max-width:440px;background:var(--card);border:3px solid var(--ink);border-bottom:0;border-radius:24px 24px 0 0;padding:18px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -6px 0 var(--ink)}
+.sheet .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sheet .hd h2{font-size:26px}
+.vr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:2px dashed rgba(255,200,61,.15)}
+.vr span{width:118px;flex:none;font-weight:900;font-size:14px}
+.vr b{width:38px;text-align:right;font:400 16px var(--hd);color:var(--gold)}
+.vr input{flex:1;accent-color:var(--gold);height:28px}
+.mupop{position:fixed;z-index:8500;width:264px;max-width:calc(100vw - 20px);background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:12px 14px;box-shadow:4px 4px 0 var(--ink);display:none}
+.mupop.on{display:block}
+.mupop .r1{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.mupop .r1 b{font:400 18px var(--hd);color:var(--gold)}
+.mupop .sw{width:50px;height:28px;border-radius:14px;border:3px solid var(--ink);background:#3a2f21;position:relative;flex:none;cursor:pointer}
+.mupop .sw:after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#f7eedb;border:2px solid var(--ink);transition:left .15s}
+.mupop .sw.on{background:var(--ac)}.mupop .sw.on:after{left:24px}
+.mupop .r2{display:flex;align-items:center;gap:10px}
+.mupop .r2 input{flex:1;accent-color:var(--gold);height:30px}
+.mupop .r2 span{width:34px;text-align:right;font:400 15px var(--hd);color:var(--mu)}
+.mupop small{display:block;color:var(--mu2);font-size:11.5px;margin-top:4px;font-weight:700}
+.sheet .nt{color:var(--mu);font-size:12.5px;margin:10px 0 16px;font-weight:700}
+.sheet .wide{width:100%}
+.code{display:none;gap:8px;margin-top:10px}.code.on{display:flex}
+.code input{flex:1;min-width:0;height:48px;border-radius:14px;border:3px solid var(--ink);background:#120f0a;color:var(--tx);padding:0 14px;font:400 22px var(--hd);letter-spacing:4px}
+.code input:focus{outline:3px solid var(--gold);outline-offset:0}
+.cmsg{min-height:18px;margin-top:8px;font-size:13px;color:#ff9a7a;font-weight:800}
+.won{display:none;margin-top:12px;border-radius:18px;padding:16px;background:#2a2218;border:3px solid var(--gold);box-shadow:4px 4px 0 var(--ink);text-align:center}
+.won.on{display:block;animation:pop .35s ease}
+.won .ic{font-size:32px}.won b{display:block;font:400 22px/1.2 var(--hd);color:var(--gold);margin:4px 0}.won p{margin:0 0 12px;color:var(--mu);font-size:13.5px}
+.won .v{display:inline-block;margin-top:2px;font:400 14px var(--hd);color:var(--ink);background:var(--gold);border:2px solid var(--ink);border-radius:8px;padding:2px 9px}
+@keyframes pop{from{transform:scale(.9) rotate(-2deg);opacity:0}to{transform:none;opacity:1}}
+/* Geheim-/alte Kacheln (falls noch genutzt) */
+.tile{display:none}
+/* Einblenden */
+.anim .hero .in>*,.anim .top1{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.anim .hero .in>*:nth-child(2){animation-delay:.08s}.anim .hero .in>*:nth-child(3){animation-delay:.16s}.anim .top1{animation-delay:.2s}
+.anim .gc{animation:rise .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.3s + var(--i,0) * 80ms)}
+.anim .crew a{animation:rise .5s both;animation-delay:calc(.2s + var(--i,0) * 50ms)}
+@keyframes rise{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){.anim *{animation:none!important}.bubble{animation:none}}
+@media (min-width:600px){.gg{grid-template-columns:repeat(3,minmax(0,1fr))}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* PC: Banner + Top-Spiel nebeneinander, darunter Spiele links, Ruhmeshalle rechts */
+@media (min-width:900px){
+  body{padding-bottom:40px}
+  .app{padding:24px 28px 0;display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:30px;align-items:start}
+  .top,.hero,#topG,.crewS,.fw{grid-column:1/3}
+  .top{padding:0 0 18px}
+  .hero{margin:0 0 26px;min-height:380px}
+  .hero .in{padding:30px 34px}
+  .hero h1{font-size:64px}
+  .hero p{font-size:16px}
+  .bubble{right:30px;top:28px;font-size:20px;max-width:240px}
+  #topG{margin:0}
+  .top1{display:grid;grid-template-columns:1.5fr 1fr}
+  .top1 .pic{border-bottom:0;border-right:3px solid var(--ink)}
+  .top1 .pic img,.top1 .pic video{height:100%}
+  .top1 .bd{justify-content:center;padding:26px 28px}
+  .top1 h3{font-size:46px}
+  .main,.side{min-width:0}
+  .side{position:sticky;top:20px}
+  .sec,.gg,.stats,.box,.col,.crew{margin-left:0;margin-right:0}
+  .crew{padding-left:2px}
+  .gg{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 18px}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .stats.one{grid-template-columns:1fr}
+  .set{align-items:center}.sheet{border-radius:24px;border-bottom:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
+  .tabs{display:none}
+}
+</style>
+</head>
+<body class="anim">
+<div class="app">
+  <header class="top" id="top"></header>
+  <section class="hero"><img src="krieg/img/hero.jpg" alt="Die Bubatzbande"><div class="bubble">Na, Lust auf ’ne Runde?</div>
+    <div class="in"><h1>Willkommen bei<br>der <span>Bande!</span></h1><p>Spiele, Bestenlisten &amp; Sammelkarten – alles mit der Crew aus der Kräuterhöhle.</p>
+    <div class="intro"><span class="chip" id="chG">🎮 5 Spiele</span><span class="chip">👥 1 Bande</span><span class="chip">🏆 Ruhmeshalle</span><span id="nH"></span><span id="nG"></span></div></div></section>
+  <div class="sec fw"><h2>Jetzt angesagt</h2><small></small></div>
+  <section id="topG" aria-label="Top-Spiel"></section>
+  <div class="crewS"><div class="sec"><h2>Die Bande</h2><small><a href="bande/">Alle Karten ›</a></small></div><div class="crew"><a href="bande/" style="--i:0"><img src="krieg/img/allan.jpg" alt="" loading="lazy"><b>Allan</b></a><a href="bande/" style="--i:1"><img src="krieg/img/artur.jpg" alt="" loading="lazy"><b>Artur</b></a><a href="bande/" style="--i:2"><img src="krieg/img/don.jpg" alt="" loading="lazy"><b>Don Patron</b></a><a href="bande/" style="--i:3"><img src="krieg/img/molly.jpg" alt="" loading="lazy"><b>Mr. Mollymann</b></a><a href="bande/" style="--i:4"><img src="krieg/img/koenig.jpg" alt="" loading="lazy"><b>König</b></a><a href="bande/" style="--i:5"><img src="krieg/img/kobold.jpg" alt="" loading="lazy"><b>Kobold</b></a><a href="bande/" style="--i:6"><img src="krieg/img/marwin.jpg" alt="" loading="lazy"><b>Marwin</b></a><a href="bande/" style="--i:7"><img src="krieg/img/fokuhila.jpg" alt="" loading="lazy"><b>Fokuhila</b></a><a href="bande/" style="--i:8"><img src="krieg/img/nille.jpg" alt="" loading="lazy"><b>Kleine Nille</b></a><a href="bande/" style="--i:9"><img src="krieg/img/geist.jpg" alt="" loading="lazy"><b>Grauer Geist</b></a></div></div>
+  <main class="main">
+    <div class="sec"><h2>Alle Spiele</h2><small id="allN"></small></div>
+    <section class="gg" id="games" aria-label="Alle Spiele"></section>
+    <div class="sec"><h2>Deine Bestwerte</h2><small id="bsN"></small></div>
+    <div class="stats" id="stats"></div>
+  </main>
+  <aside class="side">
+    <div class="sec"><h2>Ruhmeshalle</h2><small>alle Spiele</small></div>
+    <div class="box" id="rank"><div class="empty">Lade …</div></div>
+    <div class="sec"><h2>Sammlung</h2><small id="cCards">0/30 Karten</small></div>
+    <a class="col" href="bande/"><div class="fan"><img src="bande/img/mr-mollymann.jpg" alt=""><img src="bande/img/der-koenig-von-deutschland.jpg" alt=""><img src="bande/img/der-graue-geist.jpg" alt=""></div>
+      <div class="tx"><b>Kartensammlung</b><p>Bandengold aus allen Spielen, Kräuterbeutel öffnen.</p></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+    <footer>bubatzbande.de · Königreiche &amp; Chaos</footer>
+  </aside>
+</div>
+<div class="tabs"><nav aria-label="Hauptmenü">
+  <button data-tab="games" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Spiele</button>
+  <a href="bande/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="12" height="17" rx="2"/><path d="M8 3.5l11 2.5-3 15"/></svg>Sammlung</a>
+  <button data-tab="rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg>Rangliste</button>
+  <button data-tab="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.5 5"/></svg>Freunde</button>
+</nav></div>
+<span id="bbChip" hidden></span>
+<div class="mupop" id="mupop" role="dialog" aria-label="Musik"><div class="r1"><b>🎧 Lofi-Radio</b><button class="sw" id="muSw" aria-label="Lofi-Radio an/aus"></button></div><div class="r2"><span style="width:auto">🔈</span><input type="range" min="0" max="100" id="muV" aria-label="Lautstärke"><span id="muVv"></span></div><small>Lautstärke gilt auch für die Musik in den Spielen.</small></div>
+<div class="set" id="set" role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="sheet">
+  <div class="hd"><h2>Einstellungen</h2><button class="ib" id="setX" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label class="vr"><span>🔊 Sound</span><input type="range" min="0" max="100" id="vS"><b id="vSv"></b></label>
+  <label class="vr"><span>🎵 Musik</span><input type="range" min="0" max="100" id="vM"><b id="vMv"></b></label>
+  <div class="nt">Gilt für alle Spiele und bleibt auf diesem Gerät gespeichert. Auf der Startseite läuft selbstgemachtes Lofi (🎵-Knopf oben).</div>
+  <button class="btn ghost wide" id="codeGo">🔑 Code eingeben</button>
+  <form class="code" id="codeF" autocomplete="off"><input id="codeIn" inputmode="numeric" maxlength="12" placeholder="Code" aria-label="Code" autocomplete="off"><button class="btn" type="submit">Einlösen</button></form>
+  <div class="cmsg" id="codeMsg"></div>
+  <div class="won" id="won"></div>
+</div></div>
+<script src="art.js?v=20261111b"></script>
+<script src="bb.js?v=20261125c"></script>
+<script src="lofi.js?v=20261125a"></script>
+<script>
+'use strict';
+const IMG = k => 'krieg/img/' + k + '.jpg';
+// Aktive Spiele (Erntezeit seit 20.11.2026 wieder für alle). Archiv (vorerst raus, Code bleibt): Bandenkrieg, Kräuter-Match, Bandenhof, Kneipen-Duell, Bubatz-Quiz
+const GAMES = [
+  { k: 'drill', url: 'drill/', name: 'Galaxie-Bohrer', img: 'drill/key.jpg', vid: 'drill/preview.mp4', pos: '50% 40%', text: 'Dein Schiff bohrt Planeten, auch offline.', tag: 'Idle', neu: 1, cls: 'big' },
+  { k: 'runner', url: 'runner/', name: 'Kobold-Runner', img: 'krieg/img/kobold.jpg', pos: '50% 25%', text: 'Springen, rutschen, Gold sammeln.', tag: 'Endlos', cls: 'tall' },
+  { k: 'schach', url: 'schach/', name: 'Schlagabtausch', img: 'krieg/img/koenig.jpg', pos: '50% 25%', text: '3D-Schach mit Ego-Duellen.', tag: 'Online', cls: 'tall' },
+  { k: 'kh', url: 'kraeuterhoehle/', name: 'Die Legenden der Kräuterhöhle', img: 'krieg/img/hoehle.jpg', pos: '50% 55%', text: 'Pakete knacken, Bande sammeln, die Höhle verteidigen.', tag: 'Auto-Battler · v0.6', cls: 'xl' },
+  { k: 'ernte', url: 'ernte/', name: 'Erntezeit', img: 'ernte/key.jpg', pos: '50% 40%', text: 'Zombie-Bauern, Traktor-Boss – auch zu zweit im Koop.', tag: 'Shooter · Koop', neu: 1, cls: 'xl' }
+];
+// Geheim-Spiele: erscheinen nur, wenn per „Code eingeben“ freigeschaltet (mit Konto im Profil, sonst auf diesem Gerät)
+const SECRET = [
+  { k: 'kl', url: 'klinik/', name: 'Station 666', img: 'klinik/key.jpg', pos: '50% 50%', text: 'Horror: eine verlassene Klinik, kein Strom – und sie läuft noch durch die Flure.', tag: 'Testphase · v0.6', sec: 1, cls: 'xl' },
+  { k: 'kt', url: 'titanen/', name: 'Kräuter-Titanen', img: 'titanen/key.jpg', pos: '50% 70%', text: 'Tap-Kampf wie Tap Titans: Kobold tippen, Bande anheuern, Bosse vor Ablauf der Zeit legen.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
+  { k: 'hl', url: 'hoehlenlauf/', name: 'Höhlenlauf', img: 'hoehlenlauf/key.jpg', pos: '50% 45%', text: 'Taverne, Begleiter, Energiekerne – kämpf dich durch die Höhle.', tag: 'Testphase · v0.1', sec: 1, cls: 'xl' },
+  { k: 'hw', url: 'wacht/', name: 'Höhlenwacht', img: 'wacht/key.jpg', pos: '50% 0%', text: 'Idle-Auto-Battler: die Bande kämpft allein, du grindest Beute, schmiedest und ziehst dich in die Taverne zurück.', tag: 'Testphase · v1.7', sec: 1, cls: 'xl' },
+  { k: 'ks', url: 'schenke/', name: 'Kräuterschenke', img: 'schenke/key.jpg', pos: '50% 40%', text: 'Goblins jagen, grillen, brauen, die Bande bewirten – bau Garten, Braustube und Team aus.', tag: 'Testphase · v0.6', sec: 1, cls: 'xl' },
+];
+// Marios eigene Spiele (Ordner site/m-*): Liste erzeugt die Mario-Schleuse. Beta = nur per Code, freigeben für alle macht Ronan in mario-frei.json
+let MARIO = [], MFREI = [];
+const mGame = (g, frei) => ({ k: g.k, url: g.url, name: g.name, img: g.img, pos: '50% 50%', text: g.text || '', tag: (frei ? '' : 'Testphase · ') + (g.art ? g.art + ' · ' : '') + 'v' + g.v + ' · von Mario', sec: frei ? 0 : 1, cls: 'xl' });
+Promise.all(['mario-spiele.json', 'mario-frei.json'].map(f => fetch(f + '?' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []))).then(([a, f]) => { MARIO = Array.isArray(a) ? a : []; MFREI = Array.isArray(f) ? f : []; draw(); });
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const B = () => window.BB;
+const pic = g => g.art || IMG(g.who);
+// Bild oder kurze Spielvorschau (Video, stumm, in Schleife)
+const media = (g, lazy) => g.vid ? `<video src="${g.vid}" poster="${g.img}" autoplay muted loop playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block"></video>` : `<img src="${g.img}" alt=""${lazy ? ' loading="lazy"' : ''} style="object-position:${g.pos}">`;
+// Lofi-Radio (selbst erzeugt, kein Copyright) – Knopf im Kopf
+const musB = () => { const o = window.BBLofi ? BBLofi.on() : 0; return `<button class="ib mu ${o ? 'on' : ''}" data-mu aria-pressed="${o ? 'true' : 'false'}" aria-label="Lofi-Musik ${o ? 'aus' : 'an'}" title="Lofi-Radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">${o ? '<path class="eq" d="M6 19V9"/><path class="eq" d="M12 19V5"/><path class="eq" d="M18 19V11"/>' : '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'}</svg></button>`; };
+// Update-Zeiten der Spiele-Ordner (Unix-Sekunden)
+let UPD = {};
+const upT = g => UPD[g.url.replace(/\/.*$/, '')] || 0;
+function upF(t) {
+  const d = new Date(t * 1000), n = new Date(), hm = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), diff = Math.round((day(n) - day(d)) / 864e5);
+  return diff === 0 ? 'heute, ' + hm : diff === 1 ? 'gestern, ' + hm : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ', ' + hm;
+}
+// Persönlich: wie oft der Spieler selbst ein Spiel gespielt hat (Konto-Statistik pl_<ordner>)
+const lpMe = g => { try { return (window.BB && BB.lastPlayed) ? BB.lastPlayed(g.url.replace(/\/.*$/, '')) : 0; } catch (e) { return 0; } };
+const plMe = g => { try { return (window.BB && BB.plays) ? BB.plays(g.url.replace(/\/.*$/, '')) : 0; } catch (e) { return 0; } };
+fetch('updates.json?' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(j => { UPD = j || {}; draw(); }).catch(() => {});
+// Bestenliste-Knopf an jeder Spiel-Kachel (nur für Spiele mit Bestenliste)
+const hasLb = g => { try { const b = window.BB; return !!(b && b.GAMES && b.GAMES[g.k] && !b.GAMES[g.k].off); } catch (e) { return false; } };
+['topG', 'games'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('click', e => { const t = e.target.closest('[data-lb]'); if (!t) return; e.preventDefault(); e.stopPropagation(); try { BB.open('board', t.dataset.lb); } catch (er) {} }); });
+const GLOW = { drill: '#8b5cff', runner: '#7ad94f', schach: '#f2a93b', kh: '#3fbf7a', ernte: '#e8643a', kl: '#d8364a', kt: '#5fd36a', hl: '#e0a040', hw: '#5aa0ff', ks: '#e0a83a' };
+const glow = g => GLOW[g.k] || '#b6f36a';
+const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+function draw() {
+  const b = B(), P = b ? b.profile : null, bg = b && b.meta ? b.meta.bg || 0 : 0;
+  // Kopf
+  if (b && b.loggedIn) {
+    const na = Object.keys(P.ach).length, lvl = 1 + Math.floor(na / 3), pr0 = (na % 3) / 3;
+    $('top').innerHTML = `<button class="av" data-o="profil" aria-label="Dein Profil">${b.avH ? b.avH(P) : ''}</button><div class="who"><b>Hi ${esc(P.name)}</b><div class="rk"><span>Bandenrang ${lvl}</span><span class="bar"><i style="width:${Math.max(6, pr0 * 100)}%"></i></span></div></div>
+      <a class="pill" href="bande/" aria-label="Bandengold"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c94c" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>${bg.toLocaleString('de-DE')}</a>${musB()}<button class="ib" data-set aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>`;
+  } else {
+    $('top').innerHTML = `<div class="av"><img src="icon-180.png" alt=""></div><div class="who"><b>Bubatzbande</b><div class="rk"><span>Mit Konto: Bestenliste, Freunde & Sammlung</span></div></div>${musB()}<button class="ib" data-set aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="btn sm green" data-o="login">Anmelden</button>`;
+  }
+  $('top').classList.toggle('out', !(b && b.loggedIn));
+  $('top').querySelectorAll('[data-o]').forEach(x => x.onclick = () => b && b.open(x.dataset.o));
+  $('top').querySelectorAll('[data-set]').forEach(x => x.onclick = openSet);
+  $('top').querySelectorAll('[data-mu]').forEach(x => x.onclick = e => { e.stopPropagation(); muOpen(x); });
+  // Spiele: neuestes (zuletzt geupdatet) als Top-Vorschau, alle anderen als Kacheln
+  const go = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+  const mFrei = MARIO.filter(g => MFREI.includes(g.k)).map(g => mGame(g, 1)), mBeta = MARIO.filter(g => !MFREI.includes(g.k)).map(g => mGame(g, 0));
+  const sec = SECRET.concat(mBeta).filter(g => b && b.secret && b.secret(g.k));
+  const all = GAMES.concat(mFrei, sec).map((g, i) => ({ g, i })).sort((x, y) => (upT(y.g) - upT(x.g)) || (x.i - y.i)).map(x => x.g);
+  // Ganz oben: das Spiel, das DU zuletzt gespielt hast (im Konto, geräteübergreifend). Noch nichts gespielt → neuestes Update
+  const hot = all.slice().sort((x, y) => (lpMe(y) - lpMe(x)) || (plMe(y) - plMe(x)))[0];
+  const isHot = hot && (lpMe(hot) > 0 || plMe(hot) > 0);
+  // Neues Update (letzte 3 Tage) kommt bei allen ganz nach oben – bis man es nach dem Update gespielt hat
+  // NEU_BIS: Spiel fest ganz oben bis zu dieser Zeit (bei allen, auch wenn schon gespielt), z. B. { drill: Date.UTC(2026, 10, 27, 19, 0) }
+  const NEU_BIS = {};
+  const pin = all.find(g => NEU_BIS[g.url.replace(/\/.*$/, '')] > Date.now());
+  const nu = pin || all[0], isNew = !!pin || (nu && upT(nu) && Date.now() / 1000 - upT(nu) < 3 * 86400 && lpMe(nu) < upT(nu) * 1000);
+  const top = isNew ? nu : isHot ? hot : all[0], rest = all.filter(g => g !== top);
+  const bsOf = g => { const bs = b && b.best(g.k); return bs ? b.fmt(g.k, bs.s) : ''; };
+  const tb = bsOf(top);
+  document.documentElement.style.setProperty('--glow', glow(top));
+  $('topG').innerHTML = `<a class="top1" href="${top.url}"><div class="pic">${media(top)}</div><div class="shade"></div><div class="badge"><span${isNew ? ' class="nu"' : ''}>${isNew ? '💥 Neues Update!' : isHot ? '▶ Zuletzt gespielt' : upT(top) ? 'Neuestes Update' : 'Top-Spiel'}</span>${top.sec ? '<span class="sc">Geheim</span>' : ''}</div><div class="bd"><div class="kk">${esc(top.tag)}</div><h3>${esc(top.name)}</h3><p>${esc(top.text)}</p>${upT(top) ? `<span class="up">Zuletzt geupdatet: ${upF(upT(top))}</span>` : ''}<div class="ft"><span class="btn">${go.replace('<svg', '<svg width="18" height="18"')} Los geht’s!</span>${hasLb(top) ? `<span class="lbx" data-lb="${top.k}">🏆 Bestenliste</span>` : ''}${isHot && lpMe(top) ? `<span class="bsx">Zuletzt: ${upF(lpMe(top) / 1000)}</span>` : ''}${tb ? `<span class="bsx">🏆 ${tb}</span>` : ''}</div></div></a>`;
+  const fresh = g => upT(g) && Date.now() / 1000 - upT(g) < 3 * 86400;
+  $('games').innerHTML = rest.map((g, i) => { const bs = bsOf(g);
+    return `<a class="gc" href="${g.url}" style="--i:${i};--g:${glow(g)}"><div class="pic">${media(g, 1)}<div class="tg">${fresh(g) ? '<span class="nw">Neu</span>' : ''}${g.sec ? '<span class="sc">Geheim</span>' : ''}<span>${esc(g.tag.replace(/^Testphase · /, 'Test · '))}</span></div>${hasLb(g) ? `<span class="lbi" data-lb="${g.k}" role="button" aria-label="Bestenliste ${esc(g.name)}" title="Bestenliste">🏆</span>` : ''}</div><div class="bd"><h3>${esc(g.name)}</h3><p>${esc(g.text)}</p><div class="ft">${bs ? `<span class="bst">🏆 ${bs}</span>` : `<span class="cta">${lpMe(g) ? 'Weiterspielen' : 'Jetzt spielen'}</span>`}<span class="go">${go}</span></div></div></a>`; }).join('');
+  $('chG').textContent = '🎮 ' + all.length + ' Spiele';
+  $('allN').textContent = rest.length + ' weitere';
+  // Deine Bestwerte
+  const nb = b ? GAMES.filter(g => b.best(g.k)).length : 0; $('bsN').textContent = nb + ' von ' + GAMES.length;
+  $('stats').className = nb ? 'stats' : 'stats one';
+  if (!nb) { $('bsN').textContent = ''; $('stats').innerHTML = `<a class="inv" href="${top.url}"><span class="ic">🏆</span><div><b>Noch keine Bestwerte</b><p>Spiel eine Runde ${esc(top.name)} und hol dir deinen ersten Eintrag.</p></div><span class="go">${go}</span></a>`; }
+  else $('stats').innerHTML = GAMES.map(g => { const bs = b && b.best(g.k), G = b && b.GAMES ? b.GAMES[g.k] : null;
+    return `<a class="st ${bs ? '' : 'no'}" href="${g.url}"><small>${esc(g.name)}</small><b>${bs ? b.fmt(g.k, bs.s) : '–'}</b><em>${bs ? esc((G && G.unit) || 'Bestwert') : 'noch nicht gespielt'}</em></a>`; }).join('');
+  $('cCards').textContent = (b && b.meta ? Object.keys(b.meta.cards).length : 0) + '/30 Karten';
+}
+async function rank() {
+  const el = $('rank'), b = B(); if (!b) return;
+  try {
+    const r = await fetch('api/bb.php?a=overall&u=' + encodeURIComponent((b.profile && b.profile.id) || ''), { cache: 'no-store' }); const j = await r.json(); if (!j.list) throw 0;
+    const L = j.list; let h = '';
+    if (!L.length) h += `<div class="empty"><span class="ic">🏁</span><span>Noch keiner drauf. Hol dir in irgendeinem Spiel einen Bestwert!</span></div>`;
+    else {
+      h += L.slice(0, 5).map((x, i) => `<div class="rr t${i + 1} ${x.you ? 'you' : ''}" data-u="${x.id}"><span class="n">${i + 1}</span><img src="${avOf(x)}" alt=""><b>${esc(x.name)}</b><em>${x.nach} Erfolge</em><span class="s">${x.s}</span></div>`).join('');
+      if (j.me && j.me.rank > 5) h += `<div class="rr you"><span class="n">${j.me.rank}</span><b>Du</b><span class="s">${j.me.s}</span></div>`;
+    }
+    h += `<button class="lnk" id="rMore">Ganze Bestenliste ›</button>`;
+    el.innerHTML = h;
+    el.querySelectorAll('[data-u]').forEach(x => x.onclick = () => b.showUser(x.dataset.u));
+    $('rMore').onclick = () => b.open('board', '_all');
+  } catch (e) { el.innerHTML = `<div class="empty">Gerade nicht erreichbar.</div><button class="lnk" onclick="BB.open('board')">Bestenliste öffnen ›</button>`; }
+}
+// ---------- Einstellungen: Lautstärke + Code eingeben ----------
+function openSet() {
+  const b = B(), v = b && b.vol ? b.vol() : { m: .5, s: .5 };
+  [['vS', 's'], ['vM', 'm']].forEach(([id, k]) => { const el = $(id); el.value = Math.round(v[k] * 100); $(id + 'v').textContent = el.value; });
+  $('codeF').classList.remove('on'); $('codeGo').style.display = ''; $('codeMsg').textContent = ''; $('won').classList.remove('on'); $('codeIn').value = '';
+  $('set').classList.add('on');
+}
+// 🎵-Knopf: kleines Fenster mit An/Aus und Lautstärke
+function muSync() {
+  const b = B(), v = b && b.vol ? b.vol().m : .5, o = window.BBLofi ? BBLofi.on() : 0;
+  $('muSw').classList.toggle('on', !!o); $('muSw').setAttribute('aria-pressed', o ? 'true' : 'false');
+  $('muV').value = Math.round(v * 100); $('muVv').textContent = $('muV').value;
+}
+function muOpen(btn) {
+  const p = $('mupop');
+  if (p.classList.contains('on')) { p.classList.remove('on'); return; }
+  if (window.BBLofi && BBLofi.on()) BBLofi.set(true); // falls noch nicht gestartet (Browser erlauben Ton erst nach Berührung)
+  muSync(); p.classList.add('on'); muPos();
+}
+function muPos() { // Knopf wird beim Neuzeichnen ersetzt → immer den aktuellen nehmen
+  const p = $('mupop'), btn = document.querySelector('#top [data-mu]'); if (!btn || !p.classList.contains('on')) return;
+  const r = btn.getBoundingClientRect(), w = Math.min(264, innerWidth - 20);
+  p.style.top = (r.bottom + 8) + 'px'; p.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.right - w)) + 'px';
+}
+addEventListener('bb-lofi', () => setTimeout(muPos)); addEventListener('resize', muPos);
+$('muSw').onclick = e => { e.stopPropagation(); if (window.BBLofi) BBLofi.set(!BBLofi.on()); muSync(); };
+$('muV').oninput = e => { $('muVv').textContent = e.target.value; const b = B(); if (b && b.setVol) b.setVol('m', e.target.value / 100); if (e.target.value > 0 && window.BBLofi && !BBLofi.on()) BBLofi.set(true); muSync(); };
+$('mupop').addEventListener('pointerdown', e => e.stopPropagation());
+document.addEventListener('pointerdown', e => { if (!e.target.closest('[data-mu]')) $('mupop').classList.remove('on'); });
+addEventListener('scroll', () => $('mupop').classList.remove('on'), { passive: true });
+function closeSet() { $('set').classList.remove('on'); }
+[['vS', 's'], ['vM', 'm']].forEach(([id, k]) => $(id).oninput = e => { $(id + 'v').textContent = e.target.value; const b = B(); if (b && b.setVol) b.setVol(k, e.target.value / 100); });
+$('setX').onclick = closeSet;
+$('set').onclick = e => { if (e.target === $('set')) closeSet(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSet(); });
+$('codeGo').onclick = () => { $('codeGo').style.display = 'none'; $('codeF').classList.add('on'); $('codeIn').focus(); };
+$('codeF').onsubmit = async e => {
+  e.preventDefault();
+  const b = B(), c = $('codeIn').value.trim(), msg = $('codeMsg');
+  if (!c || !b || !b.redeem) return;
+  msg.style.color = 'var(--mu)'; msg.textContent = 'Prüfe …';
+  try {
+    const G = await b.redeem(c);
+    msg.textContent = ''; $('codeF').classList.remove('on');
+    $('won').innerHTML = `<div class="ic">🎉</div><b>Du hast „${esc(G.name)}“ freigeschaltet!</b><span class="v">Version ${esc(G.v)}</span><p style="margin-top:10px">${b.loggedIn ? 'Liegt jetzt in deinem Profil. Den Code brauchst du nicht nochmal.' : 'Gilt erstmal nur auf diesem Gerät. Melde dich an und gib den Code nochmal ein, dann liegt es in deinem Profil.'}</p><a class="btn wide" href="${esc(G.url)}">Jetzt spielen</a>`;
+    $('won').classList.add('on');
+    draw();
+  } catch (x) {
+    msg.style.color = '#ff9a7a';
+    msg.textContent = x && x.message === 'slow' ? 'Zu viele Versuche. Warte ein paar Minuten.' : x && x.message === 'wrong' ? 'Falscher Code.' : 'Gerade keine Verbindung. Versuch es gleich nochmal.';
+    $('codeIn').select();
+  }
+};
+function avOf(x) { return x.img && x.id ? `api/bb.php?a=img&u=${x.id}&v=${x.img}` : IMG(x.av || 'artur'); }
+document.querySelectorAll('.tabs [data-tab]').forEach(x => x.onclick = () => {
+  const b = B(), t = x.dataset.tab;
+  if (t === 'games') scrollTo({ top: 0, behavior: 'smooth' });
+  else if (b && t === 'rank') b.open('board', '_all');
+  else if (b && t === 'friends') b.open(b.loggedIn ? 'friends' : 'login');
+});
+if (location.hash === '#spiele') setTimeout(() => $('games').scrollIntoView({ behavior: 'smooth' }), 300);
+draw(); rank(); setTimeout(() => document.body.classList.remove('anim'), 1800);
+addEventListener('bb-lofi', draw);
+if (window.BB) {
+  BB.chip($('bbChip'));
+  let last = '';
+  BB.onChange(P => { const k = JSON.stringify([P.name, P.rh, P.av, P.img, Object.keys(P.ach).length, P.best, Object.keys(P.stats).filter(k => k.indexOf('pl_') === 0 || k.indexOf('lp_') === 0).map(k => P.stats[k])]); if (k !== last) { last = k; draw(); } });
+  if (BB.onMeta) BB.onMeta(draw);
+  BB.gate();
+}
+</script>
+</body>
+</html>

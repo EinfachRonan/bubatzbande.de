@@ -822,7 +822,9 @@ for (let k = 10; k < 20; k++) { T_DPS[k] = T_DPS[k - 1] * 4; T_UP[k] = T_UP[k - 
 const tier = id => Math.max(0, S.wo.indexOf(id));
 for (const h in HYB) { const [a, b] = HYB[h].p; WICO[h] = `<g transform="translate(-1 -1) scale(.62)">${WICO[a]}</g><g transform="translate(10 10) scale(.58)">${WICO[b]}</g>`; WCOL[h] = HYB[h].c; }
 const owned = () => S.wo.filter(id => WL(id));
-const nextUnl = () => T_UNL[Math.min(19, S.wo.length)]; // neue Waffe kommt ans Ende → Preis passt zur Stufe
+const nextUnl = () => T_UNL[Math.min(19, S.wo.length)] * (K2() ? 4 : 1);
+/* Kapitel 2: jede weitere Waffe erst ab einem bestimmten Planeten (2., 3., … Waffe ab Planet 4, 8, 12 …) */
+const unlP = () => K2() ? 4 * owned().length : 0, unlOk = () => S.p >= unlP(); // neue Waffe kommt ans Ende → Preis passt zur Stufe
 const RR_MAX = 3;
 const inCh = w => !!w.k2 === (typeof S !== 'undefined' && S && S.ch === 2);
 function offers() {
@@ -872,7 +874,7 @@ const keepPct = l => 20 + 10 * (l == null ? WP('keep') : l);
 const startCr = l => l ? 300 * Math.pow(8, l - 1) : 0;
 const wpOpen = id => id === 'kraft' || id === 'tempo' || (S.wpu || []).includes(id);
 const wpUnlCost = () => 10; /* neue Warp-Fähigkeit freischalten: immer 10 ✦ */
-const maxWeapons = () => K2() ? 4 + 2 * TL('arsenal') : 2 + WP('slot');
+const maxWeapons = () => K2() ? 3 + 2 * TL('arsenal') : 2 + WP('slot');
 /* Slots „voll“: alle gekauft ODER es gibt keine Waffe mehr, die noch einen Platz bräuchte (Rest ist verschmolzen) */
 const slotFull = () => K2() ? true : WP('slot') >= 10 || maxWeapons() >= owned().length + WEAP.filter(w => !w.hyb && inCh(w) && !WL(w.id)).length;
 const wpMx = (id, l) => l >= WARP.find(x => x.id === id).max || (id === 'slot' && slotFull());
@@ -888,7 +890,7 @@ let S = null;
 // Version des Spielstands: alles mit älterer Version wird verworfen (kompletter Neustart)
 const VER = 14; // interne Stand-Nummer (höher = einmaliger Reset)
 const VLABEL = '0.7'; // angezeigte Version: kleine Updates bleiben, größere Updates -> 0.6 usw.
-const NEWSV = '2026-12-01', UPDV = '2026-11-25b'; /* UPDV: Update-Trailer einmal zeigen */ // bei größerem Update hochsetzen → „Was ist neu“ erscheint einmal
+const NEWSV = '2026-12-01b', UPDV = '2026-11-25b'; /* UPDV: Update-Trailer einmal zeigen */ // bei größerem Update hochsetzen → „Was ist neu“ erscheint einmal
 const fresh = () => ({ ch: 1, k2: { sp: 0, wt: '', wl: 0, hp: 100, sec: 1, map: null, r: 0, k: 0, nb: 'kampf', wait: 0, arts: [], tree: {}, last: 0 }, updV: UPDV, seed: (Math.random() * 1e6) | 0, v: VER, newsV: NEWSV, wq5b: 1, wp1: 1, slot1b: 1, aug1: 1, augQ: 1, cr: 0, cry: 0, wm: 1, p: 1, best: 1, w: { line: 1 }, sk: {}, boostEnd: 0, boostCd: 0, ema: 0, t: Date.now(), last: Date.now(), done: 0, dm: 0, dmAll: 0, pc: 0, wp: {}, own: '', ab: {}, hot: [], abT: {}, buf: {}, inv: { h_pfeil: 1, r_basis: 1, t_basis: 1 }, eq: { h: 'h_pfeil', r: 'r_basis', t: 't_basis' }, wo: ['line'], offer: null, rr: null, wpu: [] });
 const norm = o => Object.assign(fresh(), o || {}, { k2: Object.assign({ sp: 0, wt: '', wl: 0, hp: 100, sec: 1, map: null, r: 0, k: 0, nb: 'kampf', wait: 0, arts: [], tree: {}, last: 0 }, (o || {}).k2 || {}), updV: o ? o.updV : UPDV, wq5b: o ? o.wq5b : 1, wp1: o ? o.wp1 : 1, slot1b: o ? o.slot1b : 1, aug1: o ? o.aug1 : 1, newsV: o ? o.newsV : NEWSV, augQ: o ? o.augQ || 0 : 1, w: Object.assign({ line: 1 }, (o && o.w) || {}), sk: (o && o.sk) || {}, wp: (o && o.wp) || {}, ab: (o && o.ab) || {}, hot: (o && o.hot) || [], abT: (o && o.abT) || {}, buf: (o && o.buf) || {}, inv: (o && o.inv && Object.keys(o.inv).length) ? o.inv : { h_pfeil: 1, r_basis: 1, t_basis: 1 }, /* Start-Teile nur bei neuem Spielstand, sonst kämen eingeschmolzene Teile beim Laden zurück */ eq: Object.assign({ h: 'h_pfeil', r: 'r_basis', t: 't_basis' }, (o && o.eq) || {}), wpu: (o && o.wpu) || [], wo: (o && o.wo) || ['line', 'star', 'drill', 'nova', 'scatter', 'drones'].filter(id => o && o.w && o.w[id]) });
 try { S = JSON.parse(localStorage.getItem('gb_save')); } catch (e) {}
@@ -980,7 +982,7 @@ const dmBonus = () => (S.wm || 1) * (1 + WP('kraft'));
 const dmPer = j => 2 + Math.floor((j - 1) / 2); // 2, 2, 3, 3, 4, 4 … ✦ pro Planet
 const dmGain = () => { let t = 0; for (let j = 1; j <= S.p - 2; j++) t += dmPer(j); return Math.floor(t * (1 + .2 * WP('magnet'))); };
 const mult = () => (G && (G.boss || G.elite) ? 1 + .15 * SK('boss') : 1) * (1 + .08 * SK('core')) * (1 + HA('dmg')) * (1 + .15 * SK('dmg')) * (boosting() ? 2 : 1) * dmBonus() * itemBonus('h') * (buf('dmg') ? 2 : 1) * (K2() ? (1 + .15 * KV('feuer')) * (1 + .1 * TL('feuer')) * (1 + .01 * Math.min(100, TL('sternherz') ? (S.k2.bp || 1) : 0)) : 1);
-const crMult = () => (1 + .1 * SK('gold')) * (1 + HA('cr')) * (1 + .15 * SK('cr')) * (boosting() ? 2 : 1) * dmBonus() * itemBonus('r') * (buf('cr') ? 2 : 1);
+const crMult = () => (K2() ? .45 : 1) * (1 + .1 * SK('gold')) * (1 + HA('cr')) * (1 + .15 * SK('cr')) * (boosting() ? 2 : 1) * dmBonus() * itemBonus('r') * (buf('cr') ? 2 : 1);
 const totalDps = () => WEAP.reduce((a, w) => a + wDps(w), 0);
 const WD = id => (HP[id] && !S.w[id]) ? wDps(WEAP.find(x => x.id === HP[id])) / HYB[HP[id]].p.length : wDps(WEAP.find(x => x.id === id));
 const fmtX = v => v < 100 ? v.toFixed(v < 10 ? 2 : 1) : fmt(v);
@@ -1087,7 +1089,7 @@ const MODS = {
 };
 for (const h in HYB) MODS[h] = { s: 'Mods der beiden Waffen zählen', f: l => '+' + 50 * l + ' %' };
 
-const wCost = (w, n = 1) => { const l = WL(w.id), cf = (HYB[w.id] ? HYBC : 1) * (K2() ? 1 - .06 * TL('schmied') : 1); let c = 0; for (let i = 0; i < n; i++) c += cf * T_UP[tier(w.id)] * Math.pow(1.22, l - 1 + i); return c; };
+const wCost = (w, n = 1) => { const l = WL(w.id), cf = (HYB[w.id] ? HYBC : 1) * (K2() ? 1.6 * (1 - .06 * TL('schmied')) : 1); let c = 0; for (let i = 0; i < n; i++) c += cf * T_UP[tier(w.id)] * Math.pow(1.22, l - 1 + i); return c; };
 const skCost = id => 1 + SK(id); // Stufe 1 = ◆1 … Stufe 10 = ◆10 → eine Skill-Reihe voll ≈ Planet 8-9
 let buyN = 1;
 /* Maximalstufen: normale Waffen 100, Hybride 200 (angezeigte Stufe) */
@@ -2502,7 +2504,7 @@ function ui() {
   $('skdot').hidden = !S.augQ;
   // Knöpfe aktualisieren, ohne die Liste neu zu bauen
   document.querySelectorAll('[data-up]').forEach(el => { const w = WEAP.find(x => x.id === el.dataset.up); if (!wLeft(w.id)) { el.disabled = true; el.innerHTML = 'MAX<small class="gn">Höchststufe</small>'; return; } const n = Math.min(wLeft(w.id), buyN === 'max' ? Math.max(1, maxBuy(w)) : buyN), c = wCost(w, n); el.disabled = S.cr < c; const l0 = WL(w.id), f = l => { if (!HYB[w.id]) return T_DPS[tier(w.id)] * l * Math.pow(2, msN(l)) * mult(); const o = S.w[w.id]; S.w[w.id] = l; const v = wDps(w); S.w[w.id] = o; return v; }, sN = l => { if (!HYB[w.id]) return msN(l); const o = S.w[w.id]; S.w[w.id] = l; const v = ST(w.id); S.w[w.id] = o; return v; }, gn = f(l0 + n) - f(l0); el.innerHTML = (n > 1 ? `x${n} · ` : '') + fmt(c) + ' CR' + `<small class="gn">+${fmt(gn)} DPS${sN(l0 + n) > sN(l0) ? ' ★' : ''}</small>`; });
-  document.querySelectorAll('[data-unl]').forEach(el => { el.disabled = S.cr < nextUnl(); });
+  document.querySelectorAll('[data-unl]').forEach(el => { el.disabled = S.cr < nextUnl() || !unlOk(); });
   document.querySelectorAll('[data-dps]').forEach(el => { el.textContent = 'DPS ' + fmt(wDps(WEAP.find(x => x.id === el.dataset.dps))) + '/s'; });
 }
 const mmss = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -2586,7 +2588,7 @@ function render() { document.body.classList.toggle('k2', K2()); if (K2() && 'ysa
     const of = offers(), full = owned().length >= maxWeapons();
     if (of.length && full) h += slotFull() ? `<div class="wh" style="margin-top:12px"><p>🔒 Alle ${maxWeapons()} Waffenslots belegt – mehr gibt's nicht.<br>Verschmilz zwei Waffen in der <b style="display:inline;font-size:12px;color:#ffd23f">Waffen-Schmiede</b>, dann wird ein Platz frei.</p></div>` : `<div class="wh" style="margin-top:12px"><p>🔒 Alle ${maxWeapons()} Waffenslots belegt.<br>Mehr Slots gibt's in der <b style="display:inline;font-size:12px;color:#c9a2ff">Warp-Werkstatt</b> (Warp-Fähigkeit „Waffenslots“).</p></div>`;
     if (of.length && !full) {
-      h += `<div class="skh" style="margin-top:12px"><span>Nächste Waffe · ${fmt(nextUnl())} CR</span><b style="font-size:13px">Slots ${owned().length}/${maxWeapons()}</b></div><div class="offer">${of.map(id => { const w = WEAP.find(x => x.id === id); return `<button class="br" data-unl="${id}"><b>${w.n}</b><small>${w.d}</small><span>${fmt(nextUnl())} CR</span></button>`; }).join('')}</div>
+      h += `<div class="skh" style="margin-top:12px"><span>Nächste Waffe · ${fmt(nextUnl())} CR</span><b style="font-size:13px">Slots ${owned().length}/${maxWeapons()}</b></div><div class="offer">${of.map(id => { const w = WEAP.find(x => x.id === id); return `<button class="br" data-unl="${id}"><b>${w.n}</b><small>${w.d}</small><span>${unlOk() ? fmt(nextUnl()) + ' CR' : '🔒 ab Planet ' + unlP()}</span></button>`; }).join('')}</div>
         <button class="br rr" id="reroll" ${!S.rrUsed && WEAP.filter(w => !w.hyb && inCh(w)).length - owned().length > 2 ? '' : 'disabled'}>${S.rrUsed ? '🎲 Schon neu gewürfelt' : '🎲 Einmal neu würfeln'}</button>`;
     }
     h += `<div style="font-size:11px;color:var(--mut);text-align:center;padding:6px 4px 10px">Bei Stufe 10, 25, 50, 100 und danach alle 100 Stufen bekommt eine Waffe ein Upgrade: x2 Schaden und ein neuer Effekt.</div>`;
@@ -2594,7 +2596,7 @@ function render() { document.body.classList.toggle('k2', K2()); if (K2() && 'ysa
     $('fgopen').onclick = () => goTab('sm');
     L.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { buyN = b.dataset.n === 'max' ? 'max' : +b.dataset.n; render(); });
     L.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const w = WEAP.find(x => x.id === b.dataset.up), n = Math.min(wLeft(w.id), buyN === 'max' ? maxBuy(w) : buyN), c = wCost(w, n); if (!n || S.cr < c) return; S.cr -= c; const s0 = ST(w.id); S.w[w.id] = WL(w.id) + n; mis('wup', n); SND.fx.up(); if (ST(w.id) > s0) upgradeFx(w); if (WL(w.id) >= 100 && window.BB) BB.unlock('drill_100'); save(); render(); });
-    L.querySelectorAll('[data-unl]').forEach(b => b.onclick = () => { const w = WEAP.find(x => x.id === b.dataset.unl), c = nextUnl(); if (S.cr < c || owned().length >= maxWeapons()) return; S.cr -= c; S.w[w.id] = 1; S.wo = S.wo.concat(w.id); /* immer ans Ende: neue Waffen sind stärker als die davor */ S.offer = null; S.rrUsed = false; toast(`${w.n} freigeschaltet!`); if (owned().length >= 6 && window.BB) BB.unlock('drill_waffen'); save(true); render(); });
+    L.querySelectorAll('[data-unl]').forEach(b => b.onclick = () => { const w = WEAP.find(x => x.id === b.dataset.unl), c = nextUnl(); if (S.cr < c || !unlOk() || owned().length >= maxWeapons()) return; S.cr -= c; S.w[w.id] = 1; S.wo = S.wo.concat(w.id); /* immer ans Ende: neue Waffen sind stärker als die davor */ S.offer = null; S.rrUsed = false; toast(`${w.n} freigeschaltet!`); if (owned().length >= 6 && window.BB) BB.unlock('drill_waffen'); save(true); render(); });
     L.querySelectorAll('[data-wi]').forEach(b => b.onclick = () => wInfo(b.dataset.wi));
     if ($('reroll')) $('reroll').onclick = () => { if (S.rrUsed) return; offers(); if (!S.offer) return; S.rrUsed = true; const left = WEAP.filter(w => !w.hyb && inCh(w) && !WL(w.id) && !S.offer.includes(w.id)).map(w => w.id).sort(() => Math.random() - .5); const keep = left.length >= 2 ? [] : S.offer.slice(0, 2 - left.length); S.offer = left.slice(0, 2).concat(keep).slice(0, 2); save(true); render(); };
   } else if (tab === 'y') { let h = '';
@@ -2705,6 +2707,7 @@ function augCard(c, k) { const T = AUGT[c.t];
 
 // ================== „Was ist neu“: einmal pro größerem Update beim Start, gut sichtbar ==================
 const NEWS = [ // [Icon, Titel, Text, Version] – angezeigt wird nur, was der Spieler noch nicht gesehen hat
+  ['🪙', 'Kapitel 2 ist härter', 'Neues Kapitel, neue Regeln: weniger CR pro Block, teurere Upgrades, neue Waffen kosten mehr und kommen erst ab bestimmten Planeten (alle 4 Planeten eine). Start mit 3 Waffenslots.', '2026-12-01b'],
   ['⚡', 'Kapitel 2 legt nach', 'Überladung: Treffer laden den ⚡-Knopf, voll gibt\'s eine Schockwelle und 6 s Dauerfeuer. Abwehrtürme schießen auf dein Schiff – ist der Schild leer, sind deine Waffen 4 s aus. Und zerstörte Planeten lassen Planetenkerne fallen, von denen du 3 ausrüsten kannst (Skilltree-Tab).', '2026-12-01'],
   ['🌌', 'Kapitel 2: Jenseits der Galaxie', 'Wer Kapitel 1 komplett freischaltet, startet ein neues, deutlich härteres Spiel: 10 neue Waffen, die man ab Stufe 100 wieder zu 5 Hybriden verschmelzen kann, ein Skilltree und 5 Begleiter zum Freischalten. Kapitel 1 bleibt als Erfolg gespeichert.', '2026-11-27'],
   ['🏆', 'Höchststufen', 'Normale Waffen gehen jetzt bis Stufe 100, Hybride bis Stufe 200. Und wer wirklich alles freischaltet, bekommt eine Überraschung …', '2026-11-25c'],

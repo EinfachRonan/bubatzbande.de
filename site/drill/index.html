@@ -1063,7 +1063,7 @@ const PERKS = {
   r: [[3, 'Kritischer Kern', '+10 % Krit-Chance'], [6, 'Kristallfunde', 'Blöcke geben manchmal ◆1'], [10, 'Dauerfeuer', 'Boost hält 50 % länger']],
   t: [[3, 'Kühlung', 'Fähigkeiten laden 10 % schneller'], [6, 'Warp-Gleiter', 'Schiff fliegt 30 % schneller um den Planeten'], [10, 'Turbo-Kern', '+25 % Feuerrate für alle Waffen']]
 };
-const PK = (sl, lv) => !!S && !!S.eq && ILV(eqItem(sl).id) >= lv;
+const PK = (sl, lv) => !!S && !!S.eq && S.ch !== 2 && ILV(eqItem(sl).id) >= lv;
 const critCh = () => (K2() ? .03 * TL('krit') + .06 * KV('krit') : 0) + .04 * SK('crit') + HA('crit') + (PK('r', 3) ? .1 : 0) + (curW === 'sniper' && HY('x_prisma') ? .35 : 0);
 const rate = () => (K2() ? (1 + .1 * KV('tempo')) * (1 + .06 * TL('tempo')) * (TL('doppel') ? 1.2 : 1) : 1) * (1 + .1 * SK('spd')) * itemBonus('t') * (PK('t', 10) ? 1.25 : 1) * (1 + .08 * WP('tempo'));
 const MS = [10, 25, 50, 100];
@@ -2573,7 +2573,7 @@ function allCheck() { if (K2() && !S.k2seq) return; if (!K2() && !S.allW && !all
 function enterK2() {
   S.k1 = { p: S.p, best: S.best, at: Date.now() }; /* Kapitel 1 bleibt als Erfolg gespeichert */
   Object.assign(S, { ch: 2, p: 1, cr: 0, w: { pulsar: 1 }, wo: ['pulsar'], offer: null, rrUsed: false, sk: {}, augQ: 0, augO: null, ab: {}, hot: [], abT: {}, abA: {}, buf: {}, bufP: {}, wp: {}, dm: 0, wTok: 0, wReq: 10, mod: {}, hb: {}, synS: [] });
-  S.k2 = { sp: 0, tree: {}, cl: { funke: 1 }, ca: ['funke'], bp: 1 }; S.cry = 0; S.chip = 0; S.k2v = 3; S.k2seq = 0; S.wpu = []; S.wm = 1; nebKey = ''; hybSync(); lineSync(); buildPlanet(0); tab = 'w'; save('now'); render(); goTab('w');
+  S.k2 = { sp: 0, tree: {}, cl: { funke: 1 }, ca: ['funke'], bp: 1 }; S.cry = 0; S.chip = 0; S.k2v = 4; S.k2seq = 0; S.wpu = []; S.wm = 1; nebKey = ''; hybSync(); lineSync(); buildPlanet(0); tab = 'w'; save('now'); render(); goTab('w');
   setTimeout(() => cele('KAPITEL 2', 'Jenseits der Galaxie', 1), 300);
   setTimeout(() => overlay(`<h2>🌌 Kapitel 2</h2><p>Ein neues Spiel in einer neuen Galaxie: <b>8 neue Waffen</b>, startend mit dem <b>Pulsar</b>.</p><p>Jeder Planet gibt <b>Sternensplitter ✧</b>. Damit baust du unten den <b>Skilltree 🌳</b> aus und levelst deine <b>Begleiter 🛸</b>. Weitere Begleiter schaltest du über den Skilltree und die Bosse frei.</p>`, [['Los geht\'s', null]]), 2600); }
 /* Endsequenz Kapitel 1: Planet zerbricht → Glückwunsch → Wurmloch → Sprung → „Kapitel 2“, danach Wahl */
@@ -2748,6 +2748,7 @@ function augCard(c, k) { const T = AUGT[c.t];
 // ================== „Was ist neu“: einmal pro größerem Update beim Start, gut sichtbar ==================
 const NEWS = [ // [Icon, Titel, Text, Version] – angezeigt wird nur, was der Spieler noch nicht gesehen hat
   ['◆', 'Kapitel 2: Geld ausgeben', 'Neuer Sternenmarkt im Begleiter-Tab: Kristalle ◆ gegen ✧, Begleiter-Snacks, Energie-Akku, Störsender, Kern-Kapseln und CR. Chips ⬢ werten deine Planetenkerne auf. Und wenn eine Waffe auf Stufe 100 ist, bekommst du ihren Schmiede-Partner plus Extra-Slot angeboten.', '2026-12-01c'],
+  ['♻️', 'Kapitel 2 Neustart', 'Kapitel 2 startet nochmal bei null. Deine Hangar-Teile behältst du, in Kapitel 2 wirken sie aber nur noch schwach – stärkere Teile kommen bald. Jetzt heißt es wieder hustlen!', '2026-12-01d'],
   ['🌀', 'Kapitel 2 neu gestartet', 'Kapitel 2 startet für alle nochmal von vorn, mit Endsequenz. Neu: Warp gibt es wieder, mit eigenen verrückten Warp-Fähigkeiten (Mondkanone, Geisterflotte, Chaos-Würfel, Zeitschleife …). Die Überladung lädt sich jetzt von selbst und zündet automatisch.', '2026-12-01c'],
   ['🪙', 'Kapitel 2 ist härter', 'Neues Kapitel, neue Regeln: weniger CR pro Block, teurere Upgrades, neue Waffen kosten mehr und kommen erst ab bestimmten Planeten (alle 4 Planeten eine). Start mit 3 Waffenslots.', '2026-12-01b'],
   ['⚡', 'Kapitel 2 legt nach', 'Überladung: Treffer laden den ⚡-Knopf, voll gibt\'s eine Schockwelle und 6 s Dauerfeuer. Abwehrtürme schießen auf dein Schiff – ist der Schild leer, sind deine Waffen 4 s aus. Und zerstörte Planeten lassen Planetenkerne fallen, von denen du 3 ausrüsten kannst (Skilltree-Tab).', '2026-12-01'],
@@ -3058,7 +3059,9 @@ const eqItem = s => IT(S.eq[s]) || ITEMS.find(x => x.s === s);
 const ITEM_MAX = 10; // max. Stufe pro Teil
 const DUPN = 5; // 5 Doppelte = +1 Stufe für genau dieses Teil
 const ILV = id => (S.lv || {})[id] || 1;
-const itemVal = (it, lv) => RAR[it.r].b * (1 + .35 * ((lv || 1) - 1));
+/* Kapitel 2: Hangar-Teile wirken nur noch stark abgeschwächt (bessere Teile kommen später) */
+const IK = () => (typeof S !== 'undefined' && S && S.ch === 2) ? .08 : 1;
+const itemVal = (it, lv) => RAR[it.r].b * (1 + .35 * ((lv || 1) - 1)) * IK();
 // Jeder Raketen-Rumpf hat eine eigene Grundfähigkeit, die mit der Stufe wächst
 const HULLAB = {
   h_pfeil: { d: '+8 % Schaden und CR', dmg: .08, cr: .08 },
@@ -3080,7 +3083,7 @@ const HATK = {
   h_drache: { n: 'Nullraum-Schlund', d: 'Öffnet ein Schwarzes Loch, das 3 s lang alle Blöcke drumrum zermalmt', cd: 8 }
 };
 const hullAK = () => 1 + .1 * (ILV(eqItem('h').id) - 1); // Rumpf-Attacke wächst langsamer als der Rumpf-Bonus
-const hullPow = () => HRF[eqItem('h').r] * hullAK();
+const hullPow = () => HRF[eqItem('h').r] * hullAK() * (IK() < 1 ? .15 : 1);
 let cdHull = 0, cdOver = 8, cdDr = 0; const storms = []; const hents = [];
 function boomAt(x, y, n, d, col) { for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) if (a * a + b * b <= n * n + 1) hit(cellAt(x + a * CELL, y + b * CELL), d); fx.push({ k: 'nova', x, y, r: CELL * (n + 1), t: .35, c: col }); }
 function hentsStep(dt) {
@@ -3158,15 +3161,15 @@ function hullAtk(dt, face) {
     case 'h_drache_alt': for (let k = 0; k < 4; k++) { const a = face + (Math.random() - .5) * .6; proj.push({ x: ship.x, y: ship.y, vx: Math.cos(a) * 360, vy: Math.sin(a) * 360, d: bud / 4 / .6, t: .35 + Math.random() * .15, c: Math.random() < .5 ? '#ff4f7a' : '#ffb43a' }); } break;
   }
 }
-const HA = k => { const a = HULLAB[eqItem('h').id] || {}; return (a[k] || 0) * hullK(); };
-const HAw = id => { const a = HULLAB[eqItem('h').id] || {}; return ((a.w && a.w[id]) || 0) * hullK(); };
+const HA = k => { const a = HULLAB[eqItem('h').id] || {}; return (a[k] || 0) * hullK() * (IK() < 1 ? .15 : 1); };
+const HAw = id => { const a = HULLAB[eqItem('h').id] || {}; return ((a.w && a.w[id]) || 0) * hullK() * (IK() < 1 ? .15 : 1); };
 // Hangar-Level: ein Level für den ganzen Hangar. Jedes eingeschmolzene Teil gibt feste XP, jedes Level braucht eine feste Menge.
 // Einschmelzen gibt keine ◆ mehr, sondern ✦ Dunkle Materie (lila) – Legendäre geben ⬢ Chips (gold)
 const MELTC = { g: ['dm', 2], s: ['dm', 3], e: ['dm', 5], l: ['chip', 5] };
 const meltTxt = r => (MELTC[r][0] === 'dm' ? '<span style="color:#c9a2ff">+✦' : '<span style="color:#ffb43a">+⬢') + MELTC[r][1] + '</span>';
 function lvUp(id) { const d = (S.dup || {})[id] || 0, l = ILV(id); if (l >= ITEM_MAX || d < DUPN) return false; S.dup[id] = d - DUPN; if (!S.dup[id]) delete S.dup[id]; S.lv = S.lv || {}; S.lv[id] = l + 1; return true; }
 const itemBonus = s => { const it = eqItem(s); return 1 + itemVal(it, ILV(it.id)); };
-const itemLv = s => { const it = eqItem(s); return ({ g: 0, s: 1, e: 2, l: 4 })[it.r] + (ILV(it.id) - 1) * .3; };
+const itemLv = s => { const it = eqItem(s); return (({ g: 0, s: 1, e: 2, l: 4 })[it.r] + (ILV(it.id) - 1) * .3) * (IK() < 1 ? .2 : 1); };
 const CRATES = [
   { id: 'k1', n: 'Raketen-Kiste', cost: 10, w: { g: 55, s: 33, e: 11.94, l: .06 }, c: '#5ce8f0', d: 'Ein Schiffsteil für den Hangar' },
   { id: 'k2', n: 'Fähigkeiten-Kiste', cost: 10, ab: 1, c: '#c9a2ff', d: 'Neue Fähigkeit oder +1 Stufe' },
@@ -3776,7 +3779,7 @@ function cleanSave() {
   if (!S.slot1b) { S.slot1b = 1; if ((S.wpu || []).includes('slot') && WP('slot') < 8) S.wp.slot = WP('slot') + 1; } // Waffenslot-Warp: Stufe 1 jetzt gratis, alte Stände bekommen sie nach
   if (!S.wq5b) { S.wq5b = 1; if (S.wReq > 10) S.wReq = Math.max(10, S.wReq - (S.wReq >= 41 ? 15 : 5)); } // Hürde jetzt +5 statt +10/+20: alte Stände anpassen
   S.hb = S.hb || {}; for (const h in HYB) if (S.w[h] && !S.hb[h]) S.hb[h] = S.w[h];
-  if (S.ch === 2 && S.k2v !== 3) { S.k2v = 3; S.k2seq = 1; } /* Kapitel 2 einmal für alle neu starten: Endsequenz kommt nochmal */
+  if (S.ch === 2 && S.k2v !== 4) { S.k2v = 4; S.k2seq = 1; } /* Kapitel 2 einmal für alle neu starten: Endsequenz kommt nochmal */
   for (const id in S.w) { const mx = HYB[id] ? S.hb[id] + HMAX - 1 : WMAX; if (S.w[id] > mx) S.w[id] = mx; } /* Höchststufen: normal 100, Hybrid 200 */ /* bestehende Hybride zeigen ab jetzt Lv. 1 */
   if (S.wTok == null) { S.wTok = 0; } tokSync(); // Warp-Tokens nachrechnen
   S.wo = (S.wo || ['line']).filter(id => id === '_' || WEAP.find(w => w.id === id)); hybSync(); if (!S.wo.length) S.wo = ['line'];

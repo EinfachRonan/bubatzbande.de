@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Münz-Mühle · v0.7.1</title>
+<title>Münz-Mühle · v0.8</title>
 <script src="../bb.js?v=20261120a"></script>
 <script src="bande.js?v=1"></script>
 <script>
@@ -119,7 +119,8 @@ const kobT = l => Math.max(1.5, 8 - (l - 1) * 0.7), lgT = l => Math.max(6, 40 - 
 const hCost = (H, l) => Math.round(H.cost * Math.pow(3.2, l));
 const hOpen = H => S.level >= H.st;
 // Pad-Upgrades
-const PAD_MAXL = 25;
+const PAD_MAXL = 25, PAD_ST = 10; // Pad-Upgrades erst ab Stufe 10
+const padOpen = () => S.level >= PAD_ST;
 const PADCOL = ['#ffc62b', '#ff8a2b', '#6fe05a', '#3fd8ff', '#c56bff', '#ff5ad1'];
 const padCol = l => PADCOL[Math.min(PADCOL.length - 1, Math.floor(l / 5))];
 const padMult = l => 1 + l * 0.5;
@@ -172,7 +173,7 @@ const VO = V.map(v => ({ x: CX + RO * Math.cos(v.a), y: CY + RO * Math.sin(v.a) 
 const BELT_Y = 30, BELT_END = 77;
 
 // ================= Spielstand =================
-const SV = 2; // Spielstand-Version: hochzählen = Reset für alle
+const SV = 3; // Spielstand-Version: hochzählen = Reset für alle
 const newS = () => ({ v: SV, money: 0, earned: 0, total: 0, level: 1, pads: 1, cb: 0, mb: 0, coins: [0], best: 1, top: 0, snd: 1, t: 0, h: {}, pl: [0, 0, 0, 0, 0, 0, 0] });
 let S = newS();
 let HT = { kobold: 0, lg3: 0, foku: 0 }, rushEnd = 0, hAnim = {};
@@ -509,7 +510,7 @@ function ui() {
   $('lvl').textContent = 'STUFE ' + S.level + (S.level > 1 ? ' · x' + mult().toFixed(1).replace('.0', '') : '');
   $('pPad').textContent = pad; $('pCoin').textContent = coin; $('pMerge').textContent = '$' + fmt(pMerge());
   $('bBande').classList.toggle('dot', HELP.some(H => hOpen(H) && hl(H.k) < H.max && S.money >= hCost(H, hl(H.k))));
-  $('bPads').classList.toggle('dot', S.pl.some((l, k) => k < S.pads && l < PAD_MAXL && S.money >= plCost(k, l)));
+  $('bPads').classList.toggle('dot', padOpen() && S.pl.some((l, k) => k < S.pads && l < PAD_MAXL && S.money >= plCost(k, l)));
   $('cPad').classList.toggle('on', onP); $('cCoin').classList.toggle('on', onC); $('cMerge').classList.toggle('on', onM);
   iconCoin($('iM1'), mt); iconCoin($('iM2'), mt);
   $('hint').textContent = !mp && S.money >= pMerge() && coins.length > 1 ? 'GLEICHE MÜNZEN FUSIONIEREN!' : 'ERREICHE DAS ZIEL!';
@@ -551,12 +552,12 @@ function renderPanel() {
       h += `<div class="row ${l ? '' : 'lock'}" data-h="${H.k}"><div class="pic">${BANDE_SPR && BANDE_SPR[H.k] ? `<img src="${BANDE_SPR[H.k]}" alt="">` : ''}</div><div class="inf"><div class="t">${H.n} ${l ? `<em>STUFE ${l}</em>` : ''}</div><div class="d">${H.d(Math.max(1, l + (l ? 0 : 1) - (l ? 0 : 0)))}${l && !maxed ? `<br><span style="color:#7cf05a">Nächste: ${H.d(l + 1)}</span>` : ''}</div></div>${!op ? rowBtn(0, false, 'AB STUFE ' + H.st) : maxed ? rowBtn(0, false, 'MAX') : rowBtn(c, can, l ? '' : 'HOLEN $' + fmt(c))}</div>`;
     }
   } else {
-    h = '<h2>PADS</h2><p>Jede Stufe: +50 % Geld pro Treffer auf diesem Pad. Alle 5 Stufen neue Farbe.</p>';
+    h = '<h2>PADS</h2><p>Jede Stufe: +50 % Geld pro Treffer auf diesem Pad. Alle 5 Stufen neue Farbe.' + (padOpen() ? '' : '<br><span style="color:#ffc62b">Pad-Upgrades gibt es erst ab Stufe ' + PAD_ST + '.</span>') + '</p>';
     const nm = ['Boden', 'Links unten', 'Rechts unten', 'Links', 'Rechts', 'Links oben', 'Rechts oben'];
     for (let k = 0; k < 7; k++) {
-      const l = S.pl[k] || 0, own = k < S.pads, maxed = l >= PAD_MAXL, c = plCost(k, l), can = own && !maxed && S.money >= c;
-      key += l + ',' + (own ? 1 : 0) + ';'; cans.push(can);
-      h += `<div class="row ${own ? '' : 'lock'}" data-p="${k}"><div class="pic" style="align-items:center"><div class="pbar" style="background:repeating-linear-gradient(-45deg,${padCol(l)} 0 5px,#20242c 5px 10px)"></div></div><div class="inf"><div class="t">PAD ${k + 1} <em>${nm[k]}${own ? ' · STUFE ' + l : ''}</em></div><div class="d">${own ? `x${f1(padMult(l))} Geld${maxed ? '' : ` → <span style="color:#7cf05a">x${f1(padMult(l + 1))}</span>`}` : 'Noch nicht gekauft'}</div></div>${!own ? rowBtn(0, false, '🔒') : maxed ? rowBtn(0, false, 'MAX') : rowBtn(c, can)}</div>`;
+      const l = S.pl[k] || 0, own = k < S.pads, maxed = l >= PAD_MAXL, c = plCost(k, l), can = padOpen() && own && !maxed && S.money >= c;
+      key += l + ',' + (own ? 1 : 0) + (padOpen() ? 1 : 0) + ';'; cans.push(can);
+      h += `<div class="row ${own ? '' : 'lock'}" data-p="${k}"><div class="pic" style="align-items:center"><div class="pbar" style="background:repeating-linear-gradient(-45deg,${padCol(l)} 0 5px,#20242c 5px 10px)"></div></div><div class="inf"><div class="t">PAD ${k + 1} <em>${nm[k]}${own ? ' · STUFE ' + l : ''}</em></div><div class="d">${own ? `x${f1(padMult(l))} Geld${maxed ? '' : ` → <span style="color:#7cf05a">x${f1(padMult(l + 1))}</span>`}` : 'Noch nicht gekauft'}</div></div>${!padOpen() ? rowBtn(0, false, 'AB STUFE ' + PAD_ST) : !own ? rowBtn(0, false, '🔒') : maxed ? rowBtn(0, false, 'MAX') : rowBtn(c, can)}</div>`;
     }
   }
   if (key !== panelKey) { panelKey = key; buildPanel(h); }
@@ -584,7 +585,7 @@ function buyHelper(k) {
 }
 function buyPadLvl(k) {
   const l = S.pl[k] || 0, c = plCost(k, l);
-  if (k >= S.pads || l >= PAD_MAXL || S.money < c) return no();
+  if (!padOpen() || k >= S.pads || l >= PAD_MAXL || S.money < c) return no();
   S.money -= c; S.pl[k] = l + 1; SEG[PAD_ORDER[k]].flash = 1; blip(440 + l * 12, 0.1, 'triangle', 0.05);
   save(); renderPanel();
 }

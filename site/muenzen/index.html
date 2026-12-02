@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Münz-Mühle · v0.9</title>
+<title>Münz-Mühle · v1.0</title>
 <script src="../bb.js?v=20261120a"></script>
 <script src="bande.js?v=1"></script>
 <script>
@@ -119,12 +119,20 @@ const kobT = l => Math.max(1.5, 8 - (l - 1) * 0.7), lgT = l => Math.max(6, 40 - 
 const hCost = (H, l) => Math.round(H.cost * Math.pow(3.2, l));
 const hOpen = H => S.level >= H.st;
 // Pad-Upgrades
-const PAD_MAXL = 25, PAD_ST = 10; // Pad-Upgrades erst ab Stufe 10
+const PAD_ST = 10; // Pad-Upgrades erst ab Stufe 10
 const padOpen = () => S.level >= PAD_ST;
+// Allgemeine Pad-Upgrades (gelten für alle Pads), werden nach und nach freigeschaltet
+const PU = [
+  { k: 'geld', n: 'Kohle', max: 25, cost: 2e8, g: 2.0, d: l => `x${f1(1 + l * 0.5)} Geld pro Treffer`, nx: l => `x${f1(1 + l * 0.5)}` },
+  { k: 'sprung', n: 'Sprungkraft', max: 10, cost: 1e9, g: 2.6, need: ['geld', 3], d: l => `Münzen springen ${l * 8} % schneller`, nx: l => `${l * 8} %` },
+  { k: 'doppel', n: 'Doppel-Treffer', max: 10, cost: 5e9, g: 2.6, need: ['sprung', 3], d: l => `${l * 5} % Chance auf doppeltes Geld`, nx: l => `${l * 5} %` },
+  { k: 'rand', n: 'Stahlrand', max: 10, cost: 2e10, g: 2.6, need: ['doppel', 3], d: l => `Wände zahlen ${l * 10} % vom Münzwert`, nx: l => `${l * 10} %` }
+];
+const pu = k => padOpen() ? (S.pu && S.pu[k]) | 0 : 0;
+const puCost = (U, l) => Math.round(U.cost * Math.pow(U.g, l));
+const puOpen = U => padOpen() && (!U.need || pu(U.need[0]) >= U.need[1]);
 const PADCOL = ['#ffc62b', '#ff8a2b', '#6fe05a', '#3fd8ff', '#c56bff', '#ff5ad1'];
 const padCol = l => PADCOL[Math.min(PADCOL.length - 1, Math.floor(l / 5))];
-const padMult = l => 1 + l * 0.5;
-const plCost = (k, l) => Math.round(2e8 * Math.pow(2, l) * (1 + k * 0.4));
 
 // ================= Hilfen =================
 const $ = id => document.getElementById(id);
@@ -174,7 +182,7 @@ const BELT_Y = 30, BELT_END = 77;
 
 // ================= Spielstand =================
 const SV = 3; // Spielstand-Version: hochzählen = Reset für alle
-const newS = () => ({ v: SV, money: 0, earned: 0, total: 0, level: 1, pads: 1, cb: 0, mb: 0, coins: [0], best: 1, top: 0, snd: 1, t: 0, h: {}, pl: [0, 0, 0, 0, 0, 0, 0] });
+const newS = () => ({ v: SV, money: 0, earned: 0, total: 0, level: 1, pads: 1, cb: 0, mb: 0, coins: [0], best: 1, top: 0, snd: 1, t: 0, h: {}, pu: {} });
 let S = newS();
 let HT = { kobold: 0, lg3: 0, foku: 0 }, rushEnd = 0, hAnim = {};
 const hl = k => { const H = HELP.find(x => x.k === k); return H && S.level >= H.st ? (S.h && S.h[k]) | 0 : 0; };
@@ -209,7 +217,7 @@ function apply(d) {
   S.coins = S.coins.slice(0, MAXC).map(t => Math.max(0, Math.min(MAXT, t | 0)));
   S.pads = Math.max(1, Math.min(7, S.pads | 0));
   if (!S.h || typeof S.h !== 'object') S.h = {};
-  if (!Array.isArray(S.pl)) S.pl = []; for (let i = 0; i < 7; i++) S.pl[i] = Math.max(0, Math.min(PAD_MAXL, S.pl[i] | 0)); S.pl.length = 7;
+  if (!S.pu || typeof S.pu !== 'object') S.pu = {}; delete S.pl;
   S.top = Math.max(S.top | 0, ...S.coins); S.best = Math.max(S.best | 0, S.level);
   coins = S.coins.map(t => mkCoin(t, false));
 }
@@ -242,13 +250,19 @@ function blip(f, d = 0.07, type = 'square', v = 0.05) {
 
 // ================= Physik =================
 function earn(c, seg) {
-  const k = PAD_ORDER.indexOf(seg.i), crit = hl('marwin') && Math.random() < hl('marwin') * 0.04, rush = time < rushEnd;
-  const amt = Math.max(1, Math.round(VAL(c.t) * mult() * padMult(S.pl[k] || 0) * (1 + hl('geist') * 0.15) * (rush ? 3 : 1) * (crit ? 5 : 1)));
+  const dbl = pu('doppel') && Math.random() < pu('doppel') * 0.05, crit = hl('marwin') && Math.random() < hl('marwin') * 0.04, rush = time < rushEnd;
+  const amt = Math.max(1, Math.round(VAL(c.t) * mult() * (1 + pu('geld') * 0.5) * (1 + hl('geist') * 0.15) * (dbl ? 2 : 1) * (rush ? 3 : 1) * (crit ? 5 : 1)));
+  if (dbl && !crit) floats.push({ x: c.x, y: c.y - c.r - 10, txt: 'DOPPELT!', life: 0.8, col: '#7cd8ff' });
   if (crit) { floats.push({ x: c.x, y: c.y - c.r - 10, txt: 'KRIT!', life: 0.8, col: '#ff5a6a' }); hAnim.marwin = 1; }
   S.money += amt; S.earned += amt; S.total += amt;
   seg.flash = 1;
   floats.push({ x: c.x + rnd(-4, 4), y: c.y - c.r - 2, txt: '+$' + fmt(amt), life: 1, col: rush ? '#ffd84a' : crit ? '#ff8a8a' : null });
   blip(260 + c.t * 70 + Math.random() * 30, 0.05, 'square', 0.025);
+}
+function earnWall(c) {
+  const amt = Math.max(1, Math.round(VAL(c.t) * mult() * pu('rand') * 0.1 * (1 + hl('geist') * 0.15) * (time < rushEnd ? 3 : 1)));
+  S.money += amt; S.earned += amt; S.total += amt;
+  floats.push({ x: c.x, y: c.y - c.r - 2, txt: '+$' + fmt(amt), life: 0.7, col: '#b8c6d2' });
 }
 function collideSeg(c, s, pad) {
   const ax = c.x - s.a.x, ay = c.y - s.a.y;
@@ -267,11 +281,12 @@ function collideSeg(c, s, pad) {
   if (vn >= 0) return;
   const vt = c.vx * s.tx + c.vy * s.ty;
   if (pad) {
-    const pw = BOUNCE * (s.i === 2 || s.i === 6 ? 0.8 : 1) * rnd(0.94, 1.06) * (1 + Math.min(0.12, (S.pl[PAD_ORDER.indexOf(s.i)] || 0) * 0.006));
+    const pw = BOUNCE * (s.i === 2 || s.i === 6 ? 0.8 : 1) * rnd(0.94, 1.06);
     const nt = vt * 0.45 + rnd(-38, 38);
     c.vx = nx * pw + s.tx * nt; c.vy = ny * pw + s.ty * nt;
     earn(c, s);
   } else {
+    if (vn < -45 && pu('rand') && time - (c.wt || 0) > 0.2) { c.wt = time; earnWall(c); }
     c.vx -= 1.45 * vn * nx; c.vy -= 1.45 * vn * ny;
     c.vx *= 0.985; c.vy *= 0.985;
   }
@@ -298,7 +313,7 @@ function physics(dt) {
 }
 function tick(dt) {
   time += dt;
-  const n = 4; for (let k = 0; k < n; k++) physics(dt / n);
+  const n = 4, sp = 1 + pu('sprung') * 0.08; for (let k = 0; k < n; k++) physics(dt * sp / n);
   for (const c of coins) {
     if (c.st === 'merge') {
       c.mt += dt / 0.35; const k = Math.min(1, c.mt);
@@ -396,7 +411,7 @@ function drawWalls() {
 }
 function drawPads() {
   for (let k = 0; k < S.pads; k++) {
-    const pc = padCol(S.pl[k] || 0), s = SEG[PAD_ORDER[k]], L = s.L * 0.86, mx = (s.a.x + s.b.x) / 2 + s.nx * 3.5, my = (s.a.y + s.b.y) / 2 + s.ny * 3.5;
+    const pc = padCol(pu('geld')), s = SEG[PAD_ORDER[k]], L = s.L * 0.86, mx = (s.a.x + s.b.x) / 2 + s.nx * 3.5, my = (s.a.y + s.b.y) / 2 + s.ny * 3.5;
     ctx.save(); ctx.translate(mx, my); ctx.rotate(Math.atan2(s.ty, s.tx));
     ctx.fillStyle = '#20242c'; ctx.fillRect(-2, 1, 4, 3); // Stütze
     ctx.fillStyle = '#0a1226'; ctx.fillRect(-L / 2 - 1, -3, L + 2, 5);
@@ -404,7 +419,7 @@ function drawPads() {
     ctx.beginPath(); ctx.rect(-L / 2, -2, L, 3); ctx.clip();
     ctx.fillStyle = pc;
     for (let x = -L / 2 - 6; x < L / 2 + 6; x += 9) { ctx.beginPath(); ctx.moveTo(x, 1); ctx.lineTo(x + 4, 1); ctx.lineTo(x + 7, -2); ctx.lineTo(x + 3, -2); ctx.fill(); }
-    if ((S.pl[k] || 0) >= 5) { ctx.fillStyle = `rgba(255,255,255,${0.12 + 0.1 * Math.sin(time * 5 + k)})`; ctx.fillRect(-L / 2, -2, L, 1); }
+    if (pu('geld') >= 5) { ctx.fillStyle = `rgba(255,255,255,${0.12 + 0.1 * Math.sin(time * 5 + k)})`; ctx.fillRect(-L / 2, -2, L, 1); }
     if (s.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${s.flash * 0.7})`; ctx.fillRect(-L / 2, -2, L, 3); }
     ctx.restore();
   }
@@ -510,7 +525,7 @@ function ui() {
   $('lvl').textContent = 'STUFE ' + S.level + (S.level > 1 ? ' · x' + mult().toFixed(1).replace('.0', '') : '');
   $('pPad').textContent = pad; $('pCoin').textContent = coin; $('pMerge').textContent = '$' + fmt(pMerge());
   $('bBande').classList.toggle('dot', HELP.some(H => hOpen(H) && hl(H.k) < H.max && S.money >= hCost(H, hl(H.k))));
-  $('bPads').classList.toggle('dot', padOpen() && S.pl.some((l, k) => k < S.pads && l < PAD_MAXL && S.money >= plCost(k, l)));
+  $('bPads').classList.toggle('dot', PU.some(U => puOpen(U) && pu(U.k) < U.max && S.money >= puCost(U, pu(U.k))));
   $('cPad').classList.toggle('on', onP); $('cCoin').classList.toggle('on', onC); $('cMerge').classList.toggle('on', onM);
   iconCoin($('iM1'), mt); iconCoin($('iM2'), mt);
   $('hint').textContent = !mp && S.money >= pMerge() && coins.length > 1 ? 'GLEICHE MÜNZEN FUSIONIEREN!' : 'ERREICHE DAS ZIEL!';
@@ -552,12 +567,14 @@ function renderPanel() {
       h += `<div class="row ${l ? '' : 'lock'}" data-h="${H.k}"><div class="pic">${BANDE_SPR && BANDE_SPR[H.k] ? `<img src="${BANDE_SPR[H.k]}" alt="">` : ''}</div><div class="inf"><div class="t">${H.n} ${l ? `<em>STUFE ${l}</em>` : ''}</div><div class="d">${H.d(Math.max(1, l + (l ? 0 : 1) - (l ? 0 : 0)))}${l && !maxed ? `<br><span style="color:#7cf05a">Nächste: ${H.d(l + 1)}</span>` : ''}</div></div>${!op ? rowBtn(0, false, 'AB STUFE ' + H.st) : maxed ? rowBtn(0, false, 'MAX') : rowBtn(c, can, l ? '' : 'HOLEN $' + fmt(c))}</div>`;
     }
   } else {
-    h = '<h2>PADS</h2><p>Jede Stufe: +50 % Geld pro Treffer auf diesem Pad. Alle 5 Stufen neue Farbe.' + (padOpen() ? '' : '<br><span style="color:#ffc62b">Pad-Upgrades gibt es erst ab Stufe ' + PAD_ST + '.</span>') + '</p>';
-    const nm = ['Boden', 'Links unten', 'Rechts unten', 'Links', 'Rechts', 'Links oben', 'Rechts oben'];
-    for (let k = 0; k < 7; k++) {
-      const l = S.pl[k] || 0, own = k < S.pads, maxed = l >= PAD_MAXL, c = plCost(k, l), can = padOpen() && own && !maxed && S.money >= c;
-      key += l + ',' + (own ? 1 : 0) + (padOpen() ? 1 : 0) + ';'; cans.push(can);
-      h += `<div class="row ${own ? '' : 'lock'}" data-p="${k}"><div class="pic" style="align-items:center"><div class="pbar" style="background:repeating-linear-gradient(-45deg,${padCol(l)} 0 5px,#20242c 5px 10px)"></div></div><div class="inf"><div class="t">PAD ${k + 1} <em>${nm[k]}${own ? ' · STUFE ' + l : ''}</em></div><div class="d">${own ? `x${f1(padMult(l))} Geld${maxed ? '' : ` → <span style="color:#7cf05a">x${f1(padMult(l + 1))}</span>`}` : 'Noch nicht gekauft'}</div></div>${!padOpen() ? rowBtn(0, false, 'AB STUFE ' + PAD_ST) : !own ? rowBtn(0, false, '🔒') : maxed ? rowBtn(0, false, 'MAX') : rowBtn(c, can)}</div>`;
+    h = '<h2>PAD-UPGRADES</h2><p>Gelten für alle Pads. Neue Upgrades schalten sich nach und nach frei.' + (padOpen() ? '' : '<br><span style="color:#ffc62b">Erst ab Stufe ' + PAD_ST + '.</span>') + '</p>';
+    const ico = { geld: '💰', sprung: '⬆️', doppel: '✖️', rand: '🛡️' };
+    for (const U of PU) {
+      const l = pu(U.k), op = puOpen(U), maxed = l >= U.max, c = puCost(U, l), can = op && !maxed && S.money >= c;
+      key += l + ',' + (op ? 1 : 0) + ';'; cans.push(can);
+      const need = U.need ? PU.find(x => x.k === U.need[0]) : null;
+      const lockLbl = !padOpen() ? 'AB STUFE ' + PAD_ST : need ? need.n.toUpperCase() + ' ' + U.need[1] : '🔒';
+      h += `<div class="row ${op ? '' : 'lock'}" data-u="${U.k}"><div class="pic" style="align-items:center;font-size:22px">${ico[U.k]}</div><div class="inf"><div class="t">${U.n} ${l ? `<em>STUFE ${l}/${U.max}</em>` : ''}</div><div class="d">${l ? U.d(l) : U.d(1).replace(/^/, 'Stufe 1: ')}${l && !maxed ? `<br><span style="color:#7cf05a">Nächste: ${U.nx(l + 1)}</span>` : ''}${!op && need && padOpen() ? `<br><span style="color:#ffc62b">Braucht ${need.n} Stufe ${U.need[1]}</span>` : ''}</div></div>${!op ? rowBtn(0, false, lockLbl) : maxed ? rowBtn(0, false, 'MAX') : rowBtn(c, can)}</div>`;
     }
   }
   if (key !== panelKey) { panelKey = key; buildPanel(h); }
@@ -574,7 +591,7 @@ $('box').addEventListener('click', e => {
   if (!panel) return;
   const b = e.target.closest('.row .bb'); if (!b) return;
   const r = b.closest('.row');
-  if (r.dataset.h) buyHelper(r.dataset.h); else if (r.dataset.p != null) buyPadLvl(+r.dataset.p);
+  if (r.dataset.h) buyHelper(r.dataset.h); else if (r.dataset.u) buyPU(r.dataset.u);
 });
 function openPanel(w) { panel = w; panelKey = ''; $('ov').classList.add('show'); renderPanel(); }
 function buyHelper(k) {
@@ -583,10 +600,10 @@ function buyHelper(k) {
   S.money -= c; S.h[k] = l + 1; hAnim[k] = 1; HT[k] = 0; blip(392, 0.12, 'triangle', 0.06); setTimeout(() => blip(523, 0.14, 'triangle', 0.06), 90);
   save(); renderPanel();
 }
-function buyPadLvl(k) {
-  const l = S.pl[k] || 0, c = plCost(k, l);
-  if (!padOpen() || k >= S.pads || l >= PAD_MAXL || S.money < c) return no();
-  S.money -= c; S.pl[k] = l + 1; SEG[PAD_ORDER[k]].flash = 1; blip(440 + l * 12, 0.1, 'triangle', 0.05);
+function buyPU(k) {
+  const U = PU.find(x => x.k === k), l = pu(k), c = puCost(U, l);
+  if (!U || !puOpen(U) || l >= U.max || S.money < c) return no();
+  S.money -= c; S.pu[k] = l + 1; for (let i = 0; i < S.pads; i++) SEG[PAD_ORDER[i]].flash = 1; blip(440 + l * 12, 0.1, 'triangle', 0.05);
   save(); renderPanel();
 }
 $('bBande').onclick = () => openPanel('bande');

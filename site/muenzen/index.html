@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Münz-Mühle · v0.6</title>
+<title>Münz-Mühle · v0.7</title>
 <script src="../bb.js?v=20261120a"></script>
 <script src="bande.js?v=1"></script>
 <script>
@@ -108,15 +108,16 @@ const PAD_ORDER = [4, 5, 3, 6, 2, 7, 1];         // Reihenfolge der Pad-Plätze
 const SAVE_KEY = 'mm_save_v1';
 // Bande-Helfer (Marios Pixel-Figuren)
 const HELP = [
-  { k: 'kobold', n: 'Kobold', cost: 300, max: 10, d: l => `Schubst alle ${f1(kobT(l))} s die langsamste Münze hoch` },
-  { k: 'geist', n: 'Grauer Geist', cost: 2500, max: 10, d: l => `+${l * 15} % auf alle Einnahmen` },
-  { k: 'lg3', n: 'LG3', cost: 20000, max: 10, d: l => `Fusioniert alle ${f1(lgT(l))} s gratis zwei gleiche Münzen` },
-  { k: 'marwin', n: 'Marwin', cost: 150000, max: 10, d: l => `${l * 4} % Chance auf Krit-Treffer (x5)` },
-  { k: 'foku', n: 'Fokuhilamann', cost: 1.2e6, max: 10, d: l => `Alle 60 s Goldrausch: ${f1(rushT(l))} s lang x3` }
+  { k: 'kobold', n: 'Kobold', cost: 3000, st: 2, max: 10, d: l => `Schubst alle ${f1(kobT(l))} s die langsamste Münze hoch` },
+  { k: 'geist', n: 'Grauer Geist', cost: 40000, st: 3, max: 10, d: l => `+${l * 15} % auf alle Einnahmen` },
+  { k: 'lg3', n: 'LG3', cost: 500000, st: 4, max: 10, d: l => `Fusioniert alle ${f1(lgT(l))} s gratis zwei gleiche Münzen` },
+  { k: 'marwin', n: 'Marwin', cost: 5e6, st: 6, max: 10, d: l => `${l * 4} % Chance auf Krit-Treffer (x5)` },
+  { k: 'foku', n: 'Fokuhilamann', cost: 5e7, st: 8, max: 10, d: l => `Alle 60 s Goldrausch: ${f1(rushT(l))} s lang x3` }
 ];
 const f1 = n => (Math.round(n * 10) / 10).toString().replace('.', ',');
 const kobT = l => Math.max(1.5, 8 - (l - 1) * 0.7), lgT = l => Math.max(6, 40 - (l - 1) * 3.6), rushT = l => 4 + (l - 1) * 1.5;
-const hCost = (H, l) => Math.round(H.cost * Math.pow(2.4, l));
+const hCost = (H, l) => Math.round(H.cost * Math.pow(3.2, l));
+const hOpen = H => S.level >= H.st;
 // Pad-Upgrades
 const PAD_MAXL = 25;
 const PADCOL = ['#ffc62b', '#ff8a2b', '#6fe05a', '#3fd8ff', '#c56bff', '#ff5ad1'];
@@ -171,7 +172,8 @@ const VO = V.map(v => ({ x: CX + RO * Math.cos(v.a), y: CY + RO * Math.sin(v.a) 
 const BELT_Y = 30, BELT_END = 77;
 
 // ================= Spielstand =================
-const newS = () => ({ money: 0, earned: 0, total: 0, level: 1, pads: 1, cb: 0, mb: 0, coins: [0], best: 1, top: 0, snd: 1, t: 0, h: {}, pl: [0, 0, 0, 0, 0, 0, 0] });
+const SV = 2; // Spielstand-Version: hochzählen = Reset für alle
+const newS = () => ({ v: SV, money: 0, earned: 0, total: 0, level: 1, pads: 1, cb: 0, mb: 0, coins: [0], best: 1, top: 0, snd: 1, t: 0, h: {}, pl: [0, 0, 0, 0, 0, 0, 0] });
 let S = newS();
 let HT = { kobold: 0, lg3: 0, foku: 0 }, rushEnd = 0, hAnim = {};
 const hl = k => (S.h && S.h[k]) | 0;
@@ -200,7 +202,7 @@ function save(now) {
   try { if (myId() && BB.cloud && cloudReady) BB.cloud.put('mm', S, now); } catch (e) {}
 }
 function apply(d) {
-  if (!d || typeof d !== 'object') return;
+  if (!d || typeof d !== 'object' || (d.v | 0) < SV) return;
   S = Object.assign(S, d);
   if (!Array.isArray(S.coins) || !S.coins.length) S.coins = [0];
   S.coins = S.coins.slice(0, MAXC).map(t => Math.max(0, Math.min(MAXT, t | 0)));
@@ -217,8 +219,9 @@ async function load() {
   if (myId() && window.BB && BB.cloud) {
     let c = null, ok = false;
     try { c = await Promise.race([BB.cloud.get('mm').then(x => { ok = true; return x; }), new Promise(r => setTimeout(() => r(null), 6000))]); } catch (e) {}
-    if (c && (!loc || (c.total || 0) > (loc.total || 0))) { apply(c); floatsMsg('SPIELSTAND GELADEN'); }
+    if (c && (c.v | 0) >= SV && (!loc || (loc.v | 0) < SV || (c.total || 0) > (loc.total || 0))) { apply(c); floatsMsg('SPIELSTAND GELADEN'); }
     cloudReady = ok || !c;
+    if (cloudReady && c && (c.v | 0) < SV) save(true); // alten Cloud-Stand überschreiben
   }
 }
 
@@ -505,7 +508,7 @@ function ui() {
   $('barI').style.width = (pr * 100) + '%';
   $('lvl').textContent = 'STUFE ' + S.level + (S.level > 1 ? ' · x' + mult().toFixed(1).replace('.0', '') : '');
   $('pPad').textContent = pad; $('pCoin').textContent = coin; $('pMerge').textContent = '$' + fmt(pMerge());
-  $('bBande').classList.toggle('dot', HELP.some(H => hl(H.k) < H.max && S.money >= hCost(H, hl(H.k))));
+  $('bBande').classList.toggle('dot', HELP.some(H => hOpen(H) && hl(H.k) < H.max && S.money >= hCost(H, hl(H.k))));
   $('bPads').classList.toggle('dot', S.pl.some((l, k) => k < S.pads && l < PAD_MAXL && S.money >= plCost(k, l)));
   $('cPad').classList.toggle('on', onP); $('cCoin').classList.toggle('on', onC); $('cMerge').classList.toggle('on', onM);
   iconCoin($('iM1'), mt); iconCoin($('iM2'), mt);
@@ -541,11 +544,11 @@ function renderPanel() {
   if (!panel) return;
   let h = '', key = '';
   if (panel === 'bande') {
-    h = '<h2>DIE BANDE</h2><p>Heuer die Bande an – jeder hilft auf seine Art.</p>';
+    h = '<h2>DIE BANDE</h2><p>Heuer die Bande an – jeder hilft auf seine Art. Neue Leute kommen erst ab höheren Stufen.</p>';
     for (const H of HELP) {
-      const l = hl(H.k), maxed = l >= H.max, c = hCost(H, l), can = !maxed && S.money >= c;
-      key += l + (can ? 1 : 0);
-      h += `<div class="row ${l ? '' : 'lock'}" data-h="${H.k}"><div class="pic">${BANDE_SPR && BANDE_SPR[H.k] ? `<img src="${BANDE_SPR[H.k]}" alt="">` : ''}</div><div class="inf"><div class="t">${H.n} ${l ? `<em>STUFE ${l}</em>` : ''}</div><div class="d">${H.d(Math.max(1, l + (l ? 0 : 1) - (l ? 0 : 0)))}${l && !maxed ? `<br><span style="color:#7cf05a">Nächste: ${H.d(l + 1)}</span>` : ''}</div></div>${maxed ? rowBtn(0, false, 'MAX') : rowBtn(c, can, l ? '' : 'HOLEN $' + fmt(c))}</div>`;
+      const l = hl(H.k), op = hOpen(H), maxed = l >= H.max, c = hCost(H, l), can = op && !maxed && S.money >= c;
+      key += l + (can ? 1 : 0) + (op ? 1 : 0);
+      h += `<div class="row ${l ? '' : 'lock'}" data-h="${H.k}"><div class="pic">${BANDE_SPR && BANDE_SPR[H.k] ? `<img src="${BANDE_SPR[H.k]}" alt="">` : ''}</div><div class="inf"><div class="t">${H.n} ${l ? `<em>STUFE ${l}</em>` : ''}</div><div class="d">${H.d(Math.max(1, l + (l ? 0 : 1) - (l ? 0 : 0)))}${l && !maxed ? `<br><span style="color:#7cf05a">Nächste: ${H.d(l + 1)}</span>` : ''}</div></div>${!op ? rowBtn(0, false, 'AB STUFE ' + H.st) : maxed ? rowBtn(0, false, 'MAX') : rowBtn(c, can, l ? '' : 'HOLEN $' + fmt(c))}</div>`;
     }
   } else {
     h = '<h2>PADS</h2><p>Jede Stufe: +50 % Geld pro Treffer auf diesem Pad. Alle 5 Stufen neue Farbe.</p>';
@@ -567,7 +570,7 @@ function renderPanel() {
 function openPanel(w) { panel = w; panelKey = ''; $('ov').classList.add('show'); renderPanel(); }
 function buyHelper(k) {
   const H = HELP.find(x => x.k === k), l = hl(k), c = hCost(H, l);
-  if (l >= H.max || S.money < c) return no();
+  if (!hOpen(H) || l >= H.max || S.money < c) return no();
   S.money -= c; S.h[k] = l + 1; hAnim[k] = 1; HT[k] = 0; blip(392, 0.12, 'triangle', 0.06); setTimeout(() => blip(523, 0.14, 'triangle', 0.06), 90);
   save(); renderPanel();
 }

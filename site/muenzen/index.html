@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Münz-Mühle · v0.5</title>
+<title>Münz-Mühle · v0.6</title>
 <script src="../bb.js?v=20261120a"></script>
+<script src="bande.js?v=1"></script>
 <script>
 /* Geheim-Spiel (Testphase): nur spielbar, wenn über „Code eingeben“ auf der Startseite freigeschaltet (Code 888). */
 (function(){ var ok = false; try { ok = !!(window.BB && BB.secret('mm')); } catch(e) {}
@@ -55,6 +56,22 @@ canvas{display:block;image-rendering:pixelated;touch-action:none}
 .btn{display:block;width:100%;font:inherit;font-size:11px;padding:12px 6px;margin-top:8px;border-radius:6px;cursor:pointer;background:#6fd35a;color:#fff;text-shadow:2px 2px 0 #2b7a22}
 .btn.g{background:#8a919c;text-shadow:2px 2px 0 #444}
 .btn.r{background:#e0435a;text-shadow:2px 2px 0 #7a1020}
+#sub .tb{display:flex;gap:6px;align-items:center}
+.sb{font:inherit;font-size:8px;color:#fff;background:#3b57a3;border:3px solid #0a1226;border-radius:6px;padding:7px 7px;cursor:pointer;box-shadow:0 2px 0 #0a1226;text-shadow:1px 1px 0 #0a1226;position:relative}
+.sb:active{transform:translateY(2px)}
+.sb.dot:after{content:'';position:absolute;right:-5px;top:-5px;width:9px;height:9px;border-radius:50%;background:#6fd35a;border:2px solid #0a1226}
+.box{max-height:84vh;overflow:auto}
+.row{display:flex;gap:8px;align-items:center;background:#1a2d57;border:3px solid #0a1226;border-radius:6px;padding:7px;margin-bottom:7px;text-align:left}
+.row .pic{width:40px;height:48px;flex:none;display:flex;align-items:flex-end;justify-content:center}
+.row .pic img{max-width:40px;max-height:48px;image-rendering:pixelated}
+.row .inf{flex:1;min-width:0}
+.row .t{font-size:9px;margin-bottom:5px;color:#ffc62b}
+.row .t em{font-style:normal;color:#9fb4e8;font-size:7px}
+.row .d{font-size:7px;color:#cfe0ff;line-height:1.7}
+.row .bb{font:inherit;font-size:8px;padding:9px 6px;min-width:74px;border:3px solid #0a1226;border-radius:6px;background:#8a919c;color:#fff;text-shadow:1px 1px 0 #444;cursor:pointer}
+.row .bb.on{background:#6fd35a;text-shadow:1px 1px 0 #2b7a22}
+.row .lock{opacity:.55}
+.pbar{width:40px;height:8px;border:2px solid #0a1226}
 #gear{font-size:16px;background:none;border:0;cursor:pointer;opacity:.75;filter:grayscale(1)}
 </style>
 </head>
@@ -65,7 +82,7 @@ canvas{display:block;image-rendering:pixelated;touch-action:none}
     <div class="goal"><b>ZIEL</b><div class="bar px"><i id="barI"></i><span id="barT">0 / 5000</span></div></div>
     <div class="money px"><span id="mon">0</span><div class="bill"></div></div>
   </header>
-  <div id="sub"><div id="lvl">STUFE 1</div><button id="gear" aria-label="Einstellungen">⚙️</button></div>
+  <div id="sub"><div id="lvl">STUFE 1</div><div class="tb"><button class="sb" id="bBande">BANDE</button><button class="sb" id="bPads">PADS</button><button id="gear" aria-label="Einstellungen">⚙️</button></div></div>
   <div id="stage"><canvas id="cv"></canvas></div>
   <div id="hint">ERREICHE DAS ZIEL!</div>
   <div id="shop">
@@ -89,6 +106,23 @@ const VAL = t => 4 * Math.pow(3, t);           // Geld pro Pad-Treffer
 const RAD = t => 7 + Math.floor(t * 0.85);       // Münzgröße
 const PAD_ORDER = [4, 5, 3, 6, 2, 7, 1];         // Reihenfolge der Pad-Plätze
 const SAVE_KEY = 'mm_save_v1';
+// Bande-Helfer (Marios Pixel-Figuren)
+const HELP = [
+  { k: 'kobold', n: 'Kobold', cost: 300, max: 10, d: l => `Schubst alle ${f1(kobT(l))} s die langsamste Münze hoch` },
+  { k: 'geist', n: 'Grauer Geist', cost: 2500, max: 10, d: l => `+${l * 15} % auf alle Einnahmen` },
+  { k: 'lg3', n: 'LG3', cost: 20000, max: 10, d: l => `Fusioniert alle ${f1(lgT(l))} s gratis zwei gleiche Münzen` },
+  { k: 'marwin', n: 'Marwin', cost: 150000, max: 10, d: l => `${l * 4} % Chance auf Krit-Treffer (x5)` },
+  { k: 'foku', n: 'Fokuhilamann', cost: 1.2e6, max: 10, d: l => `Alle 60 s Goldrausch: ${f1(rushT(l))} s lang x3` }
+];
+const f1 = n => (Math.round(n * 10) / 10).toString().replace('.', ',');
+const kobT = l => Math.max(1.5, 8 - (l - 1) * 0.7), lgT = l => Math.max(6, 40 - (l - 1) * 3.6), rushT = l => 4 + (l - 1) * 1.5;
+const hCost = (H, l) => Math.round(H.cost * Math.pow(2.4, l));
+// Pad-Upgrades
+const PAD_MAXL = 25;
+const PADCOL = ['#ffc62b', '#ff8a2b', '#6fe05a', '#3fd8ff', '#c56bff', '#ff5ad1'];
+const padCol = l => PADCOL[Math.min(PADCOL.length - 1, Math.floor(l / 5))];
+const padMult = l => 1 + l * 0.5;
+const plCost = (k, l) => Math.round(120 * Math.pow(1.55, l) * (1 + k * 0.6));
 
 // ================= Hilfen =================
 const $ = id => document.getElementById(id);
@@ -137,7 +171,10 @@ const VO = V.map(v => ({ x: CX + RO * Math.cos(v.a), y: CY + RO * Math.sin(v.a) 
 const BELT_Y = 30, BELT_END = 77;
 
 // ================= Spielstand =================
-let S = { money: 0, earned: 0, total: 0, level: 1, pads: 1, cb: 0, mb: 0, coins: [0], best: 0, snd: 1, t: 0 };
+const newS = () => ({ money: 0, earned: 0, total: 0, level: 1, pads: 1, cb: 0, mb: 0, coins: [0], best: 1, top: 0, snd: 1, t: 0, h: {}, pl: [0, 0, 0, 0, 0, 0, 0] });
+let S = newS();
+let HT = { kobold: 0, lg3: 0, foku: 0 }, rushEnd = 0, hAnim = {};
+const hl = k => (S.h && S.h[k]) | 0;
 let coins = [], floats = [], rings = [], parts = [], time = 0;
 const mult = () => Math.pow(1.6, S.level - 1);
 const goal = () => Math.round(5000 * Math.pow(4, S.level - 1));
@@ -168,6 +205,9 @@ function apply(d) {
   if (!Array.isArray(S.coins) || !S.coins.length) S.coins = [0];
   S.coins = S.coins.slice(0, MAXC).map(t => Math.max(0, Math.min(MAXT, t | 0)));
   S.pads = Math.max(1, Math.min(7, S.pads | 0));
+  if (!S.h || typeof S.h !== 'object') S.h = {};
+  if (!Array.isArray(S.pl)) S.pl = []; for (let i = 0; i < 7; i++) S.pl[i] = Math.max(0, Math.min(PAD_MAXL, S.pl[i] | 0)); S.pl.length = 7;
+  S.top = Math.max(S.top | 0, ...S.coins); S.best = Math.max(S.best | 0, S.level);
   coins = S.coins.map(t => mkCoin(t, false));
 }
 async function load() {
@@ -198,10 +238,12 @@ function blip(f, d = 0.07, type = 'square', v = 0.05) {
 
 // ================= Physik =================
 function earn(c, seg) {
-  const amt = Math.max(1, Math.round(VAL(c.t) * mult()));
+  const k = PAD_ORDER.indexOf(seg.i), crit = hl('marwin') && Math.random() < hl('marwin') * 0.04, rush = time < rushEnd;
+  const amt = Math.max(1, Math.round(VAL(c.t) * mult() * padMult(S.pl[k] || 0) * (1 + hl('geist') * 0.15) * (rush ? 3 : 1) * (crit ? 5 : 1)));
+  if (crit) { floats.push({ x: c.x, y: c.y - c.r - 10, txt: 'KRIT!', life: 0.8, col: '#ff5a6a' }); hAnim.marwin = 1; }
   S.money += amt; S.earned += amt; S.total += amt;
   seg.flash = 1;
-  floats.push({ x: c.x + rnd(-4, 4), y: c.y - c.r - 2, txt: '+$' + fmt(amt), life: 1 });
+  floats.push({ x: c.x + rnd(-4, 4), y: c.y - c.r - 2, txt: '+$' + fmt(amt), life: 1, col: rush ? '#ffd84a' : crit ? '#ff8a8a' : null });
   blip(260 + c.t * 70 + Math.random() * 30, 0.05, 'square', 0.025);
 }
 function collideSeg(c, s, pad) {
@@ -221,7 +263,7 @@ function collideSeg(c, s, pad) {
   if (vn >= 0) return;
   const vt = c.vx * s.tx + c.vy * s.ty;
   if (pad) {
-    const pw = BOUNCE * (s.i === 2 || s.i === 6 ? 0.8 : 1) * rnd(0.94, 1.06);
+    const pw = BOUNCE * (s.i === 2 || s.i === 6 ? 0.8 : 1) * rnd(0.94, 1.06) * (1 + Math.min(0.12, (S.pl[PAD_ORDER.indexOf(s.i)] || 0) * 0.006));
     const nt = vt * 0.45 + rnd(-38, 38);
     c.vx = nx * pw + s.tx * nt; c.vy = ny * pw + s.ty * nt;
     earn(c, s);
@@ -274,13 +316,14 @@ function tick(dt) {
     if (b) {
       coins = coins.filter(x => x !== a && x !== b);
       const nc = mkCoin(a.t + 1, false); nc.x = a.mx; nc.y = a.my; nc.vy = -150; nc.vx = rnd(-30, 30);
-      coins.push(nc);
+      coins.push(nc); S.top = Math.max(S.top | 0, nc.t);
       rings.push({ x: nc.x, y: nc.y, life: 1, txt: TIERS[nc.t].n + '!', col: TIERS[nc.t].c });
       for (let i = 0; i < 16; i++) { const a2 = Math.random() * 6.28, v = rnd(30, 90); parts.push({ x: nc.x, y: nc.y, vx: Math.cos(a2) * v, vy: Math.sin(a2) * v, life: 1, col: TIERS[nc.t].c }); }
       blip(520, 0.18, 'triangle', 0.06); setTimeout(() => blip(780, 0.18, 'triangle', 0.05), 90);
       save();
     }
   }
+  helpers(dt);
   for (const s of SEG) s.flash = Math.max(0, s.flash - dt * 4);
   floats.forEach(f => { f.y -= 18 * dt; f.life -= dt * 0.9; }); floats = floats.filter(f => f.life > 0);
   rings.forEach(r => r.life -= dt * 0.8); rings = rings.filter(r => r.life > 0);
@@ -349,14 +392,15 @@ function drawWalls() {
 }
 function drawPads() {
   for (let k = 0; k < S.pads; k++) {
-    const s = SEG[PAD_ORDER[k]], L = s.L * 0.86, mx = (s.a.x + s.b.x) / 2 + s.nx * 3.5, my = (s.a.y + s.b.y) / 2 + s.ny * 3.5;
+    const pc = padCol(S.pl[k] || 0), s = SEG[PAD_ORDER[k]], L = s.L * 0.86, mx = (s.a.x + s.b.x) / 2 + s.nx * 3.5, my = (s.a.y + s.b.y) / 2 + s.ny * 3.5;
     ctx.save(); ctx.translate(mx, my); ctx.rotate(Math.atan2(s.ty, s.tx));
     ctx.fillStyle = '#20242c'; ctx.fillRect(-2, 1, 4, 3); // Stütze
     ctx.fillStyle = '#0a1226'; ctx.fillRect(-L / 2 - 1, -3, L + 2, 5);
     ctx.fillStyle = '#20242c'; ctx.fillRect(-L / 2, -2, L, 3);
     ctx.beginPath(); ctx.rect(-L / 2, -2, L, 3); ctx.clip();
-    ctx.fillStyle = '#ffc62b';
+    ctx.fillStyle = pc;
     for (let x = -L / 2 - 6; x < L / 2 + 6; x += 9) { ctx.beginPath(); ctx.moveTo(x, 1); ctx.lineTo(x + 4, 1); ctx.lineTo(x + 7, -2); ctx.lineTo(x + 3, -2); ctx.fill(); }
+    if ((S.pl[k] || 0) >= 5) { ctx.fillStyle = `rgba(255,255,255,${0.12 + 0.1 * Math.sin(time * 5 + k)})`; ctx.fillRect(-L / 2, -2, L, 1); }
     if (s.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${s.flash * 0.7})`; ctx.fillRect(-L / 2, -2, L, 3); }
     ctx.restore();
   }
@@ -392,7 +436,20 @@ function drawFx() {
   for (const f of floats) { ctx.globalAlpha = Math.min(1, f.life * 2); txt(f.txt, f.x, f.y, f.big ? 7 : 6, f.col || '#5dff6a'); }
   ctx.globalAlpha = 1;
 }
-function draw() { drawBG(); drawMachine(); drawWalls(); drawCoins(); drawPads(); drawFx(); }
+const HIMG = {}; try { for (const k in (window.BANDE_SPR || {})) { const im = new Image(); im.src = BANDE_SPR[k]; HIMG[k] = im; } } catch (e) {}
+const HPOS = { kobold: 113, geist: 133, lg3: 152, marwin: 170, foku: 187 };
+function drawHelpers() {
+  // Sims oben rechts
+  ctx.fillStyle = '#0a1226'; ctx.fillRect(104, 31, 96, 5); ctx.fillStyle = '#7f8d9b'; ctx.fillRect(105, 31, 95, 3); ctx.fillStyle = '#c9d6e0'; ctx.fillRect(105, 31, 95, 1);
+  for (const H of HELP) {
+    const im = HIMG[H.k]; if (!hl(H.k) || !im || !im.complete || !im.naturalWidth) continue;
+    const sc = 0.42, w = im.naturalWidth * sc, h = im.naturalHeight * sc, a = hAnim[H.k] || 0;
+    const y = 31 - h - Math.sin(a * Math.PI) * 6 + Math.sin(time * 2 + HPOS[H.k]) * 0.4;
+    ctx.drawImage(im, Math.round(HPOS[H.k] - w / 2), Math.round(y), Math.round(w), Math.round(h));
+  }
+  if (time < rushEnd) { ctx.fillStyle = `rgba(255,200,40,${0.08 + 0.05 * Math.sin(time * 10)})`; ctx.fillRect(0, 0, W, H); txt('GOLDRAUSCH ' + Math.ceil(rushEnd - time) + 's', CX, CY - R + 8, 6, '#ffd84a'); }
+}
+function draw() { drawBG(); drawMachine(); drawHelpers(); drawWalls(); drawCoins(); drawPads(); drawFx(); }
 function floatsMsg(t) { floats.push({ x: CX, y: CY - 20, txt: t, life: 2, col: '#ffc62b', big: 1 }); }
 
 // ================= Shop / UI =================
@@ -412,11 +469,25 @@ function buyCoin() {
 }
 function doMerge() {
   const p = mergePair(); if (!p || S.money < pMerge()) return no();
-  S.money -= pMerge(); S.mb++;
+  S.money -= pMerge(); S.mb++; startMerge(p);
+}
+function startMerge(p) {
   const mx = Math.max(CX - 50, Math.min(CX + 50, (p[0].x + p[1].x) / 2)), my = Math.max(CY - 40, Math.min(CY + 40, (p[0].y + p[1].y) / 2));
   const id = Math.random();
   for (const c of p) Object.assign(c, { st: 'merge', mt: 0, mx0: c.x, my0: c.y, mx, my, pair: id, trail: [] });
   blip(300, 0.1, 'triangle', 0.05);
+}
+function helpers(dt) {
+  for (const k in hAnim) hAnim[k] = Math.max(0, hAnim[k] - dt * 2.5);
+  if (hl('kobold')) { HT.kobold += dt; if (HT.kobold >= kobT(hl('kobold'))) {
+    HT.kobold = 0; let lo = null;
+    for (const c of coins) if (c.st === 'free' && (!lo || Math.hypot(c.vx, c.vy) + (CY + R - c.y) * 2 < Math.hypot(lo.vx, lo.vy) + (CY + R - lo.y) * 2)) lo = c;
+    if (lo) { lo.vy = -200; lo.vx = (CX - lo.x) * 0.8 + rnd(-30, 30); hAnim.kobold = 1; }
+  } }
+  if (hl('lg3')) { HT.lg3 += dt; if (HT.lg3 >= lgT(hl('lg3')) && !coins.some(c => c.st === 'merge')) {
+    const p = mergePair(); if (p) { HT.lg3 = 0; startMerge(p); hAnim.lg3 = 1; floats.push({ x: 150, y: 26, txt: 'AUTO-FUSION', life: 1.2, col: '#7bea4f' }); }
+  } }
+  if (hl('foku')) { HT.foku += dt; if (HT.foku >= 60) { HT.foku = 0; rushEnd = time + rushT(hl('foku')); hAnim.foku = 1; floatsMsg('GOLDRAUSCH x3!'); blip(660, 0.3, 'triangle', 0.06); } }
 }
 function no() { blip(110, 0.12, 'sawtooth', 0.03); }
 $('cPad').onclick = buyPad; $('cCoin').onclick = buyCoin; $('cMerge').onclick = doMerge;
@@ -434,19 +505,21 @@ function ui() {
   $('barI').style.width = (pr * 100) + '%';
   $('lvl').textContent = 'STUFE ' + S.level + (S.level > 1 ? ' · x' + mult().toFixed(1).replace('.0', '') : '');
   $('pPad').textContent = pad; $('pCoin').textContent = coin; $('pMerge').textContent = '$' + fmt(pMerge());
+  $('bBande').classList.toggle('dot', HELP.some(H => hl(H.k) < H.max && S.money >= hCost(H, hl(H.k))));
+  $('bPads').classList.toggle('dot', S.pl.some((l, k) => k < S.pads && l < PAD_MAXL && S.money >= plCost(k, l)));
   $('cPad').classList.toggle('on', onP); $('cCoin').classList.toggle('on', onC); $('cMerge').classList.toggle('on', onM);
   iconCoin($('iM1'), mt); iconCoin($('iM2'), mt);
   $('hint').textContent = !mp && S.money >= pMerge() && coins.length > 1 ? 'GLEICHE MÜNZEN FUSIONIEREN!' : 'ERREICHE DAS ZIEL!';
 }
 iconCoin($('iCoin'), 3);
 
-function showBox(html) { $('box').innerHTML = html; $('ov').classList.add('show'); }
-function hideBox() { $('ov').classList.remove('show'); }
+function showBox(html) { panel = null; $('box').innerHTML = html; $('ov').classList.add('show'); }
+let hideBox = function () { $('ov').classList.remove('show'); }
 function levelUp() {
   const next = S.level + 1;
   blip(523, 0.15, 'triangle', 0.07); setTimeout(() => blip(659, 0.15, 'triangle', 0.07), 140); setTimeout(() => blip(784, 0.25, 'triangle', 0.07), 280);
   showBox(`<h2>ZIEL ERREICHT!</h2><p>Stufe ${next} ist frei.<br>Alle Einnahmen jetzt x${Math.pow(1.6, next - 1).toFixed(1).replace('.0', '')}.<br>Neues Ziel: $${fmt(5000 * Math.pow(4, next - 1))}</p><button class="btn px" id="bNext">WEITER</button>`);
-  $('bNext').onclick = () => { S.level = next; S.earned = 0; S.best = Math.max(S.best, S.level); hideBox(); save(true); };
+  $('bNext').onclick = () => { S.level = next; S.earned = 0; S.best = Math.max(S.best | 0, S.level); hideBox(); save(true); };
 }
 $('gear').onclick = () => {
   showBox(`<h2>EINSTELLUNGEN</h2><p>Stufe ${S.level} · insgesamt $${fmt(S.total)} verdient</p>
@@ -458,9 +531,55 @@ $('gear').onclick = () => {
   $('bReset').onclick = () => {
     showBox(`<h2>WIRKLICH?</h2><p>Dein ganzer Fortschritt geht verloren.</p><button class="btn px r" id="bYes">JA, NEU STARTEN</button><button class="btn px g" id="bNo">ABBRECHEN</button>`);
     $('bNo').onclick = hideBox;
-    $('bYes').onclick = () => { const snd = S.snd; S = { money: 0, earned: 0, total: 0, level: 1, pads: 1, cb: 0, mb: 0, coins: [0], best: 0, snd, t: 0 }; coins = [mkCoin(0, true)]; floats = []; rings = []; hideBox(); save(true); };
+    $('bYes').onclick = () => { const snd = S.snd; S = newS(); S.snd = snd; coins = [mkCoin(0, true)]; floats = []; rings = []; hideBox(); save(true); };
   };
 };
+// ---------- Bande- und Pad-Panel ----------
+let panel = null, panelKey = '';
+function rowBtn(cost, can, lbl) { return `<button class="bb ${can ? 'on' : ''}" ${can ? '' : 'aria-disabled="true"'}>${lbl || '$' + fmt(cost)}</button>`; }
+function renderPanel() {
+  if (!panel) return;
+  let h = '', key = '';
+  if (panel === 'bande') {
+    h = '<h2>DIE BANDE</h2><p>Heuer die Bande an – jeder hilft auf seine Art.</p>';
+    for (const H of HELP) {
+      const l = hl(H.k), maxed = l >= H.max, c = hCost(H, l), can = !maxed && S.money >= c;
+      key += l + (can ? 1 : 0);
+      h += `<div class="row ${l ? '' : 'lock'}" data-h="${H.k}"><div class="pic">${BANDE_SPR && BANDE_SPR[H.k] ? `<img src="${BANDE_SPR[H.k]}" alt="">` : ''}</div><div class="inf"><div class="t">${H.n} ${l ? `<em>STUFE ${l}</em>` : ''}</div><div class="d">${H.d(Math.max(1, l + (l ? 0 : 1) - (l ? 0 : 0)))}${l && !maxed ? `<br><span style="color:#7cf05a">Nächste: ${H.d(l + 1)}</span>` : ''}</div></div>${maxed ? rowBtn(0, false, 'MAX') : rowBtn(c, can, l ? '' : 'HOLEN $' + fmt(c))}</div>`;
+    }
+  } else {
+    h = '<h2>PADS</h2><p>Jede Stufe: +50 % Geld pro Treffer auf diesem Pad. Alle 5 Stufen neue Farbe.</p>';
+    const nm = ['Boden', 'Links unten', 'Rechts unten', 'Links', 'Rechts', 'Links oben', 'Rechts oben'];
+    for (let k = 0; k < 7; k++) {
+      const l = S.pl[k] || 0, own = k < S.pads, maxed = l >= PAD_MAXL, c = plCost(k, l), can = own && !maxed && S.money >= c;
+      key += l + (can ? 1 : 0) + (own ? 1 : 0);
+      h += `<div class="row ${own ? '' : 'lock'}" data-p="${k}"><div class="pic" style="align-items:center"><div class="pbar" style="background:repeating-linear-gradient(-45deg,${padCol(l)} 0 5px,#20242c 5px 10px)"></div></div><div class="inf"><div class="t">PAD ${k + 1} <em>${nm[k]}${own ? ' · STUFE ' + l : ''}</em></div><div class="d">${own ? `x${f1(padMult(l))} Geld${maxed ? '' : ` → <span style="color:#7cf05a">x${f1(padMult(l + 1))}</span>`}` : 'Noch nicht gekauft'}</div></div>${!own ? rowBtn(0, false, '🔒') : maxed ? rowBtn(0, false, 'MAX') : rowBtn(c, can)}</div>`;
+    }
+  }
+  if (key === panelKey) return; panelKey = key;
+  const sc = $('box').scrollTop;
+  $('box').innerHTML = h + '<button class="btn px" id="pClose">ZURÜCK</button>';
+  $('box').scrollTop = sc;
+  $('pClose').onclick = () => { panel = null; hideBox(); };
+  $('box').querySelectorAll('[data-h] .bb').forEach(b => b.onclick = () => buyHelper(b.closest('[data-h]').dataset.h));
+  $('box').querySelectorAll('[data-p] .bb').forEach(b => b.onclick = () => buyPadLvl(+b.closest('[data-p]').dataset.p));
+}
+function openPanel(w) { panel = w; panelKey = ''; $('ov').classList.add('show'); renderPanel(); }
+function buyHelper(k) {
+  const H = HELP.find(x => x.k === k), l = hl(k), c = hCost(H, l);
+  if (l >= H.max || S.money < c) return no();
+  S.money -= c; S.h[k] = l + 1; hAnim[k] = 1; HT[k] = 0; blip(392, 0.12, 'triangle', 0.06); setTimeout(() => blip(523, 0.14, 'triangle', 0.06), 90);
+  save(); renderPanel();
+}
+function buyPadLvl(k) {
+  const l = S.pl[k] || 0, c = plCost(k, l);
+  if (k >= S.pads || l >= PAD_MAXL || S.money < c) return no();
+  S.money -= c; S.pl[k] = l + 1; SEG[PAD_ORDER[k]].flash = 1; blip(440 + l * 12, 0.1, 'triangle', 0.05);
+  save(); renderPanel();
+}
+$('bBande').onclick = () => openPanel('bande');
+$('bPads').onclick = () => openPanel('pads');
+const _hide = hideBox; hideBox = function () { panel = null; _hide(); };
 $('back').onclick = () => { save(true); try { BB.cloud && BB.cloud.flush(); } catch (e) {} location.href = '../'; };
 
 // Antippen: nächste Münze bekommt einen kleinen Schubs
@@ -478,7 +597,7 @@ window.addEventListener('pagehide', () => save(true));
 let last = 0, saveT = 0;
 function loop(ts) {
   const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
-  tick(dt); draw(); ui();
+  tick(dt); draw(); ui(); if (panel) renderPanel();
   saveT += dt; if (saveT > 5) { saveT = 0; save(); }
   requestAnimationFrame(loop);
 }

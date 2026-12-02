@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Münz-Mühle · v1.0</title>
+<title>Münz-Mühle · v1.1</title>
 <script src="../bb.js?v=20261120a"></script>
 <script src="bande.js?v=1"></script>
 <script>
@@ -36,8 +36,8 @@ header{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:end;
 canvas{display:block;image-rendering:pixelated;touch-action:none}
 #hint{text-align:center;font-size:11px;padding:4px 0 8px;text-shadow:2px 2px 0 #0a1226;letter-spacing:1px}
 #shop{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:0 10px 12px}
-.card{background:#a9b0bb;border-radius:6px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;transition:transform .08s}
-.card .ch{background:#8a919c;font-size:9px;padding:7px 2px;text-align:center;border-bottom:3px solid #0a1226;color:#fff;text-shadow:1px 1px 0 #333}
+.card{position:relative;background:#a9b0bb;border-radius:6px;overflow:visible;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;transition:transform .08s}
+.card .ch{border-radius:3px 3px 0 0;background:#8a919c;font-size:9px;padding:7px 2px;text-align:center;border-bottom:3px solid #0a1226;color:#fff;text-shadow:1px 1px 0 #333}
 .card .ci{height:46px;display:flex;align-items:center;justify-content:center;gap:2px}
 .card .ci canvas{width:28px;height:28px}
 .card .pr{margin:0 6px 7px;background:#c3c8cf;border:3px solid #0a1226;border-radius:6px;padding:8px 0;text-align:center;font-size:12px;color:#fff;text-shadow:2px 2px 0 #555;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
@@ -45,6 +45,16 @@ canvas{display:block;image-rendering:pixelated;touch-action:none}
 .card.on .ch{background:#7d8fe3}
 .card.on .pr{background:#6fd35a;text-shadow:2px 2px 0 #2b7a22}
 .card.on:active{transform:translateY(3px)}
+.card.up{background:#b4c6f4;position:relative}
+.card.up .ch{background:#e0a32b}
+.card.up .pr{background:#3b57a3;text-shadow:2px 2px 0 #0a1226}
+.card.up.on .pr{background:#6fd35a;text-shadow:2px 2px 0 #2b7a22}
+.card.up:active{transform:translateY(3px)}
+.card.morph{animation:morph .7s ease-out}
+@keyframes morph{0%{transform:scale(1) rotateY(0)}40%{transform:scale(1.12) rotateY(90deg)}100%{transform:scale(1) rotateY(0)}}
+.card.nudge{animation:nudge 2.2s ease-in-out infinite}
+.card.nudge:after{content:'NEU!';position:absolute;top:-9px;right:-6px;background:#e0435a;color:#fff;font-size:8px;padding:4px 5px;border:2px solid #0a1226;border-radius:4px;transform:rotate(8deg)}
+@keyframes nudge{0%,70%,100%{transform:translateY(0) rotate(0)}76%{transform:translateY(-6px) rotate(-3deg)}82%{transform:translateY(0) rotate(3deg)}88%{transform:translateY(-3px) rotate(-2deg)}94%{transform:translateY(0) rotate(0)}}
 .padi{width:54px;height:10px;border:2px solid #0a1226;background:repeating-linear-gradient(-45deg,#ffc62b 0 6px,#20242c 6px 12px);position:relative}
 .padi:after{content:'';position:absolute;left:21px;top:8px;width:8px;height:6px;background:#20242c}
 .plus{color:#7cf05a;font-size:14px;text-shadow:2px 2px 0 #1f5a12;margin-left:-4px;margin-top:14px}
@@ -82,7 +92,7 @@ canvas{display:block;image-rendering:pixelated;touch-action:none}
     <div class="goal"><b>ZIEL</b><div class="bar px"><i id="barI"></i><span id="barT">0 / 5000</span></div></div>
     <div class="money px"><span id="mon">0</span><div class="bill"></div></div>
   </header>
-  <div id="sub"><div id="lvl">STUFE 1</div><div class="tb"><button class="sb" id="bBande">BANDE</button><button class="sb" id="bPads">PADS</button><button id="gear" aria-label="Einstellungen">⚙️</button></div></div>
+  <div id="sub"><div id="lvl">STUFE 1</div><div class="tb"><button class="sb" id="bBande">BANDE</button><button id="gear" aria-label="Einstellungen">⚙️</button></div></div>
   <div id="stage"><canvas id="cv"></canvas></div>
   <div id="hint">ERREICHE DAS ZIEL!</div>
   <div id="shop">
@@ -99,20 +109,23 @@ const W = 200, H = 232, CX = 100, CY = 130, R = 92, WALL = 12;
 const GRAV = 330, BOUNCE = 238, MAXC = 16;
 const TIERS = [
   { n: 'STEIN', c: '#9aa3ad' }, { n: 'BRONZE', c: '#c47a3c' }, { n: 'SILBER', c: '#d9e0e8' }, { n: 'GOLD', c: '#ffc62b' },
-  { n: 'SMARAGD', c: '#2fd6a0' }, { n: 'RUBIN', c: '#ff4d6a' }, { n: 'SAPHIR', c: '#4a86ff' }, { n: 'AMETHYST', c: '#b066ff' }, { n: 'BUBATZ', c: '#7bea4f' }
+  { n: 'SMARAGD', c: '#2fd6a0' }, { n: 'RUBIN', c: '#ff4d6a' }, { n: 'SAPHIR', c: '#4a86ff' }, { n: 'AMETHYST', c: '#b066ff' },
+  { n: 'DIAMANT', c: '#c8f4ff' }, { n: 'OBSIDIAN', c: '#5b4a8a' }, { n: 'KOSMOS', c: '#ff8fe0' }, { n: 'BUBATZ', c: '#7bea4f' }
 ];
 const MAXT = TIERS.length - 1;
 const VAL = t => 4 * Math.pow(3, t);           // Geld pro Pad-Treffer
-const RAD = t => 7 + Math.floor(t * 0.85);       // Münzgröße
+const RAD = t => 7 + Math.floor(t * 0.62);       // Münzgröße
 const PAD_ORDER = [4, 5, 3, 6, 2, 7, 1];         // Reihenfolge der Pad-Plätze
 const SAVE_KEY = 'mm_save_v1';
+const GG = 3, MG = 1.75; // Ziel wächst x3 pro Stufe, Einnahmen-Bonus x1.75 pro Stufe
+const goalAt = n => Math.round(5000 * Math.pow(GG, n - 1));
 // Bande-Helfer (Marios Pixel-Figuren)
 const HELP = [
-  { k: 'kobold', n: 'Kobold', cost: 1e9, st: 10, max: 10, d: l => `Schubst alle ${f1(kobT(l))} s die langsamste Münze hoch` },
-  { k: 'geist', n: 'Grauer Geist', cost: 4e9, st: 11, max: 10, d: l => `+${l * 15} % auf alle Einnahmen` },
-  { k: 'lg3', n: 'LG3', cost: 1.5e10, st: 12, max: 10, d: l => `Fusioniert alle ${f1(lgT(l))} s gratis zwei gleiche Münzen` },
-  { k: 'marwin', n: 'Marwin', cost: 2.5e11, st: 14, max: 10, d: l => `${l * 4} % Chance auf Krit-Treffer (x5)` },
-  { k: 'foku', n: 'Fokuhilamann', cost: 4e12, st: 16, max: 10, d: l => `Alle 60 s Goldrausch: ${f1(rushT(l))} s lang x3` }
+  { k: 'kobold', n: 'Kobold', cost: goalAt(10) * 0.5, st: 10, max: 10, d: l => `Schubst alle ${f1(kobT(l))} s die langsamste Münze hoch` },
+  { k: 'geist', n: 'Grauer Geist', cost: goalAt(20) * 0.5, st: 20, max: 10, d: l => `+${l * 15} % auf alle Einnahmen` },
+  { k: 'lg3', n: 'LG3', cost: goalAt(30) * 0.5, st: 30, max: 10, d: l => `Fusioniert alle ${f1(lgT(l))} s gratis zwei gleiche Münzen` },
+  { k: 'marwin', n: 'Marwin', cost: goalAt(40) * 0.5, st: 40, max: 10, d: l => `${l * 4} % Chance auf Krit-Treffer (x5)` },
+  { k: 'foku', n: 'Fokuhilamann', cost: goalAt(50) * 0.5, st: 50, max: 10, d: l => `Alle 60 s Goldrausch: ${f1(rushT(l))} s lang x3` }
 ];
 const f1 = n => (Math.round(n * 10) / 10).toString().replace('.', ',');
 const kobT = l => Math.max(1.5, 8 - (l - 1) * 0.7), lgT = l => Math.max(6, 40 - (l - 1) * 3.6), rushT = l => 4 + (l - 1) * 1.5;
@@ -120,13 +133,13 @@ const hCost = (H, l) => Math.round(H.cost * Math.pow(3.2, l));
 const hOpen = H => S.level >= H.st;
 // Pad-Upgrades
 const PAD_ST = 10; // Pad-Upgrades erst ab Stufe 10
-const padOpen = () => S.level >= PAD_ST;
+const padOpen = () => S.pads >= 7; // Pad-Upgrades erst, wenn alle 7 Pads gekauft sind
 // Allgemeine Pad-Upgrades (gelten für alle Pads), werden nach und nach freigeschaltet
 const PU = [
-  { k: 'geld', n: 'Kohle', max: 25, cost: 2e8, g: 2.0, d: l => `x${f1(1 + l * 0.5)} Geld pro Treffer`, nx: l => `x${f1(1 + l * 0.5)}` },
-  { k: 'sprung', n: 'Sprungkraft', max: 10, cost: 1e9, g: 2.6, need: ['geld', 3], d: l => `Münzen springen ${l * 8} % schneller`, nx: l => `${l * 8} %` },
-  { k: 'doppel', n: 'Doppel-Treffer', max: 10, cost: 5e9, g: 2.6, need: ['sprung', 3], d: l => `${l * 5} % Chance auf doppeltes Geld`, nx: l => `${l * 5} %` },
-  { k: 'rand', n: 'Stahlrand', max: 10, cost: 2e10, g: 2.6, need: ['doppel', 3], d: l => `Wände zahlen ${l * 10} % vom Münzwert`, nx: l => `${l * 10} %` }
+  { k: 'geld', n: 'Kohle', max: 25, cost: 1.5e5, g: 2.0, d: l => `x${f1(1 + l * 0.5)} Geld pro Treffer`, nx: l => `x${f1(1 + l * 0.5)}` },
+  { k: 'sprung', n: 'Sprungkraft', max: 10, cost: 2e6, g: 2.6, need: ['geld', 3], d: l => `Münzen springen ${l * 8} % schneller`, nx: l => `${l * 8} %` },
+  { k: 'doppel', n: 'Doppel-Treffer', max: 10, cost: 2e7, g: 2.6, need: ['sprung', 3], d: l => `${l * 5} % Chance auf doppeltes Geld`, nx: l => `${l * 5} %` },
+  { k: 'rand', n: 'Stahlrand', max: 10, cost: 2e8, g: 2.6, need: ['doppel', 3], d: l => `Wände zahlen ${l * 10} % vom Münzwert`, nx: l => `${l * 10} %` }
 ];
 const pu = k => padOpen() ? (S.pu && S.pu[k]) | 0 : 0;
 const puCost = (U, l) => Math.round(U.cost * Math.pow(U.g, l));
@@ -136,7 +149,7 @@ const padCol = l => PADCOL[Math.min(PADCOL.length - 1, Math.floor(l / 5))];
 
 // ================= Hilfen =================
 const $ = id => document.getElementById(id);
-const fmt = n => { n = Math.floor(n); if (n < 10000) return String(n); const u = ['K', 'M', 'B', 'T', 'Q']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n < 100 ? n.toFixed(1).replace('.0', '') : Math.floor(n)) + u[i]; };
+const fmt = n => { n = Math.floor(n); if (n < 10000) return String(n); const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n < 100 ? n.toFixed(1).replace('.0', '') : Math.floor(n)) + u[i]; };
 function mix(hex, f) { // f<0 dunkler, f>0 heller
   const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
   const t = f < 0 ? 0 : 255, k = Math.abs(f);
@@ -187,8 +200,8 @@ let S = newS();
 let HT = { kobold: 0, lg3: 0, foku: 0 }, rushEnd = 0, hAnim = {};
 const hl = k => { const H = HELP.find(x => x.k === k); return H && S.level >= H.st ? (S.h && S.h[k]) | 0 : 0; };
 let coins = [], floats = [], rings = [], parts = [], time = 0;
-const mult = () => Math.pow(1.6, S.level - 1);
-const goal = () => Math.round(5000 * Math.pow(4, S.level - 1));
+const mult = () => Math.pow(MG, S.level - 1);
+const goal = () => goalAt(S.level);
 const pPad = () => Math.round(250 * Math.pow(3.2, S.pads - 1));
 const pCoin = () => Math.round(60 * Math.pow(1.26, S.cb));
 const pMerge = () => Math.round(50 * Math.pow(1.3, S.mb));
@@ -509,23 +522,35 @@ function helpers(dt) {
   if (hl('foku')) { HT.foku += dt; if (HT.foku >= 60) { HT.foku = 0; rushEnd = time + rushT(hl('foku')); hAnim.foku = 1; floatsMsg('GOLDRAUSCH x3!'); blip(660, 0.3, 'triangle', 0.06); } }
 }
 function no() { blip(110, 0.12, 'sawtooth', 0.03); }
-$('cPad').onclick = buyPad; $('cCoin').onclick = buyCoin; $('cMerge').onclick = doMerge;
+$('cPad').onclick = () => { if (padOpen()) { if (!S.puSeen) { S.puSeen = 1; save(); } openPanel('pads'); } else buyPad(); }; $('cCoin').onclick = buyCoin; $('cMerge').onclick = doMerge;
 
-let lastUI = '';
+let lastUI = '', cardMode = -1;
+function padCard() {
+  const m = padOpen() ? 1 : 0, c = $('cPad');
+  if (m !== cardMode) {
+    const first = cardMode === 0 && m === 1; cardMode = m;
+    c.innerHTML = m ? '<div class="ch">UPGRADES</div><div class="ci"><div class="padi"></div><span class="plus" style="color:#ffc62b;text-shadow:2px 2px 0 #7a4a00">▲</span></div><div class="pr" id="pPad">ÖFFNEN</div>'
+                    : '<div class="ch">+ PAD</div><div class="ci"><div class="padi"></div><span class="plus">+</span></div><div class="pr" id="pPad"></div>';
+    if (first) { c.classList.remove('morph'); void c.offsetWidth; c.classList.add('morph'); floatsMsg('PAD-UPGRADES FREI!'); blip(523, 0.15, 'triangle', 0.07); setTimeout(() => blip(784, 0.2, 'triangle', 0.07), 120); }
+  }
+  c.classList.toggle('up', !!m);
+  c.classList.toggle('nudge', !!m && !S.puSeen);
+}
 function ui() {
   const g = goal(), pr = Math.min(1, S.earned / g), mp = mergePair();
   const pad = S.pads >= 7 ? 'MAX' : '$' + fmt(pPad()), coin = coins.length >= MAXC ? 'MAX' : '$' + fmt(pCoin());
-  const onP = S.pads < 7 && S.money >= pPad(), onC = coins.length < MAXC && S.money >= pCoin(), onM = !!mp && S.money >= pMerge();
+  const puCan = padOpen() && PU.some(U => puOpen(U) && pu(U.k) < U.max && S.money >= puCost(U, pu(U.k)));
+  const onP = padOpen() ? puCan : S.money >= pPad(), onC = coins.length < MAXC && S.money >= pCoin(), onM = !!mp && S.money >= pMerge();
   const mt = mp ? mp[0].t : 0;
-  const key = [Math.floor(S.money), Math.floor(S.earned), S.level, pad, coin, onP, onC, onM, mt].join('|');
+  const key = [Math.floor(S.money), Math.floor(S.earned), S.level, pad, coin, onP, onC, onM, mt, S.puSeen | 0].join('|');
+  padCard();
   if (key === lastUI) return; lastUI = key;
   $('mon').textContent = fmt(S.money);
   $('barT').textContent = fmt(Math.min(S.earned, g)) + ' / ' + fmt(g);
   $('barI').style.width = (pr * 100) + '%';
-  $('lvl').textContent = 'STUFE ' + S.level + (S.level > 1 ? ' · x' + mult().toFixed(1).replace('.0', '') : '');
-  $('pPad').textContent = pad; $('pCoin').textContent = coin; $('pMerge').textContent = '$' + fmt(pMerge());
+  $('lvl').textContent = 'STUFE ' + S.level + (S.level > 1 ? ' · x' + (mult() < 1000 ? f1(mult()) : fmt(mult())) : '');
+  if (!padOpen()) $('pPad').textContent = pad; $('pCoin').textContent = coin; $('pMerge').textContent = '$' + fmt(pMerge());
   $('bBande').classList.toggle('dot', HELP.some(H => hOpen(H) && hl(H.k) < H.max && S.money >= hCost(H, hl(H.k))));
-  $('bPads').classList.toggle('dot', PU.some(U => puOpen(U) && pu(U.k) < U.max && S.money >= puCost(U, pu(U.k))));
   $('cPad').classList.toggle('on', onP); $('cCoin').classList.toggle('on', onC); $('cMerge').classList.toggle('on', onM);
   iconCoin($('iM1'), mt); iconCoin($('iM2'), mt);
   $('hint').textContent = !mp && S.money >= pMerge() && coins.length > 1 ? 'GLEICHE MÜNZEN FUSIONIEREN!' : 'ERREICHE DAS ZIEL!';
@@ -537,7 +562,7 @@ let hideBox = function () { $('ov').classList.remove('show'); }
 function levelUp() {
   const next = S.level + 1;
   blip(523, 0.15, 'triangle', 0.07); setTimeout(() => blip(659, 0.15, 'triangle', 0.07), 140); setTimeout(() => blip(784, 0.25, 'triangle', 0.07), 280);
-  showBox(`<h2>ZIEL ERREICHT!</h2><p>Stufe ${next} ist frei.<br>Alle Einnahmen jetzt x${Math.pow(1.6, next - 1).toFixed(1).replace('.0', '')}.<br>Neues Ziel: $${fmt(5000 * Math.pow(4, next - 1))}</p><button class="btn px" id="bNext">WEITER</button>`);
+  showBox(`<h2>ZIEL ERREICHT!</h2><p>Stufe ${next} ist frei.<br>Alle Einnahmen jetzt x${fmt(Math.pow(MG, next - 1))}.${next % 10 === 0 && HELP.find(H => H.st === next) ? '<br><span style="color:#7cf05a">Neu in der Bande: ' + HELP.find(H => H.st === next).n + '!</span>' : ''}<br>Neues Ziel: $${fmt(goalAt(next))}</p><button class="btn px" id="bNext">WEITER</button>`);
   $('bNext').onclick = () => { S.level = next; S.earned = 0; S.best = Math.max(S.best | 0, S.level); hideBox(); save(true); };
 }
 $('gear').onclick = () => {
@@ -560,20 +585,20 @@ function renderPanel() {
   if (!panel) return;
   let h = '', key = '', cans = [];
   if (panel === 'bande') {
-    h = '<h2>DIE BANDE</h2><p>Heuer die Bande an – jeder hilft auf seine Art. Neue Leute kommen erst ab höheren Stufen.</p>';
+    h = '<h2>DIE BANDE</h2><p>Heuer die Bande an – jeder hilft auf seine Art. Alle 10 Stufen kommt ein neues Bandenmitglied dazu.</p>';
     for (const H of HELP) {
       const l = hl(H.k), op = hOpen(H), maxed = l >= H.max, c = hCost(H, l), can = op && !maxed && S.money >= c;
       key += l + ',' + (op ? 1 : 0) + ';'; cans.push(can);
       h += `<div class="row ${l ? '' : 'lock'}" data-h="${H.k}"><div class="pic">${BANDE_SPR && BANDE_SPR[H.k] ? `<img src="${BANDE_SPR[H.k]}" alt="">` : ''}</div><div class="inf"><div class="t">${H.n} ${l ? `<em>STUFE ${l}</em>` : ''}</div><div class="d">${H.d(Math.max(1, l + (l ? 0 : 1) - (l ? 0 : 0)))}${l && !maxed ? `<br><span style="color:#7cf05a">Nächste: ${H.d(l + 1)}</span>` : ''}</div></div>${!op ? rowBtn(0, false, 'AB STUFE ' + H.st) : maxed ? rowBtn(0, false, 'MAX') : rowBtn(c, can, l ? '' : 'HOLEN $' + fmt(c))}</div>`;
     }
   } else {
-    h = '<h2>PAD-UPGRADES</h2><p>Gelten für alle Pads. Neue Upgrades schalten sich nach und nach frei.' + (padOpen() ? '' : '<br><span style="color:#ffc62b">Erst ab Stufe ' + PAD_ST + '.</span>') + '</p>';
+    h = '<h2>PAD-UPGRADES</h2><p>Gelten für alle Pads. Neue Upgrades schalten sich nach und nach frei.' + (padOpen() ? '' : '<br><span style="color:#ffc62b">Erst wenn alle 7 Pads gekauft sind.</span>') + '</p>';
     const ico = { geld: '💰', sprung: '⬆️', doppel: '✖️', rand: '🛡️' };
     for (const U of PU) {
       const l = pu(U.k), op = puOpen(U), maxed = l >= U.max, c = puCost(U, l), can = op && !maxed && S.money >= c;
       key += l + ',' + (op ? 1 : 0) + ';'; cans.push(can);
       const need = U.need ? PU.find(x => x.k === U.need[0]) : null;
-      const lockLbl = !padOpen() ? 'AB STUFE ' + PAD_ST : need ? need.n.toUpperCase() + ' ' + U.need[1] : '🔒';
+      const lockLbl = !padOpen() ? '7 PADS' : need ? need.n.toUpperCase() + ' ' + U.need[1] : '🔒';
       h += `<div class="row ${op ? '' : 'lock'}" data-u="${U.k}"><div class="pic" style="align-items:center;font-size:22px">${ico[U.k]}</div><div class="inf"><div class="t">${U.n} ${l ? `<em>STUFE ${l}/${U.max}</em>` : ''}</div><div class="d">${l ? U.d(l) : U.d(1).replace(/^/, 'Stufe 1: ')}${l && !maxed ? `<br><span style="color:#7cf05a">Nächste: ${U.nx(l + 1)}</span>` : ''}${!op && need && padOpen() ? `<br><span style="color:#ffc62b">Braucht ${need.n} Stufe ${U.need[1]}</span>` : ''}</div></div>${!op ? rowBtn(0, false, lockLbl) : maxed ? rowBtn(0, false, 'MAX') : rowBtn(c, can)}</div>`;
     }
   }
@@ -607,7 +632,6 @@ function buyPU(k) {
   save(); renderPanel();
 }
 $('bBande').onclick = () => openPanel('bande');
-$('bPads').onclick = () => openPanel('pads');
 const _hide = hideBox; hideBox = function () { panel = null; _hide(); };
 $('back').onclick = () => { save(true); try { BB.cloud && BB.cloud.flush(); } catch (e) {} location.href = '../'; };
 

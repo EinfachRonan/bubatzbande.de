@@ -4,6 +4,7 @@
 const IMG = k => 'krieg/img/' + k + '.jpg';
 // Aktive Spiele (Erntezeit seit 20.11.2026 wieder für alle). Archiv (vorerst raus, Code bleibt): Bandenkrieg, Kräuter-Match, Bandenhof, Kneipen-Duell, Bubatz-Quiz
 const GAMES = [
+  { k: 'mm', url: 'muenzen/', name: 'Münz-Mühle', img: 'muenzen/key.jpg', pos: '50% 50%', text: 'Münzen springen auf Pads und bringen Kohle – fusionier sie bis zur Bubatz-Münze.', tag: 'Idle · v1.4', neu: 1, cls: 'xl' },
   { k: 'drill', url: 'drill/', name: 'Galaxie-Bohrer', img: 'drill/key.jpg', vid: 'drill/preview.mp4', pos: '50% 40%', text: 'Dein Schiff bohrt Planeten, auch offline.', tag: 'Idle', neu: 1, cls: 'big' },
   { k: 'runner', url: 'runner/', name: 'Kobold-Runner', img: 'krieg/img/kobold.jpg', pos: '50% 25%', text: 'Springen, rutschen, Gold sammeln.', tag: 'Endlos', cls: 'tall' },
   { k: 'schach', url: 'schach/', name: 'Schlagabtausch', img: 'krieg/img/koenig.jpg', pos: '50% 25%', text: '3D-Schach mit Ego-Duellen.', tag: 'Online', cls: 'tall' },
@@ -12,7 +13,6 @@ const GAMES = [
 ];
 // Geheim-Spiele: erscheinen nur, wenn per „Code eingeben“ freigeschaltet (mit Konto im Profil, sonst auf diesem Gerät)
 const SECRET = [
-  { k: 'mm', url: 'muenzen/', name: 'Münz-Mühle', img: 'muenzen/key.jpg', pos: '50% 50%', text: 'Münzen springen auf Pads und bringen Kohle – kauf Pads, neue Münzen und fusionier sie bis zur Bubatz-Münze.', tag: 'Testphase · v1.4', sec: 1, cls: 'xl' },
   { k: 'kl', url: 'klinik/', name: 'Station 666', img: 'klinik/key.jpg', pos: '50% 50%', text: 'Horror: eine verlassene Klinik, kein Strom – und sie läuft noch durch die Flure.', tag: 'Testphase · v1.4', sec: 1, cls: 'xl' },
   { k: 'kt', url: 'titanen/', name: 'Kräuter-Titanen', img: 'titanen/key.jpg', pos: '50% 70%', text: 'Tap-Kampf wie Tap Titans: Kobold tippen, Bande anheuern, Bosse vor Ablauf der Zeit legen.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
   { k: 'hl', url: 'hoehlenlauf/', name: 'Höhlenlauf', img: 'hoehlenlauf/key.jpg', pos: '50% 45%', text: 'Taverne, Begleiter, Energiekerne – kämpf dich durch die Höhle.', tag: 'Testphase · v0.1', sec: 1, cls: 'xl' },
@@ -46,6 +46,6 @@ fetch('updates.json?' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).t
 // Bestenliste-Knopf an jeder Spiel-Kachel (nur für Spiele mit Bestenliste)
 const hasLb = g => { try { const b = window.BB; return !!(b && b.GAMES && b.GAMES[g.k] && !b.GAMES[g.k].off); } catch (e) { return false; } };
 ['topG', 'games', 'list'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('click', e => { const t = e.target.closest('[data-lb]'); if (!t) return; e.preventDefault(); e.stopPropagation(); try { BB.open('board', t.dataset.lb); } catch (er) {} }); });
-const GLOW = { drill: '#8b5cff', runner: '#7ad94f', schach: '#f2a93b', kh: '#3fbf7a', ernte: '#e8643a', kl: '#d8364a', kt: '#5fd36a', hl: '#e0a040', hw: '#5aa0ff', ks: '#e0a83a' };
+const GLOW = { mm: '#ffc62b', drill: '#8b5cff', runner: '#7ad94f', schach: '#f2a93b', kh: '#3fbf7a', ernte: '#e8643a', kl: '#d8364a', kt: '#5fd36a', hl: '#e0a040', hw: '#5aa0ff', ks: '#e0a83a' };
 const glow = g => GLOW[g.k] || '#b6f36a';
 const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';

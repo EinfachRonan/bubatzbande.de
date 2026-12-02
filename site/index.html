@@ -439,14 +439,14 @@ function draw() {
   const isHot = hot && (lpMe(hot) > 0 || plMe(hot) > 0);
   // Neues Update (letzte 3 Tage) kommt bei allen ganz nach oben – bis man es nach dem Update gespielt hat
   // NEU_BIS: Spiel fest ganz oben bis zu dieser Zeit (bei allen, auch wenn schon gespielt), z. B. { drill: Date.UTC(2026, 10, 27, 19, 0) }
-  const NEU_BIS = {};
+  const NEU_BIS = { muenzen: Date.UTC(2026, 11, 4, 23, 0) }; // Münz-Mühle neu – bis Freitag 04.12. ganz oben
   const pin = all.find(g => NEU_BIS[g.url.replace(/\/.*$/, '')] > Date.now());
   const nu = pin || all[0], isNew = !!pin || (nu && upT(nu) && Date.now() / 1000 - upT(nu) < 3 * 86400 && lpMe(nu) < upT(nu) * 1000);
   const top = isNew ? nu : isHot ? hot : all[0], rest = all.filter(g => g !== top);
   const bsOf = g => { const bs = b && b.best(g.k); return bs ? b.fmt(g.k, bs.s) : ''; };
   const tb = bsOf(top);
   document.documentElement.style.setProperty('--glow', glow(top));
-  $('topG').innerHTML = `<a class="fc" href="${top.url}" style="--g:${glow(top)}"><div class="pic">${media(top)}<span class="bdg${isNew ? ' nu' : ''}">${isNew ? '💥 Neues Update' : isHot ? '▶ Zuletzt gespielt' : '⭐ Top-Spiel'}</span></div><div class="bd"><small>${esc(top.tag.replace(/^Testphase · /, 'Test · '))}${upT(top) ? ' · Update ' + upF(upT(top)) : ''}</small><h3>${esc(top.name)}</h3><p>${esc(top.text)}</p><div class="ft"><span class="btn">${go.replace('<svg', '<svg width="16" height="16"')} Spielen</span>${hasLb(top) ? `<span class="lbk" data-lb="${top.k}">🏆 Bestenliste</span>` : ''}${tb ? `<span class="bsx">Dein Bestwert: ${tb}</span>` : ''}</div></div></a>`;
+  $('topG').innerHTML = `<a class="fc" href="${top.url}" style="--g:${glow(top)}"><div class="pic">${media(top)}<span class="bdg${isNew ? ' nu' : ''}">${pin ? '💥 Neues Spiel' : isNew ? '💥 Neues Update' : isHot ? '▶ Zuletzt gespielt' : '⭐ Top-Spiel'}</span></div><div class="bd"><small>${esc(top.tag.replace(/^Testphase · /, 'Test · '))}${upT(top) ? ' · Update ' + upF(upT(top)) : ''}</small><h3>${esc(top.name)}</h3><p>${esc(top.text)}</p><div class="ft"><span class="btn">${go.replace('<svg', '<svg width="16" height="16"')} Spielen</span>${hasLb(top) ? `<span class="lbk" data-lb="${top.k}">🏆 Bestenliste</span>` : ''}${tb ? `<span class="bsx">Dein Bestwert: ${tb}</span>` : ''}</div></div></a>`;
   const fresh = g => upT(g) && Date.now() / 1000 - upT(g) < 3 * 86400;
   $('games').innerHTML = rest.map(g => { const bs = bsOf(g);
     return `<a class="gi" href="${g.url}" style="--g:${glow(g)}"><div class="th">${media(g, 1)}</div><div class="tx"><b>${esc(g.name)}</b><small>${fresh(g) ? '<i class="nw">Neu</i>' : ''}${g.sec ? '<i class="sc">Geheim</i>' : ''}${bs ? `<span class="bst">🏆 ${bs}</span>` : esc(g.tag.replace(/^Testphase · /, 'Test · '))}</small></div>${hasLb(g) ? `<span class="lbi" data-lb="${g.k}" role="button" aria-label="Bestenliste ${esc(g.name)}">🏆</span>` : ''}<span class="pl">${go}</span></a>`; }).join('');

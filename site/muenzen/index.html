@@ -7,11 +7,6 @@
 <title>Münz-Mühle · v1.4</title>
 <script src="../bb.js?v=20261120a"></script>
 <script src="bande.js?v=1"></script>
-<script>
-/* Geheim-Spiel (Testphase): nur spielbar, wenn über „Code eingeben“ auf der Startseite freigeschaltet (Code 888). */
-(function(){ var ok = false; try { ok = !!(window.BB && BB.secret('mm')); } catch(e) {}
-  if (!ok) { document.documentElement.style.display = 'none'; location.replace('../'); } })();
-</script>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}

@@ -15,6 +15,7 @@ $GAMES = [
   'hof'    => ['asc' => false, 'min' => 1, 'max' => 1e18],
   'drill'  => ['asc' => false, 'min' => 1, 'max' => 100000],
   'ernte'  => ['asc' => false, 'min' => 1, 'max' => 10000000],
+  'mm'     => ['asc' => false, 'min' => 1, 'max' => 1000000], // Münz-Mühle: aus dem Konto-Spielstand (khAug)
   'kh'     => ['asc' => false, 'min' => 1, 'max' => 100000], // Kräuterhöhle: kein eigener Bestwert – wird aus dem Konto-Spielstand gelesen (khAug)
 ];
 // Kräuterhöhle (Marios Spiel) meldet keine Bestwerte. Für die Bestenliste wird der Fortschritt aus dem
@@ -26,6 +27,15 @@ function khAug(&$d) {
     $ch = max(1, min(99, (int) ($j['chapter'] ?? 1)));
     $hs = 0; foreach (($j['owned'] ?? []) as $k => $v) if (strpos((string) $k, 'h_') === 0 && $v) $hs++;
     $u['best']['kh'] = ['s' => $ch * 100 + min(99, $hs), 'm' => ['ch' => $ch, 'h' => $hs], 't' => 0];
+  }
+  unset($u);
+  // Münz-Mühle: Wert = höchste Stufe × 100 + beste Münze
+  foreach ($d['users'] as $id => &$u) {
+    $x = $u['gs']['mm'] ?? null; if (!$x || !isset($x['d'])) continue;
+    $j = json_decode($x['d'], true); if (!is_array($j)) continue;
+    $lv = max(1, min(9999, (int) max($j['best'] ?? 1, $j['level'] ?? 1))); $tp = max(0, min(99, (int) ($j['top'] ?? 0)));
+    if ($lv < 2 && $tp < 1) continue;
+    $u['best']['mm'] = ['s' => $lv * 100 + $tp, 'm' => ['l' => $lv, 't' => $tp], 't' => (int) (($j['t'] ?? 0) / 1000)];
   }
   unset($u);
 }
@@ -173,6 +183,7 @@ if ($a === 'gstat') {
   if (!isset($d['users'][$id]) || !isset($GAMES[$g])) fail('nouser', 404);
   $u = $d['users'][$id]; $b = $u['best'][$g] ?? null; $x = $u['gs'][$g] ?? null; $j = $x ? json_decode($x['d'], true) : null; $st = [];
   $num = fn($v) => is_numeric($v) ? $v + 0 : 0; $sum = fn($a) => is_array($a) ? array_sum(array_map(fn($v) => is_numeric($v) ? $v + 0 : 0, $a)) : 0;
+  if ($b && $g === 'mm') { $st[] = ['Stufe', $b['m']['l']]; $b = null; if (is_array($j)) { $st[] = ['Verdient gesamt', (float) ($j['total'] ?? 0)]; $st[] = ['Pads', (int) ($j['pads'] ?? 0)]; } $j = null; }
   if ($b && $g === 'kh') { $st[] = ['Kapitel', $b['m']['ch']]; $st[] = ['Helden', $b['m']['h']]; $b = null;
     if (is_array($j)) $st[] = ['Kämpfe', (int) array_sum(array_map(fn($v) => is_numeric($v) ? $v + 0 : 0, is_array($j['tries'] ?? null) ? $j['tries'] : []))];
     $j = null; }
@@ -293,7 +304,6 @@ $SECRET = [
   hash('sha256', 'bbcode:424') => ['g' => 'hw', 'name' => 'Höhlenwacht', 'v' => '1.7', 'url' => 'wacht/'],
   hash('sha256', 'bbcode:423') => ['g' => 'kt', 'name' => 'Kräuter-Titanen', 'v' => '0.3', 'url' => 'titanen/'],
   hash('sha256', 'bbcode:666') => ['g' => 'kl', 'name' => 'Station 666', 'v' => '0.6', 'url' => 'klinik/'],
-  hash('sha256', 'bbcode:888') => ['g' => 'mm', 'name' => 'Münz-Mühle', 'v' => '1.4', 'url' => 'muenzen/'],
 ];
 // Marios eigene Beta-Spiele (site/m-*): Codes erzeugt die Mario-Schleuse, Ronans Codes gehen vor
 if (is_file(__DIR__ . '/mario_codes.php')) { $mc = @include __DIR__ . '/mario_codes.php'; if (is_array($mc)) $SECRET += $mc; }

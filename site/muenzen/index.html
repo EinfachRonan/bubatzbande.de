@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Münz-Mühle · v1.3.1</title>
+<title>Münz-Mühle · v1.4</title>
 <script src="../bb.js?v=20261120a"></script>
 <script src="bande.js?v=1"></script>
 <script>
@@ -135,11 +135,11 @@ const hOpen = H => S.level >= H.st;
 const PAD_ST = 10; // Pad-Upgrades erst ab Stufe 10
 const padOpen = () => S.pads >= 7; // Pad-Upgrades erst, wenn alle 7 Pads gekauft sind
 // Allgemeine Pad-Upgrades (gelten für alle Pads), werden nach und nach freigeschaltet
-const PU = [ // alle 5 Stufen kommt ein neues Upgrade dazu
+const PU = [ // ab Stufe 5, dann alle 10 Stufen ein neues Upgrade
   { k: 'sprung', n: 'Sprungkraft', st: 5, max: 10, cost: goalAt(5) * 0.25, g: 2.5, d: l => `Münzen springen ${l * 10} % höher (bis an den Laser = mehr Treffer)`, nx: l => `${l * 10} % höher` },
-  { k: 'geld', n: 'Kohle', st: 10, max: 25, cost: goalAt(10) * 0.25, g: 2.1, d: l => `x${f1(1 + l * 0.5)} Geld pro Treffer`, nx: l => `x${f1(1 + l * 0.5)}` },
-  { k: 'doppel', n: 'Doppel-Treffer', st: 15, max: 10, cost: goalAt(15) * 0.25, g: 2.5, d: l => `${l * 6} % Chance auf doppeltes Geld`, nx: l => `${l * 6} %` },
-  { k: 'rand', n: 'Stahlrand', st: 20, max: 10, cost: goalAt(20) * 0.25, g: 2.5, d: l => `Wände zahlen ${l * 15} % vom Münzwert`, nx: l => `${l * 15} %` }
+  { k: 'geld', n: 'Kohle', st: 15, max: 25, cost: goalAt(15) * 0.25, g: 2.1, d: l => `x${f1(1 + l * 0.5)} Geld pro Treffer`, nx: l => `x${f1(1 + l * 0.5)}` },
+  { k: 'doppel', n: 'Doppel-Treffer', st: 25, max: 10, cost: goalAt(25) * 0.25, g: 2.5, d: l => `${l * 6} % Chance auf doppeltes Geld`, nx: l => `${l * 6} %` },
+  { k: 'rand', n: 'Stahlrand', st: 35, max: 10, cost: goalAt(35) * 0.25, g: 2.5, d: l => `Wände zahlen ${l * 15} % vom Münzwert`, nx: l => `${l * 15} %` }
 ];
 const pu = k => padOpen() ? (S.pu && S.pu[k]) | 0 : 0;
 const puCost = (U, l) => Math.round(U.cost * Math.pow(U.g, l));
@@ -517,6 +517,19 @@ function buyPad() {
   S.money -= pPad(); S.pads++; SEG[PAD_ORDER[S.pads - 1]].flash = 1; blip(330, 0.12, 'triangle', 0.06); save();
 }
 const buyTier = () => Math.min(MAXT - 1, Math.floor(S.level / 10)); // alle 10 Stufen bessere Münze beim Kauf
+function sellLow(quiet) { // alte Münzen unter der Kauf-Stufe werden verkauft
+  const bt = buyTier(), low = coins.filter(c => c.t < bt && c.st !== 'merge');
+  if (!low.length) return;
+  let amt = 0; for (const c of low) { amt += VAL(c.t) * mult() * 30; for (let i = 0; i < 6; i++) parts.push({ x: c.x, y: c.y, vx: rnd(-50, 50), vy: rnd(-60, 10), life: 0.8, col: TIERS[c.t].c }); }
+  amt = Math.round(amt);
+  coins = coins.filter(c => !low.includes(c));
+  if (!coins.length) coins.push(mkCoin(bt, true));
+  S.money += amt;
+  floats.push({ x: CX, y: CY, txt: low.length + ' ALTE MÜNZEN VERKAUFT', life: 2.2, col: '#ffc62b', big: 1 });
+  floats.push({ x: CX, y: CY + 12, txt: '+$' + fmt(amt), life: 2.2, col: '#5dff6a', big: 1 });
+  if (!quiet) blip(392, 0.2, 'triangle', 0.06);
+  save();
+}
 function buyCoin() {
   if (coins.length >= MAXC || S.money < pCoin()) return no();
   S.money -= pCoin(); S.cb++; coins.push(mkCoin(buyTier(), true)); blip(440, 0.08, 'square', 0.04); save();
@@ -584,8 +597,8 @@ let hideBox = function () { $('ov').classList.remove('show'); }
 function levelUp() {
   const next = S.level + 1;
   blip(523, 0.15, 'triangle', 0.07); setTimeout(() => blip(659, 0.15, 'triangle', 0.07), 140); setTimeout(() => blip(784, 0.25, 'triangle', 0.07), 280);
-  showBox(`<h2>ZIEL ERREICHT!</h2><p>Stufe ${next} ist frei.<br>Alle Einnahmen jetzt x${fmt(Math.pow(MG, next - 1))}.${next % 10 === 0 && HELP.find(H => H.st === next) ? '<br><span style="color:#7cf05a">Neu in der Bande: ' + HELP.find(H => H.st === next).n + '!</span>' : ''}<br>Neues Ziel: $${fmt(goalAt(next))}</p><button class="btn px" id="bNext">WEITER</button>`);
-  $('bNext').onclick = () => { S.level = next; S.earned = 0; S.best = Math.max(S.best | 0, S.level); hideBox(); save(true); };
+  showBox(`<h2>ZIEL ERREICHT!</h2><p>Stufe ${next} ist frei.<br>Alle Einnahmen jetzt x${fmt(Math.pow(MG, next - 1))}.${next % 10 === 0 ? '<br><span style="color:#ffc62b">Münzkauf gibt jetzt ' + TIERS[Math.min(MAXT - 1, Math.floor(next / 10))].n + '! Ältere Münzen werden verkauft.</span>' : ''}${next % 10 === 0 && HELP.find(H => H.st === next) ? '<br><span style="color:#7cf05a">Neu in der Bande: ' + HELP.find(H => H.st === next).n + '!</span>' : ''}<br>Neues Ziel: $${fmt(goalAt(next))}</p><button class="btn px" id="bNext">WEITER</button>`);
+  $('bNext').onclick = () => { S.level = next; S.earned = 0; S.best = Math.max(S.best | 0, S.level); hideBox(); sellLow(); save(true); };
 }
 $('gear').onclick = () => {
   showBox(`<h2>EINSTELLUNGEN</h2><p>Stufe ${S.level} · insgesamt $${fmt(S.total)} verdient</p>
@@ -614,7 +627,7 @@ function renderPanel() {
       h += `<div class="row ${l ? '' : 'lock'}" data-h="${H.k}"><div class="pic">${BANDE_SPR && BANDE_SPR[H.k] ? `<img src="${BANDE_SPR[H.k]}" alt="">` : ''}</div><div class="inf"><div class="t">${H.n} ${l ? `<em>STUFE ${l}</em>` : ''}</div><div class="d">${H.d(Math.max(1, l + (l ? 0 : 1) - (l ? 0 : 0)))}${l && !maxed ? `<br><span style="color:#7cf05a">Nächste: ${H.d(l + 1)}</span>` : ''}</div></div>${!op ? rowBtn(0, false, 'AB STUFE ' + H.st) : maxed ? rowBtn(0, false, 'MAX') : rowBtn(c, can, l ? '' : 'HOLEN $' + fmt(c))}</div>`;
     }
   } else {
-    h = '<h2>PAD-UPGRADES</h2><p>Gelten für alle Pads. Ab Stufe 5 das erste, dann alle 5 Stufen ein neues.' + (padOpen() ? '' : '<br><span style="color:#ffc62b">Erst wenn alle 7 Pads gekauft sind.</span>') + '</p>';
+    h = '<h2>PAD-UPGRADES</h2><p>Gelten für alle Pads. Ab Stufe 5 das erste, dann alle 10 Stufen ein neues.' + (padOpen() ? '' : '<br><span style="color:#ffc62b">Erst wenn alle 7 Pads gekauft sind.</span>') + '</p>';
     const ico = { sprung: '⬆️', geld: '💰', doppel: '✖️', rand: '🛡️' };
     for (const U of PU) {
       const l = pu(U.k), op = puOpen(U), maxed = l >= U.max, c = puCost(U, l), can = op && !maxed && S.money >= c;
@@ -678,6 +691,7 @@ function loop(ts) {
 (async () => {
   resize();
   await load();
+  sellLow(true); // auch bestehende Spielstände: Münzen unter der Kauf-Stufe verkaufen
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastUI = ''; });
   requestAnimationFrame(loop);
 })();

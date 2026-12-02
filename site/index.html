@@ -291,28 +291,106 @@ h2{font-size:28px}
 .crew a::before{animation:none;transition:translate .7s}.crew a:hover::before{translate:120% 0}
 .col{padding:18px 20px}
 footer{margin-top:60px}
+/* ===== Übersicht (Dez. 2026): Spiele + Bestenliste im Mittelpunkt ===== */
+.top{position:sticky}
+.home{padding-top:6px}
+.ban{position:relative;height:150px;border-radius:22px;overflow:hidden;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);isolation:isolate;display:flex;align-items:center;margin:6px 0 0}
+.ban>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;z-index:-2;animation:kb 24s ease-in-out infinite alternate}
+.ban::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(16,13,9,.92) 0%,rgba(16,13,9,.6) 45%,rgba(16,13,9,.15) 100%)}
+.ban .in{padding:0 20px}
+.ban .logo{font-size:44px;transform:rotate(-2deg);text-align:left;text-shadow:0 2px 0 #b07a0c,0 4px 0 var(--ink),2px 2px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
+.ban .logo span{display:inline;font-size:1em;letter-spacing:1px;margin-left:8px;text-shadow:inherit}
+.ban p{margin:10px 0 0;font-size:13px;color:#eadfc4;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.cols{display:grid;gap:34px;margin-top:28px}
+.cols>*,.gl>*{min-width:0}
+@media (min-width:960px){.cols{grid-template-columns:minmax(0,1fr) 380px;gap:34px;align-items:start}.lp{position:sticky;top:84px}.ban{height:190px}.ban .logo{font-size:64px}.ban p{font-size:15px}}
+.sec{margin:0 0 14px;align-items:center}
+.sec.s2{margin-top:26px}.sec.s2 h2{font-size:22px}
+.more{font:400 17px var(--hd);color:var(--ac);letter-spacing:.3px;background:none;border:0;padding:0}
+/* Top-Spiel */
+.fc{display:grid;grid-template-columns:1fr;background:var(--card);border:3px solid var(--ink);border-radius:20px;box-shadow:5px 6px 0 var(--ink);overflow:hidden;transition:transform .15s,box-shadow .15s}
+.fc:hover{transform:translateY(-3px);box-shadow:6px 9px 0 var(--ink)}
+.fc .pic{position:relative;aspect-ratio:16/9;background:#000;border-bottom:3px solid var(--ink)}
+.fc .pic img,.fc .pic video{width:100%;height:100%;object-fit:cover;display:block}
+.fc .bdg{position:absolute;left:12px;top:12px;font:400 15px/1 var(--hd);padding:7px 12px;border-radius:10px;background:var(--ac);color:var(--ink);border:3px solid var(--ink);box-shadow:2px 3px 0 var(--ink);transform:rotate(-3deg)}
+.fc .bdg.nu{background:var(--red);color:#fff}
+.fc .bd{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px}
+.fc small{font-size:11.5px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:var(--gold)}
+.fc h3{margin:0;font:400 34px/1 var(--hd);color:#fff;text-shadow:3px 3px 0 var(--ink),-1px -1px 0 var(--ink)}
+.fc p{margin:0;color:var(--mu);font-size:14.5px}
+.fc .ft{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.fc .lbk{display:inline-flex;align-items:center;gap:6px;min-height:50px;padding:0 16px;border-radius:16px;background:var(--card2);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);font:400 17px/1 var(--hd)}
+.fc .lbk:hover{background:#3a2f21}
+@media (min-width:700px){.fc{grid-template-columns:1.25fr 1fr}.fc .pic{aspect-ratio:auto;min-height:250px;border-bottom:0;border-right:3px solid var(--ink)}.fc .bd{justify-content:center;padding:22px}}
+@media (max-width:699px){.fc .ft .btn,.fc .lbk{flex:1 1 0}.fc .bsx{flex-basis:100%;text-align:center}}
+/* Spiele-Liste */
+.gl{display:grid;gap:10px;margin-top:14px}
+@media (min-width:700px){.gl{grid-template-columns:1fr 1fr}}
+.gi{display:flex;align-items:center;gap:12px;padding:8px;padding-right:10px;background:var(--card);border:3px solid var(--ink);border-radius:16px;box-shadow:3px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.gi:hover{transform:translateY(-2px);box-shadow:4px 6px 0 var(--ink)}
+.gi .th{width:76px;height:76px;flex:none;border-radius:11px;overflow:hidden;border:2px solid var(--ink);background:#000}
+.gi .th img,.gi .th video{width:100%;height:100%;object-fit:cover;display:block}
+.gi .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.gi b{font:400 18px/1.1 var(--hd);letter-spacing:.3px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gi small{font-size:12px;color:var(--mu);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gi small i{font-style:normal;font-size:10px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;border-radius:6px;padding:1px 6px;margin-right:6px;border:2px solid var(--ink)}
+.gi small .nw{background:var(--red);color:#fff}.gi small .sc{background:var(--gold);color:var(--ink)}
+.gi .bst{color:var(--gold)}
+.gi .lbi{width:38px;height:38px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;background:var(--card2);border:2px solid var(--ink)}
+.gi .lbi:hover{background:var(--gold)}
+.gi .pl{width:40px;height:40px;flex:none;border-radius:12px;background:var(--ac);color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:flex;align-items:center;justify-content:center}.gi .pl svg{width:15px;height:15px}
+/* Bestenliste */
+.lp{background:linear-gradient(180deg,#261e14,#1b150e);border:3px solid var(--ink);border-radius:22px;box-shadow:5px 6px 0 var(--ink);padding:16px 14px 14px}
+.lp .sec{padding:0 4px}
+.lbt{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none}
+.lbt::-webkit-scrollbar{display:none}
+.lbt button{flex:none;height:36px;padding:0 12px;border-radius:11px;border:2px solid var(--ink);background:#14100b;color:var(--mu);font:400 14.5px var(--hd);letter-spacing:.3px;white-space:nowrap}
+.lbt button.on{background:var(--gold);color:var(--ink)}
+.lbb .rr{display:flex;align-items:center;gap:10px;padding:8px 8px;border-radius:12px;cursor:pointer;background:none}
+.lbb .rr:nth-child(odd){background:rgba(255,255,255,.03)}
+.lbb .rr .n{width:28px;flex:none;text-align:center;font:400 17px var(--hd);color:var(--mu)}
+.lbb .rr.t1,.lbb .rr.t2,.lbb .rr.t3{padding:10px 8px}
+.lbb .rr.t1 .n,.lbb .rr.t2 .n,.lbb .rr.t3 .n{font-size:22px}
+.lbb .rr img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--ink)}
+.lbb .rr.t1 img{width:42px;height:42px;box-shadow:0 0 0 2px var(--gold)}
+.lbb .rr b{flex:1;min-width:0;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbb .rr .s{font:400 17px var(--hd);color:var(--gold);white-space:nowrap}
+.lbb .rr .s em{font:800 11px Nunito,sans-serif;color:var(--mu);font-style:normal}
+.lbb .rr.you{background:rgba(142,224,79,.14)!important}.lbb .rr.you b{color:var(--ac)}
+.join{display:block;width:100%;margin-top:10px;height:46px;border-radius:14px;border:3px dashed var(--ac);background:none;color:var(--ac);font:400 16px var(--hd)}
+.podnote{color:var(--mu);text-align:center;padding:18px 0;margin:0}
+.lp .stats{grid-template-columns:1fr 1fr;gap:8px}
+.lp .st{padding:9px 11px;box-shadow:3px 3px 0 var(--ink)}.lp .st b{font-size:20px}.lp .st::after{display:none}
+/* Links unten */
+.fc .lbk{white-space:nowrap;justify-content:center}
+.gi b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media (max-width:420px){.gi .th{width:64px;height:64px}.gi b{font-size:17px}.gi .lbi{width:34px;height:34px}}
+.lks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}
+.lks a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;background:var(--card);border:3px solid var(--ink);border-radius:16px;box-shadow:3px 4px 0 var(--ink)}
+.lks span{font-size:22px}.lks b{font:400 19px var(--hd);color:var(--gold)}.lks small{font-size:12px;color:var(--mu)}
+footer{margin-top:36px}
 </style>
 </head>
 <body class="anim">
-<header class="top" id="top"></header>
-<section class="stage"><img src="krieg/img/hero.jpg" alt="Die Bubatzbande"><div class="wall" aria-hidden="true"><div class="row"><img src="krieg/img/kobold.jpg" alt=""><img src="krieg/img/don.jpg" alt=""><img src="krieg/img/artur.jpg" alt=""><img src="krieg/img/fokuhila.jpg" alt=""><img src="krieg/img/nille.jpg" alt=""><img src="krieg/img/koenig.jpg" alt=""><img src="krieg/img/geist.jpg" alt=""><img src="krieg/img/marwin.jpg" alt=""><img src="krieg/img/allan.jpg" alt=""><img src="krieg/img/molly.jpg" alt=""><img src="krieg/img/kobold.jpg" alt=""><img src="krieg/img/don.jpg" alt=""><img src="krieg/img/artur.jpg" alt=""><img src="krieg/img/fokuhila.jpg" alt=""><img src="krieg/img/nille.jpg" alt=""><img src="krieg/img/koenig.jpg" alt=""><img src="krieg/img/geist.jpg" alt=""><img src="krieg/img/marwin.jpg" alt=""><img src="krieg/img/allan.jpg" alt=""><img src="krieg/img/molly.jpg" alt=""></div><div class="row"><img src="krieg/img/artur.jpg" alt=""><img src="krieg/img/allan.jpg" alt=""><img src="krieg/img/fokuhila.jpg" alt=""><img src="krieg/img/marwin.jpg" alt=""><img src="krieg/img/molly.jpg" alt=""><img src="krieg/img/geist.jpg" alt=""><img src="krieg/img/nille.jpg" alt=""><img src="krieg/img/koenig.jpg" alt=""><img src="krieg/img/don.jpg" alt=""><img src="krieg/img/kobold.jpg" alt=""><img src="krieg/img/artur.jpg" alt=""><img src="krieg/img/allan.jpg" alt=""><img src="krieg/img/fokuhila.jpg" alt=""><img src="krieg/img/marwin.jpg" alt=""><img src="krieg/img/molly.jpg" alt=""><img src="krieg/img/geist.jpg" alt=""><img src="krieg/img/nille.jpg" alt=""><img src="krieg/img/koenig.jpg" alt=""><img src="krieg/img/don.jpg" alt=""><img src="krieg/img/kobold.jpg" alt=""></div><div class="row"><img src="krieg/img/don.jpg" alt=""><img src="krieg/img/molly.jpg" alt=""><img src="krieg/img/allan.jpg" alt=""><img src="krieg/img/artur.jpg" alt=""><img src="krieg/img/nille.jpg" alt=""><img src="krieg/img/fokuhila.jpg" alt=""><img src="krieg/img/geist.jpg" alt=""><img src="krieg/img/koenig.jpg" alt=""><img src="krieg/img/marwin.jpg" alt=""><img src="krieg/img/kobold.jpg" alt=""><img src="krieg/img/don.jpg" alt=""><img src="krieg/img/molly.jpg" alt=""><img src="krieg/img/allan.jpg" alt=""><img src="krieg/img/artur.jpg" alt=""><img src="krieg/img/nille.jpg" alt=""><img src="krieg/img/fokuhila.jpg" alt=""><img src="krieg/img/geist.jpg" alt=""><img src="krieg/img/koenig.jpg" alt=""><img src="krieg/img/marwin.jpg" alt=""><img src="krieg/img/kobold.jpg" alt=""></div><div class="row"><img src="krieg/img/molly.jpg" alt=""><img src="krieg/img/allan.jpg" alt=""><img src="krieg/img/don.jpg" alt=""><img src="krieg/img/kobold.jpg" alt=""><img src="krieg/img/fokuhila.jpg" alt=""><img src="krieg/img/nille.jpg" alt=""><img src="krieg/img/artur.jpg" alt=""><img src="krieg/img/koenig.jpg" alt=""><img src="krieg/img/marwin.jpg" alt=""><img src="krieg/img/geist.jpg" alt=""><img src="krieg/img/molly.jpg" alt=""><img src="krieg/img/allan.jpg" alt=""><img src="krieg/img/don.jpg" alt=""><img src="krieg/img/kobold.jpg" alt=""><img src="krieg/img/fokuhila.jpg" alt=""><img src="krieg/img/nille.jpg" alt=""><img src="krieg/img/artur.jpg" alt=""><img src="krieg/img/koenig.jpg" alt=""><img src="krieg/img/marwin.jpg" alt=""><img src="krieg/img/geist.jpg" alt=""></div></div><canvas id="embers" aria-hidden="true"></canvas>
-  <div class="in"><h1 class="logo">Bubatz<span>Bande</span></h1>
-  <p>Die Crew aus der Kräuterhöhle. <span id="chG">5 Spiele</span>, eine Bestenliste, 30 Sammelkarten.</p>
-  <div class="cta"><a class="btn" id="stGo" href="#spiele">▶ Jetzt spielen</a><a class="btn ghost" href="spiele.html">Alle Spiele</a></div>
-  <a class="tick" id="stTick" href="#"></a></div>
-</section>
-<section class="spotS" aria-label="Spiel der Stunde"><div id="topG"></div></section>
-<section class="shelf" id="spiele"><div class="wrap rv"><div class="sec"><h2>Mehr <em>Spiele</em></h2><a class="more" href="spiele.html" id="allN">Alle Spiele ›</a></div></div>
-  <div class="gg" id="games" aria-label="Alle Spiele"></div></section>
-<section class="wrap hall">
-  <div class="rv"><div class="sec"><h2>Ruhmes<em>halle</em></h2><small>alle Spiele</small></div><div id="rank"><p class="podnote">Lade …</p></div></div>
-  <div class="rv" id="bsBox"><div class="sec"><h2>Deine <em>Bestwerte</em></h2><small id="bsN"></small></div><div class="stats" id="stats"></div></div>
-</section>
-<section class="wrap cast rv"><div class="sec"><h2>Die <em>Bande</em></h2><a class="more" href="bande/">Alle Karten ›</a></div><div class="crew"><a href="bande/" style="--k:0"><img src="krieg/img/koenig.jpg" alt="" loading="lazy"><b>Der König</b></a><a href="bande/" style="--k:1"><img src="krieg/img/artur.jpg" alt="" loading="lazy"><b>Artur King Kebab</b></a><a href="bande/" style="--k:2"><img src="krieg/img/allan.jpg" alt="" loading="lazy"><b>Allan King Kebab</b></a><a href="bande/" style="--k:3"><img src="krieg/img/don.jpg" alt="" loading="lazy"><b>DonPatron</b></a><a href="bande/" style="--k:4"><img src="krieg/img/fokuhila.jpg" alt="" loading="lazy"><b>Fokuhilamann</b></a><a href="bande/" style="--k:5"><img src="krieg/img/molly.jpg" alt="" loading="lazy"><b>Mr. Mollymann</b></a><a href="bande/" style="--k:6"><img src="krieg/img/marwin.jpg" alt="" loading="lazy"><b>Marwin der Pionier</b></a><a href="bande/" style="--k:7"><img src="krieg/img/nille.jpg" alt="" loading="lazy"><b>Kleine Nille</b></a><a href="bande/" style="--k:8"><img src="krieg/img/kobold.jpg" alt="" loading="lazy"><b>Der grüne Kobold</b></a><a href="bande/" style="--k:9"><img src="krieg/img/geist.jpg" alt="" loading="lazy"><b>Der Graue Geist</b></a></div></section>
-<section class="wrap chest rv"><a class="col" href="bande/"><div class="fan"><img src="bande/img/mr-mollymann.jpg" alt=""><img src="bande/img/der-koenig-von-deutschland.jpg" alt=""><img src="bande/img/der-graue-geist.jpg" alt=""></div>
-  <div class="tx"><b>Die Schatztruhe</b><p>Bandengold aus allen Spielen sammeln, Kräuterbeutel öffnen, alle 30 Karten holen.</p><small id="cCards">0/30 Karten</small></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></section>
+<header class="top solid" id="top"></header>
+<main class="wrap home">
+  <section class="ban"><img src="krieg/img/hero.jpg" alt=""><div class="in"><h1 class="logo">Bubatz<span>Bande</span></h1><p><span id="chG">5 Spiele</span> · eine Bestenliste · die Crew aus der Kräuterhöhle</p></div></section>
+  <div class="cols">
+    <section class="gp" aria-label="Spiele">
+      <div class="sec"><h2>Spiele</h2><a class="more" href="spiele.html" id="allN">Alle ›</a></div>
+      <div id="topG"></div>
+      <div class="gl" id="games"></div>
+    </section>
+    <aside class="lp" aria-label="Bestenliste">
+      <div class="sec"><h2>Bestenliste</h2><button class="more" id="rMore">Komplett ›</button></div>
+      <div class="lbt" id="lbTabs" role="tablist"></div>
+      <div class="lbb" id="rank"><p class="podnote">Lade …</p></div>
+      <div id="bsBox" hidden><div class="sec s2"><h2>Deine Bestwerte</h2><small id="bsN"></small></div><div class="stats" id="stats"></div></div>
+    </aside>
+  </div>
+  <div class="lks"><a href="bande/"><span>🃏</span><b>Sammlung</b><small id="cCards">0 / 30 Karten</small></a><a href="bande/"><span>👥</span><b>Die Bande</b><small>10 Charaktere</small></a></div>
+</main>
 <footer>bubatzbande.de · Königreiche &amp; Chaos</footer>
-<span id="nH" hidden></span><span id="nG" hidden></span>
 <div class="tabs"><nav aria-label="Hauptmenü">
   <a href="spiele.html" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Spiele</a>
   <a href="bande/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="12" height="17" rx="2"/><path d="M8 3.5l11 2.5-3 15"/></svg>Sammlung</a>
@@ -368,62 +446,51 @@ function draw() {
   const bsOf = g => { const bs = b && b.best(g.k); return bs ? b.fmt(g.k, bs.s) : ''; };
   const tb = bsOf(top);
   document.documentElement.style.setProperty('--glow', glow(top));
-  $('topG').innerHTML = `<a class="top1" href="${top.url}"><div class="pic">${media(top)}</div><div class="shade"></div><div class="badge"><span${isNew ? ' class="nu"' : ''}>${isNew ? '🆕 New Update' : isHot ? '▶ Zuletzt gespielt' : upT(top) ? 'Neuestes Update' : 'Top-Spiel'}</span>${top.sec ? '<span class="sc">Geheim</span>' : ''}</div><div class="bd"><span class="stk${isNew ? '' : ' hot'}">${isNew ? '💥 Neues Update!' : isHot ? '▶ Zuletzt gespielt' : '⭐ Spiel der Stunde'}</span><div class="kk">${esc(top.tag)}</div><h3>${esc(top.name)}</h3><p>${esc(top.text)}</p>${upT(top) ? `<span class="up">Zuletzt geupdatet: ${upF(upT(top))}</span>` : ''}<div class="ft"><span class="btn">${go.replace('<svg', '<svg width="18" height="18"')} Los geht’s!</span>${hasLb(top) ? `<span class="lbx" data-lb="${top.k}">🏆 Bestenliste</span>` : ''}${isHot && lpMe(top) ? `<span class="bsx">Zuletzt: ${upF(lpMe(top) / 1000)}</span>` : ''}${tb ? `<span class="bsx">🏆 ${tb}</span>` : ''}</div></div></a>`;
+  $('topG').innerHTML = `<a class="fc" href="${top.url}" style="--g:${glow(top)}"><div class="pic">${media(top)}<span class="bdg${isNew ? ' nu' : ''}">${isNew ? '💥 Neues Update' : isHot ? '▶ Zuletzt gespielt' : '⭐ Top-Spiel'}</span></div><div class="bd"><small>${esc(top.tag.replace(/^Testphase · /, 'Test · '))}${upT(top) ? ' · Update ' + upF(upT(top)) : ''}</small><h3>${esc(top.name)}</h3><p>${esc(top.text)}</p><div class="ft"><span class="btn">${go.replace('<svg', '<svg width="16" height="16"')} Spielen</span>${hasLb(top) ? `<span class="lbk" data-lb="${top.k}">🏆 Bestenliste</span>` : ''}${tb ? `<span class="bsx">Dein Bestwert: ${tb}</span>` : ''}</div></div></a>`;
   const fresh = g => upT(g) && Date.now() / 1000 - upT(g) < 3 * 86400;
-  $('games').innerHTML = rest.slice(0, 3).map((g, i) => { const bs = bsOf(g);
-    return `<a class="gc" href="${g.url}" style="--i:${i};--k:${i};--g:${glow(g)}"><div class="pic">${media(g, 1)}<div class="tg">${fresh(g) ? '<span class="nw">Neu</span>' : ''}${g.sec ? '<span class="sc">Geheim</span>' : ''}<span>${esc(g.tag.replace(/^Testphase · /, 'Test · '))}</span></div>${hasLb(g) ? `<span class="lbi" data-lb="${g.k}" role="button" aria-label="Bestenliste ${esc(g.name)}" title="Bestenliste">🏆</span>` : ''}</div><div class="bd"><h3>${esc(g.name)}</h3><p>${esc(g.text)}</p><div class="ft">${bs ? `<span class="bst">🏆 ${bs}</span>` : `<span class="cta">${lpMe(g) ? 'Weiterspielen' : 'Jetzt spielen'}</span>`}<span class="go">${go}</span></div></div></a>`; }).join('') + `<a class="gc all" href="spiele.html"><div class="bd"><span class="n">${all.length}</span><h3>Alle Spiele</h3><p>Komplette Liste mit allen Infos</p><span class="go">${go}</span></div></a>`;
+  $('games').innerHTML = rest.map(g => { const bs = bsOf(g);
+    return `<a class="gi" href="${g.url}" style="--g:${glow(g)}"><div class="th">${media(g, 1)}</div><div class="tx"><b>${esc(g.name)}</b><small>${fresh(g) ? '<i class="nw">Neu</i>' : ''}${g.sec ? '<i class="sc">Geheim</i>' : ''}${bs ? `<span class="bst">🏆 ${bs}</span>` : esc(g.tag.replace(/^Testphase · /, 'Test · '))}</small></div>${hasLb(g) ? `<span class="lbi" data-lb="${g.k}" role="button" aria-label="Bestenliste ${esc(g.name)}">🏆</span>` : ''}<span class="pl">${go}</span></a>`; }).join('');
   $('chG').textContent = all.length + ' Spiele';
-  $('stGo').href = top.url;
-  $('stTick').href = top.url; $('stTick').innerHTML = isNew ? `<b>NEU</b> Update für ${esc(top.name)}` : isHot ? `<b>WEITER</b> ${esc(top.name)}` : '';
+  lbTabs(all);
   $('allN').textContent = 'Alle ' + all.length + ' ›';
   // Deine Bestwerte
   const nb = b ? GAMES.filter(g => b.best(g.k)).length : 0; $('bsN').textContent = nb + ' von ' + GAMES.length;
-  $('stats').className = 'stats'; $('bsBox').hidden = !nb; document.querySelector('.hall').classList.toggle('solo', !nb);
+  $('stats').className = 'stats'; $('bsBox').hidden = !nb;
   if (!nb) { $('bsN').textContent = ''; $('stats').innerHTML = `<a class="inv" href="${top.url}"><span class="ic">🏆</span><div><b>Noch keine Bestwerte</b><p>Spiel eine Runde ${esc(top.name)} und hol dir deinen ersten Eintrag.</p></div><span class="go">${go}</span></a>`; }
-  else $('stats').innerHTML = GAMES.map(g => { const bs = b && b.best(g.k), G = b && b.GAMES ? b.GAMES[g.k] : null;
+  else $('stats').innerHTML = GAMES.filter(g => b.best(g.k)).map(g => { const bs = b && b.best(g.k), G = b && b.GAMES ? b.GAMES[g.k] : null;
     return `<a class="st ${bs ? '' : 'no'}" href="${g.url}"><small>${esc(g.name)}</small><b>${bs ? b.fmt(g.k, bs.s) : '–'}</b><em>${bs ? esc((G && G.unit) || 'Bestwert') : 'noch nicht gespielt'}</em></a>`; }).join('');
   if (typeof listDraw === 'function') listDraw(all, b, bsOf, fresh, go, isNew ? top : null);
   $('cCards').textContent = (b && b.meta ? Object.keys(b.meta.cards).length : 0) + ' / 30 Karten';
 }
+// ---------- Bestenliste: Gesamt + je Spiel ----------
+let LBG = '_all', LBTABS = '';
+function lbTabs(all) {
+  const b = B(); if (!b || !b.GAMES) return;
+  const ks = all.filter(g => hasLb(g)).map(g => g.k);
+  const h = `<button data-g="_all" class="${LBG === '_all' ? 'on' : ''}">🏆 Gesamt</button>` + ks.map(k => `<button data-g="${k}" class="${LBG === k ? 'on' : ''}">${b.GAMES[k].ico || '🎮'} ${esc(b.GAMES[k].name)}</button>`).join('');
+  if (h === LBTABS) return; LBTABS = h; $('lbTabs').innerHTML = h;
+  $('lbTabs').querySelectorAll('[data-g]').forEach(x => x.onclick = () => { LBG = x.dataset.g; LBTABS = ''; lbTabs(all); rank(); });
+}
+const MED = ['🥇', '🥈', '🥉'];
+let RQ = 0;
 async function rank() {
   const el = $('rank'), b = B(); if (!b) return;
-  const pod = (x, n) => x ? `<div class="p p${n}" data-u="${x.id}"><img src="${avOf(x)}" alt=""><b>${esc(x.name)}</b><em>${x.s}</em><div class="blk">${n}</div></div>`
-    : `<div class="p p${n}"><span class="q">?</span><b>frei</b><em>&nbsp;</em><div class="blk">${n}</div></div>`;
+  const q = ++RQ, g = LBG, all = g === '_all', G = all ? null : b.GAMES[g];
+  const val = x => all ? x.s.toLocaleString('de-DE') : (G && G.fmt ? G.fmt(x.s) : Math.round(x.s).toLocaleString('de-DE'));
+  $('rMore').onclick = () => b.open('board', g);
   try {
-    const r = await fetch('api/bb.php?a=overall&u=' + encodeURIComponent((b.profile && b.profile.id) || ''), { cache: 'no-store' }); const j = await r.json(); if (!j.list) throw 0;
-    const L = j.list;
-    let h = `<div class="pod">${pod(L[1], 2)}${pod(L[0], 1)}${pod(L[2], 3)}</div><div class="podbase"></div>`;
-    if (!L.length) h += `<p class="podnote">Noch keiner drauf – schnapp dir Platz 1!</p>`;
-    const R = L.slice(3, 7);
-    if (R.length) h += `<div class="rest">${R.map((x, i) => `<div class="rr ${x.you ? 'you' : ''}" data-u="${x.id}"><span class="n">${i + 4}</span><img src="${avOf(x)}" alt=""><b>${esc(x.name)}</b><em>${x.nach} Erfolge</em><span class="s">${x.s}</span></div>`).join('')}</div>`;
-    if (j.me && j.me.rank > 7) h += `<div class="rest"><div class="rr you"><span class="n">${j.me.rank}</span><b>Du</b><span class="s">${j.me.s}</span></div></div>`;
-    h += `<button class="lnk" id="rMore">Ganze Bestenliste ›</button>`;
+    const u = encodeURIComponent((b.profile && b.profile.id) || '');
+    const r = await fetch(all ? 'api/bb.php?a=overall&u=' + u : 'api/bb.php?a=top&g=' + g + '&u=' + u, { cache: 'no-store' }); const j = await r.json(); if (q !== RQ) return; if (!j.list) throw 0;
+    const L = j.list.slice(0, 10);
+    let h = L.length ? L.map((x, i) => `<div class="rr ${x.you ? 'you' : ''} ${i < 3 ? 't' + (i + 1) : ''}" data-u="${x.id}"><span class="n">${MED[i] || i + 1}</span><img src="${avOf(x)}" alt=""><b>${esc(x.name)}</b><span class="s">${val(x)}${!all && G && G.unit ? ' <em>' + esc(G.unit) + '</em>' : ''}</span></div>`).join('')
+      : `<p class="podnote">Noch keiner drauf – schnapp dir Platz 1!</p>`;
+    if (j.me && j.me.rank > 10) h += `<div class="rr you"><span class="n">${j.me.rank}</span><b>Du</b><span class="s">${val(j.me)}</span></div>`;
+    if (!b.loggedIn) h += `<button class="join" data-o="login">Konto anlegen und mitmachen ›</button>`;
     el.innerHTML = h;
     el.querySelectorAll('[data-u]').forEach(x => x.onclick = () => b.showUser(x.dataset.u));
-    $('rMore').onclick = () => b.open('board', '_all');
-  } catch (e) { el.innerHTML = `<p class="podnote">Gerade nicht erreichbar.</p><button class="lnk" onclick="BB.open('board')">Bestenliste öffnen ›</button>`; }
+    el.querySelectorAll('[data-o]').forEach(x => x.onclick = () => b.open(x.dataset.o));
+  } catch (e) { if (q === RQ) el.innerHTML = `<p class="podnote">Gerade nicht erreichbar.</p>`; }
 }
-// Kopf wird beim Scrollen fest, Bühne leicht verschoben (Parallax), Abschnitte blenden beim Reinscrollen ein
-{ const tp = $('top'), st = document.querySelector('.stage');
-  const onS = () => { const y = scrollY; tp.classList.toggle('solid', y > 60); if (y < innerHeight) st.style.setProperty('--sy', y); };
-  addEventListener('scroll', onS, { passive: true }); onS();
-  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
-  document.querySelectorAll('.rv').forEach(x => io ? io.observe(x) : x.classList.add('in')); }
-// Glutfunken über der Bühne (leicht, pausiert außerhalb des Bildes)
-(() => { const cv = $('embers'); if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const x = cv.getContext('2d'), st = cv.parentElement; let W = 0, H = 0, on = true, P = [];
-  const dpr = Math.min(2, devicePixelRatio || 1);
-  const fit = () => { W = st.clientWidth; H = st.clientHeight; cv.width = W * dpr; cv.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); };
-  const mk = y => ({ x: Math.random() * W, y: y ?? H + Math.random() * 40, r: .8 + Math.random() * 2.2, v: .35 + Math.random() * .9, w: Math.random() * 6.28, a: .4 + Math.random() * .6 });
-  fit(); addEventListener('resize', fit); P = Array.from({ length: W < 700 ? 34 : 60 }, () => mk(Math.random() * H));
-  if ('IntersectionObserver' in window) new IntersectionObserver(e => { on = e[0].isIntersecting; if (on) requestAnimationFrame(tk); }).observe(st);
-  function tk(t) { if (!on) return; x.clearRect(0, 0, W, H);
-    for (const p of P) { p.y -= p.v; p.w += .02; p.x += Math.sin(p.w) * .4; if (p.y < -10) Object.assign(p, mk());
-      const f = Math.min(1, p.y / H * 1.6) * p.a, g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
-      g.addColorStop(0, `rgba(255,210,120,${f})`); g.addColorStop(.4, `rgba(255,140,40,${f * .5})`); g.addColorStop(1, 'rgba(255,90,20,0)');
-      x.fillStyle = g; x.beginPath(); x.arc(p.x, p.y, p.r * 4, 0, 6.28); x.fill(); }
-    requestAnimationFrame(tk); }
-  requestAnimationFrame(tk); })();
 // ---------- Einstellungen: Lautstärke + Code eingeben ----------
 function openSet() {
   const b = B(), v = b && b.vol ? b.vol() : { m: .5, s: .5 };

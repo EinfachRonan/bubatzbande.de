@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Münz-Mühle · v0.7</title>
+<title>Münz-Mühle · v0.7.1</title>
 <script src="../bb.js?v=20261120a"></script>
 <script src="bande.js?v=1"></script>
 <script>
@@ -542,12 +542,12 @@ let panel = null, panelKey = '';
 function rowBtn(cost, can, lbl) { return `<button class="bb ${can ? 'on' : ''}" ${can ? '' : 'aria-disabled="true"'}>${lbl || '$' + fmt(cost)}</button>`; }
 function renderPanel() {
   if (!panel) return;
-  let h = '', key = '';
+  let h = '', key = '', cans = [];
   if (panel === 'bande') {
     h = '<h2>DIE BANDE</h2><p>Heuer die Bande an – jeder hilft auf seine Art. Neue Leute kommen erst ab höheren Stufen.</p>';
     for (const H of HELP) {
       const l = hl(H.k), op = hOpen(H), maxed = l >= H.max, c = hCost(H, l), can = op && !maxed && S.money >= c;
-      key += l + (can ? 1 : 0) + (op ? 1 : 0);
+      key += l + ',' + (op ? 1 : 0) + ';'; cans.push(can);
       h += `<div class="row ${l ? '' : 'lock'}" data-h="${H.k}"><div class="pic">${BANDE_SPR && BANDE_SPR[H.k] ? `<img src="${BANDE_SPR[H.k]}" alt="">` : ''}</div><div class="inf"><div class="t">${H.n} ${l ? `<em>STUFE ${l}</em>` : ''}</div><div class="d">${H.d(Math.max(1, l + (l ? 0 : 1) - (l ? 0 : 0)))}${l && !maxed ? `<br><span style="color:#7cf05a">Nächste: ${H.d(l + 1)}</span>` : ''}</div></div>${!op ? rowBtn(0, false, 'AB STUFE ' + H.st) : maxed ? rowBtn(0, false, 'MAX') : rowBtn(c, can, l ? '' : 'HOLEN $' + fmt(c))}</div>`;
     }
   } else {
@@ -555,18 +555,26 @@ function renderPanel() {
     const nm = ['Boden', 'Links unten', 'Rechts unten', 'Links', 'Rechts', 'Links oben', 'Rechts oben'];
     for (let k = 0; k < 7; k++) {
       const l = S.pl[k] || 0, own = k < S.pads, maxed = l >= PAD_MAXL, c = plCost(k, l), can = own && !maxed && S.money >= c;
-      key += l + (can ? 1 : 0) + (own ? 1 : 0);
+      key += l + ',' + (own ? 1 : 0) + ';'; cans.push(can);
       h += `<div class="row ${own ? '' : 'lock'}" data-p="${k}"><div class="pic" style="align-items:center"><div class="pbar" style="background:repeating-linear-gradient(-45deg,${padCol(l)} 0 5px,#20242c 5px 10px)"></div></div><div class="inf"><div class="t">PAD ${k + 1} <em>${nm[k]}${own ? ' · STUFE ' + l : ''}</em></div><div class="d">${own ? `x${f1(padMult(l))} Geld${maxed ? '' : ` → <span style="color:#7cf05a">x${f1(padMult(l + 1))}</span>`}` : 'Noch nicht gekauft'}</div></div>${!own ? rowBtn(0, false, '🔒') : maxed ? rowBtn(0, false, 'MAX') : rowBtn(c, can)}</div>`;
     }
   }
-  if (key === panelKey) return; panelKey = key;
+  if (key !== panelKey) { panelKey = key; buildPanel(h); }
+  // nur Knöpfe aktualisieren (kein Neuaufbau → Klicks gehen nicht verloren)
+  $('box').querySelectorAll('.row .bb').forEach((b, i) => { const on = !!cans[i]; if (b.classList.contains('on') !== on) b.classList.toggle('on', on); });
+}
+function buildPanel(h) {
   const sc = $('box').scrollTop;
   $('box').innerHTML = h + '<button class="btn px" id="pClose">ZURÜCK</button>';
   $('box').scrollTop = sc;
   $('pClose').onclick = () => { panel = null; hideBox(); };
-  $('box').querySelectorAll('[data-h] .bb').forEach(b => b.onclick = () => buyHelper(b.closest('[data-h]').dataset.h));
-  $('box').querySelectorAll('[data-p] .bb').forEach(b => b.onclick = () => buyPadLvl(+b.closest('[data-p]').dataset.p));
 }
+$('box').addEventListener('click', e => {
+  if (!panel) return;
+  const b = e.target.closest('.row .bb'); if (!b) return;
+  const r = b.closest('.row');
+  if (r.dataset.h) buyHelper(r.dataset.h); else if (r.dataset.p != null) buyPadLvl(+r.dataset.p);
+});
 function openPanel(w) { panel = w; panelKey = ''; $('ov').classList.add('show'); renderPanel(); }
 function buyHelper(k) {
   const H = HELP.find(x => x.k === k), l = hl(k), c = hCost(H, l);
@@ -597,10 +605,10 @@ cv.addEventListener('pointerdown', e => {
 window.addEventListener('resize', resize);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save(true); try { BB.cloud && BB.cloud.flush(); } catch (e) {} } });
 window.addEventListener('pagehide', () => save(true));
-let last = 0, saveT = 0;
+let last = 0, saveT = 0, panT = 0;
 function loop(ts) {
   const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
-  tick(dt); draw(); ui(); if (panel) renderPanel();
+  tick(dt); draw(); ui(); panT += dt; if (panel && panT > 0.2) { panT = 0; renderPanel(); }
   saveT += dt; if (saveT > 5) { saveT = 0; save(); }
   requestAnimationFrame(loop);
 }

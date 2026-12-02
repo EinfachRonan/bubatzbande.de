@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Münz-Mühle · v1.3</title>
+<title>Münz-Mühle · v1.3.1</title>
 <script src="../bb.js?v=20261120a"></script>
 <script src="bande.js?v=1"></script>
 <script>
@@ -195,7 +195,7 @@ const BELT_Y = 30, BELT_END = 77;
 
 // ================= Spielstand =================
 const SV = 3; // Spielstand-Version: hochzählen = Reset für alle
-const newS = () => ({ v: SV, money: 0, earned: 0, total: 0, level: 1, pads: 1, cb: 0, mb: 0, coins: [0], best: 1, top: 0, snd: 1, t: 0, h: {}, pu: {}, puv: 2 });
+const newS = () => ({ v: SV, money: 0, earned: 0, total: 0, level: 1, pads: 1, cb: 0, mb: 0, coins: [0], best: 1, top: 0, snd: 1, t: 0, h: {}, pu: {}, puv: 3 });
 let S = newS();
 let HT = { kobold: 0, lg3: 0, foku: 0, spawn: 0 }, rushEnd = 0, hAnim = {};
 const hl = k => { const H = HELP.find(x => x.k === k); return H && S.level >= H.st ? (S.h && S.h[k]) | 0 : 0; };
@@ -225,13 +225,14 @@ function save(now) {
 }
 function apply(d) {
   if (!d || typeof d !== 'object' || (d.v | 0) < SV) return;
+  const oldPU = (d.puv | 0) < 3; // Spielstand von vor dem Pad-Upgrade-Reset?
   S = Object.assign(S, d);
   if (!Array.isArray(S.coins) || !S.coins.length) S.coins = [0];
   S.coins = S.coins.slice(0, MAXC).map(t => Math.max(0, Math.min(MAXT, t | 0)));
   S.pads = Math.max(1, Math.min(7, S.pads | 0));
   if (!S.h || typeof S.h !== 'object') S.h = {};
   if (!S.pu || typeof S.pu !== 'object') S.pu = {}; delete S.pl;
-  if ((S.puv | 0) < 2) { S.pu = {}; S.puSeen = 0; S.puv = 2; } // Pad-Upgrades einmal für alle zurückgesetzt (v1.3)
+  if (oldPU) { S.pu = {}; S.puSeen = 0; S.puv = 3; } // Pad-Upgrades einmal für alle zurückgesetzt (v1.3)
   S.top = Math.max(S.top | 0, ...S.coins); S.best = Math.max(S.best | 0, S.level);
   coins = S.coins.map(t => mkCoin(t, false));
 }

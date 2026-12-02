@@ -12,6 +12,7 @@ const GAMES = [
 ];
 // Geheim-Spiele: erscheinen nur, wenn per „Code eingeben“ freigeschaltet (mit Konto im Profil, sonst auf diesem Gerät)
 const SECRET = [
+  { k: 'mm', url: 'muenzen/', name: 'Münz-Mühle', img: 'muenzen/key.jpg', pos: '50% 50%', text: 'Münzen springen auf Pads und bringen Kohle – kauf Pads, neue Münzen und fusionier sie bis zur Bubatz-Münze.', tag: 'Testphase · v0.5', sec: 1, cls: 'xl' },
   { k: 'kl', url: 'klinik/', name: 'Station 666', img: 'klinik/key.jpg', pos: '50% 50%', text: 'Horror: eine verlassene Klinik, kein Strom – und sie läuft noch durch die Flure.', tag: 'Testphase · v0.6', sec: 1, cls: 'xl' },
   { k: 'kt', url: 'titanen/', name: 'Kräuter-Titanen', img: 'titanen/key.jpg', pos: '50% 70%', text: 'Tap-Kampf wie Tap Titans: Kobold tippen, Bande anheuern, Bosse vor Ablauf der Zeit legen.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
   { k: 'hl', url: 'hoehlenlauf/', name: 'Höhlenlauf', img: 'hoehlenlauf/key.jpg', pos: '50% 45%', text: 'Taverne, Begleiter, Energiekerne – kämpf dich durch die Höhle.', tag: 'Testphase · v0.1', sec: 1, cls: 'xl' },

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Münz-Mühle · v1.1</title>
+<title>Münz-Mühle · v1.2</title>
 <script src="../bb.js?v=20261120a"></script>
 <script src="bande.js?v=1"></script>
 <script>
@@ -197,7 +197,7 @@ const BELT_Y = 30, BELT_END = 77;
 const SV = 3; // Spielstand-Version: hochzählen = Reset für alle
 const newS = () => ({ v: SV, money: 0, earned: 0, total: 0, level: 1, pads: 1, cb: 0, mb: 0, coins: [0], best: 1, top: 0, snd: 1, t: 0, h: {}, pu: {} });
 let S = newS();
-let HT = { kobold: 0, lg3: 0, foku: 0 }, rushEnd = 0, hAnim = {};
+let HT = { kobold: 0, lg3: 0, foku: 0, spawn: 0 }, rushEnd = 0, hAnim = {};
 const hl = k => { const H = HELP.find(x => x.k === k); return H && S.level >= H.st ? (S.h && S.h[k]) | 0 : 0; };
 let coins = [], floats = [], rings = [], parts = [], time = 0;
 const mult = () => Math.pow(MG, S.level - 1);
@@ -277,6 +277,14 @@ function earnWall(c) {
   S.money += amt; S.earned += amt; S.total += amt;
   floats.push({ x: c.x, y: c.y - c.r - 2, txt: '+$' + fmt(amt), life: 0.7, col: '#b8c6d2' });
 }
+let laserHit = 0;
+function laser(c) { // Laserwand im Deckel: Münzen kommen rein (vom Band), aber nicht mehr raus
+  const s = SEG[0], d = (c.x - s.a.x) * s.nx + (c.y - s.a.y) * s.ny;
+  if (d <= 0 || d >= c.r || c.x < s.a.x - 2 || c.x > s.b.x + 2) return;
+  const vn = c.vx * s.nx + c.vy * s.ny;
+  c.y += (c.r - d) * s.ny;
+  if (vn < 0) { c.vx -= 1.6 * vn * s.nx; c.vy -= 1.6 * vn * s.ny; laserHit = 1; parts.push({ x: c.x, y: s.a.y, vx: rnd(-40, 40), vy: rnd(-30, 10), life: 0.6, col: '#ff4d6a' }); }
+}
 function collideSeg(c, s, pad) {
   const ax = c.x - s.a.x, ay = c.y - s.a.y;
   let t = (ax * s.tx + ay * s.ty); t = Math.max(0, Math.min(s.L, t));
@@ -313,6 +321,7 @@ function physics(dt) {
     if (c.st === 'merge') continue;
     c.vy += GRAV * dt; c.x += c.vx * dt; c.y += c.vy * dt;
     for (let i = 1; i < 8; i++) collideSeg(c, SEG[i], padOn(i));
+    laser(c);
     free.push(c);
   }
   for (let i = 0; i < free.length; i++) for (let j = i + 1; j < free.length; j++) {
@@ -356,6 +365,7 @@ function tick(dt) {
     }
   }
   helpers(dt);
+  if (S.level >= 10) { HT.spawn += dt; if (HT.spawn >= 15) { HT.spawn = 0; if (coins.length < MAXC) { coins.push(mkCoin(buyTier(), true)); floats.push({ x: 40, y: 12, txt: 'GRATIS!', life: 1.2, col: '#7cf05a' }); } } }
   for (const s of SEG) s.flash = Math.max(0, s.flash - dt * 4);
   floats.forEach(f => { f.y -= 18 * dt; f.life -= dt * 0.9; }); floats = floats.filter(f => f.life > 0);
   rings.forEach(r => r.life -= dt * 0.8); rings = rings.filter(r => r.life > 0);
@@ -399,6 +409,15 @@ function drawMachine() {
   const off = (time * 38) % 10;
   ctx.fillStyle = '#4b525c'; for (let x = 32 - 10 + off; x < BELT_END; x += 10) if (x > 31) ctx.fillRect(x, BELT_Y - 1, 5, 3);
   ctx.fillStyle = '#ffc62b'; ctx.fillRect(34, BELT_Y + 3, 2, 2); ctx.fillRect(52, BELT_Y + 3, 2, 2); ctx.fillRect(BELT_END - 2, BELT_Y + 2, 2, 3);
+}
+function drawLaser() {
+  const a = V[0], b = V[1], fl = 0.75 + 0.25 * Math.sin(time * 30) + laserHit * 0.5;
+  laserHit = Math.max(0, laserHit - 0.05);
+  ctx.save(); ctx.globalAlpha = Math.min(1, 0.25 * fl); ctx.strokeStyle = '#ff4d6a'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(a.x, a.y + 1); ctx.lineTo(b.x, b.y + 1); ctx.stroke();
+  ctx.globalAlpha = Math.min(1, 0.85 * fl); ctx.lineWidth = 1.5; ctx.strokeStyle = '#ff8a9a'; ctx.stroke();
+  ctx.globalAlpha = 1; ctx.lineWidth = 0.6; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore();
+  for (const p of [a, b]) { ctx.fillStyle = '#0a1226'; ctx.fillRect(p.x - 3.5, p.y - 2.5, 7, 6); ctx.fillStyle = '#5d6672'; ctx.fillRect(p.x - 2.5, p.y - 1.5, 5, 4); ctx.fillStyle = '#ff4d6a'; ctx.fillRect(p.x - 1, p.y, 2, 2); }
 }
 function drawWalls() {
   // Schatten
@@ -481,23 +500,24 @@ function drawHelpers() {
   }
   if (time < rushEnd) { ctx.fillStyle = `rgba(255,200,40,${0.08 + 0.05 * Math.sin(time * 10)})`; ctx.fillRect(0, 0, W, H); txt('GOLDRAUSCH ' + Math.ceil(rushEnd - time) + 's', CX, CY - R + 8, 6, '#ffd84a'); }
 }
-function draw() { drawBG(); drawMachine(); drawHelpers(); drawWalls(); drawCoins(); drawPads(); drawFx(); }
+function draw() { drawBG(); drawMachine(); drawHelpers(); drawWalls(); drawCoins(); drawPads(); drawLaser(); drawFx(); }
 function floatsMsg(t) { floats.push({ x: CX, y: CY - 20, txt: t, life: 2, col: '#ffc62b', big: 1 }); }
 
 // ================= Shop / UI =================
 function mergePair() {
   const by = {};
   for (const c of coins) if (c.st === 'free') (by[c.t] = by[c.t] || []).push(c);
-  for (let t = 0; t < MAXT; t++) if (by[t] && by[t].length >= 2) return by[t].slice(0, 2);
+  for (let t = MAXT - 1; t >= 0; t--) if (by[t] && by[t].length >= 2) return by[t].slice(0, 2); // immer die höchste zuerst
   return null;
 }
 function buyPad() {
   if (S.pads >= 7 || S.money < pPad()) return no();
   S.money -= pPad(); S.pads++; SEG[PAD_ORDER[S.pads - 1]].flash = 1; blip(330, 0.12, 'triangle', 0.06); save();
 }
+const buyTier = () => Math.min(MAXT - 1, Math.floor(S.level / 10)); // alle 10 Stufen bessere Münze beim Kauf
 function buyCoin() {
   if (coins.length >= MAXC || S.money < pCoin()) return no();
-  S.money -= pCoin(); S.cb++; coins.push(mkCoin(0, true)); blip(440, 0.08, 'square', 0.04); save();
+  S.money -= pCoin(); S.cb++; coins.push(mkCoin(buyTier(), true)); blip(440, 0.08, 'square', 0.04); save();
 }
 function doMerge() {
   const p = mergePair(); if (!p || S.money < pMerge()) return no();
@@ -552,10 +572,10 @@ function ui() {
   if (!padOpen()) $('pPad').textContent = pad; $('pCoin').textContent = coin; $('pMerge').textContent = '$' + fmt(pMerge());
   $('bBande').classList.toggle('dot', HELP.some(H => hOpen(H) && hl(H.k) < H.max && S.money >= hCost(H, hl(H.k))));
   $('cPad').classList.toggle('on', onP); $('cCoin').classList.toggle('on', onC); $('cMerge').classList.toggle('on', onM);
-  iconCoin($('iM1'), mt); iconCoin($('iM2'), mt);
+  iconCoin($('iM1'), mt); iconCoin($('iM2'), mt); if (iconT !== buyTier()) { iconT = buyTier(); iconCoin($('iCoin'), Math.max(3, iconT)); }
   $('hint').textContent = !mp && S.money >= pMerge() && coins.length > 1 ? 'GLEICHE MÜNZEN FUSIONIEREN!' : 'ERREICHE DAS ZIEL!';
 }
-iconCoin($('iCoin'), 3);
+let iconT = -1;
 
 function showBox(html) { panel = null; $('box').innerHTML = html; $('ov').classList.add('show'); }
 let hideBox = function () { $('ov').classList.remove('show'); }

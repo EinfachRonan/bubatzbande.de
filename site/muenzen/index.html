@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Münz-Mühle · v1.4</title>
+<title>Münz-Mühle · v1.5</title>
 <script src="../bb.js?v=20261120a"></script>
 <script src="bande.js?v=1"></script>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -112,7 +112,7 @@ const VAL = t => 4 * Math.pow(3, t);           // Geld pro Pad-Treffer
 const RAD = t => 7 + Math.floor(t * 0.62);       // Münzgröße
 const PAD_ORDER = [4, 5, 3, 6, 2, 7, 1];         // Reihenfolge der Pad-Plätze
 const SAVE_KEY = 'mm_save_v1';
-const GG = 3, MG = 1.75; // Ziel wächst x3 pro Stufe, Einnahmen-Bonus x1.75 pro Stufe
+const GG = 2.75, MG = 1.75; // Ziel wächst x2,75 pro Stufe, Einnahmen-Bonus x1,75 pro Stufe
 const goalAt = n => Math.round(5000 * Math.pow(GG, n - 1));
 // Bande-Helfer (Marios Pixel-Figuren)
 const HELP = [
@@ -198,8 +198,8 @@ let coins = [], floats = [], rings = [], parts = [], time = 0;
 const mult = () => Math.pow(MG, S.level - 1);
 const goal = () => goalAt(S.level);
 const pPad = () => Math.round(250 * Math.pow(3.2, S.pads - 1));
-const pCoin = () => Math.round(60 * Math.pow(1.26, S.cb));
-const pMerge = () => Math.round(50 * Math.pow(1.3, S.mb));
+const pCoin = () => Math.round(60 * Math.pow(1.2, S.cb));
+const pMerge = () => Math.round(50 * Math.pow(1.13, S.mb));
 
 function mkCoin(t, onBelt) {
   const r = RAD(t);

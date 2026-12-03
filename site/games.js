@@ -3,8 +3,10 @@
 'use strict';
 const IMG = k => 'krieg/img/' + k + '.jpg';
 // Aktive Spiele (Erntezeit seit 20.11.2026 wieder für alle). Archiv (vorerst raus, Code bleibt): Bandenkrieg, Kräuter-Match, Bandenhof, Kneipen-Duell, Bubatz-Quiz
+// rel: Tag der Veröffentlichung → das Spiel steht 7 Tage als „Neu“ ganz oben (neuestes zuerst)
 const GAMES = [
-  { k: 'mm', url: 'muenzen/', name: 'Münz-Mühle', img: 'muenzen/key.jpg', pos: '50% 50%', text: 'Münzen springen auf Pads und bringen Kohle – fusionier sie bis zur Bubatz-Münze.', tag: 'Idle · v1.6.1', neu: 1, cls: 'xl' },
+  { k: 'kk', url: 'kapital/', name: 'Kräuter-Kapitalist', img: 'kapital/key.jpg', pos: '50% 50%', text: 'Idle-Tycoon wie AdVenture Capitalist: vom Kräutergarten zum Königreich – die Bande führt deine Geschäfte.', tag: 'Idle · v0.8', rel: '2026-12-03', cls: 'xl' },
+  { k: 'mm', url: 'muenzen/', name: 'Münz-Mühle', img: 'muenzen/key.jpg', pos: '50% 50%', text: 'Münzen springen auf Pads und bringen Kohle – fusionier sie bis zur Bubatz-Münze.', tag: 'Idle · v1.6.1', neu: 1, rel: '2026-12-02', cls: 'xl' },
   { k: 'drill', url: 'drill/', name: 'Galaxie-Bohrer', img: 'drill/key.jpg', vid: 'drill/preview.mp4', pos: '50% 40%', text: 'Dein Schiff bohrt Planeten, auch offline.', tag: 'Idle', neu: 1, cls: 'big' },
   { k: 'runner', url: 'runner/', name: 'Kobold-Runner', img: 'krieg/img/kobold.jpg', pos: '50% 25%', text: 'Springen, rutschen, Gold sammeln.', tag: 'Endlos', cls: 'tall' },
   { k: 'schach', url: 'schach/', name: 'Schlagabtausch', img: 'krieg/img/koenig.jpg', pos: '50% 25%', text: '3D-Schach mit Ego-Duellen.', tag: 'Online', cls: 'tall' },
@@ -17,7 +19,6 @@ const SECRET = [
   { k: 'kt', url: 'titanen/', name: 'Kräuter-Titanen', img: 'titanen/key.jpg', pos: '50% 70%', text: 'Tap-Kampf wie Tap Titans: Kobold tippen, Bande anheuern, Bosse vor Ablauf der Zeit legen.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
   { k: 'hl', url: 'hoehlenlauf/', name: 'Höhlenlauf', img: 'hoehlenlauf/key.jpg', pos: '50% 45%', text: 'Taverne, Begleiter, Energiekerne – kämpf dich durch die Höhle.', tag: 'Testphase · v0.1', sec: 1, cls: 'xl' },
   { k: 'hw', url: 'wacht/', name: 'Höhlenwacht', img: 'wacht/key.jpg', pos: '50% 0%', text: 'Idle-Auto-Battler: die Bande kämpft allein, du grindest Beute, schmiedest und ziehst dich in die Taverne zurück.', tag: 'Testphase · v1.7', sec: 1, cls: 'xl' },
-  { k: 'kk', url: 'kapital/', name: 'Kräuter-Kapitalist', img: 'kapital/key.jpg', pos: '50% 50%', text: 'Idle-Tycoon wie AdVenture Capitalist: vom Kräutergarten zum Königreich – die Bande führt deine Geschäfte.', tag: 'Testphase · v0.8', sec: 1, cls: 'xl' },
   { k: 'ks', url: 'schenke/', name: 'Kräuterschenke', img: 'schenke/key.jpg', pos: '50% 40%', text: 'Goblins jagen, grillen, brauen, die Bande bewirten – bau Garten, Braustube und Team aus.', tag: 'Testphase · v1.4', sec: 1, cls: 'xl' },
 ];
 // Marios eigene Spiele (Ordner site/m-*): Liste erzeugt die Mario-Schleuse. Beta = nur per Code, freigeben für alle macht Ronan in mario-frei.json
@@ -50,3 +51,9 @@ const hasLb = g => { try { const b = window.BB; return !!(b && b.GAMES && b.GAME
 const GLOW = { mm: '#ffc62b', drill: '#8b5cff', runner: '#7ad94f', schach: '#f2a93b', kh: '#3fbf7a', ernte: '#e8643a', kl: '#d8364a', kt: '#5fd36a', hl: '#e0a040', hw: '#5aa0ff', ks: '#e0a83a', kk: '#7cf05a' };
 const glow = g => GLOW[g.k] || '#b6f36a';
 const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+
+// Neue Spiele: 7 Tage lang „Neu“ und ganz oben, das neueste zuerst
+const REL_TAGE = 7;
+const relT = g => g && g.rel ? new Date(g.rel + 'T00:00:00').getTime() : 0;
+const isRel = g => !!relT(g) && Date.now() - relT(g) < REL_TAGE * 864e5;
+const sortGames = list => list.map((g, i) => ({ g, i })).sort((x, y) => (isRel(y.g) - isRel(x.g)) || (isRel(x.g) && isRel(y.g) ? relT(y.g) - relT(x.g) : 0) || (upT(y.g) - upT(x.g)) || (x.i - y.i)).map(x => x.g);

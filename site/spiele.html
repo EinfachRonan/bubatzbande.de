@@ -312,7 +312,7 @@ footer{margin-top:60px}
 .gr:hover .pic img{transform:scale(1.05)}
 .gr .tg{position:absolute;left:10px;top:10px;display:flex;gap:5px;flex-wrap:wrap;z-index:1}
 .gr .tg span{font-size:10.5px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;border-radius:8px;padding:3px 8px;background:rgba(7,5,4,.82);color:var(--tx);border:2px solid var(--ink)}
-.gr .tg .nw{background:var(--red);color:#fff}.gr .tg .sc{background:var(--gold);color:var(--ink)}
+.gr .tg .nw{background:var(--red);color:#fff}.gr .tg .ud{background:#2f6fd6;color:#fff}.gr .tg .sc{background:var(--gold);color:var(--ink)}
 .gr .bd{padding:20px 22px;display:flex;flex-direction:column;gap:8px}
 .gr h2{font-size:32px}
 .gr p{margin:0;color:var(--mu);font-size:14.5px}
@@ -358,7 +358,7 @@ footer{margin-top:60px}
 <script src="bb.js?v=20261203f"></script>
 <script src="xmas-songs.js?v=20261203b"></script>
 <script src="lofi.js?v=20261203z"></script>
-<script src="games.js?v=20261201a"></script>
+<script src="games.js?v=20261203r"></script>
 <script>
 'use strict';
 function draw() {
@@ -378,7 +378,7 @@ function draw() {
   const go = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
   const mFrei = MARIO.filter(g => MFREI.includes(g.k)).map(g => mGame(g, 1)), mBeta = MARIO.filter(g => !MFREI.includes(g.k)).map(g => mGame(g, 0));
   const sec = SECRET.concat(mBeta).filter(g => b && b.secret && b.secret(g.k));
-  const all = GAMES.concat(mFrei, sec).map((g, i) => ({ g, i })).sort((x, y) => (upT(y.g) - upT(x.g)) || (x.i - y.i)).map(x => x.g);
+  const all = sortGames(GAMES.concat(mFrei, sec));
   // Ganz oben: das Spiel, das DU zuletzt gespielt hast (im Konto, geräteübergreifend). Noch nichts gespielt → neuestes Update
   const hot = all.slice().sort((x, y) => (lpMe(y) - lpMe(x)) || (plMe(y) - plMe(x)))[0];
   const isHot = hot && (lpMe(hot) > 0 || plMe(hot) > 0);
@@ -392,9 +392,10 @@ function draw() {
   const tb = bsOf(top);
   document.documentElement.style.setProperty('--glow', glow(top));
   $('topG').innerHTML = `<a class="top1" href="${top.url}"><div class="pic">${media(top)}</div><div class="shade"></div><div class="badge"><span${isNew ? ' class="nu"' : ''}>${isNew ? '🆕 New Update' : isHot ? '▶ Zuletzt gespielt' : upT(top) ? 'Neuestes Update' : 'Top-Spiel'}</span>${top.sec ? '<span class="sc">Geheim</span>' : ''}</div><div class="bd"><span class="stk${isNew ? '' : ' hot'}">${isNew ? '💥 Neues Update!' : isHot ? '▶ Zuletzt gespielt' : '⭐ Spiel der Stunde'}</span><div class="kk">${esc(top.tag)}</div><h3>${esc(top.name)}</h3><p>${esc(top.text)}</p>${upT(top) ? `<span class="up">Zuletzt geupdatet: ${upF(upT(top))}</span>` : ''}<div class="ft"><span class="btn">${go.replace('<svg', '<svg width="18" height="18"')} Los geht’s!</span>${hasLb(top) ? `<span class="lbx" data-lb="${top.k}">🏆 Bestenliste</span>` : ''}${isHot && lpMe(top) ? `<span class="bsx">Zuletzt: ${upF(lpMe(top) / 1000)}</span>` : ''}${tb ? `<span class="bsx">🏆 ${tb}</span>` : ''}</div></div></a>`;
-  const fresh = g => upT(g) && Date.now() / 1000 - upT(g) < 3 * 86400;
+  const fresh = g => isRel(g); // „Neu“ = neues Spiel (7 Tage)
+  const updF = g => !isRel(g) && upT(g) && Date.now() / 1000 - upT(g) < 3 * 86400; // frisch geupdatet
   $('games').innerHTML = rest.slice(0, 4).map((g, i) => { const bs = bsOf(g);
-    return `<a class="gc" href="${g.url}" style="--i:${i};--k:${i};--g:${glow(g)}"><div class="pic">${media(g, 1)}<div class="tg">${fresh(g) ? '<span class="nw">Neu</span>' : ''}${g.sec ? '<span class="sc">Geheim</span>' : ''}<span>${esc(g.tag.replace(/^Testphase · /, 'Test · '))}</span></div>${hasLb(g) ? `<span class="lbi" data-lb="${g.k}" role="button" aria-label="Bestenliste ${esc(g.name)}" title="Bestenliste">🏆</span>` : ''}</div><div class="bd"><h3>${esc(g.name)}</h3><p>${esc(g.text)}</p><div class="ft">${bs ? `<span class="bst">🏆 ${bs}</span>` : `<span class="cta">${lpMe(g) ? 'Weiterspielen' : 'Jetzt spielen'}</span>`}<span class="go">${go}</span></div></div></a>`; }).join('') + `<a class="gc all" href="spiele.html"><div class="bd"><span class="n">${all.length}</span><h3>Alle Spiele</h3><p>Komplette Liste mit allen Infos</p><span class="go">${go}</span></div></a>`;
+    return `<a class="gc" href="${g.url}" style="--i:${i};--k:${i};--g:${glow(g)}"><div class="pic">${media(g, 1)}<div class="tg">${fresh(g) ? '<span class="nw">Neu</span>' : updF(g) ? '<span class="ud">Update</span>' : ''}${g.sec ? '<span class="sc">Geheim</span>' : ''}<span>${esc(g.tag.replace(/^Testphase · /, 'Test · '))}</span></div>${hasLb(g) ? `<span class="lbi" data-lb="${g.k}" role="button" aria-label="Bestenliste ${esc(g.name)}" title="Bestenliste">🏆</span>` : ''}</div><div class="bd"><h3>${esc(g.name)}</h3><p>${esc(g.text)}</p><div class="ft">${bs ? `<span class="bst">🏆 ${bs}</span>` : `<span class="cta">${lpMe(g) ? 'Weiterspielen' : 'Jetzt spielen'}</span>`}<span class="go">${go}</span></div></div></a>`; }).join('') + `<a class="gc all" href="spiele.html"><div class="bd"><span class="n">${all.length}</span><h3>Alle Spiele</h3><p>Komplette Liste mit allen Infos</p><span class="go">${go}</span></div></a>`;
   $('chG').textContent = all.length + ' Spiele';
   $('stGo').href = top.url;
   $('stTick').href = top.url; $('stTick').innerHTML = isNew ? `<b>NEU</b> Update für ${esc(top.name)}` : isHot ? `<b>WEITER</b> ${esc(top.name)}` : '';
@@ -411,6 +412,7 @@ function draw() {
 // ---------- Alle-Spiele-Liste ----------
 let FLT = 'alle';
 function listDraw(all, b, bsOf, fresh, go) {
+  const updF = g => !isRel(g) && upT(g) && Date.now() / 1000 - upT(g) < 3 * 86400;
   const F = { alle: () => true, neu: g => fresh(g), lb: g => hasLb(g), test: g => !!g.sec };
   const N = { alle: 'Alle', neu: 'Neu', lb: 'Mit Bestenliste', test: 'Test & Geheim' };
   $('flt').innerHTML = Object.keys(F).filter(k => k === 'alle' || all.some(F[k])).map(k => `<button data-f="${k}" class="${FLT === k ? 'on' : ''}">${N[k]}<span>${all.filter(F[k]).length}</span></button>`).join('');
@@ -418,7 +420,7 @@ function listDraw(all, b, bsOf, fresh, go) {
   $('cnt').textContent = all.length + ' Spiele der Bande – sortiert nach dem letzten Update';
   const L = all.filter(F[FLT] || F.alle);
   $('list').innerHTML = L.length ? L.map(g => { const bs = bsOf(g), lp = lpMe(g);
-    return `<a class="gr" href="${g.url}"><div class="pic">${media(g, 1)}<div class="tg">${fresh(g) ? '<span class="nw">Neu</span>' : ''}${g.sec ? '<span class="sc">Geheim</span>' : ''}<span>${esc(g.tag.replace(/^Testphase · /, 'Test · '))}</span></div></div>
+    return `<a class="gr" href="${g.url}"><div class="pic">${media(g, 1)}<div class="tg">${fresh(g) ? '<span class="nw">Neu</span>' : updF(g) ? '<span class="ud">Update</span>' : ''}${g.sec ? '<span class="sc">Geheim</span>' : ''}<span>${esc(g.tag.replace(/^Testphase · /, 'Test · '))}</span></div></div>
       <div class="bd"><h2>${esc(g.name)}</h2><p>${esc(g.text)}</p><div class="meta">${upT(g) ? `<span>Update: ${upF(upT(g))}</span>` : ''}${lp ? `<span>Zuletzt gespielt: ${upF(lp / 1000)}</span>` : ''}${bs ? `<span class="bst">🏆 ${bs}</span>` : ''}</div>
       <div class="acts"><span class="btn">${go.replace('<svg', '<svg width="16" height="16"')} Spielen</span>${hasLb(g) ? `<span class="lb" data-lb="${g.k}">🏆 Bestenliste</span>` : ''}</div></div></a>`; }).join('') : '<p class="none">Hier ist gerade nichts.</p>';
 }

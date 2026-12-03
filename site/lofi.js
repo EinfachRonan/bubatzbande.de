@@ -5,7 +5,9 @@
 (function () {
   'use strict';
   const KEY = 'bb_lofi';
-  const BPM = 72, BEAT = 60 / BPM, STEP = BEAT / 4; // 16tel
+  // Weihnachten: bis einschließlich 25.12.2026 läuft ein eigener Weihnachts-Track (selbst komponiert, kein fremder Song)
+  const XMAS = Date.now() < new Date(2026, 11, 26, 0, 0).getTime();
+  const BPM = XMAS ? 96 : 72, BEAT = 60 / BPM, STEP = BEAT / 4; // 16tel
   // 4 Takte, je ein Akkord (MIDI). Jede zweite Runde endet auf Am9 statt Cmaj9.
   const PROG = [
     { n: [53, 57, 60, 64, 67], b: 41 }, // Fmaj9
@@ -19,10 +21,36 @@
   const KICK2 = [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0];
   const SNARE = [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0];
   const f = m => 440 * Math.pow(2, (m - 69) / 12);
+  // 8 Takte: C6 – Am7 – Fmaj7 – G7 – C6 – E7 – F/Fm – G7 (klassische Weihnachts-Harmonik)
+  const XPROG = [
+    { n: [55, 60, 64, 69], b: 48, w: [48, 52, 55, 57] }, { n: [57, 60, 64, 67], b: 45, w: [45, 48, 52, 55] },
+    { n: [57, 60, 64, 65], b: 41, w: [41, 45, 48, 50] }, { n: [55, 59, 62, 65], b: 43, w: [43, 47, 50, 41] },
+    { n: [55, 60, 64, 69], b: 48, w: [48, 52, 55, 52] }, { n: [56, 59, 62, 64], b: 40, w: [40, 44, 47, 50] },
+    { n: [57, 60, 64, 65], b: 41, w: [41, 45, 41, 44], m: [56, 60, 62, 65] }, { n: [55, 59, 62, 65], b: 43, w: [43, 47, 50, 47] }
+  ];
+  // Eigene Melodie: [Takt, 16tel, Ton, Länge in Schlägen]
+  const XMEL = [
+    [0, 0, 76, 1], [0, 4, 79, 1], [0, 8, 84, 1.5], [0, 14, 83, .5],
+    [1, 0, 81, 2], [1, 8, 76, 1], [1, 12, 72, 1],
+    [2, 0, 77, 1], [2, 4, 81, 1], [2, 8, 84, 1], [2, 12, 81, 1],
+    [3, 0, 79, 3], [3, 12, 74, 1],
+    [4, 0, 76, 1], [4, 4, 79, 1], [4, 8, 84, 1], [4, 12, 88, 1],
+    [5, 0, 86, 1.5], [5, 6, 83, .5], [5, 8, 80, 2],
+    [6, 0, 81, 1], [6, 4, 77, 1], [6, 8, 80, 1], [6, 12, 77, 1],
+    [7, 0, 76, 1], [7, 4, 74, 1], [7, 8, 72, 2]
+  ];
 
   let ctx = null, master, keysBus, drumBus, melBus, wob, noiseBuf, vinyl, timer = 0;
   let step = 0, bar = 0, next = 0, on = true, started = false;
   try { on = localStorage.getItem(KEY) !== '0'; } catch (e) {}
+  let xFirst = false;
+  try { if (XMAS && !localStorage.getItem('bb_xmas26')) { xFirst = true; on = true; } } catch (e) {}
+  // Beim allerersten Besuch in der Weihnachtszeit: Musik an, Lautstärke 60 %
+  function xInit() {
+    if (!xFirst) return; xFirst = false;
+    try { localStorage.setItem('bb_xmas26', '1'); localStorage.setItem(KEY, '1'); } catch (e) {}
+    try { if (window.BB && BB.setVol) BB.setVol('m', 0.6); } catch (e) {}
+  }
 
   function vol() { try { return window.BB && BB.vol ? BB.vol().m : 0.5; } catch (e) { return 0.5; } }
   function level() { return on ? Math.pow(vol(), 1.4) * 0.26 : 0; } // leiser als früher (0,55)
@@ -32,7 +60,7 @@
     ctx = new AC();
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
     master = ctx.createGain(); master.gain.value = 0;
-    const warm = ctx.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = 5200; // alles etwas „Kassette“
+    const warm = ctx.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = XMAS ? 13000 : 5200; // alles etwas „Kassette“
     master.connect(warm); warm.connect(comp); comp.connect(ctx.destination);
 
     // Tape-Wobble: leichtes Leiern der Tonhöhe
@@ -117,7 +145,33 @@
     o.connect(g); g.connect(melBus); o.start(t); o.stop(t + 2.5);
   }
 
+  // Glockenspiel (Weihnachts-Melodie) und Schlittenglöckchen
+  function bell(m, t, len, v) {
+    const g = ctx.createGain(); g.connect(melBus);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.setTargetAtTime(0, t + 0.01, 0.16 + len * 0.12);
+    [[1, 1, 'sine'], [4, 0.18, 'sine'], [2.76, 0.12, 'sine']].forEach(([mul, gg, ty]) => {
+      const o = ctx.createOscillator(); o.type = ty; o.frequency.value = f(m) * mul;
+      const og = ctx.createGain(); og.gain.value = gg; o.connect(og); og.connect(g); o.start(t); o.stop(t + len + 2);
+    });
+  }
+  function jingle(t, v) { for (let i = 0; i < 3; i++) noise(t + i * 0.011 + Math.random() * 0.006, 'bandpass', 8500 + Math.random() * 2500, 4, v * (1 - i * 0.25), 0.07); }
+  function xplay(s, t) {
+    const bi = bar % 8, loop = Math.floor(bar / 8), c = XPROG[bi];
+    const sw = (s % 4 === 2) ? STEP * 0.33 : 0, tt = t + sw;
+    const intro = bar < 2;
+    if (s === 0) chord(c, t, BEAT * 1.8, 0.42);
+    if (s === 8) chord(c.m && bi === 6 ? { n: c.m } : c, t, BEAT * 1.6, 0.34);
+    if (s % 4 === 0) { const w = (c.m && bi === 6 && s >= 8) ? [41, 44][s / 4 - 2] : c.w[s / 4]; bass(w, t, BEAT * 0.8); }
+    if (!intro) {
+      if (s % 2 === 0) jingle(tt, s % 8 === 4 ? 0.22 : 0.12);
+      if (s === 0 || s === 8) kick(t);
+      if (s === 4 || s === 12) noise(t, 'bandpass', 2200, 0.7, 0.18, 0.16);
+      if (loop % 4 !== 3 || bar % 8 >= 4) XMEL.forEach(([b, st, m, l]) => { if (b === bi && st === s) { bell(m, tt, l * BEAT, 0.55); if (loop % 2) bell(m - 12, tt + 0.004, l * BEAT, 0.2); } });
+      else if (s % 4 === 0 && Math.random() < 0.6) bell(PENTA[Math.floor(Math.random() * PENTA.length)] + 12, tt, 0.6, 0.25);
+    } else if (s % 4 === 0) jingle(tt, 0.08);
+  }
   function play(s, t) {
+    if (XMAS) return xplay(s, t);
     const loop = Math.floor(bar / 4), bi = bar % 4;
     const c = (bi === 3 && loop % 2) ? ALT : PROG[bi];
     const drums = loop % 8 !== 0 || bar < 4 ? 1 : 0;            // ab und zu 4 Takte nur Keys (Break)
@@ -148,6 +202,7 @@
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + (sec || 0.4));
   }
   function start() {
+    xInit();
     if (!on || !vol()) return;
     if (!ctx && !build()) return;
     if (ctx.state === 'suspended') ctx.resume();
@@ -177,5 +232,5 @@
   // Beim Wechsel in ein Spiel kurz ausblenden statt hart abschneiden
   addEventListener('pagehide', () => { if (ctx) fade(0, 0.1); });
 
-  window.BBLofi = { on: () => on, set, toggle: () => { if (on && !started) start(); else set(!on); } };
+  window.BBLofi = { xmas: XMAS, on: () => on, set, toggle: () => { if (on && !started) start(); else set(!on); } };
 })();

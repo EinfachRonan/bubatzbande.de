@@ -369,12 +369,51 @@ footer{margin-top:60px}
 .lks a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;background:var(--card);border:3px solid var(--ink);border-radius:16px;box-shadow:3px 4px 0 var(--ink)}
 .lks span{font-size:22px}.lks b{font:400 19px var(--hd);color:var(--gold)}.lks small{font-size:12px;color:var(--mu)}
 footer{margin-top:36px}
+/* ===== Weihnachten (bis 25.12.) – nur Startseite, Klasse .xmas an <html> ===== */
+.xmas{--red:#e2382f;--xg:#1f7a3a}
+.xmas body{background:radial-gradient(900px 500px at 15% -10%,rgba(226,56,47,.18),transparent 70%),radial-gradient(900px 600px at 100% 0%,rgba(31,122,58,.20),transparent 70%),radial-gradient(1200px 700px at 50% 110%,rgba(120,170,255,.10),transparent 70%),#0f0d0b;background-attachment:fixed}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
+.lights{display:none}
+.xmas .lights{display:block;position:absolute;left:0;right:0;bottom:-12px;height:20px;pointer-events:none;overflow:hidden}
+.xmas .lights::before{content:"";position:absolute;left:-10px;right:-10px;top:2px;height:8px;border-bottom:2px solid #1b2a1e;border-radius:0 0 50% 50%/0 0 100% 100%;background:none}
+.xmas .lights i{position:absolute;top:6px;width:9px;height:13px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:blink 1.6s ease-in-out infinite;animation-delay:var(--d)}
+.xmas .lights i::before{content:"";position:absolute;left:2px;top:-4px;width:5px;height:5px;background:#2a3a2c;border-radius:1px}
+@keyframes blink{50%{opacity:.35;box-shadow:0 0 3px 0 var(--c)}}
+.xmas .top{border-bottom:0}
+/* Banner: Weihnachtsgruß + Countdown + Schneehaufen */
+.xmas .ban{height:178px}
+.xmas .ban::before{content:"";position:absolute;left:-2%;right:-2%;bottom:-2px;height:26px;z-index:1;background:radial-gradient(28px 16px at 6% 100%,#f3f7ff 98%,transparent) ,radial-gradient(60px 22px at 22% 100%,#f3f7ff 98%,transparent),radial-gradient(44px 18px at 41% 100%,#eef3ff 98%,transparent),radial-gradient(70px 24px at 62% 100%,#f3f7ff 98%,transparent),radial-gradient(40px 16px at 80% 100%,#eef3ff 98%,transparent),radial-gradient(56px 22px at 96% 100%,#f3f7ff 98%,transparent);filter:drop-shadow(0 -2px 0 rgba(0,0,0,.25))}
+.xb{display:none}
+.xmas .xb{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 12px 6px 8px;border-radius:99px;background:var(--red);color:#fff;font:400 15px/1 var(--hd);letter-spacing:.3px;border:2px solid var(--ink);box-shadow:2px 3px 0 var(--ink)}
+.xmas .xb b{font-weight:400;background:#fff;color:var(--red);border-radius:99px;padding:3px 8px}
+.xmas .ban .logo{position:relative}
+.xmas .ban .logo::after{content:"";position:absolute;left:-14px;top:-22px;width:46px;height:40px;transform:rotate(-24deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 56'%3E%3Cpath d='M6 44 C14 18 34 4 54 10 C46 16 44 28 46 40 Z' fill='%23e2382f' stroke='%23070504' stroke-width='3'/%3E%3Crect x='2' y='38' width='50' height='14' rx='7' fill='%23f6f8ff' stroke='%23070504' stroke-width='3'/%3E%3Ccircle cx='55' cy='11' r='7' fill='%23f6f8ff' stroke='%23070504' stroke-width='3'/%3E%3C/svg%3E") no-repeat center/contain}
+/* Schneehauben auf Karten */
+.xmas .fc,.xmas .gi,.xmas .lp,.xmas .lks a{position:relative;overflow:visible}
+.xmas .fc{overflow:visible}.xmas .fc .pic{border-radius:17px 17px 0 0;overflow:hidden}
+@media (min-width:700px){.xmas .fc .pic{border-radius:17px 0 0 17px}}
+.xmas .fc::before,.xmas .gi::before,.xmas .lp::before,.xmas .lks a::before{content:"";position:absolute;left:10px;right:10px;top:-9px;height:16px;z-index:3;pointer-events:none;
+  background:radial-gradient(14px 9px at 8% 100%,#f4f8ff 97%,transparent),radial-gradient(26px 12px at 26% 100%,#f4f8ff 97%,transparent),radial-gradient(18px 10px at 45% 100%,#eef3ff 97%,transparent),radial-gradient(30px 13px at 66% 100%,#f4f8ff 97%,transparent),radial-gradient(16px 9px at 86% 100%,#eef3ff 97%,transparent),linear-gradient(#f4f8ff,#f4f8ff) 0 100%/100% 5px no-repeat;border-radius:8px 8px 3px 3px;filter:drop-shadow(0 2px 0 rgba(7,5,4,.6))}
+/* Farben: Rot & Tannengrün */
+.xmas .btn{background:var(--red);color:#fff}.xmas .btn:hover{background:#f0524a}
+.xmas .btn.green,.xmas .top .btn.sm{background:var(--ac);color:var(--ink)}
+.xmas .fc .bdg{background:var(--xg);color:#fff}.xmas .fc .bdg.nu{background:var(--red)}
+.xmas .lbt button.on{background:var(--red);color:#fff}
+.xmas .lp{background:linear-gradient(180deg,#1d2b20,#151d16)}
+.xmas h2{position:relative}
+.xmas .sec h2::after{content:" ❄";font-size:.6em;color:#cfe3ff;text-shadow:none;vertical-align:4px}
+.xmas .lks a:first-child span::after{content:" 🎁"}
+.xmas footer::after{content:" · Frohe Weihnachten 🎄"}
+@media (max-width:599px){.xmas .ban{height:auto;min-height:170px;padding:16px 0 30px}.xmas .xb{font-size:13px;white-space:nowrap}.xmas .xb b{padding:3px 7px}.xmas .ban .logo{font-size:40px}}
+@media (prefers-reduced-motion:reduce){.xmas .lights i{animation:none}}
 </style>
 </head>
 <body class="anim">
+<canvas id="snow" aria-hidden="true" hidden></canvas>
 <header class="top solid" id="top"></header>
+<div class="lightsW" style="position:sticky;top:0;z-index:39;height:0"><div class="lights" aria-hidden="true"><i style="--c:#ff4d4d;--d:0.00s;left:1.0%"></i><i style="--c:#ffd23f;--d:0.37s;left:4.6%"></i><i style="--c:#4dd2ff;--d:0.74s;left:8.2%"></i><i style="--c:#7dff6a;--d:1.11s;left:11.8%"></i><i style="--c:#ff8ad8;--d:1.48s;left:15.4%"></i><i style="--c:#ff4d4d;--d:0.25s;left:19.0%"></i><i style="--c:#ffd23f;--d:0.62s;left:22.6%"></i><i style="--c:#4dd2ff;--d:0.99s;left:26.2%"></i><i style="--c:#7dff6a;--d:1.36s;left:29.8%"></i><i style="--c:#ff8ad8;--d:0.13s;left:33.4%"></i><i style="--c:#ff4d4d;--d:0.50s;left:37.0%"></i><i style="--c:#ffd23f;--d:0.87s;left:40.6%"></i><i style="--c:#4dd2ff;--d:1.24s;left:44.2%"></i><i style="--c:#7dff6a;--d:0.01s;left:47.8%"></i><i style="--c:#ff8ad8;--d:0.38s;left:51.4%"></i><i style="--c:#ff4d4d;--d:0.75s;left:55.0%"></i><i style="--c:#ffd23f;--d:1.12s;left:58.6%"></i><i style="--c:#4dd2ff;--d:1.49s;left:62.2%"></i><i style="--c:#7dff6a;--d:0.26s;left:65.8%"></i><i style="--c:#ff8ad8;--d:0.63s;left:69.4%"></i><i style="--c:#ff4d4d;--d:1.00s;left:73.0%"></i><i style="--c:#ffd23f;--d:1.37s;left:76.6%"></i><i style="--c:#4dd2ff;--d:0.14s;left:80.2%"></i><i style="--c:#7dff6a;--d:0.51s;left:83.8%"></i><i style="--c:#ff8ad8;--d:0.88s;left:87.4%"></i><i style="--c:#ff4d4d;--d:1.25s;left:91.0%"></i><i style="--c:#ffd23f;--d:0.02s;left:94.6%"></i><i style="--c:#4dd2ff;--d:0.39s;left:98.2%"></i></div></div>
 <main class="wrap home">
-  <section class="ban"><img src="krieg/img/hero.jpg" alt=""><div class="in"><h1 class="logo">Bubatz<span>Bande</span></h1><p><span id="chG">5 Spiele</span> · eine Bestenliste · die Crew aus der Kräuterhöhle</p></div></section>
+  <section class="ban"><img src="krieg/img/hero.jpg" alt=""><div class="in"><h1 class="logo">Bubatz<span>Bande</span></h1><p><span id="chG">5 Spiele</span> · eine Bestenliste · die Crew aus der Kräuterhöhle</p><span class="xb" id="xb">🎄 Frohe Weihnachten! <b id="xbD"></b></span></div></section>
   <div class="cols">
     <section class="gp" aria-label="Spiele">
       <div class="sec"><h2>Spiele</h2><a class="more" href="spiele.html" id="allN">Alle ›</a></div>
@@ -398,7 +437,7 @@ footer{margin-top:36px}
   <button data-tab="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.5 5"/></svg>Freunde</button>
 </nav></div>
 <span id="bbChip" hidden></span>
-<div class="mupop" id="mupop" role="dialog" aria-label="Musik"><div class="r1"><b>🎧 Lofi-Radio</b><button class="sw" id="muSw" aria-label="Lofi-Radio an/aus"></button></div><div class="r2"><span style="width:auto">🔈</span><input type="range" min="0" max="100" id="muV" aria-label="Lautstärke"><span id="muVv"></span></div><small>Lautstärke gilt auch für die Musik in den Spielen.</small></div>
+<div class="mupop" id="mupop" role="dialog" aria-label="Musik"><div class="r1"><b id="muT">🎧 Lofi-Radio</b><button class="sw" id="muSw" aria-label="Lofi-Radio an/aus"></button></div><div class="r2"><span style="width:auto">🔈</span><input type="range" min="0" max="100" id="muV" aria-label="Lautstärke"><span id="muVv"></span></div><small>Lautstärke gilt auch für die Musik in den Spielen.</small></div>
 <div class="set" id="set" role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="sheet">
   <div class="hd"><h2>Einstellungen</h2><button class="ib" id="setX" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <label class="vr"><span>🔊 Sound</span><input type="range" min="0" max="100" id="vS"><b id="vSv"></b></label>
@@ -411,7 +450,7 @@ footer{margin-top:36px}
 </div></div>
 <script src="art.js?v=20261111b"></script>
 <script src="bb.js?v=20261125c"></script>
-<script src="lofi.js?v=20261125a"></script>
+<script src="lofi.js?v=20261203x"></script>
 <script src="games.js?v=20261201a"></script>
 <script>
 'use strict';
@@ -491,6 +530,26 @@ async function rank() {
     el.querySelectorAll('[data-o]').forEach(x => x.onclick = () => b.open(x.dataset.o));
   } catch (e) { if (q === RQ) el.innerHTML = `<p class="podnote">Gerade nicht erreichbar.</p>`; }
 }
+// ---------- Weihnachten (bis einschließlich 25.12.2026): Schnee, Lichterkette, Countdown ----------
+(() => {
+  if (Date.now() >= new Date(2026, 11, 26).getTime()) return;
+  document.documentElement.classList.add('xmas');
+  const d = Math.ceil((new Date(2026, 11, 24).getTime() - new Date(new Date().toDateString()).getTime()) / 864e5);
+  $('xbD').textContent = d > 1 ? d + ' Tage bis Heiligabend' : d === 1 ? 'morgen ist Heiligabend' : d === 0 ? 'heute ist Heiligabend' : 'Frohes Fest';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('snow'); cv.hidden = false; const x = cv.getContext('2d'); let W, H, F = [];
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  const fit = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  const mk = y => ({ x: Math.random() * W, y: y ?? -10, r: .8 + Math.random() * 2.6, v: .35 + Math.random() * .9, w: Math.random() * 6.28, s: .4 + Math.random() * .8, a: .5 + Math.random() * .5 });
+  fit(); addEventListener('resize', fit);
+  F = Array.from({ length: W < 700 ? 55 : 110 }, () => mk(Math.random() * H));
+  let run = true; document.addEventListener('visibilitychange', () => { run = !document.hidden; if (run) requestAnimationFrame(tk); });
+  function tk() { if (!run) return; x.clearRect(0, 0, W, H);
+    for (const p of F) { p.y += p.v; p.w += .012 * p.s; p.x += Math.sin(p.w) * .5; if (p.y > H + 8) Object.assign(p, mk()); if (p.x < -8) p.x = W + 8; if (p.x > W + 8) p.x = -8;
+      x.globalAlpha = p.a; x.fillStyle = '#fff'; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.28); x.fill(); }
+    requestAnimationFrame(tk); }
+  requestAnimationFrame(tk);
+})();
 // ---------- Einstellungen: Lautstärke + Code eingeben ----------
 function openSet() {
   const b = B(), v = b && b.vol ? b.vol() : { m: .5, s: .5 };
@@ -500,6 +559,7 @@ function openSet() {
 }
 // 🎵-Knopf: kleines Fenster mit An/Aus und Lautstärke
 function muSync() {
+  if (window.BBLofi && BBLofi.xmas && $('muT')) $('muT').textContent = '🎄 Weihnachts-Radio';
   const b = B(), v = b && b.vol ? b.vol().m : .5, o = window.BBLofi ? BBLofi.on() : 0;
   $('muSw').classList.toggle('on', !!o); $('muSw').setAttribute('aria-pressed', o ? 'true' : 'false');
   $('muV').value = Math.round(v * 100); $('muVv').textContent = $('muV').value;

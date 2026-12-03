@@ -17,7 +17,7 @@ const SECRET = [
   { k: 'kt', url: 'titanen/', name: 'Kräuter-Titanen', img: 'titanen/key.jpg', pos: '50% 70%', text: 'Tap-Kampf wie Tap Titans: Kobold tippen, Bande anheuern, Bosse vor Ablauf der Zeit legen.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
   { k: 'hl', url: 'hoehlenlauf/', name: 'Höhlenlauf', img: 'hoehlenlauf/key.jpg', pos: '50% 45%', text: 'Taverne, Begleiter, Energiekerne – kämpf dich durch die Höhle.', tag: 'Testphase · v0.1', sec: 1, cls: 'xl' },
   { k: 'hw', url: 'wacht/', name: 'Höhlenwacht', img: 'wacht/key.jpg', pos: '50% 0%', text: 'Idle-Auto-Battler: die Bande kämpft allein, du grindest Beute, schmiedest und ziehst dich in die Taverne zurück.', tag: 'Testphase · v1.7', sec: 1, cls: 'xl' },
-  { k: 'kk', url: 'kapital/', name: 'Kräuter-Kapitalist', img: 'kapital/key.jpg', pos: '50% 50%', text: 'Idle-Tycoon wie AdVenture Capitalist: vom Kräutergarten zum Königreich – die Bande führt deine Geschäfte.', tag: 'Testphase · v0.7', sec: 1, cls: 'xl' },
+  { k: 'kk', url: 'kapital/', name: 'Kräuter-Kapitalist', img: 'kapital/key.jpg', pos: '50% 50%', text: 'Idle-Tycoon wie AdVenture Capitalist: vom Kräutergarten zum Königreich – die Bande führt deine Geschäfte.', tag: 'Testphase · v0.8', sec: 1, cls: 'xl' },
   { k: 'ks', url: 'schenke/', name: 'Kräuterschenke', img: 'schenke/key.jpg', pos: '50% 40%', text: 'Goblins jagen, grillen, brauen, die Bande bewirten – bau Garten, Braustube und Team aus.', tag: 'Testphase · v1.4', sec: 1, cls: 'xl' },
 ];
 // Marios eigene Spiele (Ordner site/m-*): Liste erzeugt die Mario-Schleuse. Beta = nur per Code, freigeben für alle macht Ronan in mario-frei.json

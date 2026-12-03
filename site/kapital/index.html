@@ -3,166 +3,190 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#0e0b08">
+<meta name="theme-color" content="#140f24">
 <title>Kräuter-Kapitalist · Bubatzbande</title>
 <link rel="icon" href="../favicon-32.png">
 <script src="../bb.js?v=20261120a"></script>
 <script src="bande.js?v=1"></script>
-<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Alegreya+Sans:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
-/* Kräuter-Kapitalist v0.7 – Mittelalter-Fantasy: Steinwand + Fackeln, Pergament-Karten, Holzschilder (Grafiken wie Höhlenwacht) */
-:root{--wood:#2a1b0f;--wood2:#3a2615;--gold:#d9a948;--gold2:#f3d27a;--parch:#ead8ad;--ink:#3a2410;--ink2:#6b4a26;--red:#a8322a;--herb:#7fc23a;--line:#1a0f06}
+/* Kräuter-Kapitalist v0.8 – eigener Pixel-Fantasy-Look: Nacht über der Burg, gestufte Pixel-Ecken, Gold & Glühwürmchen */
+@font-face{font-family:Pix;src:url(../fonts/pixelify-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Pix;src:url(../fonts/pixelify-700.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Nun;src:url(../fonts/nunito-800.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Nun;src:url(../fonts/nunito-900.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{--ink:#f4ead2;--mu:#ab9dcc;--deep:#120c1c;--card:#261c3c;--card2:#1c1530;--edge:#4a3a72;--gold:#f3c246;--gold2:#ffe08a;--golddk:#a8741c;--herb:#8fd14f;--herbdk:#3f7a1e;--red:#d8443a;
+ --px:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));
+ --ps:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;min-width:0}
-html,body{height:100%;background:#0e0b08;color:var(--parch);font-family:'Alegreya Sans',system-ui,sans-serif;font-weight:800;overflow:hidden;touch-action:manipulation}
+html,body{height:100%;background:var(--deep);color:var(--ink);font-family:Nun,system-ui,sans-serif;font-weight:700;overflow:hidden;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-.ms{font-family:MedievalSharp,'Alegreya Sans',serif;font-weight:400}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:#0e0b08 url(stone.webp) repeat;background-size:200px 200px;overflow:hidden}
-#app:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 30% at 0% 18%,#ff9a3a40,transparent 70%),radial-gradient(60% 30% at 100% 18%,#ff9a3a40,transparent 70%),linear-gradient(#0e0b0899,#0e0b08cc 60%,#0e0b08ee)}
-.torch{position:absolute;top:calc(74px + env(safe-area-inset-top));width:14px;height:22px;border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff2a8,#ffb23a 45%,#ff5a1a 70%,transparent 72%);filter:blur(.5px) drop-shadow(0 0 10px #ff9a3a);animation:flick .18s infinite alternate;z-index:1;pointer-events:none}
-.torch.l{left:4px}.torch.r{right:4px}
-@keyframes flick{to{transform:scale(1.08,.92) translateY(1px);opacity:.85}}
+img{image-rendering:pixelated}
+.pix{font-family:Pix,Nun,sans-serif}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:#140f24 url(img/bg.png) center bottom/cover no-repeat;image-rendering:pixelated;overflow:hidden}
+#app:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#140f2400 30%,#140f24aa 75%,#120c1cee)}
+.fly{position:absolute;width:3px;height:3px;background:#d8ff7a;box-shadow:0 0 6px 2px #d8ff7a99;z-index:1;pointer-events:none;animation:fly 7s ease-in-out infinite}
+@keyframes fly{0%,100%{transform:translate(0,0);opacity:.2}50%{transform:translate(18px,-26px);opacity:1}}
 header,#sub,#list,nav{position:relative;z-index:2}
-header{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 10px 6px}
-.plank{border:9px solid transparent;border-width:9px 13px;border-image:url(btn.webp) 30 44 30 44 fill / 9px 13px stretch;filter:drop-shadow(0 3px 3px #000a)}
-#back,#mode{width:56px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gold2);font-size:16px;line-height:1}
-#mode small{font-size:10px;color:var(--parch);margin-top:3px;font-weight:700}
-#back:active,#mode:active,nav button:active{transform:translateY(2px)}
-#cash{flex:1;text-align:center;border-width:13px 20px;border-image-width:13px 20px;padding:2px 2px 4px}
-#cash small{display:block;font-size:13px;color:var(--gold);margin-bottom:1px}
-#money{display:block;font-size:27px;color:var(--gold2);text-shadow:0 2px 0 #000,0 0 14px #f3d27a66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;font-weight:900}
-#rate{display:block;font-style:normal;font-size:13px;color:#b9ef7a;margin-top:2px}
-#rate.idle{color:var(--parch);opacity:.8}
-#sub{display:flex;align-items:center;gap:6px;padding:2px 12px 8px}
-.chip{display:flex;align-items:center;gap:5px;background:#1a0f06cc;border:1px solid #7a5a30;border-radius:6px;padding:4px 9px;font-size:13px;white-space:nowrap;color:var(--parch);box-shadow:inset 0 1px 0 #ffdca033}
+/* Kopf */
+header{display:flex;align-items:stretch;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 10px 8px}
+.btn{clip-path:var(--ps);background:linear-gradient(#3a2c5c,#2a2046);box-shadow:inset 0 -4px 0 #0006,inset 0 3px 0 #ffffff1f;color:var(--gold2)}
+#back,#mode{width:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+#mode{font-family:Pix;font-size:20px;background:linear-gradient(var(--gold2),var(--gold) 55%,var(--golddk));color:#3a2408;box-shadow:inset 0 -4px 0 #0004,inset 0 3px 0 #fff8}
+#mode small{font-family:Nun;font-size:10px;margin-top:3px}
+.btn:active,#mode:active{transform:translateY(2px)}
+#cash{flex:1;position:relative;clip-path:var(--px);background:linear-gradient(#2e2250,#1d1534);box-shadow:inset 0 0 0 3px var(--edge),inset 0 -5px 0 #0005;padding:8px 10px 9px 58px;display:flex;flex-direction:column;justify-content:center}
+#cash:before{content:'';position:absolute;left:12px;top:50%;width:38px;height:38px;margin-top:-19px;background:url(img/coin.png) center/contain no-repeat;image-rendering:pixelated;animation:spin 2.4s steps(1) infinite}
+@keyframes spin{50%{transform:scaleX(.7)}}
+#cash small{font-family:Pix;font-size:12px;color:var(--mu);letter-spacing:.5px}
+#money{display:block;font-size:26px;font-weight:700;color:var(--gold2);text-shadow:0 3px 0 #6a3a08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+#rate{display:block;font-style:normal;font-size:12px;color:var(--herb)}
+#rate.idle{color:var(--mu)}
+#sub{display:flex;align-items:center;gap:6px;padding:0 10px 8px}
+.chip{display:flex;align-items:center;gap:6px;clip-path:var(--ps);background:#1d1534e6;box-shadow:inset 0 0 0 2px var(--edge);padding:5px 10px;font-size:13px;white-space:nowrap}
+.chip img{width:16px;height:16px}
 .chip b{color:var(--gold2)}
 #bandeC{flex:1;position:relative;overflow:hidden}
-#bandeC i{position:absolute;left:0;top:0;bottom:0;background:#7fc23a40;width:0}
-#bandeC span{position:relative}
-#snd{width:36px;height:30px;border-radius:6px;background:#1a0f06cc;border:1px solid #7a5a30;font-size:14px}
-#list{flex:1;overflow-y:auto;padding:2px 8px 18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.row{position:relative;display:flex;gap:9px;align-items:center;border:16px solid transparent;border-image:url(panel.webp) 52 fill / 16px stretch;padding:0 2px 0 0;margin-bottom:4px;color:var(--ink);filter:drop-shadow(0 4px 4px #000b)}
-.ic{position:relative;width:74px;height:74px;flex:none;border-radius:50%;cursor:pointer;background:conic-gradient(var(--gold) var(--p,0%),#4a3018 0);padding:5px;box-shadow:0 0 0 2px var(--wood),0 3px 4px #0006}
-.ic .em{width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:31px;background:radial-gradient(circle at 35% 28%,#ffffff40,transparent 40%),linear-gradient(160deg,var(--c),var(--c2));border:2px solid var(--wood);box-shadow:inset 0 -6px 0 #0005;transition:transform .08s}
+#bandeC i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,#8fd14f55 0 6px,#8fd14f33 6px 8px);width:0}
+#bandeC span{position:relative;display:flex;align-items:center;gap:6px}
+#snd{width:38px;height:30px;font-size:14px}
+/* Liste */
+#list{flex:1;overflow-y:auto;padding:2px 10px 18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.row{position:relative;display:flex;gap:10px;align-items:center;clip-path:var(--px);background:linear-gradient(180deg,#2c2146f2,#1c1530f2);box-shadow:inset 0 0 0 3px var(--edge),inset 0 3px 0 3px #ffffff10,inset 6px 0 0 3px var(--c);padding:10px 12px 10px 14px;margin-bottom:8px}
+.ic{position:relative;width:72px;flex:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px}
+.ic .em{width:68px;height:68px;clip-path:var(--px);display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,var(--c) 0,var(--c2) 75%);box-shadow:inset 0 0 0 3px #0008,inset 0 -6px 0 #0004,inset 0 4px 0 #fff3;transition:transform .08s}
 .ic:active .em{transform:scale(.9)}
-.ic .cnt{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);background:linear-gradient(#4a3018,#2a1b0f);border:2px solid var(--gold);border-radius:6px;padding:0 8px;font-size:14px;color:var(--gold2);white-space:nowrap}
-.ic.tap .em{animation:pulse 1s infinite}
-.ic.tap:after{content:'Tipp!';position:absolute;top:-6px;right:-10px;background:var(--red);color:#fff3d0;border:2px solid var(--wood);border-radius:5px;font-family:MedievalSharp,serif;font-size:12px;padding:0 5px;transform:rotate(10deg)}
-@keyframes pulse{50%{transform:scale(1.06);filter:brightness(1.2)}}
-.mid{flex:1;display:flex;flex-direction:column;gap:5px}
-.nm{display:flex;align-items:center;gap:6px;font-family:MedievalSharp,serif;font-size:18px;white-space:nowrap;overflow:hidden;color:var(--ink)}
+.ic .em img{width:48px;height:48px;filter:drop-shadow(0 3px 0 #0006)}
+.ic .cnt{position:absolute;top:52px;left:50%;transform:translateX(-50%);clip-path:var(--ps);background:var(--deep);box-shadow:inset 0 0 0 2px var(--gold);padding:1px 8px;font-size:13px;color:var(--gold2);white-space:nowrap}
+.ic .msb{width:64px;height:6px;background:#0008;margin-top:8px;clip-path:var(--ps)}
+.ic .msb i{display:block;height:100%;width:var(--p,0%);background:repeating-linear-gradient(90deg,var(--gold) 0 4px,var(--golddk) 4px 6px)}
+.ic.tap .em{animation:bob .9s steps(2) infinite}
+.ic.tap:after{content:'TIPP';position:absolute;top:-6px;right:-6px;clip-path:var(--ps);background:var(--red);color:#fff;font-family:Pix;font-size:11px;padding:2px 6px;box-shadow:inset 0 -2px 0 #0005}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.mid{flex:1;display:flex;flex-direction:column;gap:6px}
+.nm{display:flex;align-items:center;gap:6px;font-family:Pix;font-size:18px;color:var(--ink);white-space:nowrap;overflow:hidden;text-shadow:0 2px 0 #0008}
 .nm span{overflow:hidden;text-overflow:ellipsis}
-.nm em{font-style:normal;font-family:'Alegreya Sans',sans-serif;font-size:12px;color:#f3e6c4;background:#4f7a1e;border:1px solid var(--wood);border-radius:5px;padding:0 6px 0 2px;display:none;align-items:center;gap:3px;flex:none}
-.nm em img{width:16px;height:20px;image-rendering:pixelated;object-fit:contain}
+.nm em{font-style:normal;font-family:Nun;font-size:11px;color:#16250a;clip-path:var(--ps);background:var(--herb);padding:1px 7px 1px 3px;display:none;align-items:center;gap:3px;flex:none;text-shadow:none}
+.nm em img{width:16px;height:20px;object-fit:contain}
 .nm em.on{display:flex}
-.bar{position:relative;height:28px;background:linear-gradient(#1a0f06,#2a1b0f);border:2px solid var(--wood);border-radius:6px;overflow:hidden;cursor:pointer;box-shadow:inset 0 2px 4px #000a}
-.bar i{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(180deg,#ffffff38 0 35%,transparent 35%),linear-gradient(90deg,#4f8a1e,#9ad84a)}
-.bar.fast i{transform:scaleX(1);background:linear-gradient(180deg,#ffffff38 0 35%,transparent 35%),repeating-linear-gradient(-45deg,#9ad84a 0 12px,#5f9a26 12px 24px);background-size:auto,34px 34px;animation:stripes .45s linear infinite}
-@keyframes stripes{to{background-position:0 0,34px 0}}
-.bar span{position:relative;display:block;text-align:center;line-height:24px;font-size:17px;color:#fff6dc;text-shadow:0 2px 0 #000,0 0 4px #000;white-space:nowrap}
-.bot{display:flex;gap:5px}
-.buy{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;background:linear-gradient(#e2bb5c,#a87a26);border:2px solid var(--wood);border-radius:6px;padding:3px 8px;color:#2a1608;box-shadow:inset 0 1px 0 #fff0b8,0 2px 0 var(--wood)}
-.buy small{font-size:11px;line-height:1.05;text-align:left}
-.buy small u{display:block;text-decoration:none;font-size:14px;font-weight:900}
-.buy b{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.buy.no{background:linear-gradient(#8a7a62,#5e5140);color:#2a2014;box-shadow:inset 0 1px 0 #c8b89a,0 2px 0 var(--wood)}
-.buy:active:not(.no){transform:translateY(2px);box-shadow:none}
-.tm{width:80px;flex:none;background:#2a1b0f;border:2px solid var(--wood);border-radius:6px;font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--parch)}
-.row.lock{display:block;padding:0;border:9px solid transparent;border-width:9px 13px;border-image:url(btn.webp) 30 44 30 44 fill / 9px 13px stretch;margin:6px 0 10px;color:var(--parch)}
+.bar{position:relative;height:28px;clip-path:var(--ps);background:#0c0816;box-shadow:inset 0 0 0 2px #000a;cursor:pointer;overflow:hidden}
+.bar i{position:absolute;left:2px;top:2px;bottom:2px;right:2px;transform-origin:left;transform:scaleX(0);background:linear-gradient(#ffffff40 0 4px,transparent 4px calc(100% - 4px),#0003 calc(100% - 4px)),repeating-linear-gradient(90deg,var(--herb) 0 8px,#7cbe40 8px 10px)}
+.bar.fast i{transform:scaleX(1);background:linear-gradient(#ffffff40 0 4px,transparent 4px calc(100% - 4px),#0003 calc(100% - 4px)),repeating-linear-gradient(90deg,var(--herb) 0 8px,var(--herbdk) 8px 16px);background-size:auto,32px 100%;animation:run .4s steps(4) infinite}
+@keyframes run{to{background-position:0 0,32px 0}}
+.bar span{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;height:100%;font-size:16px;color:#fff;text-shadow:0 2px 0 #000;white-space:nowrap}
+.co:before{content:'';display:inline-block;width:14px;height:14px;background:url(img/coin.png) center/contain no-repeat;image-rendering:pixelated;vertical-align:-2px;margin-right:4px;flex:none}
+.bot{display:flex;gap:6px}
+.buy{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;clip-path:var(--ps);background:linear-gradient(var(--gold2),var(--gold) 50%,var(--golddk));box-shadow:inset 0 -4px 0 #0004,inset 0 3px 0 #fff8;padding:4px 10px 6px;color:#3a2408}
+.buy small{font-family:Pix;font-size:11px;line-height:1;text-align:left}
+.buy small u{display:block;text-decoration:none;font-size:15px}
+.buy b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center}
+.buy.no{background:linear-gradient(#5a5070,#3e3656);color:#b4a8d0;box-shadow:inset 0 -4px 0 #0004,inset 0 2px 0 #fff2}
+.buy:active:not(.no){transform:translateY(2px)}
+.tm{width:80px;flex:none;clip-path:var(--ps);background:#0c0816;font-family:Pix;font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--mu);box-shadow:inset 0 0 0 2px #000a}
+.row.lock{background:#140f24d9;box-shadow:inset 0 0 0 3px #2e2448;padding:8px 10px}
 .row.lock .ic,.row.lock .mid{display:none}
-.row .unl{display:none;width:100%;align-items:center;gap:12px;padding:6px 4px;text-align:left}
+.row .unl{display:none;width:100%;align-items:center;gap:12px;text-align:left}
 .row.lock .unl{display:flex}
-.unl .em{width:52px;height:52px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;background:#1a0f06;border:2px solid #7a5a30;filter:grayscale(1) brightness(.6)}
+.unl .em{width:52px;height:52px;flex:none;clip-path:var(--px);display:flex;align-items:center;justify-content:center;background:#241c3a;filter:grayscale(1) brightness(.5)}
+.unl .em img{width:38px;height:38px}
 .unl div{flex:1}
-.unl b{display:block;font-family:MedievalSharp,serif;font-weight:400;font-size:18px;color:var(--gold2)}
-.unl small{font-size:13px;color:var(--parch);opacity:.8}
-.unl .go{flex:none;background:linear-gradient(#8a7a62,#5e5140);border:2px solid var(--line);border-radius:6px;padding:6px 10px;font-size:15px;color:#2a2014}
-.row.lock.can .unl .em{filter:none;background:linear-gradient(160deg,var(--c),var(--c2))}
-.row.lock.can .unl .go{background:linear-gradient(#e2bb5c,#a87a26);color:#2a1608;box-shadow:inset 0 1px 0 #fff0b8;animation:pulse 1.2s infinite}
-.row.lock.can{filter:drop-shadow(0 0 8px #f3d27a88) drop-shadow(0 3px 3px #000a)}
+.unl b{display:block;font-family:Pix;font-size:17px;color:var(--mu)}
+.unl small{font-size:12px;color:#6e6290}
+.unl .go{flex:none;clip-path:var(--ps);background:linear-gradient(#5a5070,#3e3656);padding:8px 10px;font-size:14px;color:#b4a8d0;display:flex;align-items:center}
+.row.lock.can{box-shadow:inset 0 0 0 3px var(--gold)}
+.row.lock.can .unl .em{filter:none;background:radial-gradient(circle,var(--c),var(--c2))}
+.row.lock.can .unl b{color:var(--gold2)}
+.row.lock.can .unl .go{background:linear-gradient(var(--gold2),var(--gold) 50%,var(--golddk));color:#3a2408;animation:bob .9s steps(2) infinite}
 .row.hide{display:none}
-.pop{position:absolute;right:10px;top:22px;font-size:18px;font-weight:900;color:var(--gold2);text-shadow:0 2px 0 #000,0 0 6px #000;pointer-events:none;animation:pop .9s ease-out forwards;white-space:nowrap}
+.pop{position:absolute;right:16px;top:28px;font-size:17px;color:var(--gold2);text-shadow:0 2px 0 #000;pointer-events:none;animation:pop .9s steps(6) forwards;white-space:nowrap;display:flex;align-items:center}
 @keyframes pop{to{transform:translateY(-28px);opacity:0}}
-nav{display:flex;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:linear-gradient(#1a0f06ee,#0e0b08);border-top:2px solid #7a5a30;box-shadow:0 -1px 0 #000,0 -6px 14px #000a}
-nav button{position:relative;flex:1;padding:0;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;line-height:1;color:var(--gold2)}
-nav button span{display:block;font-family:MedievalSharp,serif;font-size:13px;margin-top:3px;color:var(--parch)}
-nav button.act{filter:drop-shadow(0 0 7px #ffbe46b0) drop-shadow(0 3px 2px #0009) brightness(1.2)}
-nav button.act span{color:var(--gold2)}
-nav button .dot{position:absolute;top:-4px;right:-6px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#a8322a);border:2px solid var(--line);display:none}
-nav button.on .dot{display:block;animation:pulse 1s infinite}
-#ov{position:fixed;inset:0;background:#0a0603cc;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+/* untere Leiste */
+nav{display:flex;gap:6px;padding:10px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#1d1534,#120c1c);box-shadow:0 -3px 0 var(--edge),0 -6px 0 #0006}
+nav button{position:relative;flex:1;height:60px;clip-path:var(--px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(#2e2250,#221a3c);box-shadow:inset 0 -4px 0 #0005,inset 0 3px 0 #ffffff14;transition:transform .1s}
+nav button img{width:28px;height:28px}
+nav button span{font-family:Pix;font-size:13px;color:var(--mu)}
+nav button.act{background:linear-gradient(var(--gold2),var(--gold) 55%,var(--golddk));transform:translateY(-4px)}
+nav button.act span{color:#3a2408}
+nav button .dot{position:absolute;top:6px;right:8px;width:10px;height:10px;background:var(--red);box-shadow:0 0 0 2px var(--deep);display:none}
+nav button.on .dot{display:block;animation:bob .6s steps(2) infinite}
+/* Fenster */
+#ov{position:fixed;inset:0;background:#0a0614cc;display:flex;align-items:flex-end;justify-content:center;z-index:20}
 #ov[hidden]{display:none}
-.box{width:100%;max-width:560px;max-height:86vh;display:flex;flex-direction:column;border:22px solid transparent;border-image:url(panel.webp) 52 fill / 22px stretch;color:var(--ink);margin-bottom:env(safe-area-inset-bottom);animation:up .22s ease-out;filter:drop-shadow(0 -4px 10px #000)}
-@keyframes up{from{transform:translateY(40px);opacity:0}}
-.bh{display:flex;align-items:center;padding:0 0 8px;border-bottom:2px solid #6b4a2655;margin-bottom:6px}
-.bh h2{flex:1;font-family:MedievalSharp,serif;font-weight:400;font-size:26px;color:var(--ink)}
-#px{width:42px;height:42px;font-size:17px;color:var(--gold2)}
-#pb{overflow-y:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch}
-.it{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px dashed #6b4a2688}
-.it .pic{width:48px;height:48px;flex:none;border-radius:8px;background:#2a1b0f;display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;border:2px solid var(--gold);box-shadow:inset 0 0 0 2px var(--wood)}
-.it .pic img{width:36px;height:44px;image-rendering:pixelated;object-fit:contain}
+.box{width:100%;max-width:560px;max-height:86vh;display:flex;flex-direction:column;clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% 100%,0 100%);background:linear-gradient(#2a1f48,#1a1330);box-shadow:inset 0 0 0 3px var(--edge);padding:12px 12px env(safe-area-inset-bottom);animation:up .2s steps(4)}
+@keyframes up{from{transform:translateY(40px)}}
+.bh{display:flex;align-items:center;gap:10px;padding:2px 2px 10px}
+.bh h2{flex:1;font-family:Pix;font-weight:700;font-size:24px;color:var(--gold2);text-shadow:0 3px 0 #6a3a08;display:flex;align-items:center;gap:8px}
+.bh h2 img{width:30px;height:30px}
+#px{width:40px;height:40px;font-family:Pix;font-size:18px}
+#pb{overflow-y:auto;padding:0 2px 12px;-webkit-overflow-scrolling:touch}
+.it{display:flex;gap:10px;align-items:center;clip-path:var(--ps);background:#ffffff0a;box-shadow:inset 0 0 0 2px #ffffff12;padding:8px;margin-bottom:6px}
+.it .pic{width:48px;height:48px;flex:none;clip-path:var(--ps);background:#120c1c;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden}
+.it .pic img{width:36px;height:44px;object-fit:contain}
+.it .pic img[src^="img/"]{width:38px;height:38px}
 .it .inf{flex:1}
-.it .t{font-family:MedievalSharp,serif;font-weight:400;font-size:17px;color:var(--ink);margin-bottom:1px}
-.it .d{font-size:13px;color:var(--ink2);line-height:1.3}
-.it .bb{min-width:92px;background:linear-gradient(#e2bb5c,#a87a26);border:2px solid var(--wood);border-radius:6px;padding:8px 6px;font-size:14px;font-weight:900;color:#2a1608;box-shadow:inset 0 1px 0 #fff0b8,0 2px 0 var(--wood)}
-.it .bb.no{background:linear-gradient(#8a7a62,#5e5140);color:#2a2014;box-shadow:inset 0 1px 0 #c8b89a}
-.it .bb.ok{background:none;border-color:transparent;box-shadow:none;color:#4f7a1e;font-size:20px}
-.it.done{opacity:.6}
-.p{font-size:15px;line-height:1.4;color:var(--ink2);margin:0 2px 8px;font-weight:700}
-.p b{color:var(--ink);font-weight:900}
-.big{text-align:center;padding:12px 8px;background:#2a1b0f;border:2px solid var(--gold);border-radius:8px;margin-bottom:10px;color:var(--parch);box-shadow:inset 0 0 0 2px var(--wood)}
-.big b{display:block;font-size:32px;font-weight:900;color:var(--gold2);margin:2px 0;text-shadow:0 2px 0 #000}
-.big small{font-size:13px;color:var(--parch);opacity:.85;line-height:1.4}
-.wide{display:block;width:100%;background:linear-gradient(#e2bb5c,#a87a26);border:2px solid var(--wood);border-radius:8px;padding:13px 6px;font-family:MedievalSharp,serif;font-size:19px;color:#2a1608;box-shadow:inset 0 1px 0 #fff0b8,0 3px 0 var(--wood);margin-top:4px}
-.wide.warn{background:linear-gradient(#d0503f,#8a2020);color:#fff3d0}
-.wide.no{background:linear-gradient(#8a7a62,#5e5140);color:#2a2014}
-.hd{font-family:MedievalSharp,serif;font-size:15px;color:var(--ink2);margin:12px 2px 2px}
-#toast{position:fixed;left:50%;top:20%;transform:translate(-50%,10px) scale(.95);border:20px solid transparent;border-image:url(panel.webp) 52 fill / 20px stretch;padding:2px 8px;font-size:16px;line-height:1.4;text-align:center;z-index:30;max-width:88vw;min-width:240px;opacity:0;pointer-events:none;transition:.25s;color:var(--ink);filter:drop-shadow(0 6px 12px #000)}
-#toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
-#toast b{color:var(--red);font-family:MedievalSharp,serif;font-weight:400;font-size:21px}
+.it .t{font-family:Pix;font-size:16px;color:var(--ink);margin-bottom:1px}
+.it .d{font-size:12px;color:var(--mu);line-height:1.35}
+.it .bb{min-width:94px;clip-path:var(--ps);background:linear-gradient(var(--gold2),var(--gold) 50%,var(--golddk));box-shadow:inset 0 -4px 0 #0004,inset 0 3px 0 #fff8;padding:8px 6px 10px;font-size:14px;color:#3a2408;display:flex;align-items:center;justify-content:center}
+.it .bb.no{background:linear-gradient(#5a5070,#3e3656);color:#b4a8d0}
+.it .bb.ok{background:none;box-shadow:none;color:var(--herb);font-size:20px}
+.it.done{opacity:.55}
+.p{font-size:14px;line-height:1.45;color:var(--mu);margin:0 2px 10px}
+.p b{color:var(--gold2)}
+.big{text-align:center;padding:14px 8px;clip-path:var(--px);background:#120c1c;box-shadow:inset 0 0 0 3px var(--edge);margin-bottom:10px}
+.big b{display:flex;justify-content:center;align-items:center;gap:8px;font-size:32px;color:var(--gold2);text-shadow:0 3px 0 #6a3a08;margin:2px 0}
+.big b img{width:30px;height:30px}
+.big small{font-family:Pix;font-size:13px;color:var(--mu);line-height:1.5}
+.wide{display:block;width:100%;clip-path:var(--px);background:linear-gradient(var(--gold2),var(--gold) 50%,var(--golddk));box-shadow:inset 0 -5px 0 #0004,inset 0 3px 0 #fff8;padding:14px 6px 16px;font-family:Pix;font-size:19px;color:#3a2408;margin-top:4px}
+.wide.warn{background:linear-gradient(#ff7a6a,var(--red) 55%,#8a2020);color:#fff}
+.wide.no{background:linear-gradient(#5a5070,#3e3656);color:#b4a8d0}
+.hd{font-family:Pix;font-size:14px;color:var(--mu);margin:12px 2px 6px}
+#toast{position:fixed;left:50%;top:22%;transform:translate(-50%,8px);clip-path:var(--px);background:linear-gradient(#2e2250,#1a1330);box-shadow:inset 0 0 0 3px var(--gold),inset 0 -5px 0 3px #0005;padding:14px 20px 16px;font-size:15px;line-height:1.45;text-align:center;z-index:30;max-width:88vw;min-width:230px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s steps(3)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast b{font-family:Pix;color:var(--gold2);font-size:20px;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
-  <i class="torch l"></i><i class="torch r"></i>
+  <i class="fly" style="left:12%;top:62%"></i><i class="fly" style="left:78%;top:70%;animation-delay:-2s"></i><i class="fly" style="left:45%;top:84%;animation-delay:-4s"></i><i class="fly" style="left:88%;top:40%;animation-delay:-5.5s"></i>
   <header>
-    <button id="back" class="plank" aria-label="Zurück"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div id="cash" class="plank"><small class="ms">Schatzkammer</small><b id="money">0</b><i id="rate"></i></div>
-    <button id="mode" class="plank">x1<small>kaufen</small></button>
+    <button id="back" class="btn" aria-label="Zurück"><svg viewBox="0 0 12 12" width="20" height="20" shape-rendering="crispEdges" fill="currentColor"><path d="M7 1h2v2H7zM5 3h2v2H5zM3 5h2v2H3zM5 7h2v2H5zM7 9h2v2H7z"/></svg></button>
+    <div id="cash"><small>Schatzkammer</small><b id="money">0</b><i id="rate"></i></div>
+    <button id="mode">x1<small>kaufen</small></button>
   </header>
-  <div id="sub"><div class="chip" id="engC"></div><div class="chip" id="bandeC"><i></i><span></span></div><button id="snd" aria-label="Sound">🔊</button></div>
+  <div id="sub"><div class="chip" id="engC"></div><div class="chip" id="bandeC"><i></i><span></span></div><button id="snd" class="btn" aria-label="Sound">🔊</button></div>
   <main id="list"></main>
   <nav>
-    <button data-p="man" class="plank">🛡️<span>Bande</span><i class="dot"></i></button>
-    <button data-p="up" class="plank">📜<span>Schriften</span><i class="dot"></i></button>
-    <button data-p="eng" class="plank">💎<span>Gönner</span><i class="dot"></i></button>
-    <button data-p="ziel" class="plank">🏆<span>Ziele</span><i class="dot"></i></button>
+    <button data-p="man"><img src="img/i_bande.png" alt=""><span>Bande</span><i class="dot"></i></button>
+    <button data-p="up"><img src="img/i_schrift.png" alt=""><span>Schriften</span><i class="dot"></i></button>
+    <button data-p="eng"><img src="img/i_gem.png" alt=""><span>Gönner</span><i class="dot"></i></button>
+    <button data-p="ziel"><img src="img/i_ziel.png" alt=""><span>Ziele</span><i class="dot"></i></button>
   </nav>
 </div>
-<div id="ov" hidden><div class="box"><div class="bh"><h2 id="pt"></h2><button id="px" class="plank">✕</button></div><div id="pb"></div></div></div>
+<div id="ov" hidden><div class="box"><div class="bh"><h2 id="pt"></h2><button id="px" class="btn">X</button></div><div id="pb"></div></div></div>
 <div id="toast"></div>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const VERSION = '0.7', SAVE_KEY = 'bb_kk', SV = 1, CLOUD = 'kk';
+const VERSION = '0.8', OFF_MAX = 4 * 3600, SAVE_KEY = 'bb_kk', SV = 1, CLOUD = 'kk'; // Bande farmt offline höchstens 4 Stunden
+let offInfo = null;
 
 // ================= Daten =================
 // Werte angelehnt an Adventure Capitalist (Kosten, Faktor, Dauer, Gewinn)
 const BIZ = [
-  { n: 'Kräutergarten',    ico: '🌿', col: '#6aa83a', c0: 4,           r: 1.07, t: 0.6,   p: 1 },
-  { n: 'Marktstand',       ico: '🍎', col: '#c0503a', c0: 60,          r: 1.15, t: 3,     p: 60 },
-  { n: 'Taverne',          ico: '🍺', col: '#c98a2a', c0: 720,         r: 1.14, t: 6,     p: 540 },
-  { n: 'Schmiede',         ico: '⚒️', col: '#7a8494', c0: 8640,        r: 1.13, t: 12,    p: 4320 },
-  { n: 'Alchemistenturm',  ico: '⚗️', col: '#8a5ac8', c0: 103680,      r: 1.12, t: 24,    p: 51840 },
-  { n: 'Windmühle',        ico: '🌾', col: '#d8b04a', c0: 1244160,     r: 1.11, t: 96,    p: 622080 },
-  { n: 'Goldmine',         ico: '⛏️', col: '#b8862a', c0: 14929920,    r: 1.10, t: 384,   p: 7464960 },
-  { n: 'Magierakademie',   ico: '🔮', col: '#4a6ac8', c0: 179159040,   r: 1.09, t: 1536,  p: 89579520 },
-  { n: 'Drachenhort',      ico: '🐉', col: '#3a9a5a', c0: 2149908480,  r: 1.08, t: 6144,  p: 1074954240 },
-  { n: 'Königreich',       ico: '🏰', col: '#a83a4a', c0: 25798901760, r: 1.07, t: 36864, p: 29668737024 }
+  { n: 'Kräutergarten', img: 'garten',    ico: '🌿', col: '#6aa83a', c0: 4,           r: 1.07, t: 0.6,   p: 1 },
+  { n: 'Marktstand', img: 'markt',       ico: '🍎', col: '#c0503a', c0: 60,          r: 1.15, t: 3,     p: 60 },
+  { n: 'Taverne', img: 'taverne',          ico: '🍺', col: '#c98a2a', c0: 720,         r: 1.14, t: 6,     p: 540 },
+  { n: 'Schmiede', img: 'schmiede',         ico: '⚒️', col: '#7a8494', c0: 8640,        r: 1.13, t: 12,    p: 4320 },
+  { n: 'Alchemistenturm', img: 'alchemie',  ico: '⚗️', col: '#8a5ac8', c0: 103680,      r: 1.12, t: 24,    p: 51840 },
+  { n: 'Windmühle', img: 'muehle',        ico: '🌾', col: '#d8b04a', c0: 1244160,     r: 1.11, t: 96,    p: 622080 },
+  { n: 'Goldmine', img: 'mine',         ico: '⛏️', col: '#b8862a', c0: 14929920,    r: 1.10, t: 384,   p: 7464960 },
+  { n: 'Magierakademie', img: 'magie',   ico: '🔮', col: '#4a6ac8', c0: 179159040,   r: 1.09, t: 1536,  p: 89579520 },
+  { n: 'Drachenhort', img: 'drache',      ico: '🐉', col: '#3a9a5a', c0: 2149908480,  r: 1.08, t: 6144,  p: 1074954240 },
+  { n: 'Königreich', img: 'burg',       ico: '🏰', col: '#a83a4a', c0: 25798901760, r: 1.07, t: 36864, p: 29668737024 }
 ];
 const NB = BIZ.length;
 const shade = (h, f) => '#' + h.slice(1).match(/../g).map(x => Math.round(parseInt(x, 16) * f).toString(16).padStart(2, '0')).join('');
-BIZ.forEach(B => B.c2 = shade(B.col, 0.55));
+BIZ.forEach(B => { B.c2 = shade(B.col, 0.45); B.pic = `<img src="img/${B.img}.png" alt="">`; });
 // Manager = die Bande (Marios Pixel-Figuren), führen ein Geschäft automatisch
 const MAN = [
   { n: 'Kobold',       s: 'kobold', f: '',                   c: 1e3 },
@@ -202,7 +226,8 @@ function fmt(n, short) {
   const v = n / Math.pow(10, e * 3), w = (short ? SHORT : NAMES)[i];
   return v.toFixed(short ? 2 : 3).replace('.', ',') + ' ' + (short || v < 2 ? w : w + (w.endsWith('e') ? 'n' : 'en'));
 }
-const $f = (n, s) => '🪙 ' + fmt(n, s);
+const $f = (n, s) => fmt(n, s);
+const $c = (n, s) => `<span class="co"></span>${fmt(n, s)}`;
 const fI = n => n < 1e6 ? Math.floor(n).toLocaleString('de-DE') : fmt(n, 1);
 function tfmt(s) {
   s = Math.max(0, Math.ceil(s));
@@ -299,8 +324,8 @@ function build() {
   BIZ.forEach((B, b) => {
     const el = document.createElement('div'); el.className = 'row';
     el.style.setProperty('--c', B.col); el.style.setProperty('--c2', B.c2);
-    el.innerHTML = `<button class="unl"><span class="em">${B.ico}</span><div><b>${B.n}</b><small>Noch nicht errichtet</small></div><span class="go"></span></button>
-      <div class="ic"><div class="em">${B.ico}</div><div class="cnt">0</div></div>
+    el.innerHTML = `<button class="unl"><span class="em">${B.pic}</span><div><b>${B.n}</b><small>Noch nicht errichtet</small></div><span class="go"></span></button>
+      <div class="ic"><div class="em">${B.pic}</div><div class="cnt">0</div><div class="msb"><i></i></div></div>
       <div class="mid"><div class="nm"><span>${B.n}</span><em></em></div><div class="bar"><i></i><span></span></div><div class="bot"><button class="buy"><small>kaufen<u>x1</u></small><b></b></button><div class="tm"></div></div></div>`;
     L.appendChild(el);
     const q = s => el.querySelector(s);
@@ -329,7 +354,7 @@ function buy(b, one) {
   save();
 }
 function pop(b, x) {
-  const p = document.createElement('div'); p.className = 'pop'; p.textContent = '+' + $f(x, 1);
+  const p = document.createElement('div'); p.className = 'pop'; p.innerHTML = '+' + $c(x, 1);
   R[b].el.appendChild(p); setTimeout(() => p.remove(), 900);
 }
 let txtT = 0;
@@ -341,7 +366,7 @@ function render(force) {
     if (!own) {
       r.el.className = 'row lock' + (S.money >= costOf(b, 1) ? ' can' : '') + (firstLock ? '' : ' hide');
       firstLock = false;
-      if (txt) r.us.textContent = $f(costOf(b, 1), 1);
+      if (txt) r.us.innerHTML = $c(costOf(b, 1), 1);
       continue;
     }
     if (r.el.classList.contains('lock') || r.el.classList.contains('hide')) r.el.className = 'row';
@@ -354,19 +379,19 @@ function render(force) {
     if (r.k !== mk) { r.k = mk; r.nm.classList.toggle('on', !!S.man[b]); r.nm.innerHTML = S.man[b] ? `${window.BANDE_SPR ? `<img src="${BANDE_SPR[MAN[b].s]}" alt="" style="${MAN[b].f ? 'filter:' + MAN[b].f : ''}">` : ''}${MAN[b].n}` : ''; }
     r.cnt.textContent = S.n[b];
     const k = msCount(S.n[b]), lo = k ? MS[k - 1] : 0, hi = MS[k];
-    r.ic.style.setProperty('--p', (hi ? Math.min(100, (S.n[b] - lo) / (hi - lo) * 100) : 100) + '%');
-    r.rev.textContent = fast ? $f(m.rev / m.T, 1) + ' /s' : $f(m.rev, 1);
+    r.ic.querySelector('.msb i').style.setProperty('--p', (hi ? Math.min(100, (S.n[b] - lo) / (hi - lo) * 100) : 100) + '%');
+    r.rev.innerHTML = $c(m.rev / (fast ? m.T : 1), 1) + (fast ? ' /s' : '');
     const n = buyN(b), c = costOf(b, n);
-    r.bn.textContent = 'x' + n; r.bc.textContent = $f(c, 1);
+    r.bn.textContent = 'x' + n; r.bc.innerHTML = $c(c, 1);
     r.buy.classList.toggle('no', S.money < c);
-    r.tm.textContent = fast ? '⚡ Turbo' : tfmt((S.man[b] || S.run[b]) ? m.T - S.prog[b] : m.T);
+    r.tm.textContent = fast ? 'TURBO' : tfmt((S.man[b] || S.run[b]) ? m.T - S.prog[b] : m.T);
   }
   if (!txt) return;
-  const mt = $f(S.money), me = $('money'); me.textContent = mt; me.style.fontSize = mt.length > 19 ? '18px' : mt.length > 14 ? '21px' : '27px';
-  const ps = perSec(), rt = $('rate'); rt.textContent = ps > 0 ? '+' + fmt(ps, 1) + ' Gold pro Sekunde' : 'Tipp auf deinen Kräutergarten!'; rt.classList.toggle('idle', !(ps > 0));
+  const mt = fmt(S.money), me = $('money'); me.textContent = mt; me.style.fontSize = mt.length > 17 ? '19px' : mt.length > 13 ? '22px' : '26px';
+  const ps = perSec(), rt = $('rate'); rt.textContent = ps > 0 ? '+' + fmt(ps, 1) + ' Gold / Sek.' : 'Tipp auf deinen Kräutergarten!'; rt.classList.toggle('idle', !(ps > 0));
   const bk = bandeK(), nx = MS[bk], mn = Math.min(...S.n), lo = bk ? MS[bk - 1] : 0;
-  $('engC').innerHTML = `💎 <b>+${fI(S.eng * 2)}%</b>`;
-  $('bandeC').querySelector('span').innerHTML = `⚜️ Bande x${Math.pow(2, bk)}${nx ? ` · alle auf ${nx}` : ''}`;
+  $('engC').innerHTML = `<img src="img/i_gem.png" alt=""><b>+${fI(S.eng * 2)}%</b>`;
+  $('bandeC').querySelector('span').innerHTML = `<img src="img/crown.png" alt="" style="width:16px;height:16px">Bande x${Math.pow(2, bk)}${nx ? ` · alle auf ${nx}` : ''}`;
   $('bandeC').querySelector('i').style.width = (nx ? Math.max(0, Math.min(100, (mn - lo) / (nx - lo) * 100)) : 100) + '%';
   // Hinweis-Punkte
   const navs = document.querySelectorAll('nav button');
@@ -386,11 +411,11 @@ function renderPanel(force) {
   let t = '', h = '';
   if (panel === 'man') {
     t = 'Die Bande';
-    h = `<p class="p">Ein Mitglied der Bande führt dein Geschäft – es läuft dann <b>von allein</b>, auch wenn du nicht da bist.</p>`;
+    h = `<p class="p">Ein Mitglied der Bande führt dein Geschäft – es läuft dann <b>von allein</b>, auch wenn du nicht da bist (bis zu 4 Std.).</p>`;
     MAN.forEach((x, i) => {
       if (S.man[i]) return;
       const can = S.money >= x.c && S.n[i] > 0;
-      h += `<div class="it"><div class="pic">${spr(i)}</div><div class="inf"><div class="t">${x.n}</div><div class="d">Führt: ${BIZ[i].n}${S.n[i] ? '' : '<br>(erst Geschäft kaufen)'}</div></div><button class="bb ${can ? '' : 'no'}" data-man="${i}">${$f(x.c, 1)}</button></div>`;
+      h += `<div class="it"><div class="pic">${spr(i)}</div><div class="inf"><div class="t">${x.n}</div><div class="d">Führt: ${BIZ[i].n}${S.n[i] ? '' : '<br>(erst Geschäft kaufen)'}</div></div><button class="bb ${can ? '' : 'no'}" data-man="${i}">${$c(x.c, 1)}</button></div>`;
     });
     const hired = MAN.map((x, i) => S.man[i] ? `<div class="it done"><div class="pic">${spr(i)}</div><div class="inf"><div class="t">${x.n}</div><div class="d">${BIZ[i].n}</div></div><span class="bb ok">✓</span></div>` : '').join('');
     if (hired) h += `<div class="hd">Im Dienst</div>` + hired;
@@ -400,31 +425,38 @@ function renderPanel(force) {
     h = `<p class="p">Jede Schrift <b>verdreifacht</b> den Gewinn.</p>`;
     for (const u of open) {
       const can = S.money >= u.c;
-      h += `<div class="it"><div class="pic" style="background:${u.b < 0 ? '#0a1226' : BIZ[u.b].col}">${u.b < 0 ? '⚜️' : BIZ[u.b].ico}</div><div class="inf"><div class="t">${u.n}</div><div class="d">${u.b < 0 ? 'Alle Geschäfte' : BIZ[u.b].n} Gewinn x3</div></div><button class="bb ${can ? '' : 'no'}" data-up="${u.id}">${$f(u.c, 1)}</button></div>`;
+      h += `<div class="it"><div class="pic" style="background:${u.b < 0 ? '#0a1226' : BIZ[u.b].col}">${u.b < 0 ? '<img src="img/crown.png" alt="">' : BIZ[u.b].pic}</div><div class="inf"><div class="t">${u.n}</div><div class="d">${u.b < 0 ? 'Alle Geschäfte' : BIZ[u.b].n} Gewinn x3</div></div><button class="bb ${can ? '' : 'no'}" data-up="${u.id}">${$c(u.c, 1)}</button></div>`;
     }
     const nd = Object.keys(S.up).length; if (nd) h += `<div class="hd">${nd} Schriften gelernt</div>`;
   } else if (panel === 'eng') {
     t = 'Gönner';
     const nw = engNew();
-    h = `<div class="big"><small>Deine Gönner</small><b>💎 ${fI(S.eng)}</b><small>Jeder gibt +2% auf alle Gewinne<br>Aktuell: +${fI(S.eng * 2)}%</small></div>
+    h = `<div class="big"><small>Deine Gönner</small><b><img src="img/i_gem.png" alt="">${fI(S.eng)}</b><small>Jeder gibt +2% auf alle Gewinne<br>Aktuell: +${fI(S.eng * 2)}%</small></div>
       <div class="big"><small>Bei neuem Zeitalter dazu</small><b style="color:#b9ef7a">+${fI(nw)}</b><small>Danach: +${fI((S.eng + nw) * 2)}% Gewinn<br>Verdient insgesamt: ${$f(S.life, 1)}</small></div>
       <p class="p">Ein neues Zeitalter setzt <b>Gold, Geschäfte, Bande und Schriften</b> zurück. Die Gönner bleiben für immer.</p>
       <button class="wide ${nw > 0 ? (confirmR ? 'warn' : '') : 'no'}" data-reset>${nw > 0 ? (confirmR ? 'Wirklich? Nochmal tippen' : 'Neues Zeitalter beginnen') : 'Noch keine neuen Gönner'}</button>`;
+  } else if (panel === 'off') {
+    t = 'Willkommen zurück!';
+    const o = offInfo || { got: 0, dt: 0 };
+    h = `<div class="big"><small>Die Bande hat für dich gefarmt</small><b><img src="img/coin.png" alt="">${fmt(o.got)}</b><small>in ${tfmt(o.dt)} Std.${o.capped ? '<br>Mehr als 4 Std. farmt die Bande nicht – schau öfter vorbei!' : ''}</small></div>
+      <p class="p">Nur Geschäfte mit Manager arbeiten weiter, solange du weg bist – <b>höchstens 4 Stunden</b>.</p>
+      <button class="wide" data-close>EINSAMMELN</button>`;
   } else if (panel === 'ziel') {
     t = 'Ziele';
     const bk = bandeK();
     h = `<p class="p">Bei <b>25, 50, 100, 200, 300, 400</b> Stück wird ein Geschäft doppelt so schnell, danach gibt jeder Meilenstein <b>Gewinn x2</b>. Haben <b>alle</b> Geschäfte einen Meilenstein: Bande-Bonus, alles x2.</p>
-      <div class="it"><div class="pic">⚜️</div><div class="inf"><div class="t">Bande-Bonus x${Math.pow(2, bk)}</div><div class="d">${MS[bk] ? 'Nächster: alle Geschäfte auf ' + MS[bk] + '<br>(kleinstes hat ' + Math.min(...S.n) + ')' : 'Alles geschafft!'}</div></div></div>`;
+      <div class="it"><div class="pic"><img src="img/crown.png" alt=""></div><div class="inf"><div class="t">Bande-Bonus x${Math.pow(2, bk)}</div><div class="d">${MS[bk] ? 'Nächster: alle Geschäfte auf ' + MS[bk] + '<br>(kleinstes hat ' + Math.min(...S.n) + ')' : 'Alles geschafft!'}</div></div></div>`;
     BIZ.forEach((B, b) => {
       const k = msCount(S.n[b]), nx = MS[k];
-      h += `<div class="it"><div class="pic" style="background:${B.col}">${B.ico}</div><div class="inf"><div class="t">${B.n}</div><div class="d">${S.n[b]} Stück${nx ? ` · nächstes Ziel ${nx}<br>${k < SPEED_N ? 'doppelt so schnell' : 'Gewinn x2'}` : '<br>Alle Ziele erreicht'}</div></div></div>`;
+      h += `<div class="it"><div class="pic" style="background:${B.col}">${B.pic}</div><div class="inf"><div class="t">${B.n}</div><div class="d">${S.n[b]} Stück${nx ? ` · nächstes Ziel ${nx}<br>${k < SPEED_N ? 'doppelt so schnell' : 'Gewinn x2'}` : '<br>Alle Ziele erreicht'}</div></div></div>`;
     });
     h += `<p class="p" style="text-align:center;margin-top:12px;color:#5c6f9e">Kräuter-Kapitalist v${VERSION} · Zeitalter: ${S.resets + 1}</p>`;
   }
   if (!force && h === lastP) return;
-  lastP = h; $('pt').textContent = t; $('pb').innerHTML = h;
+  lastP = h; $('pt').innerHTML = `<img src="img/${{ man: 'i_bande', up: 'i_schrift', eng: 'i_gem', ziel: 'i_ziel', off: 'coin' }[panel]}.png" alt="">` + t; $('pb').innerHTML = h;
 }
 $('pb').addEventListener('click', e => {
+  if (e.target.closest('[data-close]')) { ka(); return closePanel(); }
   const m = e.target.closest('[data-man]'), u = e.target.closest('[data-up]'), rs = e.target.closest('[data-reset]');
   if (m) { const i = +m.dataset.man; if (S.man[i] || !S.n[i] || S.money < MAN[i].c) return no(); S.money -= MAN[i].c; S.man[i] = 1; S.run[i] = 0; ka(); toast(`<b>${MAN[i].n}</b><br>führt jetzt ${BIZ[i].n}`); render(true); save(); }
   if (u) { const x = UPI[u.dataset.up]; if (!x || S.up[x.id] || S.money < x.c) return no(); S.money -= x.c; S.up[x.id] = 1; recalc(); ka(); render(true); save(); }
@@ -458,7 +490,7 @@ function tick(dt) {
   }
 }
 function offline() {
-  const dt = Math.min(7 * 86400, Math.max(0, (Date.now() - (S.t || Date.now())) / 1000));
+  const away = Math.max(0, (Date.now() - (S.t || Date.now())) / 1000), dt = Math.min(OFF_MAX, away);
   if (dt < 5) return;
   let got = 0;
   for (let b = 0; b < NB; b++) {
@@ -466,7 +498,7 @@ function offline() {
     if (S.man[b]) { const p = S.prog[b] + dt, cyc = Math.floor(p / m.T); S.prog[b] = p - cyc * m.T; got += cyc * m.rev; }
     else if (S.run[b] && S.prog[b] + dt >= m.T) { S.run[b] = 0; S.prog[b] = 0; got += m.rev; }
   }
-  if (got > 0) { earn(got); if (dt > 30) setTimeout(() => toast(`<b>Willkommen zurück!</b><br>Die Bande hat in ${tfmt(dt)}<br><b>${$f(got)}</b><br>erwirtschaftet`, 4000), 300); }
+  if (got > 0) { earn(got); if (away > 60) { offInfo = { got, dt, capped: away > OFF_MAX }; setTimeout(() => openPanel('off'), 350); } }
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { save(true); try { BB.cloud && BB.cloud.flush(); } catch (e) {} }

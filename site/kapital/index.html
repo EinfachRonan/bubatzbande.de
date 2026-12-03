@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0f1a33">
+<title>Kräuter-Kapitalist · Bubatzbande</title>
+<link rel="icon" href="../favicon-32.png">
+<script src="../bb.js?v=20261120a"></script>
+<script src="bande.js?v=1"></script>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;background:#0f1a33;color:#fff;font-family:'Press Start 2P',ui-monospace,monospace;overflow:hidden;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:linear-gradient(#13224a,#0f1a33 40%)}
+header{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:#0b1430;border-bottom:3px solid #060c1f}
+#back{background:#6fd35a;color:#103a10;font-size:9px;padding:9px 8px;border-radius:6px;text-shadow:0 1px 0 #b9f5a8;border:3px solid #0a1226;box-shadow:0 2px 0 #0a1226}
+#cash{flex:1;text-align:center;min-width:0}
+#cash small{display:block;font-size:7px;color:#9fb4e8;margin-bottom:5px;letter-spacing:1px}
+#money{display:block;font-size:13px;color:#ffc62b;text-shadow:2px 2px 0 #7a4a00;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rate{display:block;font-style:normal;font-size:7px;color:#7cf05a;margin-top:5px}
+#mode{min-width:62px;background:#f2a93b;border:3px solid #0a1226;border-radius:6px;padding:8px 4px;font-size:9px;text-shadow:1px 1px 0 #7a4a00;box-shadow:0 2px 0 #0a1226;line-height:1.5}
+#mode small{display:block;font-size:6px;color:#4a2a00;text-shadow:none}
+#sub{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:7px;color:#cfe0ff;background:#0d1838}
+#sub span{flex:1;line-height:1.6}
+#sub b{color:#7cf05a;font-weight:400}
+#snd{font-size:14px;filter:grayscale(.2)}
+#list{flex:1;overflow-y:auto;padding:8px 8px 16px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.row{position:relative;display:flex;gap:8px;align-items:stretch;background:#1a2b5c;border:3px solid #0a1226;border-radius:10px;padding:7px;margin-bottom:8px;box-shadow:0 3px 0 #060c1f}
+.ic{position:relative;width:70px;flex:none;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.ic .em{width:60px;height:60px;border-radius:50%;border:3px solid #0a1226;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 2px 0 #0a1226;transition:transform .08s}
+.ic:active .em{transform:scale(.92)}
+.ic .cnt{position:absolute;top:44px;left:50%;transform:translateX(-50%);background:#0a1226;border-radius:5px;padding:4px 5px;font-size:8px;min-width:30px;text-align:center;color:#fff}
+.ic .ms{width:62px;height:7px;margin-top:9px;background:#0a1226;border-radius:4px;overflow:hidden}
+.ic .ms i{display:block;height:100%;width:0;background:#ffc62b}
+.ic.tap .em{animation:pulse 1.1s infinite}
+@keyframes pulse{50%{box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 0 0 4px #ffc62b}}
+.mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.nm{font-size:8px;color:#9fb4e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm em{font-style:normal;color:#7cf05a}
+.bar{position:relative;height:28px;background:#0a1226;border-radius:7px;overflow:hidden;border:2px solid #0a1226}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(#8ae86f,#4fb83a)}
+.bar.fast i{transform:scaleX(1);background:repeating-linear-gradient(-45deg,#6fd35a 0 10px,#4fb83a 10px 20px);background-size:28px 28px;animation:stripes .5s linear infinite}
+@keyframes stripes{to{background-position:28px 0}}
+.bar span{position:relative;display:block;text-align:center;line-height:24px;font-size:9px;text-shadow:2px 2px 0 #0a1226;white-space:nowrap}
+.bot{display:flex;gap:6px}
+.buy{flex:1;min-width:0;background:#f2a93b;border:3px solid #0a1226;border-radius:7px;padding:5px 6px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:4px;box-shadow:0 2px 0 #0a1226}
+.buy small{font-size:7px;color:#4a2a00;white-space:nowrap}
+.buy b{font-weight:400;font-size:8px;text-shadow:1px 1px 0 #7a4a00;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.buy.no{background:#5a6274;box-shadow:none}
+.buy.no small{color:#2a3040}.buy.no b{text-shadow:none;color:#c6cbd6}
+.buy:active:not(.no){transform:translateY(2px);box-shadow:none}
+.tm{width:78px;flex:none;background:#0a1226;border-radius:7px;font-size:8px;display:flex;align-items:center;justify-content:center;color:#cfe0ff}
+.row.lock{display:block;padding:0;border-style:dashed;background:#121e40;box-shadow:none}
+.row.lock .unl{display:flex}
+.row .unl{display:none;width:100%;align-items:center;gap:10px;padding:10px;text-align:left;border-radius:8px}
+.unl .em{width:46px;height:46px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;filter:grayscale(1) brightness(.6);border:3px solid #0a1226}
+.unl div{flex:1;min-width:0}
+.unl b{display:block;font-weight:400;font-size:9px;margin-bottom:7px}
+.unl small{font-size:8px;color:#9fb4e8}
+.row.lock.can .unl{background:#2a3f1e}
+.row.lock.can .unl .em{filter:none}
+.row.lock.can .unl small{color:#7cf05a}
+.row.lock .ic,.row.lock .mid{display:none}
+.row.hide{display:none}
+.mgr{position:absolute;right:-4px;top:-8px;width:30px;height:36px;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(1px 1px 0 #0a1226)}
+.pop{position:absolute;right:16px;top:38px;font-size:9px;color:#7cf05a;text-shadow:2px 2px 0 #0a1226;pointer-events:none;animation:pop .9s ease-out forwards;white-space:nowrap}
+@keyframes pop{to{transform:translateY(-26px);opacity:0}}
+nav{display:flex;gap:6px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:#0b1430;border-top:3px solid #060c1f}
+nav button{position:relative;flex:1;background:#3b57a3;border:3px solid #0a1226;border-radius:8px;padding:6px 2px;font-size:18px;box-shadow:0 2px 0 #0a1226;line-height:1}
+nav button span{display:block;font-size:6px;margin-top:5px;text-shadow:1px 1px 0 #0a1226}
+nav button .dot{position:absolute;top:-6px;right:-4px;width:14px;height:14px;border-radius:50%;background:#e0435a;border:2px solid #0a1226;display:none}
+nav button.on .dot{display:block}
+#ov{position:fixed;inset:0;background:rgba(5,10,25,.82);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+#ov[hidden]{display:none}
+.box{width:100%;max-width:560px;max-height:84vh;display:flex;flex-direction:column;background:#16244a;border:3px solid #0a1226;border-bottom:0;border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+.bh{display:flex;align-items:center;padding:12px 12px 10px;border-bottom:3px solid #0a1226}
+.bh h2{flex:1;font-size:12px;color:#ffc62b;text-shadow:2px 2px 0 #7a4a00;font-weight:400}
+#px{background:#e0435a;border:3px solid #0a1226;border-radius:6px;width:34px;height:30px;font-size:10px}
+#pb{overflow-y:auto;padding:10px;-webkit-overflow-scrolling:touch}
+.it{display:flex;gap:10px;align-items:center;background:#1f3270;border:3px solid #0a1226;border-radius:8px;padding:8px;margin-bottom:7px}
+.it .pic{width:44px;height:44px;flex:none;border-radius:8px;background:#0a1226;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden}
+.it .pic img{width:34px;height:42px;image-rendering:pixelated;object-fit:contain}
+.it .inf{flex:1;min-width:0}
+.it .t{font-size:9px;color:#ffc62b;margin-bottom:6px;line-height:1.4}
+.it .d{font-size:7px;color:#cfe0ff;line-height:1.7}
+.it .bb{min-width:80px;background:#6fd35a;border:3px solid #0a1226;border-radius:7px;padding:9px 5px;font-size:8px;text-shadow:1px 1px 0 #2b7a22;box-shadow:0 2px 0 #0a1226;line-height:1.5}
+.it .bb.no{background:#5a6274;text-shadow:none;color:#c6cbd6;box-shadow:none}
+.it .bb.ok{background:none;border-color:transparent;box-shadow:none;color:#7cf05a;text-shadow:none}
+.it.done{opacity:.55}
+.p{font-size:8px;line-height:1.9;color:#cfe0ff;margin:4px 2px 12px}
+.p b{color:#ffc62b;font-weight:400}
+.big{text-align:center;padding:14px 6px;background:#0a1226;border-radius:10px;margin-bottom:12px}
+.big b{display:block;font-size:18px;color:#ffc62b;text-shadow:2px 2px 0 #7a4a00;margin:8px 0;font-weight:400}
+.big small{font-size:7px;color:#9fb4e8;line-height:1.8}
+.wide{display:block;width:100%;background:#6fd35a;border:3px solid #0a1226;border-radius:8px;padding:13px 6px;font-size:10px;text-shadow:2px 2px 0 #2b7a22;box-shadow:0 3px 0 #0a1226;margin-top:8px;line-height:1.6}
+.wide.warn{background:#e0435a;text-shadow:2px 2px 0 #7a1020}
+.wide.no{background:#5a6274;text-shadow:none;color:#c6cbd6;box-shadow:none}
+.hd{font-size:8px;color:#9fb4e8;margin:12px 2px 8px}
+#toast{position:fixed;left:50%;top:22%;transform:translate(-50%,0);background:#0a1226;border:3px solid #ffc62b;border-radius:10px;padding:14px 16px;font-size:9px;line-height:1.8;text-align:center;z-index:30;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.on{opacity:1}
+#toast b{color:#ffc62b;font-weight:400}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button id="back">ZURÜCK</button>
+    <div id="cash"><small>KRÄUTER-KAPITALIST</small><b id="money">$0</b><i id="rate"></i></div>
+    <button id="mode">x1<small>KAUFEN</small></button>
+  </header>
+  <div id="sub"><span id="bonus"></span><button id="snd" aria-label="Sound">🔊</button></div>
+  <main id="list"></main>
+  <nav>
+    <button data-p="man">👔<span>MANAGER</span><i class="dot"></i></button>
+    <button data-p="up">⬆️<span>UPGRADES</span><i class="dot"></i></button>
+    <button data-p="eng">😇<span>INVESTOREN</span><i class="dot"></i></button>
+    <button data-p="ziel">🎯<span>ZIELE</span><i class="dot"></i></button>
+  </nav>
+</div>
+<div id="ov" hidden><div class="box"><div class="bh"><h2 id="pt"></h2><button id="px">X</button></div><div id="pb"></div></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const VERSION = '0.5', SAVE_KEY = 'bb_kk', SV = 1, CLOUD = 'kk';
+
+// ================= Daten =================
+// Werte angelehnt an Adventure Capitalist (Kosten, Faktor, Dauer, Gewinn)
+const BIZ = [
+  { n: 'Kräuterstand',    ico: '🌿', col: '#4fb83a', c0: 4,           r: 1.07, t: 0.6,   p: 1 },
+  { n: 'Späti',           ico: '🏪', col: '#3b8fd9', c0: 60,          r: 1.15, t: 3,     p: 60 },
+  { n: 'Dönerbude',       ico: '🥙', col: '#e0a040', c0: 720,         r: 1.14, t: 6,     p: 540 },
+  { n: 'Shisha-Bar',      ico: '💨', col: '#9b6bd8', c0: 8640,        r: 1.13, t: 12,    p: 4320 },
+  { n: 'Plattenladen',    ico: '💿', col: '#d8364a', c0: 103680,      r: 1.12, t: 24,    p: 51840 },
+  { n: 'Kräuterschenke',  ico: '🍺', col: '#c98a2a', c0: 1244160,     r: 1.11, t: 96,    p: 622080 },
+  { n: 'Techno-Club',     ico: '🎧', col: '#2fb5b5', c0: 14929920,    r: 1.10, t: 384,   p: 7464960 },
+  { n: 'Festival',        ico: '🎪', col: '#e0608a', c0: 179159040,   r: 1.09, t: 1536,  p: 89579520 },
+  { n: 'Kräuterfabrik',   ico: '🏭', col: '#7a8aa8', c0: 2149908480,  r: 1.08, t: 6144,  p: 1074954240 },
+  { n: 'Bubatz-Imperium', ico: '👑', col: '#ffc62b', c0: 25798901760, r: 1.07, t: 36864, p: 29668737024 }
+];
+const NB = BIZ.length;
+// Manager = die Bande (Marios Pixel-Figuren), führen ein Geschäft automatisch
+const MAN = [
+  { n: 'Kobold',       s: 'kobold', f: '',                   c: 1e3 },
+  { n: 'Geist',        s: 'geist',  f: '',                   c: 15e3 },
+  { n: 'LG3',          s: 'lg3',    f: '',                   c: 1e5 },
+  { n: 'Marwin',       s: 'marwin', f: '',                   c: 5e5 },
+  { n: 'Foku',         s: 'foku',   f: '',                   c: 1.2e6 },
+  { n: 'Gold-Kobold',  s: 'kobold', f: 'hue-rotate(160deg) saturate(1.6)', c: 1e7 },
+  { n: 'Nebelgeist',   s: 'geist',  f: 'hue-rotate(200deg)', c: 1.111e8 },
+  { n: 'LG3 Turbo',    s: 'lg3',    f: 'hue-rotate(110deg)', c: 5.555e8 },
+  { n: 'Boss-Marwin',  s: 'marwin', f: 'hue-rotate(260deg)', c: 1e10 },
+  { n: 'Ober-Foku',    s: 'foku',   f: 'hue-rotate(60deg) saturate(1.8)', c: 1e11 }
+];
+// Meilensteine: die ersten 6 halbieren die Zeit, alle weiteren verdoppeln den Gewinn
+const MS = [25, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1250, 1500, 1750, 2000, 2500, 3000, 3500, 4000, 4500, 5000];
+const SPEED_N = 6;
+// Upgrades: Gewinn x3 pro Geschäft + „Bande-Sponsor“ (alles x3)
+const UPB = [2.5e5, 5e5, 1e6, 5e6, 1e7, 2.5e7, 5e8, 1e10, 5e10, 2.5e11];
+const TIERN = ['', ' II', ' III', ' IV', ' V', ' VI', ' VII'];
+const UPN = ['Bessere Erde', 'Kühlschrank voll', 'Scharfe Soße', 'Doppel-Schlauch', 'Vinyl-Raritäten', 'Fass vom Fass', 'Bass-Anlage', 'Headliner', 'Fließband', 'Goldener Thron'];
+const UPG = [];
+for (let t = 0; t < 7; t++) {
+  for (let b = 0; b < NB; b++) UPG.push({ id: 'u' + t + '_' + b, b, c: UPB[b] * Math.pow(1e6, t), n: UPN[b] + TIERN[t] });
+  UPG.push({ id: 'a' + t, b: -1, c: 1e12 * Math.pow(1e6, t), n: 'Bande-Sponsor' + TIERN[t] });
+}
+UPG.sort((a, b) => a.c - b.c);
+const UPI = Object.fromEntries(UPG.map(u => [u.id, u]));
+
+// ================= Zahlen =================
+const NAMES = ['Million', 'Milliarde', 'Billion', 'Billiarde', 'Trillion', 'Trilliarde', 'Quadrillion', 'Quadrilliarde', 'Quintillion', 'Quintilliarde', 'Sextillion', 'Sextilliarde', 'Septillion', 'Septilliarde', 'Oktillion', 'Oktilliarde', 'Nonillion', 'Nonilliarde', 'Dezillion', 'Dezilliarde'];
+const SHORT = ['Mio.', 'Mrd.', 'Bio.', 'Brd.', 'Trio.', 'Trd.', 'Quadrio.', 'Quadrd.', 'Quinti.', 'Quintd.', 'Sexti.', 'Sextd.', 'Septi.', 'Septd.', 'Okti.', 'Oktd.', 'Noni.', 'Nond.', 'Dezi.', 'Dezd.'];
+function fmt(n, short) {
+  if (!isFinite(n)) return '∞';
+  if (n < 1e6) return n < 100 ? n.toFixed(2).replace('.', ',') : Math.floor(n).toLocaleString('de-DE');
+  const e = Math.floor(Math.log10(n) / 3), i = e - 2;
+  if (i >= NAMES.length) return n.toExponential(2).replace('.', ',').replace('e+', 'e');
+  const v = n / Math.pow(10, e * 3), w = (short ? SHORT : NAMES)[i];
+  return v.toFixed(short ? 2 : 3).replace('.', ',') + ' ' + (short || v < 2 ? w : w + (w.endsWith('e') ? 'n' : 'en'));
+}
+const $f = (n, s) => '$' + fmt(n, s);
+const fI = n => n < 1e6 ? Math.floor(n).toLocaleString('de-DE') : fmt(n, 1);
+function tfmt(s) {
+  s = Math.max(0, Math.ceil(s));
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60, p = v => String(v).padStart(2, '0');
+  return h > 99 ? Math.floor(h / 24) + ' T' : p(h) + ':' + p(m) + ':' + p(x);
+}
+
+// ================= Spielstand =================
+function fresh() {
+  return { v: SV, money: 0, n: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0], run: Array(NB).fill(0), prog: Array(NB).fill(0), man: Array(NB).fill(0), up: {}, eng: 0, life: 0, runLife: 0, resets: 0, snd: 1, mode: 0, t: Date.now(), seen: 0 };
+}
+let S = fresh();
+const M = []; // abgeleitete Werte je Geschäft: T (Dauer), rev (Gewinn pro Runde)
+const msCount = c => { let k = 0; for (const m of MS) { if (c >= m) k++; else break; } return k; };
+const bandeK = () => msCount(Math.min(...S.n));
+const engMul = () => 1 + 0.02 * S.eng;
+function recalc() {
+  const bk = Math.pow(2, bandeK()), em = engMul();
+  let all = 1; for (const id in S.up) { const u = UPI[id]; if (u && u.b === -1) all *= 3; }
+  for (let b = 0; b < NB; b++) {
+    const k = msCount(S.n[b]); let um = all;
+    for (const id in S.up) { const u = UPI[id]; if (u && u.b === b) um *= 3; }
+    M[b] = { T: BIZ[b].t / Math.pow(2, Math.min(SPEED_N, k)), rev: BIZ[b].p * S.n[b] * Math.pow(2, Math.max(0, k - SPEED_N)) * um * bk * em };
+  }
+}
+const perSec = () => { let s = 0; for (let b = 0; b < NB; b++) if (S.n[b] && S.man[b]) s += M[b].rev / M[b].T; return s; };
+const engPot = () => Math.floor(150 * Math.sqrt(S.life / 1e15));
+const engNew = () => Math.max(0, engPot() - S.eng);
+function earn(x) { S.money += x; S.life += x; S.runLife += x; }
+
+// Kaufen
+const MODES = [1, 10, 100, 'next', 'max'], MODEL = ['x1', 'x10', 'x100', 'NÄCHST', 'MAX'];
+const costOf = (b, k) => { const B = BIZ[b]; return B.c0 * Math.pow(B.r, S.n[b]) * (Math.pow(B.r, k) - 1) / (B.r - 1); };
+const maxAff = b => { const B = BIZ[b]; return Math.max(0, Math.floor(Math.log(S.money * (B.r - 1) / (B.c0 * Math.pow(B.r, S.n[b])) + 1) / Math.log(B.r))); };
+function buyN(b) {
+  const m = MODES[S.mode];
+  if (m === 'max') return Math.max(1, maxAff(b));
+  if (m === 'next') { const nx = MS.find(x => x > S.n[b]); return nx ? nx - S.n[b] : 1; }
+  return m;
+}
+
+// ================= Speichern =================
+const myId = () => { try { return window.BB && BB.loggedIn && BB.profile ? BB.profile.id : null; } catch (e) { return null; } };
+let cloudReady = false;
+function save(now) {
+  S.t = Date.now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
+  try { if (myId() && BB.cloud && cloudReady) BB.cloud.put(CLOUD, S, now); } catch (e) {}
+}
+function apply(d) {
+  if (!d || typeof d !== 'object' || (d.v | 0) < SV) return false;
+  const f = fresh(); S = Object.assign(f, d);
+  for (const k of ['n', 'run', 'prog', 'man']) { if (!Array.isArray(S[k])) S[k] = f[k]; S[k] = Array.from({ length: NB }, (_, i) => +S[k][i] || 0); }
+  if (!S.up || typeof S.up !== 'object') S.up = {};
+  S.n[0] = Math.max(1, S.n[0]);
+  return true;
+}
+async function load() {
+  let loc = null; try { loc = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) {}
+  apply(loc);
+  if (myId() && window.BB && BB.cloud) {
+    let c = null, ok = false;
+    try { c = await Promise.race([BB.cloud.get(CLOUD).then(x => { ok = true; return x; }), new Promise(r => setTimeout(() => r(null), 6000))]); } catch (e) {}
+    if (c && (c.v | 0) >= SV && (!loc || (c.life || 0) > (loc.life || 0))) apply(c);
+    cloudReady = ok || !c;
+  }
+}
+
+// ================= Sound =================
+let AC = null;
+function blip(f, d = 0.07, type = 'square', v = 0.04) {
+  if (!S.snd) return;
+  try {
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    let vol = v; try { if (window.BB && BB.vol) vol *= BB.vol('sfx'); } catch (e) {}
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, AC.currentTime); o.frequency.exponentialRampToValueAtTime(f * 1.5, AC.currentTime + d);
+    g.gain.setValueAtTime(vol, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d);
+    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d);
+  } catch (e) {}
+}
+const ka = () => { blip(880, 0.05, 'square', 0.03); setTimeout(() => blip(1320, 0.08, 'square', 0.03), 50); };
+const no = () => blip(140, 0.12, 'sawtooth', 0.03);
+
+// ================= Toast =================
+let toastT = 0;
+function toast(h, ms = 2200) { const t = $('toast'); t.innerHTML = h; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+
+// ================= Liste =================
+const spr = i => { const m = MAN[i], s = window.BANDE_SPR && BANDE_SPR[m.s]; return s ? `<img src="${s}" alt="" style="${m.f ? 'filter:' + m.f : ''}">` : '🧑'; };
+const R = [];
+function build() {
+  const L = $('list'); L.innerHTML = '';
+  BIZ.forEach((B, b) => {
+    const el = document.createElement('div'); el.className = 'row';
+    el.innerHTML = `<button class="unl"><span class="em" style="background:${B.col}">${B.ico}</span><div><b>${B.n}</b><small></small></div></button>
+      <div class="ic"><div class="em" style="background:${B.col}">${B.ico}</div><div class="cnt">0</div><div class="ms"><i></i></div></div>
+      <div class="mid"><div class="nm">${B.n} <em></em></div><div class="bar"><i></i><span></span></div><div class="bot"><button class="buy"><small>x1</small><b></b></button><div class="tm"></div></div></div>`;
+    L.appendChild(el);
+    const q = s => el.querySelector(s);
+    const r = { el, ic: q('.ic'), cnt: q('.cnt'), ms: q('.ms i'), nm: q('.nm em'), bar: q('.bar'), fill: q('.bar i'), rev: q('.bar span'), buy: q('.buy'), bn: q('.buy small'), bc: q('.buy b'), tm: q('.tm'), us: q('.unl small'), mg: null, k: '' };
+    r.ic.onclick = () => tap(b);
+    r.bar.onclick = () => tap(b);
+    r.buy.onclick = () => buy(b);
+    q('.unl').onclick = () => buy(b, 1);
+    R[b] = r;
+  });
+}
+function tap(b) {
+  if (!S.n[b] || S.man[b] || S.run[b]) return;
+  S.run[b] = 1; S.prog[b] = 0; blip(520 + b * 40, 0.05, 'triangle', 0.04);
+}
+function buy(b, one) {
+  const k = one ? 1 : buyN(b), c = costOf(b, k);
+  if (S.money < c) return no();
+  const before = msCount(S.n[b]), bkBefore = bandeK();
+  S.money -= c; S.n[b] += k; ka();
+  const after = msCount(S.n[b]);
+  recalc();
+  if (after > before) toast(after <= SPEED_N ? `<b>${BIZ[b].n}</b><br>${MS[after - 1]} Stück!<br>Doppelt so schnell` : `<b>${BIZ[b].n}</b><br>${MS[after - 1]} Stück!<br>Gewinn x2`);
+  if (bandeK() > bkBefore) toast(`<b>BANDE-BONUS!</b><br>Alle Geschäfte ab ${MS[bandeK() - 1]}<br>Alle Gewinne x2`, 3000);
+  if (S.n[b] === k) render(true);
+  save();
+}
+function pop(b, x) {
+  const p = document.createElement('div'); p.className = 'pop'; p.textContent = '+' + $f(x, 1);
+  R[b].el.appendChild(p); setTimeout(() => p.remove(), 900);
+}
+let txtT = 0;
+function render(force) {
+  const now = performance.now(), txt = force || now - txtT > 120; if (txt) txtT = now;
+  let firstLock = true;
+  for (let b = 0; b < NB; b++) {
+    const r = R[b], own = S.n[b] > 0, m = M[b];
+    if (!own) {
+      r.el.className = 'row lock' + (S.money >= costOf(b, 1) ? ' can' : '') + (firstLock ? '' : ' hide');
+      firstLock = false;
+      if (txt) r.us.textContent = 'Kaufen: ' + $f(costOf(b, 1), 1);
+      continue;
+    }
+    if (r.el.classList.contains('lock') || r.el.classList.contains('hide')) r.el.className = 'row';
+    const fast = m.T < 0.2 && (S.man[b] || S.run[b]);
+    r.bar.classList.toggle('fast', fast);
+    if (!fast) r.fill.style.transform = 'scaleX(' + Math.min(1, S.prog[b] / m.T) + ')';
+    r.ic.classList.toggle('tap', !S.man[b] && !S.run[b]);
+    if (!txt) continue;
+    const mk = S.man[b] ? 'm' : '';
+    if (r.k !== mk) { r.k = mk; if (r.mg) { r.mg.remove(); r.mg = null; } if (S.man[b] && window.BANDE_SPR) { const i = document.createElement('img'); i.className = 'mgr'; i.src = BANDE_SPR[MAN[b].s]; if (MAN[b].f) i.style.filter = MAN[b].f + ' drop-shadow(1px 1px 0 #0a1226)'; r.ic.appendChild(i); r.mg = i; } }
+    r.cnt.textContent = S.n[b];
+    const k = msCount(S.n[b]), lo = k ? MS[k - 1] : 0, hi = MS[k];
+    r.ms.style.width = hi ? Math.min(100, (S.n[b] - lo) / (hi - lo) * 100) + '%' : '100%';
+    r.nm.textContent = S.man[b] ? '· ' + MAN[b].n : '';
+    r.rev.textContent = fast ? $f(m.rev / m.T, 1) + ' /s' : $f(m.rev, 1);
+    const n = buyN(b), c = costOf(b, n);
+    r.bn.textContent = 'x' + n; r.bc.textContent = $f(c, 1);
+    r.buy.classList.toggle('no', S.money < c);
+    r.tm.textContent = fast ? 'TURBO' : tfmt((S.man[b] || S.run[b]) ? m.T - S.prog[b] : m.T);
+  }
+  if (!txt) return;
+  $('money').textContent = $f(S.money);
+  const ps = perSec(); $('rate').textContent = ps > 0 ? $f(ps, 1) + ' pro Sek.' : 'Tipp aufs Icon zum Verdienen';
+  const bk = bandeK(), nx = MS[bk];
+  $('bonus').innerHTML = `Investoren <b>+${fI(S.eng * 2)}%</b> · Bande-Bonus <b>x${Math.pow(2, bk)}</b>${nx ? ` · nächster: alle auf ${nx}` : ''}`;
+  // Hinweis-Punkte
+  const navs = document.querySelectorAll('nav button');
+  navs[0].classList.toggle('on', MAN.some((x, i) => !S.man[i] && S.n[i] > 0 && S.money >= x.c));
+  navs[1].classList.toggle('on', UPG.some(u => !S.up[u.id] && S.money >= u.c));
+  navs[2].classList.toggle('on', engNew() >= Math.max(1, S.eng));
+  if (panel) renderPanel();
+}
+
+// ================= Panels =================
+let panel = null, confirmR = 0;
+function openPanel(p) { panel = p; confirmR = 0; $('ov').hidden = false; $('pb').scrollTop = 0; renderPanel(true); blip(660, 0.04, 'triangle', 0.03); }
+function closePanel() { panel = null; $('ov').hidden = true; }
+let lastP = '';
+function renderPanel(force) {
+  let t = '', h = '';
+  if (panel === 'man') {
+    t = 'MANAGER';
+    h = `<p class="p">Ein Bande-Mitglied führt dein Geschäft – es läuft dann <b>von allein</b>, auch wenn du offline bist.</p>`;
+    MAN.forEach((x, i) => {
+      if (S.man[i]) return;
+      const can = S.money >= x.c && S.n[i] > 0;
+      h += `<div class="it"><div class="pic">${spr(i)}</div><div class="inf"><div class="t">${x.n}</div><div class="d">Führt: ${BIZ[i].n}${S.n[i] ? '' : '<br>(erst Geschäft kaufen)'}</div></div><button class="bb ${can ? '' : 'no'}" data-man="${i}">${$f(x.c, 1)}</button></div>`;
+    });
+    const hired = MAN.map((x, i) => S.man[i] ? `<div class="it done"><div class="pic">${spr(i)}</div><div class="inf"><div class="t">${x.n}</div><div class="d">${BIZ[i].n}</div></div><span class="bb ok">✓</span></div>` : '').join('');
+    if (hired) h += `<div class="hd">IM EINSATZ</div>` + hired;
+  } else if (panel === 'up') {
+    t = 'UPGRADES';
+    const open = UPG.filter(u => !S.up[u.id]).slice(0, 20);
+    h = `<p class="p">Jedes Upgrade <b>verdreifacht</b> den Gewinn.</p>`;
+    for (const u of open) {
+      const can = S.money >= u.c;
+      h += `<div class="it"><div class="pic" style="background:${u.b < 0 ? '#0a1226' : BIZ[u.b].col}">${u.b < 0 ? '🤝' : BIZ[u.b].ico}</div><div class="inf"><div class="t">${u.n}</div><div class="d">${u.b < 0 ? 'Alle Geschäfte' : BIZ[u.b].n} Gewinn x3</div></div><button class="bb ${can ? '' : 'no'}" data-up="${u.id}">${$f(u.c, 1)}</button></div>`;
+    }
+    const nd = Object.keys(S.up).length; if (nd) h += `<div class="hd">${nd} UPGRADES GEKAUFT</div>`;
+  } else if (panel === 'eng') {
+    t = 'INVESTOREN';
+    const nw = engNew();
+    h = `<div class="big"><small>DEINE INVESTOREN</small><b>${fI(S.eng)} 😇</b><small>Jeder gibt +2% auf alle Gewinne<br>Aktuell: +${fI(S.eng * 2)}%</small></div>
+      <div class="big"><small>BEI NEUSTART DAZU</small><b style="color:#7cf05a;text-shadow:2px 2px 0 #1f5a12">+${fI(nw)} 😇</b><small>Danach: +${fI((S.eng + nw) * 2)}% Gewinn<br>Verdient insgesamt: ${$f(S.life, 1)}</small></div>
+      <p class="p">Neustart setzt <b>Geld, Geschäfte, Manager und Upgrades</b> zurück. Die Investoren bleiben für immer.</p>
+      <button class="wide ${nw > 0 ? (confirmR ? 'warn' : '') : 'no'}" data-reset>${nw > 0 ? (confirmR ? 'WIRKLICH? NOCHMAL TIPPEN' : 'NEUSTART MIT INVESTOREN') : 'NOCH KEINE NEUEN INVESTOREN'}</button>`;
+  } else if (panel === 'ziel') {
+    t = 'ZIELE';
+    const bk = bandeK();
+    h = `<p class="p">Bei <b>25, 50, 100, 200, 300, 400</b> Stück wird ein Geschäft doppelt so schnell, danach gibt jeder Meilenstein <b>Gewinn x2</b>. Haben <b>alle</b> Geschäfte einen Meilenstein: Bande-Bonus, alles x2.</p>
+      <div class="it"><div class="pic">🤝</div><div class="inf"><div class="t">Bande-Bonus x${Math.pow(2, bk)}</div><div class="d">${MS[bk] ? 'Nächster: alle Geschäfte auf ' + MS[bk] + '<br>(kleinstes hat ' + Math.min(...S.n) + ')' : 'Alles geschafft!'}</div></div></div>`;
+    BIZ.forEach((B, b) => {
+      const k = msCount(S.n[b]), nx = MS[k];
+      h += `<div class="it"><div class="pic" style="background:${B.col}">${B.ico}</div><div class="inf"><div class="t">${B.n}</div><div class="d">${S.n[b]} Stück${nx ? ` · nächstes Ziel ${nx}<br>${k < SPEED_N ? 'doppelt so schnell' : 'Gewinn x2'}` : '<br>Alle Ziele erreicht'}</div></div></div>`;
+    });
+    h += `<p class="p" style="text-align:center;margin-top:12px;color:#5c6f9e">Kräuter-Kapitalist v${VERSION} · Neustarts: ${S.resets}</p>`;
+  }
+  if (!force && h === lastP) return;
+  lastP = h; $('pt').textContent = t; $('pb').innerHTML = h;
+}
+$('pb').addEventListener('click', e => {
+  const m = e.target.closest('[data-man]'), u = e.target.closest('[data-up]'), rs = e.target.closest('[data-reset]');
+  if (m) { const i = +m.dataset.man; if (S.man[i] || !S.n[i] || S.money < MAN[i].c) return no(); S.money -= MAN[i].c; S.man[i] = 1; S.run[i] = 0; ka(); toast(`<b>${MAN[i].n}</b><br>führt jetzt ${BIZ[i].n}`); render(true); save(); }
+  if (u) { const x = UPI[u.dataset.up]; if (!x || S.up[x.id] || S.money < x.c) return no(); S.money -= x.c; S.up[x.id] = 1; recalc(); ka(); render(true); save(); }
+  if (rs) {
+    const nw = engNew(); if (nw <= 0) return no();
+    if (!confirmR) { confirmR = 1; renderPanel(true); return; }
+    const keep = { eng: S.eng + nw, life: S.life, resets: S.resets + 1, snd: S.snd, mode: S.mode };
+    S = Object.assign(fresh(), keep); recalc(); closePanel(); render(true); save(true);
+    blip(523, 0.12, 'triangle', 0.05); setTimeout(() => blip(784, 0.2, 'triangle', 0.05), 120);
+    toast(`<b>NEUSTART!</b><br>${fI(S.eng)} Investoren<br>+${fI(S.eng * 2)}% auf alles`, 3000);
+  }
+});
+document.querySelectorAll('nav button').forEach(x => x.onclick = () => panel === x.dataset.p ? closePanel() : openPanel(x.dataset.p));
+$('px').onclick = closePanel;
+$('ov').addEventListener('click', e => { if (e.target.id === 'ov') closePanel(); });
+$('mode').onclick = () => { S.mode = (S.mode + 1) % MODES.length; $('mode').innerHTML = MODEL[S.mode] + '<small>KAUFEN</small>'; blip(700, 0.03, 'square', 0.02); render(true); };
+$('snd').onclick = () => { S.snd = S.snd ? 0 : 1; $('snd').textContent = S.snd ? '🔊' : '🔇'; blip(660); save(); };
+$('back').onclick = () => { save(true); try { BB.cloud && BB.cloud.flush(); } catch (e) {} location.href = '../'; };
+
+// ================= Ablauf =================
+function tick(dt) {
+  for (let b = 0; b < NB; b++) {
+    if (!S.n[b] || !(S.man[b] || S.run[b])) continue;
+    const m = M[b]; S.prog[b] += dt;
+    if (S.prog[b] < m.T) continue;
+    let cyc;
+    if (S.man[b]) { cyc = Math.floor(S.prog[b] / m.T); S.prog[b] -= cyc * m.T; }
+    else { cyc = 1; S.prog[b] = 0; S.run[b] = 0; }
+    earn(m.rev * cyc);
+    if (m.T >= 0.4) { pop(b, m.rev * cyc); if (!S.man[b]) blip(990, 0.04, 'square', 0.02); }
+  }
+}
+function offline() {
+  const dt = Math.min(7 * 86400, Math.max(0, (Date.now() - (S.t || Date.now())) / 1000));
+  if (dt < 5) return;
+  let got = 0;
+  for (let b = 0; b < NB; b++) {
+    if (!S.n[b]) continue; const m = M[b];
+    if (S.man[b]) { const p = S.prog[b] + dt, cyc = Math.floor(p / m.T); S.prog[b] = p - cyc * m.T; got += cyc * m.rev; }
+    else if (S.run[b] && S.prog[b] + dt >= m.T) { S.run[b] = 0; S.prog[b] = 0; got += m.rev; }
+  }
+  if (got > 0) { earn(got); if (dt > 30) setTimeout(() => toast(`<b>WILLKOMMEN ZURÜCK!</b><br>Die Bande hat in ${tfmt(dt)}<br><b>${$f(got)}</b><br>verdient`, 4000), 300); }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { save(true); try { BB.cloud && BB.cloud.flush(); } catch (e) {} }
+  else { offline(); last = 0; }
+});
+window.addEventListener('pagehide', () => save(true));
+let last = 0, saveT = 0;
+function loop(ts) {
+  const dt = last ? Math.min(1, (ts - last) / 1000) : 0.016; last = ts;
+  tick(dt); render();
+  saveT += dt; if (saveT > 5) { saveT = 0; save(); }
+  requestAnimationFrame(loop);
+}
+(async () => {
+  build();
+  await load();
+  recalc(); offline(); recalc();
+  $('mode').innerHTML = MODEL[S.mode] + '<small>KAUFEN</small>';
+  $('snd').textContent = S.snd ? '🔊' : '🔇';
+  render(true);
+  if (!S.seen) { S.seen = 1; setTimeout(() => toast('<b>KRÄUTER-KAPITALIST</b><br>Tipp auf den Kräuterstand,<br>kauf mehr, stell die Bande ein!', 4000), 400); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => render(true));
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

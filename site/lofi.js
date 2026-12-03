@@ -141,7 +141,7 @@
   // ---------- Weihnachts-Radio: gemeinfreie Weihnachtslieder (xmas-songs.js), jeden Tag im Dezember kommt eins dazu ----------
   const XS = () => (window.XSONGS || []);
   function xUnlocked() { const n = new Date(), d = n.getMonth() === 11 ? n.getDate() : 1; return Math.max(1, Math.min(XS().length, d)); }
-  let xq = [], xCur = null, xEnd = 0;
+  let xq = [], xCur = null, xEnd = 0, xEv = [];
   let xLast = -1;
   function xNext() {
     const n = xUnlocked(), day = new Date().getDate();
@@ -156,25 +156,34 @@
     const S = XS()[idx]; if (!S) return t0 + 1;
     const B = 60 / S.q, six = S.d === 8, bar = S.bar;
     const L = Math.ceil((S.len + 0.001) / bar) * bar, pass = 2, end = t0 + L * B * pass;
+    // Nicht alles auf einmal erzeugen (Tausende Klang-Knoten bringen Handys ins Stocken) → Ereignisliste, nach und nach abspielen
+    const E = (t, f) => xEv.push([t, f]);
     const chordAt = b => { let c = S.c.length ? S.c[0][1] : [60, 64, 67]; for (const x of S.c) { if (x[0] <= b + 1e-6) c = x[1]; else break; } return c; };
     for (let p = 0; p < pass; p++) {
       const o = t0 + p * L * B;
-      S.m.forEach(([st, d, m]) => { bell(m, o + st * B, Math.max(.25, d) * B, p ? .42 : .5); if (p) bell(m - 12, o + st * B + .004, d * B, .14); });
+      S.m.forEach(([st, d, m]) => { const t = o + st * B; E(t, () => { bell(m, t, Math.max(.25, d) * B, p ? .42 : .5); if (p) bell(m - 12, t + .004, d * B, .14); }); });
       // Begleitung: Bass + Akkorde im Takt (Walzer bei 3/4, schwingend bei 6/8)
       const step = six ? 1.5 : 1;
       for (let b = 0; b < L - 1e-6; b += step) {
         const c = chordAt(b), root = c[0] - 24 + (c[0] - 24 < 36 ? 12 : 0), inBar = Math.round(((b % bar) + bar) % bar * 4) / 4, t = o + b * B;
-        if (inBar === 0) bass(root, t, step * B * .9); else bass(root + 7, t, step * B * .7);
-        if (bar === 3 && !six) { if (inBar > 0) chord({ n: c }, t, B * .8, .26); }
-        else if (bar < 4 || Math.round(inBar) % 2 === 0) chord({ n: c }, t, step * B * (inBar === 0 ? 1.8 : 1.2), inBar === 0 ? .32 : .22);
-        jingle(t, inBar === 0 ? .16 : .1); if (!six) jingle(t + B / 2, .07);
-        if (p && inBar === 0) kick(t);
+        E(t, () => {
+          if (inBar === 0) bass(root, t, step * B * .9); else bass(root + 7, t, step * B * .7);
+          if (bar === 3 && !six) { if (inBar > 0) chord({ n: c }, t, B * .8, .26); }
+          else if (bar < 4 || Math.round(inBar) % 2 === 0) chord({ n: c }, t, step * B * (inBar === 0 ? 1.8 : 1.2), inBar === 0 ? .32 : .22);
+          jingle(t, inBar === 0 ? .16 : .1); if (!six) jingle(t + B / 2, .07);
+          if (p && inBar === 0) kick(t);
+        });
       }
     }
+    xEv.sort((a, b) => a[0] - b[0]);
     xCur = S; try { window.dispatchEvent(new CustomEvent('bb-song', { detail: S.t })); } catch (e) {}
     return end + B * 1.5;
   }
-  function xTick() { if (ctx.currentTime > xEnd - 2) xEnd = xSong(xNext(), Math.max(xEnd, ctx.currentTime + .2)); }
+  function xTick() {
+    const now = ctx.currentTime;
+    if (now > xEnd - 2) xEnd = xSong(xNext(), Math.max(xEnd, now + .2));
+    while (xEv.length && xEv[0][0] < now + 1.2) { const [t, f] = xEv.shift(); if (t > now - 0.05) f(); } // nur die nächsten ~1,2 s
+  }
   function play(s, t) {
     const loop = Math.floor(bar / 4), bi = bar % 4;
     const c = (bi === 3 && loop % 2) ? ALT : PROG[bi];

@@ -379,7 +379,7 @@ footer{margin-top:36px}
 .xmas .lights::before{content:"";position:absolute;left:-10px;right:-10px;top:2px;height:8px;border-bottom:2px solid #1b2a1e;border-radius:0 0 50% 50%/0 0 100% 100%;background:none}
 .xmas .lights i{position:absolute;top:6px;width:9px;height:13px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:blink 1.6s ease-in-out infinite;animation-delay:var(--d)}
 .xmas .lights i::before{content:"";position:absolute;left:2px;top:-4px;width:5px;height:5px;background:#2a3a2c;border-radius:1px}
-@keyframes blink{50%{opacity:.35;box-shadow:0 0 3px 0 var(--c)}}
+@keyframes blink{50%{opacity:.35}}
 .xmas .top{border-bottom:0}
 /* Banner: Weihnachtsgruß + Countdown + Schneehaufen */
 .xmas .ban{height:178px}
@@ -407,13 +407,18 @@ footer{margin-top:36px}
 .xmas footer::after{content:" · Frohe Weihnachten 🎄"}
 @media (max-width:599px){.xmas .ban{height:auto;min-height:170px;padding:16px 0 30px}.xmas .xb{font-size:13px;white-space:nowrap}.xmas .xb b{padding:3px 7px}.xmas .ban .logo{font-size:40px}}
 @media (prefers-reduced-motion:reduce){.xmas .lights i{animation:none}}
+/* ===== Leistung: teure Effekte aus (Handy ruckelte / stürzte ab) ===== */
+body::before{display:none}
+body,.xmas body{background-attachment:scroll!important}
+.ib,.pill,.btn.ghost,.top.solid,.set,.lbx,.top1 .lbx,.tick{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.xmas .lights i{will-change:opacity}
 /* ===== Weihnachts-Look komplett (bis 25.12.) ===== */
 .xmas{--bg:#0b1420;--card:#13241a;--card2:#1b3324;--gold:#ffd25a;--mu:#c7d4cf;--mu2:#8fa39a}
 .xmas body{background:
   radial-gradient(2px 2px at 12% 18%,rgba(255,255,255,.7) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 33% 8%,rgba(255,255,255,.6) 50%,transparent 51%),radial-gradient(2px 2px at 58% 22%,rgba(255,255,255,.55) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 78% 12%,rgba(255,255,255,.7) 50%,transparent 51%),radial-gradient(2px 2px at 91% 30%,rgba(255,255,255,.5) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 4% 40%,rgba(255,255,255,.5) 50%,transparent 51%),
   radial-gradient(900px 520px at 15% -10%,rgba(226,56,47,.20),transparent 70%),radial-gradient(900px 600px at 100% 5%,rgba(40,150,80,.22),transparent 70%),linear-gradient(180deg,#0a1322 0%,#0d1b24 45%,#0f1f1a 100%);background-attachment:fixed}
 /* verschneite Hügel mit Tannen am unteren Bildrand */
-.xmas body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:120px;pointer-events:none;z-index:0;opacity:.9;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 80 Q150 40 300 70 T600 60 T900 72 T1200 55 V120 H0Z' fill='%23dfe9f5' opacity='.10'/%3E%3Cpath d='M0 100 Q200 70 420 92 T820 88 T1200 80 V120 H0Z' fill='%23eef4fb' opacity='.14'/%3E%3Cg fill='%23102a1c' opacity='.55'%3E%3Cpath d='M80 92 l14-34 14 34z M86 72 l8-22 8 22z'/%3E%3Cpath d='M310 84 l18-44 18 44z M318 58 l10-26 10 26z'/%3E%3Cpath d='M700 90 l12-30 12 30z'/%3E%3Cpath d='M1010 86 l16-40 16 40z M1017 62 l9-24 9 24z'/%3E%3C/g%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+.xmas body::after{content:"";position:fixed;transform:translateZ(0);left:0;right:0;bottom:0;height:120px;pointer-events:none;z-index:0;opacity:.9;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 80 Q150 40 300 70 T600 60 T900 72 T1200 55 V120 H0Z' fill='%23dfe9f5' opacity='.10'/%3E%3Cpath d='M0 100 Q200 70 420 92 T820 88 T1200 80 V120 H0Z' fill='%23eef4fb' opacity='.14'/%3E%3Cg fill='%23102a1c' opacity='.55'%3E%3Cpath d='M80 92 l14-34 14 34z M86 72 l8-22 8 22z'/%3E%3Cpath d='M310 84 l18-44 18 44z M318 58 l10-26 10 26z'/%3E%3Cpath d='M700 90 l12-30 12 30z'/%3E%3Cpath d='M1010 86 l16-40 16 40z M1017 62 l9-24 9 24z'/%3E%3C/g%3E%3C/svg%3E") bottom/100% 100% no-repeat}
 .xmas .top{background:linear-gradient(180deg,#0f2a1b,#0c2216)!important;box-shadow:0 3px 0 #06130c!important}
 .xmas .top .who b{color:#fff}
 .xmas .top .av{box-shadow:0 0 0 3px #e2382f}
@@ -497,7 +502,7 @@ footer{margin-top:36px}
 <script src="art.js?v=20261111b"></script>
 <script src="bb.js?v=20261203f"></script>
 <script src="xmas-songs.js?v=20261203b"></script>
-<script src="lofi.js?v=20261203z"></script>
+<script src="lofi.js?v=20261203p"></script>
 <script src="games.js?v=20261203t"></script>
 <script>
 'use strict';
@@ -584,7 +589,7 @@ async function rank() {
   $('xbD').textContent = d > 1 ? d + ' Tage bis Heiligabend' : d === 1 ? 'morgen ist Heiligabend' : d === 0 ? 'heute ist Heiligabend' : 'Frohes Fest';
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // „Bewegung reduzieren“ an → trotzdem schneien, nur langsamer
   const cv = $('snow'); cv.hidden = false; const x = cv.getContext('2d'); let W, H, F = [];
-  const dpr = Math.min(2, devicePixelRatio || 1);
+  const dpr = Math.min(1.5, devicePixelRatio || 1);
   const fit = () => { W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; x.setTransform(dpr, 0, 0, dpr, 0, 0); };
   // Schneeflocken-Kristalle (6 Arme mit Ästchen), einmal vorgezeichnet
   const SPR = [0, 1, 2].map(v => { const c = document.createElement('canvas'), R = 32; c.width = c.height = R * 2; const g = c.getContext('2d');
@@ -597,12 +602,13 @@ async function rank() {
     return c; });
   const mk = y => { const big = Math.random() < .42; return { x: Math.random() * W, y: y ?? -24, r: big ? 6 + Math.random() * 9 : .8 + Math.random() * 2.2, v: big ? .45 + Math.random() * .7 : .35 + Math.random() * .9, w: Math.random() * 6.28, s: .4 + Math.random() * .8, a: big ? .55 + Math.random() * .4 : .5 + Math.random() * .5, f: big ? SPR[Math.floor(Math.random() * 3)] : null, rot: Math.random() * 6.28, rs: (Math.random() - .5) * .02 }; };
   fit(); addEventListener('resize', fit);
-  F = Array.from({ length: W < 700 ? 45 : 85 }, () => mk(Math.random() * H));
+  F = Array.from({ length: W < 700 ? 34 : 70 }, () => mk(Math.random() * H));
   let run = true; document.addEventListener('visibilitychange', () => { run = !document.hidden; if (run) requestAnimationFrame(tk); });
-  function tk() { if (!run) return; x.clearRect(0, 0, W, H);
-    for (const p of F) { p.y += calm ? p.v * .45 : p.v; p.w += .012 * p.s; p.x += Math.sin(p.w) * .5; if (p.y > H + 20) Object.assign(p, mk()); if (p.x < -8) p.x = W + 8; if (p.x > W + 8) p.x = -8;
+  let lt = 0; const slow = W < 700;
+  function tk(ts) { if (!run) return; if (slow && ts - lt < 30) { requestAnimationFrame(tk); return; } const k = lt ? Math.min(3, (ts - lt) / 16.7) : 1; lt = ts; x.clearRect(0, 0, W, H);
+    for (const p of F) { p.y += (calm ? p.v * .45 : p.v) * k; p.w += .012 * p.s * k; p.x += Math.sin(p.w) * .5 * k; if (p.f) p.rot += p.rs * k; if (p.y > H + 20) Object.assign(p, mk()); if (p.x < -8) p.x = W + 8; if (p.x > W + 8) p.x = -8;
       x.globalAlpha = p.a;
-      if (p.f) { p.rot += p.rs; x.save(); x.translate(p.x, p.y); x.rotate(p.rot); x.drawImage(p.f, -p.r, -p.r, p.r * 2, p.r * 2); x.restore(); }
+      if (p.f) { x.save(); x.translate(p.x, p.y); x.rotate(p.rot); x.drawImage(p.f, -p.r, -p.r, p.r * 2, p.r * 2); x.restore(); }
       else { x.fillStyle = '#fff'; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.28); x.fill(); } }
     requestAnimationFrame(tk); }
   requestAnimationFrame(tk);

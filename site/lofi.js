@@ -21,24 +21,7 @@
   const KICK2 = [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0];
   const SNARE = [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0];
   const f = m => 440 * Math.pow(2, (m - 69) / 12);
-  // 8 Takte: C6 – Am7 – Fmaj7 – G7 – C6 – E7 – F/Fm – G7 (klassische Weihnachts-Harmonik)
-  const XPROG = [
-    { n: [55, 60, 64, 69], b: 48, w: [48, 52, 55, 57] }, { n: [57, 60, 64, 67], b: 45, w: [45, 48, 52, 55] },
-    { n: [57, 60, 64, 65], b: 41, w: [41, 45, 48, 50] }, { n: [55, 59, 62, 65], b: 43, w: [43, 47, 50, 41] },
-    { n: [55, 60, 64, 69], b: 48, w: [48, 52, 55, 52] }, { n: [56, 59, 62, 64], b: 40, w: [40, 44, 47, 50] },
-    { n: [57, 60, 64, 65], b: 41, w: [41, 45, 41, 44], m: [56, 60, 62, 65] }, { n: [55, 59, 62, 65], b: 43, w: [43, 47, 50, 47] }
-  ];
-  // Eigene Melodie: [Takt, 16tel, Ton, Länge in Schlägen]
-  const XMEL = [
-    [0, 0, 76, 1], [0, 4, 79, 1], [0, 8, 84, 1.5], [0, 14, 83, .5],
-    [1, 0, 81, 2], [1, 8, 76, 1], [1, 12, 72, 1],
-    [2, 0, 77, 1], [2, 4, 81, 1], [2, 8, 84, 1], [2, 12, 81, 1],
-    [3, 0, 79, 3], [3, 12, 74, 1],
-    [4, 0, 76, 1], [4, 4, 79, 1], [4, 8, 84, 1], [4, 12, 88, 1],
-    [5, 0, 86, 1.5], [5, 6, 83, .5], [5, 8, 80, 2],
-    [6, 0, 81, 1], [6, 4, 77, 1], [6, 8, 80, 1], [6, 12, 77, 1],
-    [7, 0, 76, 1], [7, 4, 74, 1], [7, 8, 72, 2]
-  ];
+
 
   let ctx = null, master, keysBus, drumBus, melBus, wob, noiseBuf, vinyl, timer = 0;
   let step = 0, bar = 0, next = 0, on = true, started = false;
@@ -155,23 +138,39 @@
     });
   }
   function jingle(t, v) { for (let i = 0; i < 3; i++) noise(t + i * 0.011 + Math.random() * 0.006, 'bandpass', 8500 + Math.random() * 2500, 4, v * (1 - i * 0.25), 0.07); }
-  function xplay(s, t) {
-    const bi = bar % 8, loop = Math.floor(bar / 8), c = XPROG[bi];
-    const sw = (s % 4 === 2) ? STEP * 0.33 : 0, tt = t + sw;
-    const intro = bar < 2;
-    if (s === 0) chord(c, t, BEAT * 1.8, 0.42);
-    if (s === 8) chord(c.m && bi === 6 ? { n: c.m } : c, t, BEAT * 1.6, 0.34);
-    if (s % 4 === 0) { const w = (c.m && bi === 6 && s >= 8) ? [41, 44][s / 4 - 2] : c.w[s / 4]; bass(w, t, BEAT * 0.8); }
-    if (!intro) {
-      if (s % 2 === 0) jingle(tt, s % 8 === 4 ? 0.22 : 0.12);
-      if (s === 0 || s === 8) kick(t);
-      if (s === 4 || s === 12) noise(t, 'bandpass', 2200, 0.7, 0.18, 0.16);
-      if (loop % 4 !== 3 || bar % 8 >= 4) XMEL.forEach(([b, st, m, l]) => { if (b === bi && st === s) { bell(m, tt, l * BEAT, 0.55); if (loop % 2) bell(m - 12, tt + 0.004, l * BEAT, 0.2); } });
-      else if (s % 4 === 0 && Math.random() < 0.6) bell(PENTA[Math.floor(Math.random() * PENTA.length)] + 12, tt, 0.6, 0.25);
-    } else if (s % 4 === 0) jingle(tt, 0.08);
+  // ---------- Weihnachts-Radio: gemeinfreie Weihnachtslieder (xmas-songs.js), jeden Tag im Dezember kommt eins dazu ----------
+  const XS = () => (window.XSONGS || []);
+  function xUnlocked() { const n = new Date(), d = n.getMonth() === 11 ? n.getDate() : 1; return Math.max(1, Math.min(XS().length, d)); }
+  let xq = [], xCur = null, xEnd = 0;
+  function xNext() {
+    const n = xUnlocked();
+    if (!xq.length) { xq = [n - 1]; for (let i = 0; i < n - 1; i++) xq.push(i); } // neuestes Lied zuerst, dann der Reihe nach
+    return xq.shift();
   }
+  function xSong(idx, t0) {
+    const S = XS()[idx]; if (!S) return t0 + 1;
+    const B = 60 / S.q, six = S.d === 8, bar = S.bar;
+    const L = Math.ceil((S.len + 0.001) / bar) * bar, pass = 2, end = t0 + L * B * pass;
+    const chordAt = b => { let c = S.c.length ? S.c[0][1] : [60, 64, 67]; for (const x of S.c) { if (x[0] <= b + 1e-6) c = x[1]; else break; } return c; };
+    for (let p = 0; p < pass; p++) {
+      const o = t0 + p * L * B;
+      S.m.forEach(([st, d, m]) => { bell(m, o + st * B, Math.max(.25, d) * B, p ? .42 : .5); if (p) bell(m - 12, o + st * B + .004, d * B, .14); });
+      // Begleitung: Bass + Akkorde im Takt (Walzer bei 3/4, schwingend bei 6/8)
+      const step = six ? 1.5 : 1;
+      for (let b = 0; b < L - 1e-6; b += step) {
+        const c = chordAt(b), root = c[0] - 24 + (c[0] - 24 < 36 ? 12 : 0), inBar = Math.round(((b % bar) + bar) % bar * 4) / 4, t = o + b * B;
+        if (inBar === 0) bass(root, t, step * B * .9); else bass(root + 7, t, step * B * .7);
+        if (bar === 3 && !six) { if (inBar > 0) chord({ n: c }, t, B * .8, .26); }
+        else if (bar < 4 || Math.round(inBar) % 2 === 0) chord({ n: c }, t, step * B * (inBar === 0 ? 1.8 : 1.2), inBar === 0 ? .32 : .22);
+        jingle(t, inBar === 0 ? .16 : .1); if (!six) jingle(t + B / 2, .07);
+        if (p && inBar === 0) kick(t);
+      }
+    }
+    xCur = S; try { window.dispatchEvent(new CustomEvent('bb-song', { detail: S.t })); } catch (e) {}
+    return end + B * 1.5;
+  }
+  function xTick() { if (ctx.currentTime > xEnd - 2) xEnd = xSong(xNext(), Math.max(xEnd, ctx.currentTime + .2)); }
   function play(s, t) {
-    if (XMAS) return xplay(s, t);
     const loop = Math.floor(bar / 4), bi = bar % 4;
     const c = (bi === 3 && loop % 2) ? ALT : PROG[bi];
     const drums = loop % 8 !== 0 || bar < 4 ? 1 : 0;            // ab und zu 4 Takte nur Keys (Break)
@@ -191,6 +190,7 @@
 
   function tick() {
     if (!ctx) return;
+    if (XMAS && XS().length) return xTick();
     while (next < ctx.currentTime + 0.15) {
       play(step, next);
       next += STEP; step = (step + 1) % 16; if (!step) bar++;
@@ -232,5 +232,5 @@
   // Beim Wechsel in ein Spiel kurz ausblenden statt hart abschneiden
   addEventListener('pagehide', () => { if (ctx) fade(0, 0.1); });
 
-  window.BBLofi = { xmas: XMAS, on: () => on, set, toggle: () => { if (on && !started) start(); else set(!on); } };
+  window.BBLofi = { xmas: XMAS, song: () => xCur ? xCur.t : '', songs: () => [xUnlocked(), XS().length, XS()[xUnlocked() - 1] ? XS()[xUnlocked() - 1].t : ''], on: () => on, set, toggle: () => { if (on && !started) start(); else set(!on); } };
 })();

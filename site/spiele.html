@@ -220,6 +220,7 @@ footer{margin:50px 18px 10px;color:var(--mu2);font-size:12px;font-weight:900;tex
 .mupop .r2 input{flex:1;accent-color:var(--gold);height:30px}
 .mupop .r2 span{width:34px;text-align:right;font:400 15px var(--hd);color:var(--mu)}
 .mupop small{display:block;color:var(--mu2);font-size:11.5px;margin-top:4px}
+#muSong{color:var(--mu);font-size:12.5px;line-height:1.35;margin:4px 0 6px}#muSong b{color:var(--tx)}
 .sheet .nt{color:var(--mu);font-size:12.5px;margin:10px 0 16px}
 .sheet .wide{width:100%}
 .code{display:none;gap:8px;margin-top:10px}.code.on{display:flex}
@@ -343,7 +344,7 @@ footer{margin-top:60px}
   <button data-tab="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.5 5"/></svg>Freunde</button>
 </nav></div>
 <span id="bbChip" hidden></span>
-<div class="mupop" id="mupop" role="dialog" aria-label="Musik"><div class="r1"><b id="muT">🎧 Lofi-Radio</b><button class="sw" id="muSw" aria-label="Lofi-Radio an/aus"></button></div><div class="r2"><span style="width:auto">🔈</span><input type="range" min="0" max="100" id="muV" aria-label="Lautstärke"><span id="muVv"></span></div><small>Lautstärke gilt auch für die Musik in den Spielen.</small></div>
+<div class="mupop" id="mupop" role="dialog" aria-label="Musik"><div class="r1"><b id="muT">🎧 Lofi-Radio</b><button class="sw" id="muSw" aria-label="Lofi-Radio an/aus"></button></div><div class="r2"><span style="width:auto">🔈</span><input type="range" min="0" max="100" id="muV" aria-label="Lautstärke"><span id="muVv"></span></div><small id="muSong" hidden></small><small>Lautstärke gilt auch für die Musik in den Spielen.</small></div>
 <div class="set" id="set" role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="sheet">
   <div class="hd"><h2>Einstellungen</h2><button class="ib" id="setX" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <label class="vr"><span>🔊 Sound</span><input type="range" min="0" max="100" id="vS"><b id="vSv"></b></label>
@@ -356,7 +357,8 @@ footer{margin-top:60px}
 </div></div>
 <script src="art.js?v=20261111b"></script>
 <script src="bb.js?v=20261203f"></script>
-<script src="lofi.js?v=20261203x"></script>
+<script src="xmas-songs.js?v=20261203a"></script>
+<script src="lofi.js?v=20261203y"></script>
 <script src="games.js?v=20261201a"></script>
 <script>
 'use strict';
@@ -470,7 +472,9 @@ function openSet() {
 }
 // 🎵-Knopf: kleines Fenster mit An/Aus und Lautstärke
 function muSync() {
-  if (window.BBLofi && BBLofi.xmas && $('muT')) $('muT').textContent = '🎄 Weihnachts-Radio';
+  if (window.BBLofi && BBLofi.xmas && $('muT')) { $('muT').textContent = '🎄 Weihnachts-Radio';
+    const [n, all] = BBLofi.songs(), now = BBLofi.song(); $('muSong').hidden = false;
+    $('muSong').innerHTML = (now ? '🎶 <b>' + esc(now) + '</b><br>' : '') + 'Adventskalender: ' + n + ' von ' + all + ' Liedern' + (n < all ? ' · morgen kommt eins dazu' : ''); }
   const b = B(), v = b && b.vol ? b.vol().m : .5, o = window.BBLofi ? BBLofi.on() : 0;
   $('muSw').classList.toggle('on', !!o); $('muSw').setAttribute('aria-pressed', o ? 'true' : 'false');
   $('muV').value = Math.round(v * 100); $('muVv').textContent = $('muV').value;
@@ -486,7 +490,7 @@ function muPos() { // Knopf wird beim Neuzeichnen ersetzt → immer den aktuelle
   const r = btn.getBoundingClientRect(), w = Math.min(264, innerWidth - 20);
   p.style.top = (r.bottom + 8) + 'px'; p.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.right - w)) + 'px';
 }
-addEventListener('bb-lofi', () => setTimeout(muPos)); addEventListener('resize', muPos);
+addEventListener('bb-lofi', () => setTimeout(muPos)); addEventListener('bb-song', () => { if ($('mupop').classList.contains('on')) muSync(); }); addEventListener('resize', muPos);
 $('muSw').onclick = e => { e.stopPropagation(); if (window.BBLofi) BBLofi.set(!BBLofi.on()); muSync(); };
 $('muV').oninput = e => { $('muVv').textContent = e.target.value; const b = B(); if (b && b.setVol) b.setVol('m', e.target.value / 100); if (e.target.value > 0 && window.BBLofi && !BBLofi.on()) BBLofi.set(true); muSync(); };
 $('mupop').addEventListener('pointerdown', e => e.stopPropagation());

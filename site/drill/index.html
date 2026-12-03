@@ -187,7 +187,7 @@ html,body{height:100%;background:var(--bg);color:var(--txt);font:600 14px var(--
 /* ===== Menü-Design v2: Neon-Terminal mit Pixel-Kanten ===== */
 .hud{background:linear-gradient(180deg,#0a0d10,#06080a);border-bottom:1px solid #1b2328;padding-bottom:8px}
 .hud::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--cy) 30%,var(--pk) 70%,transparent);opacity:.55}
-.lb2{width:34px!important;height:34px!important}.lb2 svg{width:17px!important;height:17px!important}.lb2{left:54px}.lb3{left:92px}.back{width:36px!important;height:34px!important}
+.lb2{width:34px!important;height:34px!important}.lb2 svg{width:17px!important;height:17px!important}.lb2{left:54px}.lb3{left:92px}.lb4{left:130px}.back{width:36px!important;height:34px!important}
 .mid{padding-left:92px}.cr{font-size:23px!important}
 .vrow{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:14px;text-align:left}.vrow span{width:92px}.vrow input{flex:1;accent-color:#5ce8f0}.vrow b{width:30px;text-align:right;color:var(--cy)}
 .back,.lb2{border-color:#2a3338;background:#0b1013;box-shadow:inset 0 -3px 0 #050708}
@@ -681,6 +681,7 @@ body:not(.k2) .nav .k2o,body:not(.k2) #k2ov{display:none}#k2ov{position:fixed;ri
     <a class="back" href="../" aria-label="Zur Startseite">←</a>
     <button class="lb2 lb3" id="opt" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
     <button class="lb2" id="lb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg></button>
+    <button class="lb2 lb4" id="stb" aria-label="Statistik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M6 18v-7M12 18V4M18 18V9" stroke-width="3"/></svg></button>
     <span class="cry" id="cry">◆0</span>
     <div class="mid"><div class="cr" id="cr">0 CR</div><div class="mul" id="mul">x1.00</div><div class="sv" id="sv" hidden></div></div>
     <div class="pl"><div class="box"><canvas id="mini" width="124" height="124"></canvas><i id="plc" hidden></i></div><small id="pln">Planet 1</small><small id="plnm"></small><small id="plp">0/0</small></div>
@@ -2672,7 +2673,7 @@ function render() { document.body.classList.toggle('k2', K2()); if (K2() && 'ysa
   else if (tab === 'sm') { renderForge(L); fullHead(L); }
   else if (tab === 'p') {
     const g0 = dmGain();
-    L.innerHTML = `<button class="br unl" id="stopen" style="margin:0 0 9px">📊 STATISTIK · WELCHE WAFFE MACHT WIE VIEL</button><div class="wh wbox"><div class="wrow"><div><small>Warp bringt</small><b id="wgain">✦${fmt(g0)}</b></div><div><small>Multiplikator</small><b class="wm">x${(S.wm || 1).toFixed(2)} → <span id="wmto">x${((S.wm || 1) + wmGain()).toFixed(2)}</span></b></div></div>
+    L.innerHTML = `<div class="wh wbox"><div class="wrow"><div><small>Warp bringt</small><b id="wgain">✦${fmt(g0)}</b></div><div><small>Multiplikator</small><b class="wm">x${(S.wm || 1).toFixed(2)} → <span id="wmto">x${((S.wm || 1) + wmGain()).toFixed(2)}</span></b></div></div>
       <div class="wreq"><span>Warp-Tokens: <b>${wTok()}</b>${wTok() ? ' ✔' : ''}</span><small>Nächstes Token ab ${wLbl(wReq())} · alle 5 Planeten eins, Tokens kannst du aufsparen</small><i style="width:${Math.min(100, S.p / wReq() * 100)}%"></i></div>
       <p class="hint" style="padding:6px 0 8px">Neustart ab Planet ${1 + 2 * WP('skip')}: CR, Waffen und Skills sind weg, von deinen ◆ behältst du ${keepPct()} % (mehr mit „Kristallspeicher“). Fähigkeiten, Hangar und Werkstatt bleiben. ✦: ab Planet 3 bringt jeder Planet ✦, und alle 2 Planeten gibt's 1 mehr pro Planet (gerade +${String(dmPer(Math.max(1, S.p - 1))).replace('.', ',')} pro Planet). Multiplikator: +0.01 pro ✦, das der Warp bringt. Bisher ${S.pc || 0} ${S.pc === 1 ? 'Sprung' : 'Sprünge'} · Spielzeit ${(S.play || 0) >= 3600 ? ((S.play || 0) / 3600).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' Std.' : Math.floor((S.play || 0) / 60) + ' Min.'}.</p>
       
@@ -2685,7 +2686,6 @@ function render() { document.body.classList.toggle('k2', K2()); if (K2() && 'ysa
       <div class="savebar"><span id="svtxt">${logged() ? 'Dein Stand wird automatisch auf deinem Konto gespeichert.' : 'Melde dich an, damit dein Stand auf dem Konto landet.'}</span><button id="svnow">${logged() ? 'Jetzt speichern' : 'Anmelden'}</button></div>`;
     $('wgo').onclick = warp;
     if ($('wpunl')) $('wpunl').onclick = wpUnlock;
-    $('stopen').onclick = () => goTab('st');
     $('svnow').onclick = () => { if (!logged()) return BB.open && BB.open('login'); save('now'); toast('Gespeichert ☁'); };
     L.querySelectorAll('[data-wp]').forEach(b => b.onclick = () => wpInfo(b.dataset.wp));
   } else {
@@ -2705,6 +2705,7 @@ function upgradeFx(w) { SND.fx.win(); const n = ST(w.id); fx.push({ k: 'nova', x
   overlay(`<div class="crate" style="--rc:#ffe94d"><div class="cbox" style="font-size:44px;color:#ffe94d">★${n}</div></div><h2 style="color:#ffe94d">${w.n} aufgewertet!</h2><p>x2 Schaden${UPTXT[w.id] ? ' · ' + UPTXT[w.id] : ''}<br>${!wLeft(w.id) ? 'Höchststufe erreicht!' : 'Nächstes Upgrade bei Stufe ' + (HYB[w.id] ? (HXS(w.id) + 1) * HYBS + 1 : msNext(WL(w.id)))}</p>`, [['Stark', null]]); }
 function boostClick() { if (boosting() || S.boostCd > Date.now()) return; S.boostEnd = Date.now() + (5 + 2 * WP('boost')) * 60e3 * (PK('r', 10) ? 1.5 : 1); S.boostDur = S.boostEnd - Date.now(); S.boostCd = S.boostEnd + 3 * 60e3; /* 3 min Abklingzeit nach dem Boost */ toast('Boost aktiv: doppelter Schaden und doppelte CR!'); save(true); ui(); }
 $('lb').onclick = () => window.BB && BB.open('board', 'drill');
+$('stb').onclick = () => goTab('st');
 $('opt').onclick = openSettings;
 $('cv').addEventListener('pointerdown', e => { const r = $('cv').getBoundingClientRect(); if (evTap(e.clientX - r.left, e.clientY - r.top)) e.preventDefault(); });
 // Wischen im Menü: links/rechts = nächster/vorheriger Reiter

@@ -11,6 +11,11 @@ on:
     workflows: [Mario-Schleuse]
     types: [completed]
 
+# Nie zwei Deploys gleichzeitig (sonst kollidieren die Uploads) – der nächste wartet
+concurrency:
+  group: deploy-strato
+  cancel-in-progress: false
+
 jobs:
   deploy:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'

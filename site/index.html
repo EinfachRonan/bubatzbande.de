@@ -323,7 +323,7 @@ footer{margin-top:60px}
 .fc .lbk{display:inline-flex;align-items:center;gap:6px;min-height:50px;padding:0 16px;border-radius:16px;background:var(--card2);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);font:400 17px/1 var(--hd)}
 .fc .lbk:hover{background:#3a2f21}
 @media (min-width:700px){.fc{grid-template-columns:1.25fr 1fr}.fc .pic{aspect-ratio:auto;min-height:250px;border-bottom:0;border-right:3px solid var(--ink)}.fc .bd{justify-content:center;padding:22px}}
-@media (max-width:699px){.fc .ft .btn,.fc .lbk{flex:1 1 0}.fc .bsx{flex-basis:100%;text-align:center}}
+@media (max-width:699px){.xmas .fc .bd{padding-right:56px}.fc .ft .btn,.fc .lbk{flex:1 1 0}.fc .bsx{flex-basis:100%;text-align:center}}
 /* Spiele-Liste */
 .gl{display:grid;gap:10px;margin-top:14px}
 @media (min-width:700px){.gl{grid-template-columns:1fr 1fr}}
@@ -407,6 +407,53 @@ footer{margin-top:36px}
 .xmas footer::after{content:" · Frohe Weihnachten 🎄"}
 @media (max-width:599px){.xmas .ban{height:auto;min-height:170px;padding:16px 0 30px}.xmas .xb{font-size:13px;white-space:nowrap}.xmas .xb b{padding:3px 7px}.xmas .ban .logo{font-size:40px}}
 @media (prefers-reduced-motion:reduce){.xmas .lights i{animation:none}}
+/* ===== Weihnachts-Look komplett (bis 25.12.) ===== */
+.xmas{--bg:#0b1420;--card:#13241a;--card2:#1b3324;--gold:#ffd25a;--mu:#c7d4cf;--mu2:#8fa39a}
+.xmas body{background:
+  radial-gradient(2px 2px at 12% 18%,rgba(255,255,255,.7) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 33% 8%,rgba(255,255,255,.6) 50%,transparent 51%),radial-gradient(2px 2px at 58% 22%,rgba(255,255,255,.55) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 78% 12%,rgba(255,255,255,.7) 50%,transparent 51%),radial-gradient(2px 2px at 91% 30%,rgba(255,255,255,.5) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 4% 40%,rgba(255,255,255,.5) 50%,transparent 51%),
+  radial-gradient(900px 520px at 15% -10%,rgba(226,56,47,.20),transparent 70%),radial-gradient(900px 600px at 100% 5%,rgba(40,150,80,.22),transparent 70%),linear-gradient(180deg,#0a1322 0%,#0d1b24 45%,#0f1f1a 100%);background-attachment:fixed}
+/* verschneite Hügel mit Tannen am unteren Bildrand */
+.xmas body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:120px;pointer-events:none;z-index:0;opacity:.9;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 80 Q150 40 300 70 T600 60 T900 72 T1200 55 V120 H0Z' fill='%23dfe9f5' opacity='.10'/%3E%3Cpath d='M0 100 Q200 70 420 92 T820 88 T1200 80 V120 H0Z' fill='%23eef4fb' opacity='.14'/%3E%3Cg fill='%23102a1c' opacity='.55'%3E%3Cpath d='M80 92 l14-34 14 34z M86 72 l8-22 8 22z'/%3E%3Cpath d='M310 84 l18-44 18 44z M318 58 l10-26 10 26z'/%3E%3Cpath d='M700 90 l12-30 12 30z'/%3E%3Cpath d='M1010 86 l16-40 16 40z M1017 62 l9-24 9 24z'/%3E%3C/g%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+.xmas .top{background:linear-gradient(180deg,#0f2a1b,#0c2216)!important;box-shadow:0 3px 0 #06130c!important}
+.xmas .top .who b{color:#fff}
+.xmas .top .av{box-shadow:0 0 0 3px #e2382f}
+.xmas .tabs{background:linear-gradient(180deg,#173322,#10261a);border-color:#06130c;box-shadow:0 5px 0 #06130c,0 10px 30px rgba(0,0,0,.6)}
+.xmas .tabs nav>.on{color:#ff6a5f}
+/* Banner mit Zuckerstangen-Rahmen */
+.xmas .ban{border:5px solid transparent;background:linear-gradient(#0b1420,#0b1420) padding-box,repeating-linear-gradient(-45deg,#e2382f 0 12px,#fff 12px 24px) border-box;box-shadow:0 8px 0 #06130c,0 20px 40px rgba(0,0,0,.45)}
+.xmas .ban::after{background:linear-gradient(90deg,rgba(8,20,14,.92) 0%,rgba(8,20,14,.55) 50%,rgba(8,20,14,.1) 100%)}
+.xmas .ban .logo{color:#fff;text-shadow:0 2px 0 #c62a22,0 4px 0 #8f1a14,2px 2px 0 #3a0a07,-2px -2px 0 #3a0a07,2px -2px 0 #3a0a07,-2px 2px 0 #3a0a07,0 10px 24px rgba(0,0,0,.5)}
+.xmas .ban .logo span{color:var(--gold)}
+/* Überschriften */
+.xmas .sec h2{color:#fff;text-shadow:2px 2px 0 #7a1712,-1px -1px 0 #3a0a07,0 3px 0 #3a0a07}
+.xmas .sec h2::before{content:"⭐ ";font-size:.8em}
+.xmas .sec h2::after{content:""}
+.xmas .more{color:#ff8a7f}
+/* Top-Spiel als Geschenk: Schleife + Band */
+.xmas .fc{background:linear-gradient(180deg,#7d1a16,#5e120f);border-color:#2a0605;box-shadow:5px 6px 0 #2a0605}
+.xmas .fc .bd{background:linear-gradient(90deg,transparent calc(100% - 46px),rgba(255,210,90,.95) calc(100% - 46px),rgba(255,210,90,.95) calc(100% - 32px),transparent calc(100% - 32px))}
+.xmas .fc .bd{padding-right:64px}
+.xmas .fc p{color:#ffe7df}.xmas .fc small{color:var(--gold)}
+.xmas .fc .lbk{background:#2a0605;border-color:#1a0302}
+.xmas .fc .pic::after{content:"🎀";position:absolute;right:10px;top:4px;font-size:44px;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.5));transform:rotate(12deg)}
+@media (min-width:700px){.xmas .fc .pic{border-right-color:#2a0605}}
+/* Spiele-Liste: Tannengrün, Zuckerstangen-Play */
+.xmas .gi{background:linear-gradient(180deg,#183a26,#112b1c);border-color:#06130c;box-shadow:3px 4px 0 #06130c}
+.xmas .gi:nth-child(even){background:linear-gradient(180deg,#6e1814,#531210);border-color:#2a0605;box-shadow:3px 4px 0 #2a0605}
+.xmas .gi small{color:#d8e6de}
+.xmas .gi .pl{background:repeating-linear-gradient(-45deg,#e2382f 0 6px,#fff 6px 12px);color:#2a0605;border-color:#2a0605}
+.xmas .gi .pl svg{width:24px;height:24px;padding:5px 4px 5px 6px;background:#fff;border-radius:50%;color:#c62a22;filter:none}
+.xmas .gi .lbi{background:rgba(0,0,0,.25);border-color:rgba(0,0,0,.4)}
+/* Bestenliste als festliche Tafel */
+.xmas .lp{background:linear-gradient(180deg,#183a26,#0f2519);border-color:#06130c;box-shadow:5px 6px 0 #06130c}
+.xmas .lp .sec h2::before{content:"🏆 "}
+.xmas .lbb .rr:nth-child(odd){background:rgba(255,255,255,.045)}
+.xmas .lbb .rr .s{color:var(--gold)}
+.xmas .lbt button{background:#0b1a12;border-color:#06130c}
+.xmas .join{border-color:#ff8a7f;color:#ff8a7f}
+.xmas .stats .st{background:#13241a;border-color:#06130c}
+.xmas footer{color:#9fb3aa;position:relative;z-index:1}
+.xmas .home{position:relative;z-index:1}
 </style>
 </head>
 <body class="anim">
@@ -428,12 +475,10 @@ footer{margin-top:36px}
       <div id="bsBox" hidden><div class="sec s2"><h2>Deine Bestwerte</h2><small id="bsN"></small></div><div class="stats" id="stats"></div></div>
     </aside>
   </div>
-  <div class="lks"><a href="bande/"><span>🃏</span><b>Sammlung</b><small id="cCards">0 / 30 Karten</small></a><a href="bande/"><span>👥</span><b>Die Bande</b><small>10 Charaktere</small></a></div>
 </main>
 <footer>bubatzbande.de · Königreiche &amp; Chaos</footer>
 <div class="tabs"><nav aria-label="Hauptmenü">
   <a href="spiele.html" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Spiele</a>
-  <a href="bande/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="12" height="17" rx="2"/><path d="M8 3.5l11 2.5-3 15"/></svg>Sammlung</a>
   <button data-tab="rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg>Rangliste</button>
   <button data-tab="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.5 5"/></svg>Freunde</button>
 </nav></div>
@@ -461,10 +506,9 @@ function draw() {
   // Kopf
   if (b && b.loggedIn) {
     const na = Object.keys(P.ach).length, lvl = 1 + Math.floor(na / 3), pr0 = (na % 3) / 3;
-    $('top').innerHTML = `<button class="av" data-o="profil" aria-label="Dein Profil">${b.avH ? b.avH(P) : ''}</button><div class="who"><b>Hi ${esc(P.name)}</b><div class="rk"><span>Bandenrang ${lvl}</span><span class="bar"><i style="width:${Math.max(6, pr0 * 100)}%"></i></span></div></div>
-      <a class="pill" href="bande/" aria-label="Bandengold"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c94c" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>${bg.toLocaleString('de-DE')}</a>${musB()}<button class="ib" data-set aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>`;
+    $('top').innerHTML = `<button class="av" data-o="profil" aria-label="Dein Profil">${b.avH ? b.avH(P) : ''}</button><div class="who"><b>Hi ${esc(P.name)}</b><div class="rk"><span>Bandenrang ${lvl}</span><span class="bar"><i style="width:${Math.max(6, pr0 * 100)}%"></i></span></div></div>${musB()}<button class="ib" data-set aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>`;
   } else {
-    $('top').innerHTML = `<div class="av"><img src="icon-180.png" alt=""></div><div class="who"><b>Bubatzbande</b><div class="rk"><span>Mit Konto: Bestenliste, Freunde & Sammlung</span></div></div>${musB()}<button class="ib" data-set aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="btn sm green" data-o="login">Anmelden</button>`;
+    $('top').innerHTML = `<div class="av"><img src="icon-180.png" alt=""></div><div class="who"><b>Bubatzbande</b><div class="rk"><span>Mit Konto: Bestenliste & Freunde</span></div></div>${musB()}<button class="ib" data-set aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="btn sm green" data-o="login">Anmelden</button>`;
   }
   $('top').classList.toggle('out', !(b && b.loggedIn));
   $('top').querySelectorAll('[data-o]').forEach(x => x.onclick = () => b && b.open(x.dataset.o));
@@ -501,7 +545,7 @@ function draw() {
   else $('stats').innerHTML = GAMES.filter(g => b.best(g.k)).map(g => { const bs = b && b.best(g.k), G = b && b.GAMES ? b.GAMES[g.k] : null;
     return `<a class="st ${bs ? '' : 'no'}" href="${g.url}"><small>${esc(g.name)}</small><b>${bs ? b.fmt(g.k, bs.s) : '–'}</b><em>${bs ? esc((G && G.unit) || 'Bestwert') : 'noch nicht gespielt'}</em></a>`; }).join('');
   if (typeof listDraw === 'function') listDraw(all, b, bsOf, fresh, go, isNew ? top : null);
-  $('cCards').textContent = (b && b.meta ? Object.keys(b.meta.cards).length : 0) + ' / 30 Karten';
+  if ($('cCards')) $('cCards').textContent = '';
 }
 // ---------- Bestenliste: Gesamt + je Spiel ----------
 let LBG = '_all', LBTABS = '';

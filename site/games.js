@@ -5,7 +5,7 @@ const IMG = k => 'krieg/img/' + k + '.jpg';
 // Aktive Spiele (Erntezeit seit 20.11.2026 wieder für alle). Archiv (vorerst raus, Code bleibt): Bandenkrieg, Kräuter-Match, Bandenhof, Kneipen-Duell, Bubatz-Quiz
 // rel: Tag der Veröffentlichung → das Spiel steht 7 Tage als „Neu“ ganz oben (neuestes zuerst)
 const GAMES = [
-  { k: 'kk', url: 'kapital/', name: 'Kräuter-Kapitalist', img: 'kapital/key.jpg', pos: '50% 50%', text: 'Idle-Tycoon wie AdVenture Capitalist: vom Kräutergarten zum Königreich – die Bande führt deine Geschäfte.', tag: 'Idle · v0.8', rel: '2026-12-03', cls: 'xl' },
+  { k: 'kk', url: 'kapital/', name: 'Kräuter-Kapitalist', img: 'covers/kapital.jpg', pos: '78% 40%', text: 'Idle-Tycoon wie AdVenture Capitalist: vom Kräutergarten zum Königreich – die Bande führt deine Geschäfte.', tag: 'Idle · v0.8', rel: '2026-12-03', cls: 'xl' },
   { k: 'mm', url: 'muenzen/', name: 'Münz-Mühle', img: 'muenzen/key.jpg', pos: '50% 50%', text: 'Münzen springen auf Pads und bringen Kohle – fusionier sie bis zur Bubatz-Münze.', tag: 'Idle · v1.6.1', neu: 1, rel: '2026-12-02', cls: 'xl' },
   { k: 'drill', url: 'drill/', name: 'Galaxie-Bohrer', img: 'drill/key.jpg', vid: 'drill/preview.mp4', pos: '50% 40%', text: 'Dein Schiff bohrt Planeten, auch offline.', tag: 'Idle', neu: 1, cls: 'big' },
   { k: 'runner', url: 'runner/', name: 'Kobold-Runner', img: 'krieg/img/kobold.jpg', pos: '50% 25%', text: 'Springen, rutschen, Gold sammeln.', tag: 'Endlos', cls: 'tall' },

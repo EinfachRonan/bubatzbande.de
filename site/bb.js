@@ -183,6 +183,7 @@
 .bb-sec{font:800 14px Cinzel,Georgia,serif;color:#ffe08a;margin:16px 0 8px}
 .bb-best{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .bb-best div{padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.3);border:1px solid #1f2533;font-size:13px;color:#b5a07c}
+.bb-best .bb-bt{cursor:pointer;position:relative}.bb-best .bb-bt:hover{border-color:#f0d37a}.bb-best .bb-bt::after{content:'›';position:absolute;right:9px;top:7px;color:#f0d37a;font-size:15px}
 .bb-best b{display:block;font:800 17px Cinzel,Georgia,serif;color:#fff3c4}
 .bb-row{display:flex;align-items:center;gap:10px;padding:7px 6px;border-bottom:1px solid rgba(255,201,77,.12)}
 .bb-row.you{background:linear-gradient(90deg,rgba(62,117,48,.45),rgba(62,117,48,.1));border-radius:8px}
@@ -578,6 +579,7 @@
         : `<div class="bb-mut">${scope === 'fr' ? 'Von deinen Freunden steht noch keiner drauf.' : 'Noch keiner drauf. Sei der Erste!'}</div>`;
       if (scope === 'fr' && !(P.fr || []).length) el.innerHTML += `<div class="bb-mut">Du hast noch keine Freunde hinzugefügt. <a href="#" id="bbToFr" style="color:#f0d37a">Freunde finden</a></div>`;
       el.querySelectorAll('[data-u]').forEach(r => r.onclick = () => ALL ? showUser(r.dataset.u) : detail(r, g, r.dataset.u));
+      if (autoDet && !ALL) { const ad = autoDet; autoDet = null; const r0 = el.querySelector(`[data-u="${ad}"]`); if (r0) { detail(r0, g, ad); r0.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
       const tf = el.querySelector('#bbToFr'); if (tf) tf.onclick = e => { e.preventDefault(); tab = 'friends'; render(); };
       if (!logged()) el.insertAdjacentHTML('beforeend', `<div class="bb-mut">${!ALL && P.best[g] ? `Dein Bestwert: <b style="color:#fff3c4">${fmt(g, P.best[g].s)}</b>. ` : ''}<a href="#" id="bbLog" style="color:#f0d37a">Melde dich an</a>, um mitzumachen.</div>`);
       else if (!j.me) el.insertAdjacentHTML('beforeend', `<div class="bb-mut">Du stehst noch nicht drauf. ${ALL ? 'Hol dir in irgendeinem Spiel einen Bestwert!' : 'Spiel eine Runde ' + esc(GAMES[g].name) + '!'}</div>`);
@@ -660,7 +662,7 @@
     if (d.toDateString() === n.toDateString()) return 'heute ' + hm; if (d.toDateString() === y.toDateString()) return 'gestern ' + hm;
     return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ' ' + hm; }
   // ---------- Freunde ----------
-  let scope = 'all', viewId = null, prevTab = 'friends';
+  let scope = 'all', viewId = null, prevTab = 'friends', autoDet = null;
   function showUser(id) { if (id === P.id) { tab = 'profil'; return render(); } prevTab = tab; viewId = id; tab = 'user'; render(); }
   const liteRow = (x, extra) => `<div class="bb-row bb-click" data-u="${x.id}">${avH(x)}<span class="nm">${esc(x.name)}<small>🎖️ ${x.nach}/${ACH.length} Erfolge · ${Object.keys(x.best || {}).length}/${Object.keys(GAMES).length} Spiele</small></span>${extra || '<span class="s" style="font-size:20px;color:#b5a07c">›</span>'}</div>`;
   async function friends(body) {
@@ -704,12 +706,14 @@
         <div class="bb-best">${Object.entries(ON).map(([g, G]) => {
           const mine = P.best[g], his = u.best[g];
           const cmp = mine && his ? (better(g, his.s, mine.s) ? '<em class="up">vor dir</em>' : his.s === mine.s ? '<em>gleich</em>' : '<em class="dn">hinter dir</em>') : '';
-          return `<div>${G.ico} ${esc(G.name)}<b>${his ? fmt(g, his.s) + (G.unit ? ' <small style="font-size:11px;color:#b5a07c">' + G.unit + '</small>' : '') : '–'}</b>${cmp}</div>`;
+          return `<div class="${his ? 'bb-bt' : ''}"${his ? ` data-bg="${g}" title="In der Bestenliste ansehen"` : ''}>${G.ico} ${esc(G.name)}<b>${his ? fmt(g, his.s) + (G.unit ? ' <small style="font-size:11px;color:#b5a07c">' + G.unit + '</small>' : '') : '–'}</b>${cmp}</div>`;
         }).join('')}</div>
         <div class="bb-sec">Erfolge ${u.nach}/${ACH.length}</div>
         <div class="bb-ach">${ACH.map(a => `<div class="${u.ach[a[0]] ? '' : 'lock'}"><i>${a[1]}</i><div><b>${esc(a[2])}</b><span>${esc(a[3])}</span></div></div>`).join('')}</div>
         <div style="margin-top:14px">${btn}</div>`;
       body.querySelector('#bbBack').onclick = () => { tab = prevTab === 'user' ? 'friends' : prevTab; render(); };
+      // Bestwert antippen → Bestenliste dieses Spiels (bei Freunden: Freunde-Ansicht), seine Zeile aufgeklappt
+      body.querySelectorAll('[data-bg]').forEach(x => x.onclick = () => { curGame = x.dataset.bg; scope = isFr ? 'fr' : 'all'; autoDet = id; tab = 'board'; render(); });
       const act = async (a, data) => { try { const x = await post(a, data); applyMe(x.me); } catch (e) {} render(); };
       const q = s => body.querySelector(s);
       if (q('#bbReq')) q('#bbReq').onclick = () => act('friend', { to: u.name });

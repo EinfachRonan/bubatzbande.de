@@ -170,7 +170,7 @@ if (($d0['dep'] ?? 0) < DEP && filesize($file) > 0) {
 flock($h, LOCK_UN); unset($d0);
 
 if ($a === 'user') {
-  flock($h, LOCK_SH); $d = load($h); flock($h, LOCK_UN); fclose($h);
+  flock($h, LOCK_SH); $d = load($h); flock($h, LOCK_UN); fclose($h); khAug($d); // Kräuterhöhle-Kapitel auch im Profil zeigen
   $id = (string) ($_GET['u'] ?? '');
   if (!isset($d['users'][$id])) fail('nouser', 404);
   out(['user' => full($d['users'][$id], $id)]);

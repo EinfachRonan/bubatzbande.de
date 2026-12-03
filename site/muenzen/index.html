@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Münz-Mühle · v1.5</title>
+<title>Münz-Mühle · v1.6</title>
 <script src="../bb.js?v=20261120a"></script>
 <script src="bande.js?v=1"></script>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -113,7 +113,7 @@ const RAD = t => 7 + Math.floor(t * 0.62);       // Münzgröße
 const PAD_ORDER = [4, 5, 3, 6, 2, 7, 1];         // Reihenfolge der Pad-Plätze
 const SAVE_KEY = 'mm_save_v1';
 const GG = 2.75, MG = 1.75; // Ziel wächst x2,75 pro Stufe, Einnahmen-Bonus x1,75 pro Stufe
-const goalAt = n => Math.round(5000 * Math.pow(GG, n - 1));
+const goalAt = n => Math.round(5000 * Math.pow(GG, Math.min(n, 20) - 1) * Math.pow(2.45, Math.max(0, n - 20))); // ab Stufe 20 wächst das Ziel langsamer (x2,45)
 // Bande-Helfer (Marios Pixel-Figuren)
 const HELP = [
   { k: 'kobold', n: 'Kobold', cost: goalAt(10) * 0.5, st: 10, max: 10, d: l => `Schubst alle ${f1(kobT(l))} s die langsamste Münze hoch` },
@@ -199,7 +199,7 @@ const mult = () => Math.pow(MG, S.level - 1);
 const goal = () => goalAt(S.level);
 const pPad = () => Math.round(250 * Math.pow(3.2, S.pads - 1));
 const pCoin = () => Math.round(60 * Math.pow(1.2, S.cb));
-const pMerge = () => Math.round(50 * Math.pow(1.13, S.mb));
+const pMerge = () => Math.round(80 * Math.pow(1.19, S.mb));
 
 function mkCoin(t, onBelt) {
   const r = RAD(t);

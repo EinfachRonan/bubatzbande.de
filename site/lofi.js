@@ -142,10 +142,15 @@
   const XS = () => (window.XSONGS || []);
   function xUnlocked() { const n = new Date(), d = n.getMonth() === 11 ? n.getDate() : 1; return Math.max(1, Math.min(XS().length, d)); }
   let xq = [], xCur = null, xEnd = 0;
+  let xLast = -1;
   function xNext() {
-    const n = xUnlocked();
-    if (!xq.length) { xq = [n - 1]; for (let i = 0; i < n - 1; i++) xq.push(i); } // neuestes Lied zuerst, dann der Reihe nach
-    return xq.shift();
+    const n = xUnlocked(), day = new Date().getDate();
+    // Erstes Öffnen an dem Tag, an dem ein neues Lied dazukam → das neue Lied zuerst (einmal pro Tag)
+    let seen = 0; try { seen = +localStorage.getItem('bb_xnew') || 0; } catch (e) {}
+    if (seen !== day && new Date().getMonth() === 11 && day <= XS().length) { try { localStorage.setItem('bb_xnew', String(day)); } catch (e) {} xLast = n - 1; return n - 1; }
+    // sonst: zufällig aus allen freigeschalteten, nie zweimal dasselbe hintereinander
+    if (!xq.length) { xq = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [xq[i], xq[j]] = [xq[j], xq[i]]; } if (n > 1 && xq[0] === xLast) xq.push(xq.shift()); }
+    return (xLast = xq.shift());
   }
   function xSong(idx, t0) {
     const S = XS()[idx]; if (!S) return t0 + 1;
@@ -201,11 +206,21 @@
     const g = master.gain, t = ctx.currentTime;
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + (sec || 0.4));
   }
+  // iPhone/iPad: Web Audio ist sonst im Lautlos-Modus stumm → Audio-Sitzung auf „Wiedergabe“ stellen
+  let unlocked = false;
+  function unlockIOS() {
+    if (unlocked) return; unlocked = true;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try { const a = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='); a.loop = true; a.volume = 0; a.setAttribute('playsinline', ''); const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
+  }
   function start() {
+    unlockIOS();
     xInit();
     if (!on || !vol()) return;
     if (!ctx && !build()) return;
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    // ganz kurzer stiller Ton – „weckt“ den Audio-Ausgang auf iOS sofort beim Antippen
+    try { const b = ctx.createBuffer(1, 1, 22050), sr = ctx.createBufferSource(); sr.buffer = b; sr.connect(ctx.destination); sr.start(0); } catch (e) {}
     if (!started) { started = true; next = ctx.currentTime + 0.1; timer = setInterval(tick, 30); }
     fade(level(), 2.5);
     try { window.dispatchEvent(new CustomEvent('bb-lofi', { detail: on })); } catch (e) {}
@@ -222,8 +237,11 @@
   }
 
   // Browser erlauben Ton erst nach einer Berührung/Taste → beim ersten Antippen starten
-  const first = e => { if (e && e.target && e.target.closest && e.target.closest('[data-mu]')) return; ['pointerdown', 'keydown', 'touchend'].forEach(e => removeEventListener(e, first, true)); start(); };
-  ['pointerdown', 'keydown', 'touchend'].forEach(e => addEventListener(e, first, true));
+  const EV = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'];
+  const first = e => { if (e && e.target && e.target.closest && e.target.closest('[data-mu]')) return; start(); if (ctx && ctx.state === 'running') EV.forEach(x => removeEventListener(x, first, true)); };
+  EV.forEach(e => addEventListener(e, first, true));
+  // Versuch ohne Antippen (klappt nur, wenn der Browser Ton schon erlaubt, z. B. nach vorherigem Besuch)
+  addEventListener('load', () => { try { if (on && vol() && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) start(); } catch (e) {} });
   addEventListener('bb-vol', () => { if (!ctx) { start(); return; } if (on && ctx.state === 'suspended' && vol()) ctx.resume(); fade(level(), 0.15); });
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;

@@ -497,7 +497,7 @@ footer{margin-top:36px}
 <script src="art.js?v=20261111b"></script>
 <script src="bb.js?v=20261203f"></script>
 <script src="xmas-songs.js?v=20261203b"></script>
-<script src="lofi.js?v=20261203y"></script>
+<script src="lofi.js?v=20261203z"></script>
 <script src="games.js?v=20261201a"></script>
 <script>
 'use strict';
@@ -582,10 +582,10 @@ async function rank() {
   document.documentElement.classList.add('xmas');
   const d = Math.ceil((new Date(2026, 11, 24).getTime() - new Date(new Date().toDateString()).getTime()) / 864e5);
   $('xbD').textContent = d > 1 ? d + ' Tage bis Heiligabend' : d === 1 ? 'morgen ist Heiligabend' : d === 0 ? 'heute ist Heiligabend' : 'Frohes Fest';
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // „Bewegung reduzieren“ an → trotzdem schneien, nur langsamer
   const cv = $('snow'); cv.hidden = false; const x = cv.getContext('2d'); let W, H, F = [];
   const dpr = Math.min(2, devicePixelRatio || 1);
-  const fit = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  const fit = () => { W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; x.setTransform(dpr, 0, 0, dpr, 0, 0); };
   // Schneeflocken-Kristalle (6 Arme mit Ästchen), einmal vorgezeichnet
   const SPR = [0, 1, 2].map(v => { const c = document.createElement('canvas'), R = 32; c.width = c.height = R * 2; const g = c.getContext('2d');
     g.translate(R, R); g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = 3.2; g.shadowColor = 'rgba(190,220,255,.9)'; g.shadowBlur = 6;
@@ -600,7 +600,7 @@ async function rank() {
   F = Array.from({ length: W < 700 ? 45 : 85 }, () => mk(Math.random() * H));
   let run = true; document.addEventListener('visibilitychange', () => { run = !document.hidden; if (run) requestAnimationFrame(tk); });
   function tk() { if (!run) return; x.clearRect(0, 0, W, H);
-    for (const p of F) { p.y += p.v; p.w += .012 * p.s; p.x += Math.sin(p.w) * .5; if (p.y > H + 20) Object.assign(p, mk()); if (p.x < -8) p.x = W + 8; if (p.x > W + 8) p.x = -8;
+    for (const p of F) { p.y += calm ? p.v * .45 : p.v; p.w += .012 * p.s; p.x += Math.sin(p.w) * .5; if (p.y > H + 20) Object.assign(p, mk()); if (p.x < -8) p.x = W + 8; if (p.x > W + 8) p.x = -8;
       x.globalAlpha = p.a;
       if (p.f) { p.rot += p.rs; x.save(); x.translate(p.x, p.y); x.rotate(p.rot); x.drawImage(p.f, -p.r, -p.r, p.r * 2, p.r * 2); x.restore(); }
       else { x.fillStyle = '#fff'; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.28); x.fill(); } }

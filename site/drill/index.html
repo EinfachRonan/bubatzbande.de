@@ -879,18 +879,19 @@ const WARP = [
   { id: 'k2zeit', k2: 1, n: 'Zeitschleife', d: l => 'Nach dem Warp starten Waffen auf Lv. ' + (1 + 5 * (l + 1)), max: 5, cost: wpCost, ico: '<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 3v4h4M12 8v4l3 2"/>' },
   { id: 'k2nova', k2: 1, n: 'Supernova-Echo', d: () => 'Neue Planeten starten mit 7 % weniger Leben', max: 5, cost: wpCost, ico: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5L19 19M19 5l-2.5 2.5M7.5 16.5L5 19"/>' },
   { id: 'k2start', k2: 1, n: 'Hyperraum-Katapult', d: () => 'Warp startet 3 Planeten weiter', max: 3, cost: wpCost, ico: '<path d="M3 12h13M11 6l6 6-6 6M20 5v14"/>' },
+  { id: 'k2slot', k2: 1, n: 'Waffenslots', d: () => '+1 Platz für eine Waffe', max: 4, cost: wpCost, ico: '<rect x="3" y="6" width="7" height="12"/><rect x="14" y="6" width="7" height="12"/><path d="M17.5 10v4M15.5 12h4"/>' },
   { id: 'k2chaos', k2: 1, n: 'Chaos-Würfel', d: () => 'Jeder Planet bekommt einen zufälligen Bonus', max: 1, cost: () => 60, ico: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/><circle cx="12" cy="12" r="1.2"/>' },
   { id: 'erbe', n: 'Skill-Erbe', d: () => '+1 Stufe pro Skill bleibt beim Warp', max: 5, cost: wpCost, ico: '<path d="M4 20h16M6 16l6-12 6 12M9 11h6"/>' },
 ];
 const keepPct = l => 20 + 10 * (l == null ? WP('keep') : l);
 const startCr = l => l ? 300 * Math.pow(8, l - 1) : 0;
 const WA = () => WARP.filter(w => !!w.k2 === K2());
-const wpOpen = id => (K2() ? id === 'k2gold' || id === 'k2mond' : id === 'kraft' || id === 'tempo') || (S.wpu || []).includes(id);
+const wpOpen = id => (K2() ? id === 'k2gold' || id === 'k2mond' || id === 'k2slot' : id === 'kraft' || id === 'tempo') || (S.wpu || []).includes(id);
 const wpUnlCost = () => 10; /* neue Warp-Fähigkeit freischalten: immer 10 ✦ */
-const maxWeapons = () => K2() ? 3 + 2 * TL('arsenal') + (pNeed().length ? 1 : 0) : 2 + WP('slot');
+const maxWeapons = () => K2() ? 3 + 2 * TL('arsenal') + WP('k2slot') + (pNeed().length ? 1 : 0) : 2 + WP('slot');
 /* Slots „voll“: alle gekauft ODER es gibt keine Waffe mehr, die noch einen Platz bräuchte (Rest ist verschmolzen) */
 const slotFull = () => K2() ? true : WP('slot') >= 10 || maxWeapons() >= owned().length + WEAP.filter(w => !w.hyb && inCh(w) && !WL(w.id)).length;
-const wpMx = (id, l) => l >= WARP.find(x => x.id === id).max || (id === 'slot' && slotFull());
+const wpMx = (id, l) => l >= WARP.find(x => x.id === id).max || (id === 'slot' && slotFull()) || (id === 'k2slot' && maxWeapons() >= WEAP.filter(w => !w.hyb && inCh(w)).length);
 const NAMES = ['Kräuterhöhle', 'Rostrot', 'Violettia', 'Moosmond', 'Spießerstern', 'Frostkugel', 'Goldader'];
 // Große Zahlen abkürzen: 1.2K, 3.4M, 5.6B … danach aa, ab, ac … (wie in Idle-Spielen)
 const FMTU = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'].concat(Array.from({ length: 26 * 26 }, (_, i) => String.fromCharCode(97 + (i / 26 | 0)) + String.fromCharCode(97 + i % 26)));
@@ -2650,7 +2651,7 @@ function render() { document.body.classList.toggle('k2', K2()); if (K2() && 'ysa
     $('fgopen').onclick = () => goTab('sm');
     L.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { buyN = b.dataset.n === 'max' ? 'max' : +b.dataset.n; render(); });
     L.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const w = WEAP.find(x => x.id === b.dataset.up), n = Math.min(wLeft(w.id), buyN === 'max' ? maxBuy(w) : buyN), c = wCost(w, n); if (!n || S.cr < c) return; S.cr -= c; const s0 = ST(w.id); S.w[w.id] = WL(w.id) + n; mis('wup', n); SND.fx.up(); if (ST(w.id) > s0) upgradeFx(w); if (WL(w.id) >= 100 && window.BB) BB.unlock('drill_100'); save(); render(); });
-    L.querySelectorAll('[data-unl]').forEach(b => b.onclick = () => { const w = WEAP.find(x => x.id === b.dataset.unl), c = nextUnl(); if (S.cr < c || !unlOk() || owned().length >= maxWeapons()) return; S.cr -= c; S.w[w.id] = K2() ? 1 + 5 * WP('k2zeit') : 1; S.wo = S.wo.concat(w.id); /* immer ans Ende: neue Waffen sind stärker als die davor */ S.offer = null; S.rrUsed = false; toast(`${w.n} freigeschaltet!`); if (owned().length >= 6 && window.BB) BB.unlock('drill_waffen'); save(true); render(); });
+    L.querySelectorAll('[data-unl]').forEach(b => b.onclick = () => { const w = WEAP.find(x => x.id === b.dataset.unl), c = nextUnl(); if (S.cr < c || !unlOk() || owned().length >= maxWeapons()) return; S.cr -= c; if (K2()) S.rrUsed = false; S.w[w.id] = K2() ? 1 + 5 * WP('k2zeit') : 1; S.wo = S.wo.concat(w.id); /* immer ans Ende: neue Waffen sind stärker als die davor */ S.offer = null; S.rrUsed = false; toast(`${w.n} freigeschaltet!`); if (owned().length >= 6 && window.BB) BB.unlock('drill_waffen'); save(true); render(); });
     L.querySelectorAll('[data-wi]').forEach(b => b.onclick = () => wInfo(b.dataset.wi));
     if ($('reroll')) $('reroll').onclick = () => { if (S.rrUsed) return; offers(); if (!S.offer) return; S.rrUsed = true; const left = WEAP.filter(w => !w.hyb && inCh(w) && !WL(w.id) && !S.offer.includes(w.id)).map(w => w.id).sort(() => Math.random() - .5); const keep = left.length >= 2 ? [] : S.offer.slice(0, 2 - left.length); S.offer = left.slice(0, 2).concat(keep).slice(0, 2); save(true); render(); };
   } else if (tab === 'y') { let h = '';
@@ -2677,7 +2678,7 @@ function render() { document.body.classList.toggle('k2', K2()); if (K2() && 'ysa
       <div class="wreq"><span>Warp-Tokens: <b>${wTok()}</b>${wTok() ? ' ✔' : ''}</span><small>Nächstes Token ab ${wLbl(wReq())} · alle 5 Planeten eins, Tokens kannst du aufsparen</small><i style="width:${Math.min(100, S.p / wReq() * 100)}%"></i></div>
       <p class="hint" style="padding:6px 0 8px">Neustart ab Planet ${1 + 2 * WP('skip')}: CR, Waffen und Skills sind weg, von deinen ◆ behältst du ${keepPct()} % (mehr mit „Kristallspeicher“). Fähigkeiten, Hangar und Werkstatt bleiben. ✦: ab Planet 3 bringt jeder Planet ✦, und alle 2 Planeten gibt's 1 mehr pro Planet (gerade +${String(dmPer(Math.max(1, S.p - 1))).replace('.', ',')} pro Planet). Multiplikator: +0.01 pro ✦, das der Warp bringt. Bisher ${S.pc || 0} ${S.pc === 1 ? 'Sprung' : 'Sprünge'} · Spielzeit ${(S.play || 0) >= 3600 ? ((S.play || 0) / 3600).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' Std.' : Math.floor((S.play || 0) / 60) + ' Min.'}.</p>
       
-      <button class="br" id="wgo" ${canWarp() ? '' : 'disabled'}>${canWarp() ? 'WARP-SPRUNG' + (wTok() > 1 ? ' · ' + wTok() + ' Tokens' : '') : 'Nächstes Token ab ' + wLbl(wReq())}</button></div>
+      <button class="br" id="wgo" ${canWarp() ? '' : 'disabled'}>${canWarp() ? 'WARP-SPRUNG' + (wTok() > 1 ? ' · ' + wTok() + ' Tokens' : '') : wTok() ? 'Token da · Warp ab Planet 3 (vorher gibt es kein ✦)' : 'Nächstes Token ab ' + wLbl(wReq())}</button></div>
       <div class="skh"><span>Warp-Werkstatt</span><b class="dm">✦ ${fmt(S.dm || 0)}</b></div>
       <div class="sk wp6">${WA().map(w => { const l = WP(w.id), mx = wpMx(w.id, l);
         if (!wpOpen(w.id)) return `<button disabled class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>???</button>`;
@@ -2762,6 +2763,7 @@ function augCard(c, k) { const T = AUGT[c.t];
 // ================== „Was ist neu“: einmal pro größerem Update beim Start, gut sichtbar ==================
 const NEWS = [ // [Icon, Titel, Text, Version] – angezeigt wird nur, was der Spieler noch nicht gesehen hat
   ['◆', 'Kapitel 2: Geld ausgeben', 'Neuer Sternenmarkt im Begleiter-Tab: Kristalle ◆ gegen ✧, Begleiter-Snacks, Energie-Akku, Störsender, Kern-Kapseln und CR. Chips ⬢ werten deine Planetenkerne auf. Und wenn eine Waffe auf Stufe 100 ist, bekommst du ihren Schmiede-Partner plus Extra-Slot angeboten.', '2026-12-01c'],
+  ['🛠', 'Kapitel 2: Fixes', 'Neue Warp-Fähigkeit „Waffenslots“ in Kapitel 2 (gleich offen). Neu würfeln geht jetzt nach jedem Waffenkauf wieder. Der Warp-Knopf sagt dir, wenn du ein Token hast, aber erst ab Planet 3 springen kannst.', '2026-12-04'],
   ['♻️', 'Kapitel 2 Neustart', 'Kapitel 2 startet nochmal bei null. Deine Hangar-Teile behältst du, in Kapitel 2 wirken sie aber nur noch schwach – stärkere Teile kommen bald. Jetzt heißt es wieder hustlen!', '2026-12-01d'],
   ['🌀', 'Kapitel 2 neu gestartet', 'Kapitel 2 startet für alle nochmal von vorn, mit Endsequenz. Neu: Warp gibt es wieder, mit eigenen verrückten Warp-Fähigkeiten (Mondkanone, Geisterflotte, Chaos-Würfel, Zeitschleife …). Die Überladung lädt sich jetzt von selbst und zündet automatisch.', '2026-12-01c'],
   ['🪙', 'Kapitel 2 ist härter', 'Neues Kapitel, neue Regeln: weniger CR pro Block, teurere Upgrades, neue Waffen kosten mehr und kommen erst ab bestimmten Planeten (alle 4 Planeten eine). Start mit 3 Waffenslots.', '2026-12-01b'],

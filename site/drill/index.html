@@ -3795,7 +3795,7 @@ function cleanSave() {
   if (!S.slot1b) { S.slot1b = 1; if ((S.wpu || []).includes('slot') && WP('slot') < 8) S.wp.slot = WP('slot') + 1; } // Waffenslot-Warp: Stufe 1 jetzt gratis, alte Stände bekommen sie nach
   if (!S.wq5b) { S.wq5b = 1; if (S.wReq > 10) S.wReq = Math.max(10, S.wReq - (S.wReq >= 41 ? 15 : 5)); } // Hürde jetzt +5 statt +10/+20: alte Stände anpassen
   S.hb = S.hb || {}; for (const h in HYB) if (S.w[h] && !S.hb[h]) S.hb[h] = S.w[h];
-  if (S.ch === 2 && S.k2v !== 4) { S.k2v = 4; S.k2seq = 1; } /* Kapitel 2 einmal für alle neu starten: Endsequenz kommt nochmal */
+  if (S.ch === 2 && (S.k2v !== 4 || (S.k2seq === 1 && !S.k2clr))) { S.k2clr = 1; /* sofort alles von Kapitel 2 löschen, nicht erst beim Klick auf „Kapitel 2 starten“ */ Object.assign(S, { p: 1, cr: 0, w: { pulsar: 1 }, wo: ['pulsar'], offer: null, rrUsed: false, sk: {}, augQ: 0, augO: null, ab: {}, hot: [], abT: {}, abA: {}, buf: {}, bufP: {}, wp: {}, dm: 0, wTok: 0, wReq: 10, mod: {}, hb: {}, synS: [], wpu: [], wm: 1, cry: 0, chip: 0 }); S.k2 = { sp: 0, tree: {}, cl: { funke: 1 }, ca: ['funke'], bp: 1 }; S.k2v = 4; S.k2seq = 1; } /* Kapitel 2 einmal für alle neu starten: Endsequenz kommt nochmal */
   for (const id in S.w) { const mx = HYB[id] ? S.hb[id] + HMAX - 1 : WMAX; if (S.w[id] > mx) S.w[id] = mx; } /* Höchststufen: normal 100, Hybrid 200 */ /* bestehende Hybride zeigen ab jetzt Lv. 1 */
   if (S.wTok == null) { S.wTok = 0; } tokSync(); // Warp-Tokens nachrechnen
   S.wo = (S.wo || ['line']).filter(id => id === '_' || WEAP.find(w => w.id === id)); hybSync(); if (!S.wo.length) S.wo = ['line'];

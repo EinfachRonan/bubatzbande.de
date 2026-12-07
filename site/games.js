@@ -15,6 +15,7 @@ const GAMES = [
 ];
 // Geheim-Spiele: erscheinen nur, wenn per „Code eingeben“ freigeschaltet (mit Konto im Profil, sonst auf diesem Gerät)
 const SECRET = [
+  { k: 'bt', url: 'beet/', name: 'Bubatz-Beet', img: 'beet/key.jpg', pos: '50% 50%', text: 'Wie Plants vs. Zombies: Bande ins Beet pflanzen, Kräuter sammeln, die Brut aufhalten – 20 Level in 4 Welten, jedes Level ein neuer Held.', tag: 'Testphase · v0.1', sec: 1, cls: 'xl' },
   { k: 'sl', url: 'schleuder/', name: 'Bubatz-Schleuder', img: 'schleuder/key.jpg', pos: '50% 50%', text: 'Stein in die Schleuder, zurückziehen, loslassen – Schleuder, Stein und Ertrag aufrüsten, bis du die Zielflagge knackst.', tag: 'Testphase · v0.5', sec: 1, cls: 'xl' },
   { k: 'zk', url: 'zeit/', name: 'Zeitenkrieg', img: 'zeit/key.jpg', pos: '50% 60%', text: 'Wie Age of War: Bande ausbilden und aufwerten, Türme bauen, Burg ausbauen und durch 5 Zeitalter die feindliche Festung einreißen.', tag: 'Testphase · v0.4', sec: 1, cls: 'xl' },
   { k: 'kl', url: 'klinik/', name: 'Station 666', img: 'klinik/key.jpg', pos: '50% 50%', text: 'Horror: eine verlassene Klinik, kein Strom – und sie läuft noch durch die Flure.', tag: 'Testphase · v1.4', sec: 1, cls: 'xl' },
@@ -50,7 +51,7 @@ fetch('updates.json?' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).t
 // Bestenliste-Knopf an jeder Spiel-Kachel (nur für Spiele mit Bestenliste)
 const hasLb = g => { try { const b = window.BB; return !!(b && b.GAMES && b.GAMES[g.k] && !b.GAMES[g.k].off); } catch (e) { return false; } };
 ['topG', 'games', 'list'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('click', e => { const t = e.target.closest('[data-lb]'); if (!t) return; e.preventDefault(); e.stopPropagation(); try { BB.open('board', t.dataset.lb); } catch (er) {} }); });
-const GLOW = { mm: '#ffc62b', drill: '#8b5cff', runner: '#7ad94f', schach: '#f2a93b', kh: '#3fbf7a', ernte: '#e8643a', kl: '#d8364a', kt: '#5fd36a', hl: '#e0a040', hw: '#5aa0ff', ks: '#e0a83a', kk: '#7cf05a', zk: '#ff8a3a', sl: '#14c8f0' };
+const GLOW = { mm: '#ffc62b', drill: '#8b5cff', runner: '#7ad94f', schach: '#f2a93b', kh: '#3fbf7a', ernte: '#e8643a', kl: '#d8364a', kt: '#5fd36a', hl: '#e0a040', hw: '#5aa0ff', ks: '#e0a83a', kk: '#7cf05a', zk: '#ff8a3a', sl: '#14c8f0', bt: '#7ee04a' };
 const glow = g => GLOW[g.k] || '#b6f36a';
 const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 

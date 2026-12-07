@@ -307,6 +307,7 @@ $SECRET = [
   hash('sha256', 'bbcode:666') => ['g' => 'kl', 'name' => 'Station 666', 'v' => '0.6', 'url' => 'klinik/'],
   hash('sha256', 'bbcode:0000') => ['g' => 'zk', 'name' => 'Zeitenkrieg', 'v' => '0.4', 'url' => 'zeit/'],
   hash('sha256', 'bbcode:187') => ['g' => 'sl', 'name' => 'Bubatz-Schleuder', 'v' => '0.5', 'url' => 'schleuder/'],
+  hash('sha256', 'bbcode:777') => ['g' => 'bt', 'name' => 'Bubatz-Beet', 'v' => '0.1', 'url' => 'beet/'],
 ];
 // Marios eigene Beta-Spiele (site/m-*): Codes erzeugt die Mario-Schleuse, Ronans Codes gehen vor
 if (is_file(__DIR__ . '/mario_codes.php')) { $mc = @include __DIR__ . '/mario_codes.php'; if (is_array($mc)) $SECRET += $mc; }
@@ -401,7 +402,7 @@ if ($a === 'inv_done') {
 if ($a === 'gput') {
   $g = (string) ($in['g'] ?? ''); $data = (string) ($in['data'] ?? '');
   $mg = preg_match('/^m-[a-z0-9-]{2,17}$/', $g) && is_dir(__DIR__ . "/../$g"); // Marios Spiele dürfen auch im Konto speichern
-  if ((!$mg && !in_array($g, ['hof', 'meta', 'runner', 'krieg', 'match', 'drill', 'ks', 'kh', 'hw', 'kt', 'mm', 'kk', 'sl'], true)) || strlen($data) > 60000) $stop('bad');
+  if ((!$mg && !in_array($g, ['hof', 'meta', 'runner', 'krieg', 'match', 'drill', 'ks', 'kh', 'hw', 'kt', 'mm', 'kk', 'sl', 'bt'], true)) || strlen($data) > 60000) $stop('bad');
   $U['gs'][$g] = ['d' => $data, 't' => time()];
   $finish(['ok' => 1]);
 }

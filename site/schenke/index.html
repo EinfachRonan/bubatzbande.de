@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v1.5</title>
+<title>Kräuterschenke · v1.6</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -123,7 +123,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v1.5</div>
+  <div id="ver">Kräuterschenke v1.6</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -352,7 +352,7 @@ const LINK={'C>G':[{x:384,y:231},{x:440,y:231}],'G>C':[{x:440,y:231},{x:384,y:23
 const ADJ={C:['G','T'],G:['C','B'],T:['C','B'],B:['T','G']};
 LINK['G>B']=[{x:608,y:410},{x:608,y:540}];LINK['B>G']=[{x:608,y:540},{x:608,y:410}];
 function segD(p,a,b){const vx=b.x-a.x,vy=b.y-a.y,l=vx*vx+vy*vy,t=clamp(((p.x-a.x)*vx+(p.y-a.y)*vy)/l,0,1);return Math.hypot(p.x-a.x-vx*t,p.y-a.y-vy*t);}
-function nav(f,t){const a=region(f),b=region(t);if(a===b)return t;const prev={[a]:null},q=[a];while(q.length){const r=q.shift();for(const n of ADJ[r])if(!(n in prev)){prev[n]=r;q.push(n);}}
+function nav(f,t){const a=region(f),b=region(t);if(a===b){if(a==='B'&&f.y<512&&t.y>=508)return Math.abs(f.x-608)>5?{x:608,y:Math.max(f.y,462)}:{x:608,y:540};return t;}const prev={[a]:null},q=[a];while(q.length){const r=q.shift();for(const n of ADJ[r])if(!(n in prev)){prev[n]=r;q.push(n);}}
   if(!(b in prev))return t;let n=b;while(prev[n]!==a)n=prev[n];const [p0,p1]=LINK[a+'>'+n];return segD(f,p0,p1)<9?p1:p0;}
 function drawActor(a){const s=IMG[a.key];g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(Math.round(a.x),Math.round(a.y),9*a.sc,3*a.sc,0,0,7);g.fill();
   let mode='idle',t=time*6+(a.x%5);if(a.atkT>=0){mode='atk';t=a.atkT/.32;}else if(a.moving&&s&&s.walk){mode='walk';t=a.phase*1.7;}
@@ -442,7 +442,7 @@ const kellners=[],jaegers=[],spuelers=[],gaertners=[];let koch=null;
 const STL={kellner:1,jaeger:1,spueler:1,koch:1,gaertner:1},SMAX=5,SCOST=[0,60,140,300,600];
 function staffStats(){const f=k=>1+.15*(STL[k]-1),c=k=>STL[k]-1;
   kellners.forEach(a=>{a.speed=62*f('kellner');a.cap=3+c('kellner');});jaegers.forEach(a=>{a.speed=58*f('jaeger');a.cap=3+c('jaeger');a.rof=1.3/(1+.2*c('jaeger'));});
-  spuelers.forEach(a=>{a.speed=60*f('spueler');a.cap=4+c('spueler');});gaertners.forEach(a=>{a.speed=55*f('gaertner');a.cap=3+c('gaertner');});
+  spuelers.forEach(a=>{a.speed=60*f('spueler');a.cap=4+c('spueler');});gaertners.forEach(a=>{a.speed=55*f('gaertner');a.cap=3+c('gaertner')+2*L('u_korb');});
   const boot=1+.1*L('u_stiefel');for(const a of [...kellners,...jaegers,...spuelers,...gaertners])a.speed*=boot;jaegers.forEach(a=>{a.cap+=2*L('u_netz');a.rof/=1+.25*L('u_netz');});}
 kochBonus=()=>koch?Math.max(.4,.78-.08*(STL.koch-1)):1;
 function spawnSpueler(){spuelers.push(actor('f2b',378,700,{role:'spueler',cap:4,speed:60}));staffStats();}
@@ -499,7 +499,7 @@ function interact(c,dt){const can=CAN[c.role];
       else killPrey(tg);}}}
   if(can.raw&&canTake(c,'raw'))for(let i=drops.length-1;i>=0;i--){const d=drops[i];if(d.landed&&dist(c,d)<16){drops.splice(i,1);pushItem(c,'raw');sfx('pop');if(!canTake(c,'raw'))break;}}
   for(const p of plants){if(!ripe(p)||!can[p.type]||!IN2ST[p.type].on()||dist(c,p)>15||!canTake(c,p.type))continue;if(c.role==='gaertner'&&c.mode!=='pick')continue;
-    p.grow=0;pushItem(c,p.type);if(p.type==='mush'&&Math.random()<.25*L('u_trueffel')&&canTake(c,'mush')){pushItem(c,'mush');floatText(p.x,p.y-20,'Trüffelnase!','#8dff3a');}if(c.role==='player'&&H().herb2&&canTake(c,p.type))pushItem(c,p.type);burst(p.x,p.y-6,p.type==='herb'?['#8dff3a','#3c7a10']:['#c0392b','#fff3e0'],6,30);sfx('pluck');}
+    p.grow=0;pushItem(c,p.type);if(p.type==='mush'&&Math.random()<.25*L('u_trueffel')&&canTake(c,'mush')){pushItem(c,'mush');floatText(p.x,p.y-20,'Trüffelnase!','#8dff3a');}if(c.role==='player'&&H().herb2&&canTake(c,p.type))pushItem(c,p.type);if(c.role==='gaertner'&&Math.random()<.2*L('u_sichel')&&canTake(c,p.type)){pushItem(c,p.type);floatText(p.x,p.y-20,'x2','#8dff3a');}burst(p.x,p.y-6,p.type==='herb'?['#8dff3a','#3c7a10']:['#c0392b','#fff3e0'],6,30);sfx('pluck');}
   c.xferT-=dt;if(c.xferT>0)return;const X=.12;
   for(const s of Object.values(ST)){if(!s.on())continue;
     if(hasT(c,s.inT)&&inZ(c,s.zin)&&s.stock<s.inMax){popT(c,s.inT);s.stock++;c.xferT=X;sfx('drop');return;}
@@ -623,18 +623,24 @@ const SLOTS=[
  {x:640,y:310,big:1,q:[I('pilze','PILZBEETE','Pilze & Suppe','mush',650,()=>L('brau'),()=>openPilze(loading))]},
  {x:44,y:560,big:1,q:[I('barde','SÄNGERIN','Preise +10 %','wu1',500,()=>L('brau'),spawnBarde)]},
  // Garten
- {x:790,y:300,name:'Garten',q:[
+ {x:470,y:330,name:'Garten',q:[
   I('gaertner','GÄRTNERIN','erntet für dich','bl',150,()=>L('garten'),spawnGaertner),
   I('beete','BEETE +3','mehr Kräuter','herb',140,()=>L('garten'),()=>activePlants()),
   I('u_duenger','DÜNGER','wächst +30 %','herb',150),
   I('st_gaertner','GÄRTNERIN ★2','schneller, trägt +1','bl',60,has('gaertner'),star('gaertner')),
+  I('u_korb','KRÄUTERKORB','Gärtnerin trägt +2','bag',120,has('gaertner'),()=>staffStats()),
+  I('u_sichel','SICHEL','Chance auf Doppelernte','knife',180,has('gaertner')),
   I('beete','BEETE +3','mehr Kräuter','herb',320,null,()=>activePlants()),
   I('u_duenger','DÜNGER','wächst +30 %','herb',350),
   I('gaertner','2. GÄRTNERIN','doppelte Ernte','bl',400,()=>L('brau'),spawnGaertner),
   I('st_gaertner','GÄRTNERIN ★3','schneller, trägt +1','bl',140,null,star('gaertner')),
+  I('u_korb','KRÄUTERKORB','Gärtnerin trägt +2','bag',300,null,()=>staffStats()),
+  I('u_sichel','SICHEL','Chance auf Doppelernte','knife',400),
+  I('gaertner','3. GÄRTNERIN','für die Pilzbeete','bl',650,()=>L('pilze'),spawnGaertner),
   I('u_duenger','DÜNGER','wächst +30 %','herb',700),
   I('st_gaertner','GÄRTNERIN ★4','schneller, trägt +1','bl',300,null,star('gaertner')),
-  I('st_gaertner','GÄRTNERIN ★5','schneller, trägt +1','bl',600,null,star('gaertner'))]},
+  I('st_gaertner','GÄRTNERIN ★5','schneller, trägt +1','bl',600,null,star('gaertner')),
+  I('u_sichel','SICHEL','Chance auf Doppelernte','knife',800)]},
  // Braustube
  {x:612,y:592,name:'Brauerei',q:[
   I('kessel','KESSEL +1','braut mehr','beer',160,()=>L('brau'),()=>{ST.brew.slots++;}),

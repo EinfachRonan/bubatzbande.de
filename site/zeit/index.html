@@ -155,7 +155,7 @@ let GY = 430, VW = 960, camX = 0;             // Boden-Linie (passt sich an die 
 /* ---------- Bilder ---------- */
 const IM = {};
 // Figuren, die im Bild falsch herum schauen (Helden sollen nach rechts, Gegner nach links schauen)
-const FLIP = new Set(['w3a', 'e_shaman', 'e_colossus']);
+const FLIP = new Set(['e_prophet']);
 function img(n) { if (!IM[n]) { const i = new Image(); i.src = 'img/' + n + '.png'; IM[n] = i; } return IM[n]; }
 
 /* ---------- Werte ---------- */

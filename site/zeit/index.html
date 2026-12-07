@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#120d1c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Zeitenkrieg · v0.2</title>
+<title>Zeitenkrieg · v0.3</title>
 <script src="../bb.js?v=20261203f"></script>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -16,49 +16,61 @@ html,body{height:100%;background:#0b0812;color:#fff;font-family:'Press Start 2P'
 #cv{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 .px{border:2px solid #120a06;border-radius:6px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),0 2px 0 #120a06}
-/* ---------- HUD links oben ---------- */
-#hl{position:fixed;left:calc(6px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top));z-index:5;display:flex;flex-direction:column;gap:5px;width:min(250px,34vw)}
-.row{display:flex;gap:5px;align-items:center}
-.hb{background:#2a1c10ee;height:30px;display:flex;align-items:center;gap:5px;padding:0 7px;font-size:10px;text-shadow:1px 1px 0 #000}
-#back{width:30px;justify-content:center;padding:0;font-size:13px;flex:0 0 auto}
+/* ---------- oben ---------- */
+#hl{position:fixed;left:calc(6px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top));z-index:5;display:flex;flex-direction:column;gap:4px;width:min(240px,32vw)}
+.row{display:flex;gap:4px;align-items:center}
+.hb{background:#2a1c10ee;height:28px;display:flex;align-items:center;gap:5px;padding:0 7px;font-size:10px;text-shadow:1px 1px 0 #000}
+#back{width:28px;justify-content:center;padding:0;font-size:12px;flex:0 0 auto}
 #gold{flex:1}
 #gold img{width:16px;height:16px;image-rendering:pixelated}
 #gold b{color:#ffd34a}
-#xp{position:relative;padding:0;overflow:hidden;height:22px}
+#xp{position:relative;padding:0;overflow:hidden;height:20px}
 #xp i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#7a5cff,#4a2fc0);transition:width .2s}
 #xp span{position:relative;width:100%;text-align:center;font-size:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
 #queue{height:16px;gap:3px;background:none;border:0;box-shadow:none;padding:0}
 #queue .q{width:14px;height:14px;background:#000a;border:2px solid #5a4128;border-radius:3px;position:relative;overflow:hidden}
 #queue .q i{position:absolute;left:0;bottom:0;right:0;background:#ffd34a}
 #queue .q.on{border-color:#ffd34a}
-/* ---------- Menü rechts oben (wie Age of War) ---------- */
-#hr{position:fixed;right:calc(6px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top));z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
-#cats{display:flex;gap:4px}
-.cb{width:44px;height:44px;background:linear-gradient(#5a3b1c,#3a2410);font-size:19px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.cb.on{background:linear-gradient(#c98a2e,#7a4a14);box-shadow:0 0 0 2px #ffd34a,inset 0 -3px 0 rgba(0,0,0,.3)}
-.cb.sp{background:linear-gradient(#6b38a0,#3a1d5e)}
-.cb.ag{background:linear-gradient(#2f6b2b,#1b3f19)}
-.cb.ag.rdy{animation:pulse 1s infinite}
-.cb.off{filter:grayscale(.7) brightness(.6)}
-.cb .cd{position:absolute;left:0;right:0;bottom:0;background:#000b;pointer-events:none}
-.cb em{position:absolute;bottom:1px;left:0;right:0;font-size:6px;font-style:normal;text-shadow:1px 1px 0 #000,-1px -1px 0 #000}
-@keyframes pulse{50%{box-shadow:0 0 12px #9cff6a,inset 0 -3px 0 rgba(0,0,0,.3)}}
-#opts{display:flex;gap:4px;background:#24160be8;border:2px solid #120a06;box-shadow:0 0 0 2px #c99b54;border-radius:8px;padding:4px;min-height:66px}
-#opts:empty{display:none}
-.ob{width:58px;height:58px;background:linear-gradient(#5a3b1c,#3a2410);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:3px}
+#hr{position:fixed;right:calc(6px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top));z-index:5;display:flex;gap:4px}
+#hr .hb{width:34px;justify-content:center;padding:0;font-size:13px;height:30px}
+#mini{position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top));height:22px;z-index:5;background:#000a;border:2px solid #c99b54;border-radius:6px;touch-action:none}
+/* ---------- Leiste unten (wie Age of War 2) ---------- */
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:6px;align-items:stretch;padding:5px calc(6px + env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));background:linear-gradient(#3b2614f2,#1e1208f2);border-top:3px solid #c99b54;box-shadow:0 -2px 0 #120a06}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;flex:0 0 auto}
+.tab{width:34px;height:34px;background:linear-gradient(#5a3b1c,#3a2410);font-size:15px;display:flex;align-items:center;justify-content:center;position:relative}
+.tab.on{background:linear-gradient(#c98a2e,#7a4a14);box-shadow:0 0 0 2px #ffd34a}
+.tab .dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#6fd35a;border:2px solid #120a06;display:none}
+.tab.ping .dot{display:block}
+#opts{flex:1;display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;align-items:stretch}
+#opts::-webkit-scrollbar{display:none}
+.ob{flex:0 0 auto;width:66px;height:71px;background:linear-gradient(#5a3b1c,#3a2410);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:3px}
 .ob img{position:absolute;image-rendering:pixelated}
-.ob img.u{width:60px;height:60px;top:-6px;left:-3px}
-.ob img.t{width:26px;height:26px;top:6px;left:15px}
-.ob .ic{position:absolute;top:7px;left:0;right:0;text-align:center;font-size:20px}
+.ob img.u{width:58px;height:58px;top:4px;left:2px}
+.ob img.t{width:26px;height:26px;top:16px;left:18px}
+.ob .ic{position:absolute;top:15px;left:0;right:0;text-align:center;font-size:22px}
 .ob small{position:relative;font-size:7px;color:#ffd34a;background:#000b;padding:2px 3px;border-radius:3px;text-shadow:1px 1px 0 #000}
-.ob .nm{position:absolute;top:2px;left:1px;right:1px;font-size:5px;line-height:1.3;text-align:center;text-shadow:1px 1px 0 #000,-1px -1px 0 #000}
-.ob.off{filter:grayscale(.8) brightness(.55)}
+.ob .nm{position:absolute;top:2px;left:1px;right:1px;font-size:5.5px;line-height:1.25;text-align:center;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;z-index:1}
+.ob .lv{position:absolute;top:40px;right:3px;font-size:6px;color:#9cff6a;text-shadow:1px 1px 0 #000;z-index:1}
+.ob .st{position:absolute;top:4px;left:3px;font-size:9px;z-index:1}
+.ob.off{filter:grayscale(.85) brightness(.55)}
+.ob.done{filter:grayscale(.4) brightness(.8)}
+.ob.up{background:linear-gradient(#2f5a7a,#1a3247)}
+.ob.gl{background:linear-gradient(#5b3a6e,#321f40)}
+.ob.sp{background:linear-gradient(#6b38a0,#3a1d5e)}
 .ob.sell{background:linear-gradient(#7a2c22,#4a160f)}
+.ob .cd{position:absolute;left:0;right:0;bottom:0;background:#000b;pointer-events:none}
 .ob:active:not(.off){transform:translateY(2px)}
-.hint{font-size:7px;line-height:1.6;max-width:240px;padding:4px 6px;color:#ffd34a;align-self:center}
-/* ---------- Minikarte ---------- */
-#mini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(5px + env(safe-area-inset-bottom));height:24px;z-index:5;background:#000a;border:2px solid #c99b54;border-radius:6px;touch-action:none}
-#toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);background:#000d;border:2px solid #c99b54;border-radius:6px;padding:8px 10px;font-size:8px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:80vw;line-height:1.6}
+.sepv{flex:0 0 2px;background:#0006;margin:4px 2px}
+#agB{flex:0 0 auto;width:74px;background:linear-gradient(#2f6b2b,#1b3f19);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:7px;text-align:center;line-height:1.3;position:relative;overflow:hidden}
+#agB b{font-size:20px}
+#agB i{position:absolute;left:0;bottom:0;height:4px;background:#9cff6a}
+#agB.rdy{animation:pulse 1s infinite}
+#agB.off{filter:grayscale(.6) brightness(.7)}
+@keyframes pulse{50%{box-shadow:0 0 14px #9cff6a,inset 0 -3px 0 rgba(0,0,0,.3)}}
+.hint{font-size:7px;line-height:1.6;max-width:220px;padding:4px 6px;color:#ffd34a;align-self:center;flex:0 0 auto}
+#tip{position:fixed;z-index:8;left:50%;transform:translateX(-50%);background:#000e;border:2px solid #c99b54;border-radius:6px;padding:7px 9px;font-size:7px;line-height:1.7;pointer-events:none;opacity:0;transition:opacity .2s;max-width:80vw;text-align:center}
+#tip.on{opacity:1}
+#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);background:#000d;border:2px solid #c99b54;border-radius:6px;padding:8px 10px;font-size:8px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:80vw;line-height:1.6}
 #toast.on{opacity:1}
 /* ---------- Overlays ---------- */
 .ov{position:fixed;inset:0;z-index:10;background:#0b0812d8;display:flex;align-items:center;justify-content:center;padding:12px}
@@ -80,8 +92,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #rot{z-index:30;flex-direction:column;gap:14px;font-size:10px;text-align:center;line-height:1.8;background:#0b0812f2}
 #rot .ph{font-size:46px;animation:turn 1.6s ease-in-out infinite}
 @keyframes turn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
-@media (max-height:380px){.cb{width:40px;height:40px;font-size:17px}.ob{width:52px;height:52px}.ob img.u{width:54px;height:54px}#opts{min-height:60px}}
-@media (max-width:700px) and (orientation:landscape){.cb{width:38px;height:38px;font-size:16px}.ob{width:48px;height:50px}.ob img.u{width:50px;height:50px}.ob .nm{display:none}#hl{width:30vw}}
+@media (max-height:360px){.ob{width:58px;height:62px}.ob img.u{width:50px;height:50px}.tab{width:30px;height:30px;font-size:13px}#agB{width:64px}}
 </style>
 </head>
 <body>
@@ -95,27 +106,30 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
   <div class="hb px" id="xp"><i id="xpI"></i><span id="xpT">XP</span></div>
   <div class="hb row" id="queue"></div>
 </div>
-
+<canvas id="mini" width="400" height="22"></canvas>
 <div id="hr">
-  <div id="cats">
-    <button class="cb px on" data-c="u" aria-label="Einheiten">⚔️</button>
-    <button class="cb px" data-c="t" aria-label="Türme">🏹</button>
-    <button class="cb px" data-c="s" aria-label="Turm verkaufen">💰</button>
-    <button class="cb px sp" id="spB" aria-label="Spezialangriff">☄️<i class="cd" id="spC"></i></button>
-    <button class="cb px ag" id="agB" aria-label="Zeitalter aufsteigen">⏫<em id="agE"></em></button>
-    <button class="cb px" id="pause" aria-label="Pause">⏸</button>
-  </div>
-  <div id="opts"></div>
+  <button class="hb px" id="spdB" aria-label="Tempo">1×</button>
+  <button class="hb px" id="pause" aria-label="Pause">⏸</button>
 </div>
 
-<canvas id="mini" width="440" height="24"></canvas>
+<div id="bar">
+  <div id="tabs">
+    <button class="tab px on" data-c="u" aria-label="Einheiten">⚔️<i class="dot"></i></button>
+    <button class="tab px" data-c="t" aria-label="Türme">🏹<i class="dot"></i></button>
+    <button class="tab px" data-c="p" aria-label="Spezial">☄️<i class="dot"></i></button>
+    <button class="tab px" data-c="x" aria-label="Upgrades">⬆️<i class="dot"></i></button>
+  </div>
+  <div id="opts"></div>
+  <button class="px" id="agB"><b>⏫</b><span id="agT">Aufstieg</span><i id="agI"></i></button>
+</div>
+<div id="tip"></div>
 <div id="toast"></div>
 
 <div class="ov" id="start">
   <div class="card">
-    <span class="tag">BETA · v0.2</span>
+    <span class="tag">BETA · v0.3</span>
     <h1>ZEITENKRIEG</h1>
-    <p>Bilde die Bande aus, bau Türme auf deine Burg und reiß die feindliche Festung ein. Besiegte Gegner bringen Gold und XP – mit genug XP steigst du ins nächste Zeitalter auf. Wisch übers Schlachtfeld, um zu scrollen.</p>
+    <p>Bilde die Bande aus, bau Türme, werte deine Einheiten auf und bau deine Burg aus. Besiegte Gegner bringen Gold und XP – mit genug XP steigst du ins nächste Zeitalter auf. Wisch übers Schlachtfeld zum Scrollen, halt eine Karte gedrückt für Infos.</p>
     <div class="dif">
       <button class="btn" data-d="0">LEICHT<small>Feind entwickelt sich langsam</small></button>
       <button class="btn y" data-d="1">NORMAL<small>Wie im Original</small></button>
@@ -128,7 +142,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
   <div class="card">
     <h2>PAUSE</h2>
     <button class="btn" id="resume">WEITER</button>
-    <button class="btn y" id="spd">TEMPO: 1×</button>
     <button class="btn g" id="restart">NEUSTART</button>
     <button class="btn r" id="quit">ZUR STARTSEITE</button>
   </div>
@@ -146,66 +159,90 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 
 <script>
 'use strict';
-const VERSION = '0.2';
+const VERSION = '0.3';
 const $ = id => document.getElementById(id);
 const cv = $('cv'), cx = cv.getContext('2d');
 const mini = $('mini'), mx = mini.getContext('2d');
-const H = 540, GY = 468, WW = 1900;           // Sichthöhe, Boden-Linie, Breite des Schlachtfelds
+const H = 540, WW = 1900;                     // Sichthöhe, Breite des Schlachtfelds
 const PBX = 175, EBX = WW - 175;              // Burg-Fronten
-let VW = 960, camX = 0;                        // sichtbare Breite (passt sich ans Display an), Kamera
+let GY = 430, VW = 960, camX = 0;             // Boden-Linie (passt sich an die Leiste an), sichtbare Breite, Kamera
 
 /* ---------- Bilder ---------- */
 const IM = {};
 function img(n) { if (!IM[n]) { const i = new Image(); i.src = 'img/' + n + '.png'; IM[n] = i; } return IM[n]; }
 
-/* ---------- Zeitalter ---------- */
-const M = [1, 2.2, 4.6, 9.5, 19];                     // Stärke
-const C = [1, 2.6, 6.5, 15, 35];                      // Kosten
+/* ---------- Werte ---------- */
+const M = [1, 2.2, 4.6, 9.5, 19];                     // Stärke pro Zeitalter
+const C = [1, 2.6, 6.5, 15, 35];                      // Kosten pro Zeitalter
 const XPN = [1600, 6500, 20000, 60000];               // XP für den Aufstieg
 const BH = [1000, 1500, 2200, 3200, 4600];            // Burg-Lebenspunkte
 const SLOT = [0, 500, 2000];                          // weitere Turmplätze
+const UPM = 1.45;                                     // Aufwertung: so viel stärker
 const T = {
-  m: { hp: 55, dmg: 16, rng: 20, spd: 58, cd: 1.0, cost: 15, tr: 1.0, sz: 60 },
-  r: { hp: 36, dmg: 11, rng: 165, spd: 54, cd: 1.5, cost: 25, tr: 1.4, sz: 58 },
-  t: { hp: 210, dmg: 24, rng: 24, spd: 42, cd: 1.7, cost: 100, tr: 3.5, sz: 68 },
-  s: { hp: 420, dmg: 55, rng: 32, spd: 42, cd: 1.3, cost: 210, tr: 6, sz: 76 }
+  m: { n: 'Nahkampf', hp: 55, dmg: 16, rng: 20, spd: 58, cd: 1.0, cost: 15, tr: 1.0, sz: 60 },
+  r: { n: 'Fernkampf', hp: 36, dmg: 11, rng: 165, spd: 54, cd: 1.5, cost: 25, tr: 1.4, sz: 58 },
+  g: { n: 'Magie', hp: 32, dmg: 13, rng: 140, spd: 50, cd: 2.0, cost: 40, tr: 2.0, sz: 58, spl: 30 },
+  t: { n: 'Tank', hp: 210, dmg: 24, rng: 24, spd: 42, cd: 1.7, cost: 100, tr: 3.5, sz: 68 },
+  s: { n: 'Held', hp: 420, dmg: 55, rng: 32, spd: 42, cd: 1.3, cost: 210, tr: 6, sz: 76 }
 };
+// Einheiten: [Typ, Figur, Name, aufgewertete Figur, aufgewerteter Name, Geschoss, Geschoss aufgewertet]
 const AGES = [
   { n: 'Zeit der Asche', bg: 'bg_r1', sp: 'Pfeilhagel', spk: 'arrow', col: '#c9853a',
-    u: [['m', 'k1', 'Rekrut'], ['r', 'b1', 'Jäger', 'arrow'], ['t', 's1', 'Wachmann']],
+    u: [['m', 'k1', 'Rekrut', 'ku1', 'Schattenklinge'], ['r', 'b1', 'Jäger', 'bu1', 'Elfenspäherin', 'arrow', 'arrow'], ['g', 'm1', 'Lehrling', 'mu1', 'Frostweberin', 'fire', 'ice'], ['t', 's1', 'Wachmann', 'su1', 'Runenwächter']],
     f: [['m', 'e_goblin'], ['r', 'e_shaman', 'fire'], ['t', 'e_golem']],
-    tw: [['Armbrustturm', 'arrow'], ['Steinschleuder', 'rock']] },
+    tw: [['Armbrustturm', 'arrow'], ['Steinschleuder', 'rock'], ['Funkenturm', 'fire']] },
   { n: 'Zeit der Kristalle', bg: 'bg_r2', sp: 'Eisregen', spk: 'ice', col: '#7aa8ff',
-    u: [['m', 'k2b', 'Söldner'], ['r', 'b2a', 'Waldläufer', 'arrow'], ['t', 's2a', 'Schildträger']],
+    u: [['m', 'k2b', 'Söldner', 'ku2', 'Nachtfechterin'], ['r', 'b2b', 'Armbrustschütze', 'bu2', 'Mondbogen', 'arrow', 'star'], ['g', 'm2a', 'Feuermagier', 'mu2', 'Eishexe', 'fire', 'ice'], ['t', 's2a', 'Schildträger', 'su2', 'Golemritter']],
     f: [['m', 'e_spider'], ['r', 'e_wisp', 'ice'], ['t', 'e_colossus']],
-    tw: [['Langbogenturm', 'arrow'], ['Kristallwerfer', 'ice']] },
+    tw: [['Langbogenturm', 'arrow'], ['Kristallwerfer', 'ice'], ['Frostturm', 'ice']] },
   { n: 'Zeit der Schatten', bg: 'bg_title', sp: 'Feuerregen', spk: 'fire', col: '#ff7a3a',
-    u: [['m', 'k3a', 'Klingenmeister'], ['r', 'm3a', 'Flammenfürst', 'fire'], ['t', 's3a', 'Bollwerk']],
+    u: [['m', 'k3a', 'Klingenmeister', 'k3b', 'Blutfechter'], ['r', 'b3a', 'Sturmläuferin', 'b3b', 'Ballistenmeister', 'arrow', 'arrow'], ['g', 'm3a', 'Flammenfürst', 'r3b', 'Lichfürst', 'fire', 'void'], ['t', 's3a', 'Bollwerk', 's3b', 'Lichtpaladin']],
     f: [['m', 'e_hound'], ['r', 'e_cultist', 'void'], ['t', 'e_abyss']],
-    tw: [['Ballistenturm', 'arrow'], ['Feuerkatapult', 'fire']] },
+    tw: [['Ballistenturm', 'arrow'], ['Feuerkatapult', 'fire'], ['Flammenturm', 'fire']] },
   { n: 'Zeit der Leere', bg: 'bg_r3', sp: 'Sternenfall', spk: 'star', col: '#b98cff',
-    u: [['m', 'ku3', 'Mondklinge'], ['r', 'bu3', 'Sternenjägerin', 'star'], ['t', 'su3', 'Titanenwächter']],
+    u: [['m', 'ku3', 'Mondschwert-Assassine', 'fu3', 'Himmelsdrache'], ['r', 'bu3', 'Sternenjägerin', 'bl', 'Sylwen', 'star', 'star'], ['g', 'mu3', 'Gletscherkönigin', 'ru3', 'Leerenfürst', 'ice', 'void'], ['t', 'su3', 'Titanenwächter', 'w3a', 'Dino-Rammer']],
     f: [['m', 'e_eater'], ['r', 'e_prophet', 'void'], ['t', 'e_knight']],
-    tw: [['Mondturm', 'star'], ['Leerenmörser', 'void']] },
+    tw: [['Mondturm', 'star'], ['Leerenmörser', 'void'], ['Leerenauge', 'void']] },
   { n: 'Zeit der Legenden', bg: 'bg_r3', sp: 'Zorn der Legenden', spk: 'gold', col: '#ffd34a', gold: 1,
-    u: [['m', 'kl', 'Aurelion'], ['r', 'ml', 'Ilmara', 'star'], ['t', 'sl', 'Valdris'], ['s', 'rl', 'Morvek']],
+    u: [['m', 'kl', 'Aurelion', 'fl', 'Shen-Ra'], ['r', 'ml', 'Ilmara', null, null, 'star'], ['t', 'sl', 'Valdris', 'wl', 'Ugra'], ['s', 'rl', 'Morvek']],
     f: [['m', 'e_prism'], ['r', 'e_prophet', 'void'], ['t', 'e_abyss'], ['s', 'b_varnok']],
-    tw: [['Sonnenturm', 'gold'], ['Himmelskanone', 'gold']] }
+    tw: [['Sonnenturm', 'gold'], ['Himmelskanone', 'gold'], ['Sternenthron', 'star']] }
 ];
-const TW = [ // 0 = schnell, 1 = Flächenschaden
-  { ico: 'sym_bogen', dmg: 12, cd: 0.9, rng: 360, cost: 100, spl: 0 },
-  { ico: 'sym_bombe', dmg: 21, cd: 2.4, rng: 390, cost: 220, spl: 40 }
+const TW = [ // 0 = schnell, 1 = Flächenschaden, 2 = Weitschuss
+  { ico: 'sym_bogen', dmg: 12, cd: 0.9, rng: 360, cost: 100, spl: 0, d: 'Schnelle Einzelschüsse' },
+  { ico: 'sym_bombe', dmg: 21, cd: 2.4, rng: 390, cost: 220, spl: 40, d: 'Flächenschaden' },
+  { ico: 'sym_stab', dmg: 34, cd: 2.2, rng: 480, cost: 300, spl: 0, d: 'Starke Weitschüsse' }
+];
+// Dauerhafte Upgrades (bleiben über alle Zeitalter)
+const GUP = [
+  { k: 'dmg', ic: '⚔️', n: 'Schmiede', d: '+10 % Schaden aller Einheiten', max: 5, base: 120 },
+  { k: 'hp', ic: '🛡️', n: 'Rüstung', d: '+10 % Lebenspunkte aller Einheiten', max: 5, base: 120 },
+  { k: 'base', ic: '🏰', n: 'Burgausbau', d: 'Burg erweitern: +30 % Burg-LP', max: 3, base: 300 },
+  { k: 'tw', ic: '🎯', n: 'Turmkraft', d: '+15 % Turmschaden', max: 5, base: 150 },
+  { k: 'gold', ic: '💰', n: 'Goldader', d: '+50 % Grundeinkommen, +10 % Beute', max: 3, base: 200 },
+  { k: 'xp', ic: '📜', n: 'Weisheit', d: '+15 % Erfahrung', max: 3, base: 150 }
+];
+const SPECIALS = [
+  { k: 'main', cd: 50 },
+  { k: 'rally', ic: '📯', n: 'Kriegsruf', d: '10 s lang +40 % Schaden und Tempo', cd: 60 },
+  { k: 'heal', ic: '🔧', n: 'Reparatur', d: 'Burg heilt 25 % ihrer LP', cd: 120 }
 ];
 const DIFF = [
-  { n: 'Leicht', esp: 120, wave: 120, catchUp: 90, mul: 0.82, ages: [330, 700, 1100, 1550] },
-  { n: 'Normal', esp: 90, wave: 95, catchUp: 65, mul: 1.1, ages: [250, 560, 900, 1260] },
-  { n: 'Schwer', esp: 55, wave: 70, catchUp: 25, mul: 1.45, ages: [190, 430, 720, 1020] }
+  { n: 'Leicht', esp: 120, wave: 120, catchUp: 90, mul: 0.82, elite: 260, ages: [330, 700, 1100, 1550] },
+  { n: 'Normal', esp: 90, wave: 95, catchUp: 65, mul: 1.1, elite: 180, ages: [250, 560, 900, 1260] },
+  { n: 'Schwer', esp: 55, wave: 70, catchUp: 25, mul: 1.45, elite: 110, ages: [190, 430, 720, 1020] }
 ];
-function stat(type, age) {
-  const b = T[type];
-  return { hp: Math.round(b.hp * M[age]), dmg: b.dmg * M[age], rng: b.rng, spd: b.spd, cd: b.cd, cost: Math.round(b.cost * C[age]), tr: b.tr, sz: b.sz };
+function stat(type, age, up) {
+  const b = T[type], k = up ? UPM : 1;
+  return { hp: Math.round(b.hp * M[age] * k), dmg: b.dmg * M[age] * k, rng: b.rng, spd: b.spd, cd: b.cd, cost: Math.round(b.cost * C[age] * (up ? 1.2 : 1)), tr: b.tr, sz: b.sz + (up ? 2 : 0), spl: b.spl || 0 };
 }
-AGES.forEach(a => { img(a.bg); a.u.forEach(u => ['', '_idle', '_atk'].forEach(s => img(u[1] + s))); a.f.forEach(f => ['', f[1].startsWith('b_') ? '_idle' : '_walk', '_atk'].forEach(s => img(f[1] + s))); });
+const upCost = (type, age) => Math.round(T[type].cost * C[age] * 12);
+const gupCost = (g, lv) => Math.round(g.base * C[G.age] * Math.pow(1.7, lv));
+AGES.forEach(a => {
+  img(a.bg);
+  a.u.forEach(u => [u[1], u[3]].forEach(k => k && ['', '_idle', '_atk'].forEach(s => img(k + s))));
+  a.f.forEach(f => ['', f[1].startsWith('b_') ? '_idle' : '_walk', '_atk'].forEach(s => img(f[1] + s)));
+});
 TW.forEach(t => img(t.ico)); img('ic_gold');
 
 /* ---------- Ton ---------- */
@@ -229,6 +266,7 @@ const SFX = {
   shoot: x => { if (sndBudget > 6 || !onScreen(x)) return; sndBudget++; snd(700, .06, 'triangle', .05, .4); },
   spawn: () => snd(330, .08, 'square', .08, 1.6),
   coin: () => snd(990, .07, 'square', .05, 1.3),
+  up: () => { snd(523, .12, 'square', .09); setTimeout(() => snd(784, .18, 'square', .09), 90); },
   boom: () => snd(90, .35, 'sawtooth', .14, .3),
   age: () => { [392, 523, 659, 784].forEach((f, i) => setTimeout(() => snd(f, .25, 'square', .1), i * 110)); },
   no: () => snd(110, .12, 'square', .08, .8)
@@ -239,15 +277,18 @@ let G = null, run = false, paused = false, speed = 1, diff = 1, cat = 'u';
 function newGame(d) {
   diff = d;
   G = {
-    t: 0, gold: 175, xp: 0, age: 0, eAge: 0,
+    t: 0, gold: 175, xp: 0, age: 0, eAge: 0, eAgeT: 0,
     pb: { hp: BH[0], max: BH[0] }, eb: { hp: BH[0] * 1.2, max: BH[0] * 1.2 },
     units: [], proj: [], fx: [], txt: [],
-    q: [], qt: 0, spCd: 0, slots: 1, tw: [null, null, null],
+    q: [], qt: 0, slots: 1, tw: [null, null, null],
+    up: {},                                  // Einheiten-Aufwertungen im aktuellen Zeitalter
+    gl: { dmg: 0, hp: 0, base: 0, tw: 0, gold: 0, xp: 0 },
+    cd: { main: 0, rally: 0, heal: 0 }, rally: 0,
     eBud: 40, eNext: null, eSpawnCd: 2, eTw: [], kills: 0, lost: 0, goldEarn: 0, shake: 0, flash: 0, banner: null
   };
   run = true; paused = false; setSpeed(1); camX = 0; camT = null;
   ['start', 'endO', 'pauseO'].forEach(i => $(i).classList.add('hide'));
-  cat = 'u'; setCat('u'); banner(AGES[0].n);
+  cat = 'u'; setCat('u'); banner(AGES[0].n); fit();
   try { localStorage.setItem('bb_lp_zeit', Date.now()); } catch (e) {}
   goLandscape();
 }
@@ -258,15 +299,20 @@ function goLandscape() { // Handy: Vollbild + Querformat (wo der Browser es erla
       el.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {});
   } catch (e) {}
 }
+const goldMul = () => 1 + G.gl.gold * .1;
 
 /* ---------- Einheiten ---------- */
-function spawn(side, type, age) {
+function spawn(side, type, age, up) {
   const a = AGES[age], def = side === 'p' ? a.u.find(u => u[0] === type) : a.f.find(f => f[0] === type);
-  const s = stat(type, age), boss = def[1].startsWith('b_');
+  const s = stat(type, age, up), boss = def[1].startsWith('b_');
+  let hp = s.hp, dmg = s.dmg;
+  if (side === 'p') { hp *= 1 + G.gl.hp * .1; dmg *= 1 + G.gl.dmg * .1; }
+  else if (G.t - G.eAgeT > DIFF[diff].elite) { hp *= 1.3; dmg *= 1.3; } // Feind wird mit der Zeit elitär
   const u = {
-    side, type, age, key: def[1], proj: side === 'p' ? def[3] : def[2], boss, sz: boss ? 120 : s.sz,
+    side, type, age, key: side === 'p' && up ? def[3] : def[1], boss, sz: boss ? 120 : s.sz,
+    proj: side === 'p' ? (up ? def[6] : def[5]) : def[2], spl: s.spl,
     x: side === 'p' ? PBX - 30 : EBX + 30, dir: side === 'p' ? 1 : -1,
-    hp: s.hp, max: s.hp, dmg: s.dmg, rng: s.rng + (boss ? 12 : 0), spd: s.spd, cd0: s.cd, cost: s.cost,
+    hp: Math.round(hp), max: Math.round(hp), dmg, rng: s.rng + (boss ? 12 : 0), spd: s.spd, cd0: s.cd, cost: s.cost,
     cd: .3, anim: 'walk', at: 0, hitT: -1, tgt: null, hurt: 0, bob: Math.random() * 6
   };
   G.units.push(u);
@@ -299,7 +345,7 @@ function killUnit(o) {
   o.hp = 0;
   G.fx.push({ k: 'die', u: o, t: 0 });
   if (o.side === 'e') {
-    const g = Math.round(o.cost * 1.05), xp = Math.round(o.cost * 2);
+    const g = Math.round(o.cost * 1.05 * goldMul()), xp = Math.round(o.cost * 2 * (1 + G.gl.xp * .15));
     G.gold += g; G.goldEarn += g; G.xp += xp; G.kills++;
     G.txt.push({ x: o.x, y: GY - o.sz * .8, s: '+' + g, c: '#ffd34a', t: 0 });
     if (onScreen(o.x)) SFX.coin();
@@ -315,18 +361,19 @@ function shoot(x, y, tgt, dmg, kind, spl, side, tx) {
   SFX.shoot(x);
 }
 function updUnit(u, dt) {
-  u.cd -= dt; u.at += dt; if (u.hurt > 0) u.hurt -= dt;
+  const rally = u.side === 'p' && G.rally > 0 ? 1.4 : 1;
+  u.cd -= dt * (rally > 1 ? 1.3 : 1); u.at += dt; if (u.hurt > 0) u.hurt -= dt;
   if (u.hitT >= 0) {
     u.hitT -= dt;
     if (u.hitT < 0) {
-      const t = u.tgt, other = u.side === 'p' ? 'e' : 'p';
-      if (u.type === 'r') {
-        if (t === 'base') shoot(u.x + u.dir * 14, GY - 32, null, u.dmg, u.proj, 0, u.side, u.side === 'p' ? EBX + 30 : PBX - 30);
-        else if (t && t.hp > 0) shoot(u.x + u.dir * 14, GY - 32, t, u.dmg, u.proj, 0, u.side);
-      } else if (t === 'base') { hurtBase(other, u.dmg); SFX.hit(u.x); }
+      const t = u.tgt, other = u.side === 'p' ? 'e' : 'p', dmg = u.dmg * rally;
+      if (u.type === 'r' || u.type === 'g') {
+        if (t === 'base') shoot(u.x + u.dir * 14, GY - 32, null, dmg, u.proj, 0, u.side, u.side === 'p' ? EBX + 30 : PBX - 30);
+        else if (t && t.hp > 0) shoot(u.x + u.dir * 14, GY - 32, t, dmg, u.proj, u.spl, u.side);
+      } else if (t === 'base') { hurtBase(other, dmg); SFX.hit(u.x); }
       else if (t && t.hp > 0) {
-        hurtUnit(t, u.dmg); SFX.hit(u.x);
-        if (u.boss || u.type === 's') foes(u).forEach(o => { if (o !== t && Math.abs(o.x - t.x) < 34) hurtUnit(o, u.dmg * .5); });
+        hurtUnit(t, dmg); SFX.hit(u.x);
+        if (u.boss || u.type === 's') foes(u).forEach(o => { if (o !== t && Math.abs(o.x - t.x) < 34) hurtUnit(o, dmg * .5); });
       }
     }
   }
@@ -340,21 +387,20 @@ function updUnit(u, dt) {
     else if (u.anim === 'walk') u.anim = 'idle';
   } else if (!blocked(u)) {
     if (u.anim !== 'atk') u.anim = 'walk';
-    u.x += u.dir * u.spd * dt;
+    u.x += u.dir * u.spd * dt * (rally > 1 ? 1.3 : 1);
   } else if (u.anim === 'walk') u.anim = 'idle';
   if (u.anim === 'atk' && u.at > 9 / 14) { u.anim = 'idle'; u.at = 0; }
 }
 
 /* ---------- Türme ---------- */
-const SLOTY = [GY - 238, GY - 184, GY - 130];
-function twPos(side, i) { return { x: side === 'p' ? 168 : WW - 168, y: SLOTY[i] }; }
+function twPos(side, i) { return { x: side === 'p' ? 168 : WW - 168, y: GY - 238 + i * 54 }; }
 function updTowers(dt) {
   G.tw.forEach((t, i) => {
     if (!t) return;
     t.cd -= dt; if (t.cd > 0) return;
     const p = twPos('p', i);
     const f = front(G.units.filter(o => o.side === 'e' && o.hp > 0 && o.x - p.x <= t.rng), 'p'); if (!f) return;
-    t.cd = t.cd0; shoot(p.x + 12, p.y, f, t.dmg, t.kind, t.spl, 'p');
+    t.cd = t.cd0; shoot(p.x + 12, p.y, f, t.dmg * (1 + G.gl.tw * .15), t.kind, t.spl, 'p');
   });
   const n = G.eAge >= 3 ? 2 : G.eAge >= 1 ? 1 : 0;
   while (G.eTw.length < n) G.eTw.push({ cd: 1 });
@@ -368,7 +414,7 @@ function updTowers(dt) {
 function buyTower(k) {
   const a = G.age, b = TW[k], cost = Math.round(b.cost * C[a]);
   const i = G.tw.findIndex((t, j) => j < G.slots && !t);
-  if (i < 0) { SFX.no(); return toast(G.slots < 3 ? 'Kein freier Platz – kauf erst einen Turmplatz ➕' : 'Alle Plätze belegt – verkauf erst einen Turm 💰'); }
+  if (i < 0) { SFX.no(); return toast(G.slots < 3 ? 'Kein freier Platz – kauf erst einen Turmplatz ➕' : 'Alle Plätze belegt – verkauf erst einen Turm'); }
   if (G.gold < cost) { SFX.no(); return toast('Zu wenig Gold'); }
   G.gold -= cost;
   G.tw[i] = { k, age: a, name: AGES[a].tw[k][0], kind: AGES[a].tw[k][1], ico: b.ico, dmg: b.dmg * M[a], cd0: b.cd, cd: .5, rng: b.rng, spl: b.spl, cost };
@@ -385,6 +431,25 @@ function buySlot() {
   const c = SLOT[G.slots];
   if (G.gold < c) { SFX.no(); return toast('Zu wenig Gold'); }
   G.gold -= c; G.slots++; SFX.spawn(); look(0); renderOpts();
+}
+
+/* ---------- Upgrades ---------- */
+function upUnit(type) {
+  const u = AGES[G.age].u.find(x => x[0] === type);
+  if (!u || !u[3] || G.up[type]) return;
+  const c = upCost(type, G.age);
+  if (G.gold < c) { SFX.no(); return toast('Zu wenig Gold'); }
+  G.gold -= c; G.up[type] = 1; SFX.up();
+  toast(u[2] + ' → ' + u[4] + '!'); renderOpts();
+}
+function upGlobal(k) {
+  const g = GUP.find(x => x.k === k), lv = G.gl[k];
+  if (lv >= g.max) return;
+  const c = gupCost(g, lv);
+  if (G.gold < c) { SFX.no(); return toast('Zu wenig Gold'); }
+  G.gold -= c; G.gl[k]++; SFX.up();
+  if (k === 'base') { const add = Math.round(BH[G.age] * .3); G.pb.max += add; G.pb.hp += add; look(0); G.flash = .3; }
+  toast(g.n + ' Stufe ' + G.gl[k] + '!'); renderOpts();
 }
 
 /* ---------- Geschosse ---------- */
@@ -405,16 +470,22 @@ function updProj(dt) {
   }
   G.proj = G.proj.filter(p => !p.dead);
 }
-function special() {
+function useSpecial(k) {
   if (!G || !run) return;
-  if (G.spCd > 0) { SFX.no(); return toast('Spezialangriff lädt noch (' + Math.ceil(G.spCd) + ' s)'); }
-  const a = G.age, n = 30 + a * 5;
-  G.spCd = 50;
-  for (let i = 0; i < n; i++) {
-    const tx = PBX + 60 + Math.random() * (EBX - PBX - 120);
-    G.proj.push({ x: tx - 140 - Math.random() * 60, y: -40 - Math.random() * 520, tx, ty: GY - 4, dmg: 32 * M[a], kind: AGES[a].spk, spl: 32, side: 'p', spd: 540, fall: 1 });
+  const s = SPECIALS.find(x => x.k === k);
+  if (G.cd[k] > 0) { SFX.no(); return toast('Lädt noch (' + Math.ceil(G.cd[k]) + ' s)'); }
+  G.cd[k] = s.cd;
+  if (k === 'main') {
+    const a = G.age, n = 30 + a * 5;
+    for (let i = 0; i < n; i++) {
+      const tx = PBX + 60 + Math.random() * (EBX - PBX - 120);
+      G.proj.push({ x: tx - 140 - Math.random() * 60, y: -40 - Math.random() * 520, tx, ty: GY - 4, dmg: 32 * M[a], kind: AGES[a].spk, spl: 32, side: 'p', spd: 540, fall: 1 });
+    }
+    G.flash = .5; SFX.boom(); banner(AGES[a].sp + '!');
   }
-  G.flash = .5; SFX.boom(); banner(AGES[a].sp + '!');
+  if (k === 'rally') { G.rally = 10; SFX.age(); banner('📯 Kriegsruf!'); }
+  if (k === 'heal') { const h = Math.round(G.pb.max * .25); G.pb.hp = Math.min(G.pb.max, G.pb.hp + h); SFX.up(); G.txt.push({ x: 90, y: GY - 280, s: '+' + fmt(h), c: '#6fd35a', t: 0 }); look(0); }
+  renderOpts();
 }
 
 /* ---------- Feind-KI ---------- */
@@ -425,7 +496,7 @@ function updAI(dt) {
   const want = Math.min(4, Math.max(ta, G.catch > D.catchUp ? G.eAge + 1 : 0));
   if (want > G.eAge) {
     const add = Math.round((BH[want] - BH[G.eAge]) * 1.2);
-    G.eAge = want; G.eb.max += add; G.eb.hp += add;
+    G.eAge = want; G.eAgeT = G.t; G.eb.max += add; G.eb.hp += add;
     banner('Der Feind erreicht: ' + AGES[G.eAge].n);
   }
   const ramp = 6.2 + Math.min(G.t, 900) / 60 * .6 + Math.max(0, G.t - 900) / 60 * .7;
@@ -460,22 +531,22 @@ function updAI(dt) {
 
 /* ---------- Ausbildung ---------- */
 function train(type) {
-  const s = stat(type, G.age);
+  const up = !!G.up[type], s = stat(type, G.age, up);
   if (G.q.length >= 5) { SFX.no(); return toast('Warteschlange voll (5)'); }
   if (G.gold < s.cost) { SFX.no(); return toast('Zu wenig Gold'); }
-  G.gold -= s.cost; G.q.push({ type, age: G.age, tr: s.tr }); SFX.spawn();
+  G.gold -= s.cost; G.q.push({ type, age: G.age, up, tr: s.tr }); SFX.spawn();
 }
 function updQueue(dt) {
   if (!G.q.length) { G.qt = 0; return; }
   G.qt += dt;
-  if (G.qt >= G.q[0].tr && spawnFree('p')) { const q = G.q.shift(); spawn('p', q.type, q.age); G.qt = 0; }
+  if (G.qt >= G.q[0].tr && spawnFree('p')) { const q = G.q.shift(); spawn('p', q.type, q.age, q.up); G.qt = 0; }
 }
 function ageUp() {
   if (!G || !run) return;
   if (G.age >= 4) return toast('Höchstes Zeitalter erreicht');
   if (G.xp < XPN[G.age]) { SFX.no(); return toast('Noch ' + fmt(XPN[G.age] - G.xp) + ' XP bis zum Aufstieg'); }
-  const add = BH[G.age + 1] - BH[G.age];
-  G.age++; G.pb.max += add; G.pb.hp += add;
+  const add = Math.round((BH[G.age + 1] - BH[G.age]) * (1 + G.gl.base * .3));
+  G.age++; G.pb.max += add; G.pb.hp += add; G.up = {};
   SFX.age(); G.flash = .8; banner(AGES[G.age].n); renderOpts();
 }
 
@@ -513,6 +584,7 @@ function drawUnit(u, alpha) {
   const bob = hero && u.anim === 'walk' ? Math.abs(Math.sin((u.at + u.bob) * 9)) * 2 : 0;
   cx.globalAlpha = alpha == null ? 1 : alpha;
   cx.fillStyle = 'rgba(0,0,0,.35)'; cx.beginPath(); cx.ellipse(u.x, GY + 1, sz * .2, 3.5, 0, 0, 7); cx.fill();
+  if (hero && G.rally > 0 && alpha == null) { cx.fillStyle = 'rgba(255,200,60,.25)'; cx.beginPath(); cx.ellipse(u.x, GY - sz * .35, sz * .28, sz * .42, 0, 0, 7); cx.fill(); }
   const y = GY + sz * .06 - bob;
   if (!drawSheet(im, fr, u.x, y, sz) && !drawSheet(img(u.key), 0, u.x, y, sz)) { cx.fillStyle = hero ? '#6fd35a' : '#e2574c'; cx.fillRect(u.x - 8, GY - 30, 16, 30); }
   if (u.hurt > 0) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = .5; drawSheet(im, fr, u.x, y, sz); cx.globalCompositeOperation = 'source-over'; }
@@ -537,29 +609,37 @@ function drawProj(p) {
   if (p.fall) { cx.strokeStyle = c; cx.globalAlpha = .4; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x + (p.side === 'e' ? 26 : -26), p.y - 80); cx.stroke(); cx.globalAlpha = 1; }
 }
 function castle(side, age) {
-  const L = side === 'p', b = L ? G.pb : G.eb, a = AGES[age];
+  const L = side === 'p', b = L ? G.pb : G.eb, a = AGES[age], lv = L ? G.gl.base : Math.min(3, Math.floor(G.eAge * .75));
   const st = L ? ['#8a775f', '#665645', '#3f342b', '#a8937a'] : ['#45334a', '#2e2233', '#161017', '#5a4060'];
-  const w = 165, X = L ? 0 : WW - w, top = GY - 265;
-  // gespiegelt zeichnen: das Tor zeigt immer zur Mitte
-  const fx = v => L ? X + v : X + w - v;
+  const w = 165, X = L ? 0 : WW - w, top = GY - 265 - (lv >= 1 ? 30 : 0);
+  const fx = v => L ? X + v : X + w - v;          // gespiegelt: das Tor zeigt immer zur Mitte
   const R = (x, y, ww, hh) => cx.fillRect(L ? X + x : X + w - x - ww, y, ww, hh);
+  // Ausbau 2: zweiter Turm hinten
+  if (lv >= 2) {
+    cx.fillStyle = st[2]; R(-4, top + 50, 40, GY - top - 50);
+    cx.fillStyle = st[1]; for (let x = -6; x < 36; x += 12) R(x, top + 38, 8, 12);
+  }
   // Bergfried
   cx.fillStyle = st[1]; R(10, top, 92, GY - top);
   cx.fillStyle = st[0]; for (let y = top + 6, r = 0; y < GY; y += 14, r++) for (let x = 12 + (r % 2) * 8; x < 96; x += 17) R(x, y, 13, 8);
-  cx.fillStyle = st[1]; for (let x = 8; x < 100; x += 15) R(x, top - 14, 9, 14);
+  cx.fillStyle = lv >= 3 && L ? '#d9a93a' : st[1]; for (let x = 8; x < 100; x += 15) R(x, top - 14, 9, 14);
+  if (lv >= 3 && L) { cx.fillStyle = '#d9a93a'; R(10, top, 92, 4); R(96, GY - 150, 58, 4); }
   // Vorbau mit Tor
   cx.fillStyle = st[1]; R(96, GY - 150, 58, 150);
   cx.fillStyle = st[0]; for (let y = GY - 146, r = 0; y < GY; y += 14, r++) for (let x = 98 + (r % 2) * 8; x < 150; x += 17) R(x, y, 13, 8);
   cx.fillStyle = st[1]; for (let x = 96; x < 152; x += 15) R(x, GY - 162, 9, 12);
   cx.fillStyle = st[2]; R(112, GY - 54, 30, 54);
   cx.fillStyle = st[3]; R(110, GY - 58, 34, 4);
+  // Ausbau 1: Palisade vor dem Tor
+  if (lv >= 1) { cx.fillStyle = L ? '#5a3b1c' : '#2a1d2c'; for (let x = 152; x < 170; x += 6) { R(x, GY - 26, 4, 26); cx.beginPath(); cx.moveTo(fx(x), GY - 26); cx.lineTo(fx(x + 2), GY - 32); cx.lineTo(fx(x + 4), GY - 26); cx.fill(); } }
   // Fenster
-  cx.fillStyle = L ? '#1b140f' : `rgba(255,60,40,${.5 + Math.sin(G.t * 3) * .2})`;
+  cx.fillStyle = L ? (lv >= 3 ? '#ffd34a' : '#1b140f') : `rgba(255,60,40,${.5 + Math.sin(G.t * 3) * .2})`;
   R(34, top + 40, 10, 18); R(68, top + 40, 10, 18); R(51, top + 110, 10, 18);
-  if (L) { // Fahne in Zeitalter-Farbe
+  if (L) {
     cx.fillStyle = '#4a3220'; R(52, top - 62, 4, 48);
     cx.fillStyle = a.col; R(56, top - 60, 30, 18); cx.fillStyle = '#0005'; R(56, top - 47, 30, 5);
-  } else { // Spitzdach
+    if (lv >= 2) { cx.fillStyle = '#4a3220'; R(10, top + 4, 3, 34); cx.fillStyle = a.col; R(13, top + 6, 18, 11); }
+  } else {
     cx.fillStyle = st[1]; cx.beginPath(); cx.moveTo(fx(6), top - 14); cx.lineTo(fx(56), top - 80); cx.lineTo(fx(106), top - 14); cx.fill();
     cx.fillStyle = '#8a1f2a'; R(54, top - 92, 4, 14);
   }
@@ -576,7 +656,7 @@ function castle(side, age) {
       cx.fillStyle = '#0005'; cx.fillRect(p.x - 13, p.y + 3, 26, 5);
       const ic = img(t.ico);
       if (ic.complete && ic.naturalWidth) { cx.save(); if (!L) { cx.translate(p.x * 2, 0); cx.scale(-1, 1); } cx.drawImage(ic, p.x - 11, p.y - 17, 22, 22); cx.restore(); }
-      if (L && sellMode()) { cx.strokeStyle = '#ff5a4a'; cx.lineWidth = 2; cx.strokeRect(p.x - 16, p.y - 21, 32, 32); }
+      if (L && cat === 't') { cx.strokeStyle = '#ff5a4a'; cx.lineWidth = 2; cx.strokeRect(p.x - 16, p.y - 21, 32, 32); }
     }
   }
   // Lebensbalken (senkrecht wie im Original)
@@ -631,8 +711,9 @@ function draw() {
   if (G.banner) {
     const b = G.banner, al = Math.min(1, b.t * 4, (2.4 - b.t) * 2);
     if (al > 0) {
-      cx.globalAlpha = al; cx.fillStyle = '#000a'; cx.fillRect(0, 196, VW, 46);
-      cx.font = '15px "Press Start 2P",monospace'; cx.textAlign = 'center'; cx.fillStyle = '#ffd34a'; cx.fillText(b.s, VW / 2, 227); cx.globalAlpha = 1;
+      const y = Math.round(GY * .42);
+      cx.globalAlpha = al; cx.fillStyle = '#000a'; cx.fillRect(0, y - 30, VW, 46);
+      cx.font = '15px "Press Start 2P",monospace'; cx.textAlign = 'center'; cx.fillStyle = '#ffd34a'; cx.fillText(b.s, VW / 2, y + 1); cx.globalAlpha = 1;
     }
   }
 }
@@ -641,15 +722,15 @@ function drawMini() {
   mx.clearRect(0, 0, w, h);
   if (!G) return;
   const s = w / WW;
-  mx.fillStyle = '#3a2a1c'; mx.fillRect(0, h - 6, w, 6);
-  mx.fillStyle = '#8a775f'; mx.fillRect(0, 4, PBX * s, h - 4);
-  mx.fillStyle = '#45334a'; mx.fillRect(EBX * s, 4, w - EBX * s, h - 4);
-  G.units.forEach(u => { const big = u.boss || u.type === 's'; mx.fillStyle = u.side === 'p' ? '#6fd35a' : '#ff5a4a'; mx.fillRect(Math.round(u.x * s) - 1, big ? 7 : 10, big ? 4 : 2, big ? 10 : 7); });
+  mx.fillStyle = '#3a2a1c'; mx.fillRect(0, h - 5, w, 5);
+  mx.fillStyle = '#8a775f'; mx.fillRect(0, 3, PBX * s, h - 3);
+  mx.fillStyle = '#45334a'; mx.fillRect(EBX * s, 3, w - EBX * s, h - 3);
+  G.units.forEach(u => { const big = u.boss || u.type === 's'; mx.fillStyle = u.side === 'p' ? '#6fd35a' : '#ff5a4a'; mx.fillRect(Math.round(u.x * s) - 1, big ? 6 : 9, big ? 4 : 2, big ? 10 : 7); });
   mx.strokeStyle = '#ffd34a'; mx.lineWidth = 2; mx.strokeRect(camX * s + 1, 1, VW * s - 2, h - 2);
 }
 
 /* ---------- Kamera & Touch ---------- */
-let camT = null; // Ziel für sanftes Schwenken
+let camT = null;
 function clampCam() { camX = Math.max(0, Math.min(WW - VW, camX)); }
 function look(x) { camT = Math.max(0, Math.min(WW - VW, x <= 0 ? 0 : x >= WW ? WW - VW : x - VW / 2)); }
 let drag = null;
@@ -663,7 +744,7 @@ cv.addEventListener('pointermove', e => {
 });
 cv.addEventListener('pointerup', e => {
   if (!drag) return;
-  if (drag.moved < 8 && G && sellMode()) { // Tippen auf einen Turm zum Verkaufen
+  if (drag.moved < 8 && G && cat === 't') { // Turm auf der Burg antippen = verkaufen
     const p = toWorld(e);
     G.tw.forEach((t, i) => { const q = twPos('p', i); if (t && Math.abs(p.x - q.x) < 26 && Math.abs(p.y - (q.y - 5)) < 26) sellTower(i); });
   }
@@ -694,8 +775,9 @@ function loop(now) {
 }
 function step(dt) {
   G.t += dt;
-  G.gold += dt * C[G.age] * .9;
-  if (G.spCd > 0) G.spCd -= dt;
+  G.gold += dt * C[G.age] * .9 * (1 + G.gl.gold * .5);
+  for (const k in G.cd) if (G.cd[k] > 0) G.cd[k] -= dt;
+  if (G.rally > 0) G.rally -= dt;
   G.shake = Math.max(0, G.shake - dt * 12); G.flash = Math.max(0, G.flash - dt);
   updQueue(dt); updAI(dt);
   G.units.forEach(u => updUnit(u, dt));
@@ -710,34 +792,66 @@ function banner(s) { if (G) G.banner = { s, t: 0 }; }
 const fmt = n => { n = Math.floor(n); return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : String(n); };
 let toastT = 0;
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1500); }
-const sellMode = () => cat === 's';
 function setCat(c) {
-  cat = cat === c && c !== 'u' ? 'u' : c;
+  cat = c;
   document.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === cat));
+  $('opts').scrollLeft = 0;
   renderOpts();
-  if (cat === 't' || cat === 's') look(0);
+  if (cat === 't') look(0);
 }
+const ST = { m: '⚔', r: '🏹', g: '✨', t: '🛡', s: '👑' };
 function renderOpts() {
   if (!G) return;
   const o = $('opts'), a = AGES[G.age];
   let h = '';
-  if (cat === 'u') h = a.u.map(u => { const s = stat(u[0], G.age); return `<button class="ob px" data-u="${u[0]}"><img class="u" src="img/${u[1]}.png" alt=""><span class="nm">${u[2]}</span><small>${fmt(s.cost)}</small></button>`; }).join('');
+  if (cat === 'u') h = a.u.map(u => {
+    const up = !!G.up[u[0]], s = stat(u[0], G.age, up);
+    return `<button class="ob px" data-u="${u[0]}" data-tip="${up ? u[4] : u[2]} · ${T[u[0]].n} · ${fmt(s.hp * (1 + G.gl.hp * .1))} LP · ${fmt(s.dmg * (1 + G.gl.dmg * .1))} Schaden"><span class="nm">${up ? u[4] : u[2]}</span><span class="st">${ST[u[0]]}</span><img class="u" src="img/${up ? u[3] : u[1]}.png" alt="">${up ? '<span class="lv">★</span>' : ''}<small>${fmt(s.cost)}</small></button>`;
+  }).join('');
   if (cat === 't') {
-    h = TW.map((t, k) => `<button class="ob px" data-t="${k}"><img class="t" src="img/${t.ico}.png" alt=""><span class="nm">${a.tw[k][0]}</span><small>${fmt(t.cost * C[G.age])}</small></button>`).join('');
-    if (G.slots < 3) h += `<button class="ob px" data-slot="1"><span class="ic">➕</span><span class="nm">Turmplatz</span><small>${fmt(SLOT[G.slots])}</small></button>`;
+    h = TW.map((t, k) => `<button class="ob px" data-t="${k}" data-tip="${a.tw[k][0]} · ${t.d} · Reichweite ${t.rng}"><span class="nm">${a.tw[k][0]}</span><img class="t" src="img/${t.ico}.png" alt=""><small>${fmt(t.cost * C[G.age])}</small></button>`).join('');
+    if (G.slots < 3) h += `<button class="ob px" data-slot="1" data-tip="Mehr Platz für Türme auf deiner Burg"><span class="nm">Turmplatz ${G.slots + 1}</span><span class="ic">➕</span><small>${fmt(SLOT[G.slots])}</small></button>`;
+    if (G.tw.some(Boolean)) h += '<span class="sepv"></span>' + G.tw.map((t, i) => t ? `<button class="ob sell px" data-sell="${i}" data-tip="${t.name} verkaufen (50 %)"><span class="nm">${t.name}</span><img class="t" src="img/${t.ico}.png" alt=""><small>+${fmt(t.cost * .5)}</small></button>` : '').join('');
   }
-  if (cat === 's') {
-    h = G.tw.some(Boolean)
-      ? G.tw.map((t, i) => t ? `<button class="ob sell px" data-sell="${i}"><img class="t" src="img/${t.ico}.png" alt=""><span class="nm">${t.name}</span><small>+${fmt(t.cost * .5)}</small></button>` : '').join('') + '<span class="hint">oder Turm auf der Burg antippen</span>'
-      : '<span class="hint">Du hast noch keine Türme</span>';
+  if (cat === 'p') {
+    h = SPECIALS.map(s => {
+      const nm = s.k === 'main' ? a.sp : s.n, d = s.k === 'main' ? 'Regen aus dem Himmel über das ganze Schlachtfeld' : s.d;
+      return `<button class="ob sp px" data-sp="${s.k}" data-tip="${nm} · ${d} · alle ${s.cd} s"><span class="nm">${nm}</span><span class="ic">${s.k === 'main' ? '☄️' : s.ic}</span><small id="spt_${s.k}">Bereit</small><i class="cd" id="spc_${s.k}"></i></button>`;
+    }).join('');
+  }
+  if (cat === 'x') {
+    h = a.u.filter(u => u[3]).map(u => {
+      const done = !!G.up[u[0]];
+      return `<button class="ob up px ${done ? 'done' : ''}" data-uu="${u[0]}" data-tip="${u[2]} → ${u[4]} · +45 % LP & Schaden · gilt bis zum nächsten Zeitalter"><span class="nm">→ ${u[4]}</span><img class="u" src="img/${u[3]}.png" alt=""><small>${done ? '✓' : fmt(upCost(u[0], G.age))}</small></button>`;
+    }).join('');
+    h += '<span class="sepv"></span>' + GUP.map(g => {
+      const lv = G.gl[g.k], max = lv >= g.max;
+      return `<button class="ob gl px ${max ? 'done' : ''}" data-gu="${g.k}" data-tip="${g.n} · ${g.d} · Stufe ${lv}/${g.max}"><span class="nm">${g.n}</span><span class="ic">${g.ic}</span><span class="lv">${lv}/${g.max}</span><small>${max ? 'MAX' : fmt(gupCost(g, lv))}</small></button>`;
+    }).join('');
   }
   o.innerHTML = h;
-  o.querySelectorAll('[data-u]').forEach(b => b.onclick = () => train(b.dataset.u));
-  o.querySelectorAll('[data-t]').forEach(b => b.onclick = () => buyTower(+b.dataset.t));
-  o.querySelectorAll('[data-slot]').forEach(b => b.onclick = buySlot);
-  o.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => sellTower(+b.dataset.sell));
+  o.querySelectorAll('[data-u]').forEach(b => tap(b, () => train(b.dataset.u)));
+  o.querySelectorAll('[data-t]').forEach(b => tap(b, () => buyTower(+b.dataset.t)));
+  o.querySelectorAll('[data-slot]').forEach(b => tap(b, buySlot));
+  o.querySelectorAll('[data-sell]').forEach(b => tap(b, () => sellTower(+b.dataset.sell)));
+  o.querySelectorAll('[data-sp]').forEach(b => tap(b, () => useSpecial(b.dataset.sp)));
+  o.querySelectorAll('[data-uu]').forEach(b => tap(b, () => upUnit(b.dataset.uu)));
+  o.querySelectorAll('[data-gu]').forEach(b => tap(b, () => upGlobal(b.dataset.gu)));
   ui();
 }
+// Tippen = Aktion, gedrückt halten = Info
+function tap(el, fn) {
+  let tm = null, long = false, sx = 0;
+  el.addEventListener('pointerdown', e => { long = false; sx = e.clientX; clearTimeout(tm); tm = setTimeout(() => { long = true; showTip(el); }, 420); });
+  el.addEventListener('pointermove', e => { if (Math.abs(e.clientX - sx) > 10) clearTimeout(tm); });
+  el.addEventListener('pointerleave', () => clearTimeout(tm));
+  el.addEventListener('pointerup', () => { clearTimeout(tm); if (long) hideTip(); });
+  el.addEventListener('click', e => { if (long) { e.preventDefault(); return; } fn(); });
+  el.addEventListener('mouseenter', () => { if (matchMedia('(hover:hover)').matches) showTip(el); });
+  el.addEventListener('mouseleave', hideTip);
+}
+function showTip(el) { const t = $('tip'); t.textContent = el.dataset.tip || ''; t.style.bottom = ($('bar').offsetHeight + 8) + 'px'; t.classList.add('on'); }
+function hideTip() { $('tip').classList.remove('on'); }
 function ui() {
   if (!G) return;
   $('goldV').textContent = fmt(G.gold);
@@ -746,36 +860,46 @@ function ui() {
   else { $('xpI').style.width = '100%'; $('xpT').textContent = AGES[4].n + ' · MAX'; }
   let q = ''; for (let i = 0; i < 5; i++) { const it = G.q[i]; q += `<span class="q${it ? ' on' : ''}"><i style="height:${it && i === 0 ? Math.min(100, G.qt / it.tr * 100) : 0}%"></i></span>`; }
   $('queue').innerHTML = q;
-  $('opts').querySelectorAll('[data-u]').forEach(b => b.classList.toggle('off', G.gold < stat(b.dataset.u, G.age).cost));
-  $('opts').querySelectorAll('[data-t]').forEach(b => b.classList.toggle('off', G.gold < TW[+b.dataset.t].cost * C[G.age]));
-  $('opts').querySelectorAll('[data-slot]').forEach(b => b.classList.toggle('off', G.gold < SLOT[G.slots]));
-  $('spB').classList.toggle('off', G.spCd > 0); $('spC').style.height = (Math.max(0, G.spCd) / 50 * 100) + '%';
+  const o = $('opts');
+  o.querySelectorAll('[data-u]').forEach(b => b.classList.toggle('off', G.gold < stat(b.dataset.u, G.age, !!G.up[b.dataset.u]).cost));
+  o.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('off', G.gold < TW[+b.dataset.t].cost * C[G.age]));
+  o.querySelectorAll('[data-slot]').forEach(b => b.classList.toggle('off', G.gold < SLOT[G.slots]));
+  o.querySelectorAll('[data-uu]').forEach(b => { if (!G.up[b.dataset.uu]) b.classList.toggle('off', G.gold < upCost(b.dataset.uu, G.age)); });
+  o.querySelectorAll('[data-gu]').forEach(b => { const g = GUP.find(x => x.k === b.dataset.gu); if (G.gl[g.k] < g.max) b.classList.toggle('off', G.gold < gupCost(g, G.gl[g.k])); });
+  SPECIALS.forEach(s => { const c = $('spc_' + s.k); if (c) { c.style.height = Math.max(0, G.cd[s.k]) / s.cd * 100 + '%'; $('spt_' + s.k).textContent = G.cd[s.k] > 0 ? Math.ceil(G.cd[s.k]) + 's' : 'Bereit'; } });
+  // Hinweis-Punkte auf den Tabs
+  document.querySelector('[data-c="p"]').classList.toggle('ping', G.cd.main <= 0);
+  const canUp = AGES[G.age].u.some(u => u[3] && !G.up[u[0]] && G.gold >= upCost(u[0], G.age)) || GUP.some(g => G.gl[g.k] < g.max && G.gold >= gupCost(g, G.gl[g.k]));
+  document.querySelector('[data-c="x"]').classList.toggle('ping', canUp);
   const rdy = G.age < 4 && G.xp >= need;
   $('agB').classList.toggle('rdy', rdy); $('agB').classList.toggle('off', !rdy);
-  $('agE').textContent = G.age >= 4 ? 'MAX' : rdy ? 'LOS' : Math.floor(G.xp / need * 100) + '%';
+  $('agT').textContent = G.age >= 4 ? 'MAX' : rdy ? 'Aufstieg!' : 'Aufstieg ' + Math.floor(G.xp / need * 100) + '%';
+  $('agI').style.width = (G.age >= 4 ? 100 : Math.min(100, G.xp / need * 100)) + '%';
 }
-function setSpeed(s) { speed = s; $('spd').textContent = 'TEMPO: ' + s + '×'; }
+function setSpeed(s) { speed = s; $('spdB').textContent = s + '×'; }
 function fit() {
   const w = innerWidth, h = innerHeight;
   VW = Math.round(Math.max(640, Math.min(1500, w / h * H)));
   cv.width = VW; cv.height = H; cx.imageSmoothingEnabled = false;
-  const mw = Math.round(Math.min(440, w * .5)); mini.width = mw; mini.height = 24; mini.style.width = mw + 'px';
+  const sc = h / H, barH = $('bar').offsetHeight || 84;
+  GY = Math.round(Math.max(360, Math.min(480, H - barH / sc - 10)));
+  const mw = Math.round(Math.max(120, Math.min(400, w - 2 * Math.max(250, w * .33) - 120))); mini.width = mw; mini.height = 22; mini.style.width = mw + 'px';
+  mini.style.display = mw < 130 ? 'none' : '';
   clampCam();
   const portrait = h > w && matchMedia('(pointer:coarse)').matches;
   $('rot').classList.toggle('hide', !portrait);
   if (portrait && run) paused = true;
   else if (!portrait && run && $('pauseO').classList.contains('hide')) paused = false;
 }
-addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200)); fit();
+addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200));
 
 document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => setCat(b.dataset.c));
 $('start').querySelectorAll('[data-d]').forEach(b => b.onclick = () => newGame(+b.dataset.d));
-$('spB').onclick = special;
 $('agB').onclick = ageUp;
 $('pause').onclick = () => { if (!run) return; paused = true; $('pauseO').classList.remove('hide'); };
 $('resume').onclick = () => { paused = false; $('pauseO').classList.add('hide'); };
 $('restart').onclick = () => { $('pauseO').classList.add('hide'); run = false; G = null; $('opts').innerHTML = ''; showStart(); };
-$('spd').onclick = () => setSpeed(speed === 1 ? 2 : 1);
+$('spdB').onclick = () => setSpeed(speed === 1 ? 2 : 1);
 const home = () => { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} location.href = '../'; };
 $('back').onclick = () => { if (run && G && G.t > 20) { $('pause').click(); return; } home(); };
 $('quit').onclick = home; $('endHome').onclick = home;
@@ -786,7 +910,7 @@ addEventListener('keydown', e => {
   if (!G || !run) return;
   const a = AGES[G.age];
   if (e.key >= '1' && e.key <= '4' && a.u[+e.key - 1]) train(a.u[+e.key - 1][0]);
-  if (e.key === 'q') special(); if (e.key === 'e') ageUp();
+  if (e.key === 'q' || e.key === ' ') useSpecial('main'); if (e.key === 'e') ageUp();
   if (e.key === 'p' || e.key === 'Escape') $('pause').click();
 });
 addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'a') keys.l = 0; if (e.key === 'ArrowRight' || e.key === 'd') keys.r = 0; });
@@ -796,7 +920,7 @@ function showStart() {
   $('bestT').textContent = s.length ? '🏆 Schnellster Sieg: ' + s.join(' · ') : '';
   $('start').classList.remove('hide');
 }
-showStart();
+fit(); showStart();
 requestAnimationFrame(loop);
 </script>
 </body>

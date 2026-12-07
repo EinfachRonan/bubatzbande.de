@@ -700,6 +700,7 @@ body:not(.k2) .nav .k2o,body:not(.k2) #k2ov{display:none}#k2ov{position:fixed;ri
       <button data-t="a" aria-label="Fähigkeiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l7-3-4 7M5 12l9-4-3 8M8 6l13-3-5 13z"/></svg>Fähigk.<span class="dot" id="abdot" hidden></span></button>
       <button data-t="t" class="k2o" aria-label="Skilltree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M12 7.5v4M12 11.5l-6 4.5M12 11.5l6 4.5"/></svg>Skilltree</button>
       <button data-t="c" class="k2o" aria-label="Begleiter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l6 14-6-3-6 3z"/><circle cx="19" cy="7" r="2"/></svg>Begleiter</button>
+      <button data-t="k" class="k2o" aria-label="Shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M10 9V6h4v3M12 13v3"/></svg>Shop</button>
       <button data-t="h" aria-label="Hangar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l5 14-5-3-5 3z"/><path d="M8 19l4 3 4-3"/></svg>Hangar<span class="dot" id="hgdot" hidden></span></button>
       <button data-t="p" aria-label="Warp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 12m-2 0a2 2 0 1 0 4 0a4 4 0 1 0-8 0a6 6 0 1 0 12 0a8 8 0 1 0-16 0"/></svg>Warp<span class="dot" id="wpdot" hidden></span></button>
     </nav>
@@ -2116,7 +2117,6 @@ function renderComp(L) { const act = S.k2.ca || [];
   L.innerHTML = `<div class="skh" style="border-left-color:#5ce8f0"><span>🛸 Begleiter</span><b>✧ ${fmt(S.k2.sp || 0)}</b></div><div class="hint" style="margin:4px 2px 10px">Aktiv: ${Math.min(act.length, compMax())}/${compMax()}${compMax() < 2 ? ' · zwei gleichzeitig mit ★ Doppelstaffel (Skilltree)' : ''}. Jeder Begleiter levelt einzeln mit ✧.</div>
     <div class="cgr">${Object.entries(COMP).map(([id, C]) => { const op = compOpen(id), l = (S.k2.cl || {})[id] || 1, on = act.includes(id), c = compCost(l);
       return `<div class="cpc${op ? '' : ' lk'}${on ? ' on' : ''}" style="--cc:${C.c}"><i><svg viewBox="0 0 24 24" fill="none" stroke="${C.c}" stroke-width="1.8">${CIC[C.t]}</svg></i><div><b>${C.n}${op ? ' · Lv. ' + l : ''}</b><small>${C.d}</small>${op ? `<div class="cpb"><button class="br" data-ca="${id}">${on ? '✓ Aktiv' : 'Mitnehmen'}</button><button class="br" data-cu="${id}" ${l >= COMPMAX || (S.k2.sp || 0) < c ? 'disabled' : ''}>${l >= COMPMAX ? 'MAX' : 'Leveln ✧' + c}</button></div>` : `<em>🔒 ${C.how}</em>`}</div></div>`; }).join('')}</div>`;
-  L.insertAdjacentHTML('beforeend', marktHtml()); marktBind(L);
   L.querySelectorAll('[data-ca]').forEach(b => b.onclick = () => { const id = b.dataset.ca, a = S.k2.ca; if (a.includes(id)) { if (a.length > 1) a.splice(a.indexOf(id), 1); } else { a.unshift(id); a.length = Math.min(a.length, compMax()); } save(); render(); });
   L.querySelectorAll('[data-cu]').forEach(b => b.onclick = () => { const id = b.dataset.cu, l = (S.k2.cl || {})[id] || 1, c = compCost(l); if (l >= COMPMAX || (S.k2.sp || 0) < c) return; S.k2.sp -= c; S.k2.cl[id] = l + 1; SND.fx.up(); if (l + 1 === 25 || l + 1 === 50) cele(COMP[id].n.toUpperCase() + ' LV. ' + (l + 1) + '!', 'Neue Stufe freigeschaltet'); save(); render(); }); }
 /* ---------- Begleiter-Schiff (Kapitel 2) ---------- */
@@ -2710,7 +2710,7 @@ $('stb').onclick = () => goTab('st');
 $('opt').onclick = openSettings;
 $('cv').addEventListener('pointerdown', e => { const r = $('cv').getBoundingClientRect(); if (evTap(e.clientX - r.left, e.clientY - r.top)) e.preventDefault(); });
 // Wischen im Menü: links/rechts = nächster/vorheriger Reiter
-{ let sx = 0, sy = 0, st = 0; const LL = $('list'), ORDF = () => K2() ? ['w', 't', 'c', 'h', 'p'] : ['w', 'y', 's', 'a', 'h', 'p'];
+{ let sx = 0, sy = 0, st = 0; const LL = $('list'), ORDF = () => K2() ? ['w', 't', 'c', 'k', 'h', 'p'] : ['w', 'y', 's', 'a', 'h', 'p'];
   LL.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
   LL.addEventListener('touchend', e => { const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Date.now() - st > 650 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
     if (e.target.closest && e.target.closest('.mgrid,.hsheet,input')) return; const ORD = ORDF(), i = ORD.indexOf(tab); if (i < 0) return; const j = i + (dx < 0 ? 1 : -1); if (j < 0 || j >= ORD.length) return; goTab(ORD[j]); LL.classList.remove('swl', 'swr'); void LL.offsetWidth; LL.classList.add(dx < 0 ? 'swl' : 'swr'); }, { passive: true }); }
@@ -2763,6 +2763,7 @@ function augCard(c, k) { const T = AUGT[c.t];
 // ================== „Was ist neu“: einmal pro größerem Update beim Start, gut sichtbar ==================
 const NEWS = [ // [Icon, Titel, Text, Version] – angezeigt wird nur, was der Spieler noch nicht gesehen hat
   ['◆', 'Kapitel 2: Geld ausgeben', 'Neuer Sternenmarkt im Begleiter-Tab: Kristalle ◆ gegen ✧, Begleiter-Snacks, Energie-Akku, Störsender, Kern-Kapseln und CR. Chips ⬢ werten deine Planetenkerne auf. Und wenn eine Waffe auf Stufe 100 ist, bekommst du ihren Schmiede-Partner plus Extra-Slot angeboten.', '2026-12-01c'],
+  ['🛒', 'Kapitel 2: Shop', 'Neuer Shop-Tab unten in der Leiste: Tagesmissionen, Kisten für Schiffsteile und der Sternenmarkt sind jetzt alle an einem Ort.', '2026-12-07'],
   ['🛠', 'Kapitel 2: Fixes', 'Neue Warp-Fähigkeit „Waffenslots“ in Kapitel 2 (gleich offen). Neu würfeln geht jetzt nach jedem Waffenkauf wieder. Der Warp-Knopf sagt dir, wenn du ein Token hast, aber erst ab Planet 3 springen kannst.', '2026-12-04'],
   ['♻️', 'Kapitel 2 Neustart', 'Kapitel 2 startet nochmal bei null. Deine Hangar-Teile behältst du, in Kapitel 2 wirken sie aber nur noch schwach – stärkere Teile kommen bald. Jetzt heißt es wieder hustlen!', '2026-12-01d'],
   ['🌀', 'Kapitel 2 neu gestartet', 'Kapitel 2 startet für alle nochmal von vorn, mit Endsequenz. Neu: Warp gibt es wieder, mit eigenen verrückten Warp-Fähigkeiten (Mondkanone, Geisterflotte, Chaos-Würfel, Zeitschleife …). Die Überladung lädt sich jetzt von selbst und zündet automatisch.', '2026-12-01c'],
@@ -3477,19 +3478,22 @@ function renderStats(L) {
       <div><small>Hangar-Sammlung</small><b>${ITEMS.filter(x => S.inv[x.id]).length}/${ITEMS.length}</b></div><div><small>Fähigkeiten</small><b>${ABIL.filter(a => AL(a.id)).length}/${ABA().length}</b></div></div>
     <div class="hint">Der Schadensanteil zählt ab dem letzten Warp-Sprung.</div>`;
 }
+/* Kapitel 2: nur Schiffsteil-Kisten (Fähigkeiten gibt's dort nicht) */
+const CRL = () => K2() ? CRATES.filter(k => k.w).map(k => Object.assign({}, k, { ab: 0, d: k.ab ? 'Schiffsteil (mind. selten)' : k.d })) : CRATES;
 function renderShop(L) {
   const D = dly();
   L.innerHTML = `<div class="skh" style="border-left-color:#ffe94d"><span>Tagesmissionen · 🔥 ${D.streak || 0} ${D.streak === 1 ? 'Tag' : 'Tage'} in Folge</span><b style="font-size:11px">${nextDayTxt()}</b></div>
     <div class="mis">${D.ms.map((m, i) => { const M = MPOOL.find(x => x.id === m.id), dn = m.p >= M.n; return `<div class="${m.c ? 'c' : dn ? 'd' : ''}"><div class="mt"><b>${M.t}</b><small>${rwTxt(M.rw)}</small><i><s style="width:${Math.min(100, m.p / M.n * 100)}%"></s></i><em>${m.p}/${M.n}</em></div><button class="br" data-mi="${i}" ${dn && !m.c ? '' : 'disabled'}>${m.c ? '✓' : 'Abholen'}</button></div>`; }).join('')}
       <div class="${D.bonus ? 'c' : D.ms.every(m => m.c) ? 'd' : ''}"><div class="mt"><b>Bonus: alle 3 geschafft</b><small>Ultimative Kiste</small></div><button class="br" id="mibo" ${D.ms.every(m => m.c) && !D.bonus ? '' : 'disabled'}>${D.bonus ? '✓' : 'Abholen'}</button></div></div>
     <div class="skh"><span>Shop</span><b>◆ ${fmt(S.cry)}</b></div>
-    <div class="shop">${CRATES.map(k => `<div class="sbox" style="--rc:${k.c}"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="${k.c}" stroke-width="1.4"><rect x="3" y="8" width="18" height="12" rx="1"/><path d="M3 12h18M10 8V5h4v3M12 12v3"/>${k.ab && k.w ? '<path d="M7 3l1 2M17 3l-1 2M12 1v3"/>' : ''}</svg><div><b>${k.n}</b><small>${k.d}</small>${k.w ? `<small class="odds">${['g', 's', 'e', 'l'].filter(r => k.w[r]).map(r => `<i style="color:${RAR[r].c}">${String(k.w[r]).replace('.', ',')} %</i>`).join(' ')}</small><div class="oddsbar">${['g', 's', 'e', 'l'].filter(r => k.w[r]).map(r => `<i style="flex:${Math.max(1.5, k.w[r])};background:${RAR[r].c}"></i>`).join('')}</div>` : ''}</div><div class="cbtn"><button class="br" data-cr="${k.id}" ${S.cry < k.cost ? 'disabled' : ''}>◆${k.cost}</button><button class="br" data-cm="${k.id}" data-n="5" ${S.cry < k.cost * 5 ? 'disabled' : ''}>x5<small>◆${k.cost * 5}</small></button><button class="br" data-cm="${k.id}" data-n="10" ${S.cry < k.cost * 10 ? 'disabled' : ''}>x10<small>◆${k.cost * 10}</small></button></div></div>`).join('')}</div>
+    <div class="shop"${K2() ? ' style="grid-template-columns:repeat(2,minmax(0,1fr))"' : ''}>${CRL().map(k => `<div class="sbox" style="--rc:${k.c}"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="${k.c}" stroke-width="1.4"><rect x="3" y="8" width="18" height="12" rx="1"/><path d="M3 12h18M10 8V5h4v3M12 12v3"/>${k.ab && k.w ? '<path d="M7 3l1 2M17 3l-1 2M12 1v3"/>' : ''}</svg><div><b>${k.n}</b><small>${k.d}</small>${k.w ? `<small class="odds">${['g', 's', 'e', 'l'].filter(r => k.w[r]).map(r => `<i style="color:${RAR[r].c}">${String(k.w[r]).replace('.', ',')} %</i>`).join(' ')}</small><div class="oddsbar">${['g', 's', 'e', 'l'].filter(r => k.w[r]).map(r => `<i style="flex:${Math.max(1.5, k.w[r])};background:${RAR[r].c}"></i>`).join('')}</div>` : ''}</div><div class="cbtn"><button class="br" data-cr="${k.id}" ${S.cry < k.cost ? 'disabled' : ''}>◆${k.cost}</button><button class="br" data-cm="${k.id}" data-n="5" ${S.cry < k.cost * 5 ? 'disabled' : ''}>x5<small>◆${k.cost * 5}</small></button><button class="br" data-cm="${k.id}" data-n="10" ${S.cry < k.cost * 10 ? 'disabled' : ''}>x10<small>◆${k.cost * 10}</small></button></div></div>`).join('')}</div>
     <div class="hint">◆ Kristalle gibt's für jeden abgebauten Planeten. Prozente = Chance auf Gewöhnlich / Selten / Episch / Legendär.</div>`;
-  L.querySelectorAll('[data-cr]').forEach(b => b.onclick = () => openShopCrate(CRATES.find(k => k.id === b.dataset.cr)));
-  L.querySelectorAll('.sbox').forEach((el, k) => { el.style.cursor = 'pointer'; el.onclick = e => { if (e.target.closest('button')) return; crateOdds(CRATES[k]); }; });
-  L.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => openMulti(CRATES.find(k => k.id === b.dataset.cm), +b.dataset.n));
+  L.querySelectorAll('[data-cr]').forEach(b => b.onclick = () => openShopCrate(CRL().find(k => k.id === b.dataset.cr)));
+  L.querySelectorAll('.sbox').forEach((el, k) => { el.style.cursor = 'pointer'; el.onclick = e => { if (e.target.closest('button')) return; crateOdds(CRL()[k]); }; });
+  L.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => openMulti(CRL().find(k => k.id === b.dataset.cm), +b.dataset.n));
   L.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => { const m = D.ms[+b.dataset.mi], M = MPOOL.find(x => x.id === m.id); if (m.c || m.p < M.n) return; m.c = 1; SND.fx.win(); toast('Belohnung: ' + rwTxt(M.rw)); giveRw(M.rw); render(); });
   $('mibo').onclick = () => { if (D.bonus || !D.ms.every(m => m.c)) return; D.bonus = 1; giveRw({ crate: 'k3' }); };
+  if (K2()) { L.insertAdjacentHTML('beforeend', marktHtml()); marktBind(L); }
 }
 let hSel = null;
 // alles, was eingeschmolzen werden kann: doppelte Teile + nicht ausgerüstete Teile

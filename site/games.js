@@ -15,7 +15,7 @@ const GAMES = [
 ];
 // Geheim-Spiele: erscheinen nur, wenn per „Code eingeben“ freigeschaltet (mit Konto im Profil, sonst auf diesem Gerät)
 const SECRET = [
-  { k: 'zk', url: 'zeit/', name: 'Zeitenkrieg', img: 'zeit/key.jpg', pos: '50% 60%', text: 'Wie Age of War: Bande ausbilden und aufwerten, Türme bauen, Burg ausbauen und durch 5 Zeitalter die feindliche Festung einreißen.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
+  { k: 'zk', url: 'zeit/', name: 'Zeitenkrieg', img: 'zeit/key.jpg', pos: '50% 60%', text: 'Wie Age of War: Bande ausbilden und aufwerten, Türme bauen, Burg ausbauen und durch 5 Zeitalter die feindliche Festung einreißen.', tag: 'Testphase · v0.4', sec: 1, cls: 'xl' },
   { k: 'kl', url: 'klinik/', name: 'Station 666', img: 'klinik/key.jpg', pos: '50% 50%', text: 'Horror: eine verlassene Klinik, kein Strom – und sie läuft noch durch die Flure.', tag: 'Testphase · v1.4', sec: 1, cls: 'xl' },
   { k: 'kt', url: 'titanen/', name: 'Kräuter-Titanen', img: 'titanen/key.jpg', pos: '50% 70%', text: 'Tap-Kampf wie Tap Titans: Kobold tippen, Bande anheuern, Bosse vor Ablauf der Zeit legen.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
   { k: 'hl', url: 'hoehlenlauf/', name: 'Höhlenlauf', img: 'hoehlenlauf/key.jpg', pos: '50% 45%', text: 'Taverne, Begleiter, Energiekerne – kämpf dich durch die Höhle.', tag: 'Testphase · v0.2', sec: 1, cls: 'xl' },

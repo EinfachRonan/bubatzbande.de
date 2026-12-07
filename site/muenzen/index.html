@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Münz-Mühle · v1.6.1</title>
+<title>Münz-Mühle · v1.7</title>
 <script src="../bb.js?v=20261203f"></script>
 <script src="bande.js?v=1"></script>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -177,15 +177,22 @@ const SPR = TIERS.map((T, t) => {
 function iconCoin(cv, t) { const x = cv.getContext('2d'); x.clearRect(0, 0, 14, 14); const s = SPR[Math.min(t, MAXT)]; x.imageSmoothingEnabled = false; const z = Math.min(14 / s.width, 1.6); x.drawImage(s, (14 - s.width * z) / 2, (14 - s.height * z) / 2, s.width * z, s.height * z); }
 
 // ================= Arena =================
-const V = [];
-for (let i = 0; i < 8; i++) { const a = (-112.5 + 45 * i) * Math.PI / 180; V.push({ x: CX + R * Math.cos(a), y: CY + R * Math.sin(a), a }); }
+// Wanne wie im Vorbild: zwei hohe, schräge Wände, flacher Boden mit kurzen Ecken, oben Laser
+// V0 links oben, V1 rechts oben (Laser), rechte Wand (V1→V2→V3), Ecke, Boden, Ecke, linke Wand (V6→V7→V0)
+const V = [[16, 44], [184, 44], [172, 117], [160, 190], [142, 212], [58, 212], [40, 190], [28, 117]].map(([x, y]) => ({ x, y }));
 const SEG = V.map((p, i) => {
-  const q = V[(i + 1) % 8], mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, nl = Math.hypot(CX - mx, CY - my);
-  const dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy);
-  return { a: p, b: q, nx: (CX - mx) / nl, ny: (CY - my) / nl, tx: dx / L, ty: dy / L, L, i, flash: 0 };
+  const q = V[(i + 1) % 8], dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy), tx = dx / L, ty = dy / L;
+  let nx = -ty, ny = tx; // Normale senkrecht zur Wand, nach innen
+  const mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2; if ((CX - mx) * nx + (CY - my) * ny < 0) { nx = -nx; ny = -ny; }
+  return { a: p, b: q, nx, ny, tx, ty, L, i, flash: 0 };
 });
-const RO = R + WALL / Math.cos(Math.PI / 8);
-const VO = V.map(v => ({ x: CX + RO * Math.cos(v.a), y: CY + RO * Math.sin(v.a) }));
+const VO = V.map((v, i) => {
+  if (i === 0) return { x: v.x - SEG[7].nx * WALL, y: v.y - SEG[7].ny * WALL };
+  if (i === 1) return { x: v.x - SEG[1].nx * WALL, y: v.y - SEG[1].ny * WALL };
+  const n1 = SEG[(i + 7) % 8], n2 = SEG[i]; let mx = n1.nx + n2.nx, my = n1.ny + n2.ny; const ml = Math.hypot(mx, my); mx /= ml; my /= ml;
+  const len = WALL / (mx * n1.nx + my * n1.ny); return { x: v.x - mx * len, y: v.y - my * len };
+});
+const RO = R + WALL;
 const BELT_Y = 30, BELT_END = 77;
 
 // ================= Spielstand =================
@@ -299,7 +306,7 @@ function collideSeg(c, s, pad) {
   if (vn >= 0) return;
   const vt = c.vx * s.tx + c.vy * s.ty;
   if (pad) {
-    const pw = BOUNCE * Math.sqrt(1 + pu('sprung') * 0.1) * (s.i === 2 || s.i === 6 ? 0.8 : 1) * rnd(0.94, 1.06);
+    const pw = BOUNCE * Math.sqrt(1 + pu('sprung') * 0.1) * (s.i === 1 || s.i === 2 || s.i === 6 || s.i === 7 ? 0.8 : 1) * rnd(0.94, 1.06);
     const nt = vt * 0.45 + rnd(-38, 38);
     c.vx = nx * pw + s.tx * nt; c.vy = ny * pw + s.ty * nt;
     earn(c, s);
@@ -343,7 +350,7 @@ function tick(dt) {
       const sp = Math.hypot(c.vx, c.vy);
       c.still = sp < 12 ? c.still + dt : 0;
       if (c.still > 1.5) { c.vy = -120; c.vx = rnd(-40, 40); c.still = 0; }
-      if (c.y > H + 30 || c.x < -30 || c.x > W + 30 || c.y < -120 || Math.hypot(c.x - CX, c.y - CY) > RO + 30 && c.y > CY - R) Object.assign(c, mkCoin(c.t, true));
+      if (c.y > H + 30 || c.x < -30 || c.x > W + 30 || c.y < -120 || c.y > 222) Object.assign(c, mkCoin(c.t, true));
       c.trail.push(c.x, c.y); if (c.trail.length > 16) c.trail.splice(0, 2);
     }
   }
@@ -431,8 +438,8 @@ function drawWalls() {
   }
   // Nähte, Nieten
   ctx.strokeStyle = '#3e4752'; ctx.lineWidth = 1;
-  for (let i = 2; i < 8; i++) { ctx.beginPath(); ctx.moveTo(V[i].x, V[i].y); ctx.lineTo(VO[i].x, VO[i].y); ctx.stroke(); }
-  for (const i of [2, 6]) { const s = SEG[i], mx = (s.a.x + s.b.x) / 2 - s.nx * 6, my = (s.a.y + s.b.y) / 2; ctx.fillStyle = '#2c333c'; for (let k = -2; k <= 2; k++) ctx.fillRect(mx - 3, my + k * 3 - 1, 6, 1.5); }
+  for (const i of [3, 4, 5, 6]) { ctx.beginPath(); ctx.moveTo(V[i].x, V[i].y); ctx.lineTo(VO[i].x, VO[i].y); ctx.stroke(); }
+  for (const i of [2, 6]) { const s = SEG[i], mx = (s.a.x + s.b.x) / 2 - s.nx * 6, my = (s.a.y + s.b.y) / 2 - 16; ctx.fillStyle = '#2c333c'; for (let k = -2; k <= 2; k++) ctx.fillRect(mx - 3, my + k * 3 - 1, 6, 1.5); }
   { const s = SEG[4], mx = (s.a.x + s.b.x) / 2, my = s.a.y + 6; ctx.fillStyle = '#2c333c'; for (let k = -2; k <= 2; k++) ctx.fillRect(mx + k * 3 - 0.75, my - 3, 1.5, 6); }
   ctx.fillStyle = '#2c333c'; for (const i of [1, 7]) { const s = SEG[i], t = i === 1 ? 0.75 : 0.25; ctx.beginPath(); ctx.arc(s.a.x + (s.b.x - s.a.x) * t - s.nx * 6, s.a.y + (s.b.y - s.a.y) * t - s.ny * 6, 2, 0, 7); ctx.fill(); }
   // helle Endkappen oben
@@ -592,7 +599,7 @@ let hideBox = function () { $('ov').classList.remove('show'); }
 function levelUp() {
   const next = S.level + 1;
   blip(523, 0.15, 'triangle', 0.07); setTimeout(() => blip(659, 0.15, 'triangle', 0.07), 140); setTimeout(() => blip(784, 0.25, 'triangle', 0.07), 280);
-  showBox(`<h2>ZIEL ERREICHT!</h2><p>Stufe ${next} ist frei.<br>Alle Einnahmen jetzt x${fmt(Math.pow(MG, next - 1))}.${next % 10 === 0 ? '<br><span style="color:#ffc62b">Münzkauf gibt jetzt ' + TIERS[Math.min(MAXT - 1, Math.floor(next / 10))].n + '! Ältere Münzen werden verkauft.</span>' : ''}${next % 10 === 0 && HELP.find(H => H.st === next) ? '<br><span style="color:#7cf05a">Neu in der Bande: ' + HELP.find(H => H.st === next).n + '!</span>' : ''}<br>Neues Ziel: $${fmt(goalAt(next))}</p><button class="btn px" id="bNext">WEITER</button>`);
+  showBox(`<h2>ZIEL ERREICHT!</h2><p>Stufe ${next} ist frei.<br>Alle Einnahmen jetzt x${Math.pow(MG, next - 1) < 1000 ? f1(Math.pow(MG, next - 1)) : fmt(Math.pow(MG, next - 1))}.${next % 10 === 0 ? '<br><span style="color:#ffc62b">Münzkauf gibt jetzt ' + TIERS[Math.min(MAXT - 1, Math.floor(next / 10))].n + '! Ältere Münzen werden verkauft.</span>' : ''}${next % 10 === 0 && HELP.find(H => H.st === next) ? '<br><span style="color:#7cf05a">Neu in der Bande: ' + HELP.find(H => H.st === next).n + '!</span>' : ''}<br>Neues Ziel: $${fmt(goalAt(next))}</p><button class="btn px" id="bNext">WEITER</button>`);
   $('bNext').onclick = () => { S.level = next; S.earned = 0; S.best = Math.max(S.best | 0, S.level); hideBox(); sellLow(); save(true); };
 }
 $('gear').onclick = () => {

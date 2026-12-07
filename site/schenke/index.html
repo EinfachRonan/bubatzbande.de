@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v1.6</title>
+<title>Kräuterschenke · v1.7</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -123,13 +123,13 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v1.6</div>
+  <div id="ver">Kräuterschenke v1.7</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
 <div id="intro"><div class="box"><h1>Kräuterschenke</h1><div class="sub">Eine Taverne in der Kräuterhöhle</div>
-<p>Jag Goblins in der Höhle, brat ihr Fleisch und bewirte die Bande.</p>
-<p>Bau aus: Kräutergarten, Braustube mit Kräuterbier, Pilzbeete für Suppe, ein ganzes Team und Helden.</p>
+<p>Jag Monster in der Höhle, brat ihr Fleisch am Grill und bewirte deine Gäste.</p>
+<p>Bau deine Schenke Stück für Stück aus: Kräutergarten, Braustube, Pilzsuppe, eigenes Team und lange Tafeln. Gekauft wird auf den Feldern am Boden.</p>
 <div id="acct"></div><button id="go" disabled>Lädt…</button></div></div>
 <script>
 const SPR={"b1":{"i":1,"a":1,"w":0,"L":0},"b2b":{"i":1,"a":1,"w":0,"L":0},"bl":{"i":1,"a":1,"w":0,"L":0},"bu1":{"i":1,"a":1,"w":0,"L":0},"e_eater":{"i":0,"a":1,"w":1,"L":1},"e_goblin":{"i":0,"a":1,"w":1,"L":1},"e_wolf":{"i":0,"a":1,"w":1,"L":1},"f1":{"i":1,"a":1,"w":0,"L":0},"f2b":{"i":1,"a":1,"w":0,"L":0},"f3a":{"i":1,"a":1,"w":0,"L":0},"fu1":{"i":1,"a":1,"w":0,"L":0},"k1":{"i":1,"a":1,"w":0,"L":0},"k2a":{"i":1,"a":1,"w":0,"L":0},"k2b":{"i":1,"a":1,"w":0,"L":0},"k3a":{"i":1,"a":1,"w":0,"L":0},"kl":{"i":1,"a":1,"w":0,"L":0},"ku1":{"i":1,"a":1,"w":0,"L":0},"ku2":{"i":1,"a":1,"w":0,"L":0},"m1":{"i":1,"a":1,"w":0,"L":0},"m2a":{"i":1,"a":1,"w":0,"L":0},"m2b":{"i":1,"a":1,"w":0,"L":0},"mu3":{"i":1,"a":1,"w":0,"L":0},"r1":{"i":1,"a":1,"w":0,"L":0},"r2a":{"i":1,"a":1,"w":0,"L":0},"s1":{"i":1,"a":1,"w":0,"L":0},"s2b":{"i":1,"a":1,"w":0,"L":0},"su1":{"i":1,"a":1,"w":0,"L":0},"w1":{"i":1,"a":1,"w":0,"L":0},"wu1":{"i":1,"a":1,"w":0,"L":0}};
@@ -284,9 +284,9 @@ const LAMPS=[[60,452],[210,452],[360,452],[18,700],[18,850],[402,700],[470,452],
 
 /* ================= Stationen (Verarbeitung) ================= */
 const ST={
-  grill:{inT:'raw',outT:'cooked',stock:0,inMax:12,out:0,outMax:10,slots:1,time:2.2,cook:[],zin:{x:63,y:526,w:48,h:24},zout:{x:172,y:526,w:110,h:24},on:()=>true,n:'Grill'},
-  brew:{inT:'herb',outT:'beer',stock:0,inMax:10,out:0,outMax:10,slots:1,time:3,cook:[],zin:{x:464,y:528,w:50,h:24},zout:{x:534,y:528,w:72,h:24},on:()=>ROOM.brau,n:'Braukessel'},
-  soup:{inT:'mush',outT:'soup',stock:0,inMax:10,out:0,outMax:8,slots:1,time:3.6,cook:[],zin:{x:464,y:632,w:50,h:24},zout:{x:534,y:632,w:72,h:24},on:()=>ROOM.pilze,n:'Suppenkessel'}};
+  grill:{n0:'Fleischbank',inT:'raw',outT:'cooked',stock:0,inMax:12,out:0,outMax:10,slots:1,time:2.2,cook:[],zin:{x:63,y:526,w:48,h:24},zout:{x:172,y:526,w:110,h:24},on:()=>true,n:'Die Fleischbank'},
+  brew:{inT:'herb',outT:'beer',stock:0,inMax:10,out:0,outMax:10,slots:1,time:3,cook:[],zin:{x:464,y:528,w:50,h:24},zout:{x:534,y:528,w:72,h:24},on:()=>ROOM.brau,n:'Der Braukessel'},
+  soup:{inT:'mush',outT:'soup',stock:0,inMax:10,out:0,outMax:8,slots:1,time:3.6,cook:[],zin:{x:464,y:632,w:50,h:24},zout:{x:534,y:632,w:72,h:24},on:()=>ROOM.pilze,n:'Der Suppenkessel'}};
 const OUT2ST={cooked:ST.grill,beer:ST.brew,soup:ST.soup},IN2ST={raw:ST.grill,herb:ST.brew,mush:ST.soup};
 addCol(34,478,92,506);addCol(114,474,230,506);addCol(332,480,390,506);
 const brauCols=[];
@@ -499,7 +499,7 @@ function interact(c,dt){const can=CAN[c.role];
       else killPrey(tg);}}}
   if(can.raw&&canTake(c,'raw'))for(let i=drops.length-1;i>=0;i--){const d=drops[i];if(d.landed&&dist(c,d)<16){drops.splice(i,1);pushItem(c,'raw');sfx('pop');if(!canTake(c,'raw'))break;}}
   for(const p of plants){if(!ripe(p)||!can[p.type]||!IN2ST[p.type].on()||dist(c,p)>15||!canTake(c,p.type))continue;if(c.role==='gaertner'&&c.mode!=='pick')continue;
-    p.grow=0;pushItem(c,p.type);if(p.type==='mush'&&Math.random()<.25*L('u_trueffel')&&canTake(c,'mush')){pushItem(c,'mush');floatText(p.x,p.y-20,'Trüffelnase!','#8dff3a');}if(c.role==='player'&&H().herb2&&canTake(c,p.type))pushItem(c,p.type);if(c.role==='gaertner'&&Math.random()<.2*L('u_sichel')&&canTake(c,p.type)){pushItem(c,p.type);floatText(p.x,p.y-20,'x2','#8dff3a');}burst(p.x,p.y-6,p.type==='herb'?['#8dff3a','#3c7a10']:['#c0392b','#fff3e0'],6,30);sfx('pluck');}
+    p.grow=0;pushItem(c,p.type);if(p.type==='mush'&&Math.random()<.25*L('u_trueffel')&&canTake(c,'mush')){pushItem(c,'mush');floatText(p.x,p.y-20,'Trüffelschwein!','#8dff3a');}if(c.role==='player'&&H().herb2&&canTake(c,p.type))pushItem(c,p.type);if(c.role==='gaertner'&&Math.random()<.2*L('u_sichel')&&canTake(c,p.type)){pushItem(c,p.type);floatText(p.x,p.y-20,'x2','#8dff3a');}burst(p.x,p.y-6,p.type==='herb'?['#8dff3a','#3c7a10']:['#c0392b','#fff3e0'],6,30);sfx('pluck');}
   c.xferT-=dt;if(c.xferT>0)return;const X=.12;
   for(const s of Object.values(ST)){if(!s.on())continue;
     if(hasT(c,s.inT)&&inZ(c,s.zin)&&s.stock<s.inMax){popT(c,s.inT);s.stock++;c.xferT=X;sfx('drop');return;}
@@ -557,14 +557,11 @@ const SLOTS=[
   I('u_kamin','KAMIN','Gäste warten länger','fire',180,()=>L('tisch3')),
   I('u_schild','WERBESCHILD','mehr Gäste','sign',150),
   I('u_preis','SPEISEKARTE','Preise +15 %','menu',120,()=>L('tisch3')),
-  I('u_tafel','LANGE TAFELN','4 Plätze pro Tafel','tafel',250,()=>L('tisch4'),()=>relayout()),
   I('u_kamin','KAMIN','Gäste warten länger','fire',420),
   I('u_preis','SPEISEKARTE','Preise +15 %','menu',260),
   I('u_trink','TRINKGELD','Chance auf x2','coin',150,()=>L('u_preis')>=1),
   I('u_schild','WERBESCHILD','mehr Gäste','sign',320),
   I('u_kasse','GOLDKISTE','Gold kommt von selbst','coin',400,()=>L('u_preis')>=2),
-  I('u_tafel','LANGE TAFELN','6 Plätze pro Tafel','tafel',650,()=>L('brau'),()=>relayout()),
-  I('u_tafel','RITTERSAAL','8 Plätze pro Tafel','tafel',1200,()=>L('pilze'),()=>relayout()),
   I('u_preis','SPEISEKARTE','Preise +15 %','menu',500),
   I('u_trink','TRINKGELD','Chance auf x2','coin',350),
   I('u_kamin','KAMIN','Gäste warten länger','fire',800),
@@ -574,6 +571,12 @@ const SLOTS=[
   I('u_trink','TRINKGELD','Chance auf x2','coin',700),
   I('u_schild','WERBESCHILD','mehr Gäste','sign',1000),
   I('u_preis','SPEISEKARTE','Preise +15 %','menu',1500)]},
+ // Saal: aus runden Tischen werden lange Tafeln
+ {x:200,y:598,name:'Saal',q:[
+  I('u_tafel','LANGE TAFELN','4 Plätze pro Tafel','tafel',250,()=>L('tisch4'),()=>relayout()),
+  I('u_tafel','LANGE TAFELN','6 Plätze pro Tafel','tafel',650,null,()=>relayout()),
+  I('u_tafel','RITTERSAAL','8 Plätze pro Tafel','tafel',1200,null,()=>relayout()),
+ ]},
  // Grill & Küche
  {x:100,y:566,name:'Küche',q:[
   I('u_bank','VORRÄTE','Fleischbank +6','meat',60,()=>L('tisch2'),bankUp),
@@ -642,14 +645,14 @@ const SLOTS=[
   I('st_gaertner','GÄRTNERIN ★5','schneller, trägt +1','bl',600,null,star('gaertner')),
   I('u_sichel','SICHEL','Chance auf Doppelernte','knife',800)]},
  // Braustube
- {x:612,y:592,name:'Brauerei',q:[
+ {x:612,y:578,name:'Brauerei',q:[
   I('kessel','KESSEL +1','braut mehr','beer',160,()=>L('brau'),()=>{ST.brew.slots++;}),
   I('u_hopfen','HOPFEN','braut schneller','herb',200),
   I('u_fass','EICHENFASS','Bier +3 Gold','barrel',220,()=>L('u_hopfen')>=1),
   I('kessel','KESSEL +1','braut mehr','beer',340,null,()=>{ST.brew.slots++;}),
   I('u_hopfen','HOPFEN','braut schneller','herb',450),
   I('u_fass','EICHENFASS','Bier +3 Gold','barrel',500)]},
- {x:612,y:650,name:'Suppenküche',q:[
+ {x:612,y:668,name:'Suppenküche',q:[
   I('suppe','SUPPE +1','kocht mehr','soup',220,()=>L('pilze'),()=>{ST.soup.slots++;}),
   I('u_trueffel','TRÜFFELNASE','Chance x2 Pilze','mush',250),
   I('u_kraut','KRÄUTERSUD','Suppe +3 Gold','soup',300,()=>L('u_duenger')>=1),
@@ -668,7 +671,26 @@ for(const sl of SLOTS){const fa={};for(const it of sl.q){if(it.a.toString()!=='(
 // Eindeutige IDs: Familie#Nummer (für den Spielstand)
 {const n={};for(const sl of SLOTS)for(const it of sl.q){n[it.fam]=(n[it.fam]||0)+1;it.id=it.fam+'#'+n[it.fam];it.n=n[it.fam];it.slot=sl;}}
 const ALL=SLOTS.flatMap(s=>s.q);
+
 const famMax=f=>ALL.filter(i=>i.fam===f).length;
+const NAMES={tisch2:['Tisch','+2 Sitzplätze'],tisch3:['Tisch','+2 Sitzplätze'],tisch4:['Tisch','+2 Sitzplätze'],
+ tragen:['Größere Tasche','+2 Tragplätze'],sack:['Zutatensack','+2 Zutaten'],tempo:['Lederstiefel','schneller laufen'],
+ u_stiefel:['Siebenmeilenstiefel','ganzes Team schneller'],u_schild:['Wirtshausschild','mehr Gäste'],u_kamin:['Kaminfeuer','Gäste warten länger'],
+ u_preis:['Speisekarte','alle Preise +15 %'],u_trink:['Trinkgeldkrug','Chance auf doppeltes Gold'],u_kasse:['Goldkiste','sammelt das Tisch-Gold ein'],
+ u_bank:['Vorratskammer','mehr Platz für Zutaten'],grill:['Grillrost','+1 Grillplatz'],u_gewuerz:['Gewürzregal','Braten +2 Gold'],u_theke:['Lange Theke','+4 Ablageplätze'],
+ u_falle:['Monsterköder','Monster kommen schneller'],u_metzger:['Fleischermesser','Chance auf Extra-Keule'],u_netz:['Fangnetz','Jäger tragen +2'],
+ garten:['Kräutergarten','neuer Raum'],brau:['Braustube','Raum neben der Küche'],pilze:['Pilzbeete','Pilze & Pilzsuppe'],barde:['Sängerin','Gäste zahlen 10 % mehr'],
+ beete:['Neue Beete','+3 Kräuterbeete'],u_duenger:['Dünger','Beete wachsen schneller'],u_korb:['Kräuterkorb','Gärtnerin trägt +2'],u_sichel:['Sichel','Chance auf Doppelernte'],
+ kessel:['Braukessel','+1 Bier gleichzeitig'],u_hopfen:['Höhlenhopfen','braut schneller'],u_fass:['Eichenfass','Bier +3 Gold'],
+ suppe:['Suppentopf','+1 Suppe gleichzeitig'],u_trueffel:['Trüffelschwein','Chance auf doppelte Pilze'],u_kraut:['Kräutersud','Suppe +3 Gold'],hero:['Heldentafel','Held wechseln']};
+const HIRE={kellner:['Schankmaid','bringt Essen & Bier'],koch:['Grillmeister','holt & wendet das Fleisch'],spueler:['Spülmagd','räumt ab & spült'],jaeger:['Jäger','jagt Monster für dich'],gaertner:['Gärtnerin','erntet für dich']};
+const STARSUB={kellner:'schneller, trägt +1',koch:'brät schneller',spueler:'schneller, trägt +1',jaeger:'schneller, trägt +1',gaertner:'schneller, trägt +1'};
+const ROM=['','I','II','III','IV','V'];
+for(const it of ALL){const f=it.fam,m=famMax(f);
+  if(HIRE[f]){it.t=(it.n>1?it.n+'. ':'')+HIRE[f][0];it.sub=HIRE[f][1];}
+  else if(f.startsWith('st_')){const k=f.slice(3);it.t=HIRE[k][0]+' '+'★'.repeat(it.n+1);it.sub=STARSUB[k];}
+  else if(f==='u_tafel'){it.t=['','Lange Tafeln','Lange Tafeln II','Rittersaal'][it.n];it.sub=['',' 4 Plätze je Tafel','6 Plätze je Tafel','8 Plätze je Tafel'][it.n].trim();}
+  else if(NAMES[f]){it.t=NAMES[f][0]+(m>1?' '+ROM[it.n]:'');it.sub=NAMES[f][1];if(f==='u_kasse'&&it.n>1)it.sub='doppelt so oft';}}
 let loading=false;
 const pads=[];let heroLatch=false;
 function buyItem(it){lv[it.id]=1;FAMC[it.fam]=(FAMC[it.fam]||0)+1;it.a();}
@@ -696,6 +718,9 @@ function drawTexts(){const d=Math.min(devicePixelRatio||1,3),W=Math.round(innerW
   tg.globalAlpha=1;TXT.length=0;}
 function zoneOutline(z,on){const a=on?.95:.5+Math.sin(time*4)*.15;g.strokeStyle=`rgba(255,243,196,${a})`;g.lineWidth=1;g.setLineDash([3,2]);g.strokeRect(Math.round(z.x-z.w/2)+.5,Math.round(z.y-z.h/2)+.5,z.w-1,z.h-1);g.setLineDash([]);}
 function counter(x,y,w){R('#2a1a0e',x-1,y-1,w+2,30);R('#8a5a32',x,y,w,12);R('#a06a3a',x,y,w,2);R('#5e3b22',x,y+12,w,14);}
+function sign(t,x,y){const w=Math.round(t.length*3.6+10);R('#2a1a0e',x-w/2-1,y-6,w+2,11);R('#8a5a32',x-w/2,y-5,w,9);R('#a06a3a',x-w/2,y-5,w,1);R('#2a1a0e',x-w/2+3,y+4,1,3);R('#2a1a0e',x+w/2-4,y+4,1,3);txt(t,x,y,6.5,'#fff3c4');}
+function drawSigns(){sign('Fleischbank',63,464);sign('Grill',150,462);sign('Theke',207,466);sign('Waschzuber',361,468);
+  if(ROOM.brau){sign('Braukessel',464,462);sign('Zapftheke',534,466);}if(ROOM.pilze){sign('Suppenkessel',464,640);sign('Suppentheke',534,644);}}
 function drawAblage(){const x=36,y=478,w=54,s=ST.grill;R('#2a1a0e',x-1,y-1,w+2,30);R('#8a5a32',x,y,w,14);R('#a06a3a',x,y,w,2);R('#5e3b22',x,y+14,w,12);R('#3e2614',x+3,y+16,2,10);R('#3e2614',x+w-5,y+16,2,10);
   for(let i=0;i<Math.min(s.stock,18);i++){const c=i%4,r=(i>>2)%3;g.drawImage(RAWI,x+3+c*12,y+1+r*4-(i>=12?3:0));}}
 function drawGrill(){const x=116,y=474,w=68,s=ST.grill;R('#1a1a1a',x-1,y-1,w+2,34);for(let j=0;j<32;j+=6)for(let i=(j/6%2)*5;i<w;i+=10)R(j%12?'#5a564c':'#4a463e',x+i,y+j,9,5);
@@ -778,7 +803,7 @@ function drawPad(p){const s=p.s,big=p.big,W=Math.round((big?54:44)*s),H=Math.rou
   R(edge,x+2,y+1,W-4,1);R(edge,x+2,y+H-2,W-4,1);R(edge,x+1,y+2,1,H-4);R(edge,x+W-2,y+2,1,H-4);
   if(s<1)return;
   padIcon(it.ic,p.x,p.y-2);
-  txt(it.t,p.x,y-6,big?10:8.5,big?'#ffe08a':'#fff3c4');
+  txt(it.t,p.x,y-6,big?10:(it.t.length>14?7.5:8.5),big?'#ffe08a':'#fff3c4');
   if(hero){txt('Held wechseln',p.x,y+H-7,7,'#ab9dcc');return;}
   txt(it.sub,p.x,y+H+6,6.5,'#d6cbe8');
   // Stufen-Punkte der Reihe
@@ -808,10 +833,10 @@ function goal(){const p=player,empty=!p.stack.length,free=!SERVE.some(t=>hasT(p,
   const carryS=SERVE.filter(t=>hasT(p,t));
   if(carryS.length){const t=tableNeeding(p,carryS);if(t)return [t,'Gäste bedienen'];}
   if(carryI.length){if(carryI.includes('raw')&&canTake(p,'raw')&&region(p)==='C'){const d=nearest(drops,d=>d.landed?d:null);if(d&&dist(p,d)<120)return [d,'Fleisch aufheben'];}
-    const ty=carryI[0],s=IN2ST[ty];return s.stock>=s.inMax?[s.zin,s.n+' voll, kurz warten']:[s.zin,ITEM[ty].n+' zum '+s.n];}
+    const ty=carryI[0],s=IN2ST[ty];const where={raw:'Fleisch zur Fleischbank',herb:'Kräuter in den Braukessel',mush:'Pilze in den Suppenkessel'}[ty];return s.stock>=s.inMax?[s.zin,s.n+' ist voll – kurz warten']:[s.zin,where];}
   if(hasT(p,'dirty'))return [nearestZ(p,sinks()),'Geschirr in den Waschzuber'];
   if(carryS.length)return [null,'Warte auf Gäste…'];
-  if(!kellners.length)for(const t of SERVE){const s=OUT2ST[t];if(s.on()&&totalNeed(t)>0&&s.out>0)return [s.zout,ITEM[t].n+' an der Theke holen'];}
+  if(!kellners.length)for(const t of SERVE){const s=OUT2ST[t];if(s.on()&&totalNeed(t)>0&&s.out>0)return [s.zout,ITEM[t].n+' an der Theke abholen'];}
   if(!kellners.length&&!spuelers.length){const t=tables.find(t=>t.unlocked&&t.dirty>0);if(t)return [t,'Tisch abräumen'];}
   // Was fehlt gerade am meisten?
   if(!gaertners.length){for(const [t,ing] of [['beer','herb'],['soup','mush']]){const s=OUT2ST[t];if(!s.on())continue;if(totalNeed(t)>s.out+s.cook.length+s.stock){const pl=nearest(plants,q=>ripe(q)&&q.type===ing?q:null);if(pl)return [pl,ITEM[ing].n+' im Garten ernten'];}}}
@@ -902,7 +927,7 @@ function update(dt){time+=dt;
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;p.vy+=200*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.life<=0)parts.splice(i,1);}
   for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.life-=dt;f.y-=24*dt;if(f.life<=0)floats.splice(i,1);}
   for(let i=flyCoins.length-1;i>=0;i--){const c=flyCoins[i];c.life-=dt;const k=Math.min(1,dt*14);c.x+=(player.x-c.x)*k;c.y+=(player.y-30-c.y)*k;if(c.life<=0)flyCoins.splice(i,1);}
-  let [gt,ht]=goal();if(hintNew&&ht==='In der Höhle jagen')ht='Neuer Held leistbar: '+hintNew+' – zur Heldentafel';if(ht!==hintTxt){hintTxt=ht;hintEl.textContent=ht;}update.guide=gt&&dist(player,gt)>14?gt:null;
+  let [gt,ht]=goal();if(hintNew&&ht==='In der Höhle jagen')ht='Neuer Held bezahlbar: '+hintNew+' – ab zur Heldentafel';if(ht!==hintTxt){hintTxt=ht;hintEl.textContent=ht;}update.guide=gt&&dist(player,gt)>14?gt:null;
   if(gt&&region(gt)!==region(player))update.guide=nav(player,gt);
   const fg=Math.floor(gold);if(fg!==shownGold){shownGold=fg;gEl.textContent=fg;}
   const tx=clamp(player.x-VW/2,0,Math.max(0,WW-VW)),ty=clamp(player.y-VH*.55,0,WH-VH);const k=1-Math.exp(-7*dt);camX+=(tx-camX)*k;camY+=(ty-camY)*k;
@@ -936,6 +961,7 @@ function render(){g.setTransform(1,0,0,1,0,0);g.fillStyle='#050505';g.fillRect(0
   for(const p of parts){g.globalAlpha=Math.min(1,p.life*2);R(p.c,p.x,p.y,p.s,p.s);}g.globalAlpha=1;
   for(const c of flyCoins)g.drawImage(COINI,Math.round(c.x-3),Math.round(c.y-3));
   if(ROOM.brau){for(let j=410;j<474;j+=4)for(let i=598;i<620;i+=4)R(((i+j)>>2)%3?'#5a4a32':'#62513a',i,j,4,4);R('#3e2614',588,404,6,44);R('#8a5a32',589,404,4,42);R('#3e2614',622,404,6,44);R('#8a5a32',623,404,4,42);R('#6b4428',588,400,40,5);}
+  drawSigns();
   drawLocks();
   for(const c of customers)drawBubble(c);
   drawArrowGuide(update.guide);

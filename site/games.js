@@ -15,10 +15,10 @@ const GAMES = [
 ];
 // Geheim-Spiele: erscheinen nur, wenn per „Code eingeben“ freigeschaltet (mit Konto im Profil, sonst auf diesem Gerät)
 const SECRET = [
-  { k: 'zk', url: 'zeit/', name: 'Zeitenkrieg', img: 'zeit/key.jpg', pos: '50% 60%', text: 'Wie Age of War: Bande ausbilden, Türme bauen, durch 5 Zeitalter aufsteigen und die feindliche Festung einreißen.', tag: 'Testphase · v0.1', sec: 1, cls: 'xl' },
+  { k: 'zk', url: 'zeit/', name: 'Zeitenkrieg', img: 'zeit/key.jpg', pos: '50% 60%', text: 'Wie Age of War: Bande ausbilden, Türme bauen, durch 5 Zeitalter aufsteigen und die feindliche Festung einreißen.', tag: 'Testphase · v0.2', sec: 1, cls: 'xl' },
   { k: 'kl', url: 'klinik/', name: 'Station 666', img: 'klinik/key.jpg', pos: '50% 50%', text: 'Horror: eine verlassene Klinik, kein Strom – und sie läuft noch durch die Flure.', tag: 'Testphase · v1.4', sec: 1, cls: 'xl' },
   { k: 'kt', url: 'titanen/', name: 'Kräuter-Titanen', img: 'titanen/key.jpg', pos: '50% 70%', text: 'Tap-Kampf wie Tap Titans: Kobold tippen, Bande anheuern, Bosse vor Ablauf der Zeit legen.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
-  { k: 'hl', url: 'hoehlenlauf/', name: 'Höhlenlauf', img: 'hoehlenlauf/key.jpg', pos: '50% 45%', text: 'Taverne, Begleiter, Energiekerne – kämpf dich durch die Höhle.', tag: 'Testphase · v0.1', sec: 1, cls: 'xl' },
+  { k: 'hl', url: 'hoehlenlauf/', name: 'Höhlenlauf', img: 'hoehlenlauf/key.jpg', pos: '50% 45%', text: 'Taverne, Begleiter, Energiekerne – kämpf dich durch die Höhle.', tag: 'Testphase · v0.2', sec: 1, cls: 'xl' },
   { k: 'hw', url: 'wacht/', name: 'Höhlenwacht', img: 'wacht/key.jpg', pos: '50% 0%', text: 'Idle-Auto-Battler: die Bande kämpft allein, du grindest Beute, schmiedest und ziehst dich in die Taverne zurück.', tag: 'Testphase · v1.7', sec: 1, cls: 'xl' },
   { k: 'ks', url: 'schenke/', name: 'Kräuterschenke', img: 'schenke/key.jpg', pos: '50% 40%', text: 'Goblins jagen, grillen, brauen, die Bande bewirten – bau Garten, Braustube und Team aus.', tag: 'Testphase · v1.4', sec: 1, cls: 'xl' },
 ];

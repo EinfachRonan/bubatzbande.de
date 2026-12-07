@@ -5,106 +5,130 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#120d1c">
-<title>Zeitenkrieg · v0.1</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Zeitenkrieg · v0.2</title>
 <script src="../bb.js?v=20261203f"></script>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{height:100%;background:#0b0812;color:#fff;font-family:'Press Start 2P',ui-monospace,monospace;overflow:hidden;touch-action:manipulation}
-#app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-.px{border:3px solid #120a06;border-radius:6px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.3),0 3px 0 #120a06}
-/* HUD oben */
-#hud{position:fixed;left:0;right:0;top:0;display:flex;gap:6px;align-items:center;padding:calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));pointer-events:none;z-index:5}
-#hud>*{pointer-events:auto}
-.hb{background:#2a1c10ee;height:32px;display:flex;align-items:center;gap:6px;padding:0 9px;font-size:10px;text-shadow:1px 1px 0 #000}
-#back,#pause,#spd{width:36px;justify-content:center;padding:0;font-size:14px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;background:#0b0812;color:#fff;font-family:'Press Start 2P',ui-monospace,monospace;overflow:hidden;touch-action:none;overscroll-behavior:none}
+#cv{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+.px{border:2px solid #120a06;border-radius:6px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),0 2px 0 #120a06}
+/* ---------- HUD links oben ---------- */
+#hl{position:fixed;left:calc(6px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top));z-index:5;display:flex;flex-direction:column;gap:5px;width:min(250px,34vw)}
+.row{display:flex;gap:5px;align-items:center}
+.hb{background:#2a1c10ee;height:30px;display:flex;align-items:center;gap:5px;padding:0 7px;font-size:10px;text-shadow:1px 1px 0 #000}
+#back{width:30px;justify-content:center;padding:0;font-size:13px;flex:0 0 auto}
+#gold{flex:1}
 #gold img{width:16px;height:16px;image-rendering:pixelated}
-#gold b{color:#ffd34a;min-width:54px;text-align:right}
-#xp{flex:1;max-width:330px;position:relative;padding:0;overflow:hidden}
+#gold b{color:#ffd34a}
+#xp{position:relative;padding:0;overflow:hidden;height:22px}
 #xp i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#7a5cff,#4a2fc0);transition:width .2s}
-#xp span{position:relative;width:100%;text-align:center;font-size:8px}
-#queue{font-size:8px;gap:3px}
-#queue .q{width:9px;height:12px;background:#000a;border:1px solid #c99b54;position:relative;overflow:hidden}
+#xp span{position:relative;width:100%;text-align:center;font-size:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+#queue{height:16px;gap:3px;background:none;border:0;box-shadow:none;padding:0}
+#queue .q{width:14px;height:14px;background:#000a;border:2px solid #5a4128;border-radius:3px;position:relative;overflow:hidden}
 #queue .q i{position:absolute;left:0;bottom:0;right:0;background:#ffd34a}
-/* Leiste unten */
-#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;justify-content:center;align-items:flex-end;padding:0 calc(8px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));z-index:5;pointer-events:none;flex-wrap:nowrap}
-#bar>*{pointer-events:auto}
-.ub{width:62px;height:70px;background:linear-gradient(#5a3b1c,#3a2410);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative;overflow:hidden;padding-bottom:4px;flex:0 0 auto}
-.ub img{width:56px;height:56px;image-rendering:pixelated;position:absolute;top:-4px;left:3px}
-.ub small{position:relative;font-size:7px;color:#ffd34a;text-shadow:1px 1px 0 #000,-1px -1px 0 #000;background:#000a;padding:2px 3px;border-radius:3px}
-.ub:active:not(.off){transform:translateY(2px)}
-.ub.off{filter:grayscale(.8) brightness(.6)}
-.ub .cd{position:absolute;left:0;right:0;bottom:0;background:#000b;pointer-events:none}
-.ub.sp{background:linear-gradient(#5b2f86,#331a52)}
-.ub.age{background:linear-gradient(#2f6b2b,#1b3f19)}
-.ub.age.rdy{animation:pulse 1s infinite}
-.ub.tw{background:linear-gradient(#36506e,#1f3047)}
-.ub .ico{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:24px;line-height:1}
-.ub .nm{position:absolute;top:2px;left:2px;right:2px;font-size:6px;text-align:center;text-shadow:1px 1px 0 #000;line-height:1.3}
-.sep{width:2px;height:56px;background:#0006;flex:0 0 auto}
-@keyframes pulse{50%{box-shadow:0 0 14px #9cff6a,inset 0 -4px 0 rgba(0,0,0,.3)}}
-/* Panels */
-.ov{position:fixed;inset:0;z-index:10;background:#0b0812d8;display:flex;align-items:center;justify-content:center;padding:14px}
-.ov.hide,.pan.hide{display:none}
-.card{background:linear-gradient(#3b2614,#24160b);border:3px solid #120a06;border-radius:10px;box-shadow:0 0 0 3px #c99b54,0 10px 40px #000;padding:18px 18px 16px;max-width:520px;width:100%;text-align:center;max-height:100%;overflow:auto}
-.card h1{font-size:22px;color:#ffd34a;text-shadow:3px 3px 0 #6b3a00;margin-bottom:6px;letter-spacing:1px}
-.card h2{font-size:14px;color:#ffd34a;margin-bottom:10px;text-shadow:2px 2px 0 #000}
-.card p{font-size:8px;line-height:1.8;color:#e9d7b5;margin:8px 0}
-.tag{display:inline-block;font-size:7px;background:#c33;padding:4px 6px;border-radius:4px;margin-bottom:10px}
-.btn{display:block;width:100%;margin:8px 0 0;padding:12px 8px;font-size:11px;background:#6fd35a;color:#103a10;border:3px solid #120a06;border-radius:7px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 3px 0 #120a06}
-.btn.y{background:#ffc62b;color:#4a2a00}.btn.r{background:#e2574c;color:#3a0a06}.btn.g{background:#8a8a9a;color:#1a1a22}
-.btn small{display:block;font-size:7px;margin-top:5px;opacity:.75}
-.btn:active{transform:translateY(2px)}
-.rot{font-size:8px;color:#ffd34a;margin-top:10px;display:none}
-@media (orientation:portrait){.rot{display:block}}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;font-size:8px}
-.stats div{background:#0005;padding:8px;border-radius:6px;line-height:1.7}
-.stats b{display:block;color:#ffd34a;font-size:11px}
-.pan{position:fixed;z-index:8;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#24160bf2;border:3px solid #120a06;box-shadow:0 0 0 2px #c99b54;border-radius:8px;padding:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:96vw}
-.tb{width:84px;min-height:76px;background:linear-gradient(#36506e,#1f3047);font-size:7px;line-height:1.5;padding:4px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.tb img{width:28px;height:28px;image-rendering:pixelated}
-.tb b{color:#ffd34a}
-.tb.off{filter:grayscale(.8) brightness(.6)}
-.tb.sell{background:linear-gradient(#7a2c22,#4a160f)}
-#toast{position:fixed;left:50%;top:calc(50px + env(safe-area-inset-top));transform:translateX(-50%);background:#000c;border:2px solid #c99b54;border-radius:6px;padding:8px 10px;font-size:8px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:90vw;line-height:1.6}
+#queue .q.on{border-color:#ffd34a}
+/* ---------- Menü rechts oben (wie Age of War) ---------- */
+#hr{position:fixed;right:calc(6px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top));z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+#cats{display:flex;gap:4px}
+.cb{width:44px;height:44px;background:linear-gradient(#5a3b1c,#3a2410);font-size:19px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.cb.on{background:linear-gradient(#c98a2e,#7a4a14);box-shadow:0 0 0 2px #ffd34a,inset 0 -3px 0 rgba(0,0,0,.3)}
+.cb.sp{background:linear-gradient(#6b38a0,#3a1d5e)}
+.cb.ag{background:linear-gradient(#2f6b2b,#1b3f19)}
+.cb.ag.rdy{animation:pulse 1s infinite}
+.cb.off{filter:grayscale(.7) brightness(.6)}
+.cb .cd{position:absolute;left:0;right:0;bottom:0;background:#000b;pointer-events:none}
+.cb em{position:absolute;bottom:1px;left:0;right:0;font-size:6px;font-style:normal;text-shadow:1px 1px 0 #000,-1px -1px 0 #000}
+@keyframes pulse{50%{box-shadow:0 0 12px #9cff6a,inset 0 -3px 0 rgba(0,0,0,.3)}}
+#opts{display:flex;gap:4px;background:#24160be8;border:2px solid #120a06;box-shadow:0 0 0 2px #c99b54;border-radius:8px;padding:4px;min-height:66px}
+#opts:empty{display:none}
+.ob{width:58px;height:58px;background:linear-gradient(#5a3b1c,#3a2410);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:3px}
+.ob img{position:absolute;image-rendering:pixelated}
+.ob img.u{width:60px;height:60px;top:-6px;left:-3px}
+.ob img.t{width:26px;height:26px;top:6px;left:15px}
+.ob .ic{position:absolute;top:7px;left:0;right:0;text-align:center;font-size:20px}
+.ob small{position:relative;font-size:7px;color:#ffd34a;background:#000b;padding:2px 3px;border-radius:3px;text-shadow:1px 1px 0 #000}
+.ob .nm{position:absolute;top:2px;left:1px;right:1px;font-size:5px;line-height:1.3;text-align:center;text-shadow:1px 1px 0 #000,-1px -1px 0 #000}
+.ob.off{filter:grayscale(.8) brightness(.55)}
+.ob.sell{background:linear-gradient(#7a2c22,#4a160f)}
+.ob:active:not(.off){transform:translateY(2px)}
+.hint{font-size:7px;line-height:1.6;max-width:240px;padding:4px 6px;color:#ffd34a;align-self:center}
+/* ---------- Minikarte ---------- */
+#mini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(5px + env(safe-area-inset-bottom));height:24px;z-index:5;background:#000a;border:2px solid #c99b54;border-radius:6px;touch-action:none}
+#toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);background:#000d;border:2px solid #c99b54;border-radius:6px;padding:8px 10px;font-size:8px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:80vw;line-height:1.6}
 #toast.on{opacity:1}
-@media (max-height:420px){.ub{width:54px;height:62px}.ub img{width:50px;height:50px}.pan{bottom:calc(76px + env(safe-area-inset-bottom))}}
-@media (max-width:560px){.ub{width:46px;height:58px}.ub img{width:44px;height:44px;left:1px}.ub small{font-size:6px}.ub .nm{display:none}#bar{gap:4px}.hb{font-size:8px;padding:0 6px}#gold b{min-width:40px}}
+/* ---------- Overlays ---------- */
+.ov{position:fixed;inset:0;z-index:10;background:#0b0812d8;display:flex;align-items:center;justify-content:center;padding:12px}
+.ov.hide{display:none}
+.card{background:linear-gradient(#3b2614,#24160b);border:3px solid #120a06;border-radius:10px;box-shadow:0 0 0 3px #c99b54,0 10px 40px #000;padding:16px;max-width:560px;width:100%;text-align:center;max-height:100%;overflow:auto}
+.card h1{font-size:20px;color:#ffd34a;text-shadow:3px 3px 0 #6b3a00;margin-bottom:6px}
+.card h2{font-size:14px;color:#ffd34a;margin-bottom:10px;text-shadow:2px 2px 0 #000}
+.card p{font-size:8px;line-height:1.8;color:#e9d7b5;margin:6px 0}
+.tag{display:inline-block;font-size:7px;background:#c33;padding:4px 6px;border-radius:4px;margin-bottom:8px}
+.dif{display:flex;gap:8px;margin-top:8px}
+.btn{display:block;width:100%;margin:8px 0 0;padding:12px 6px;font-size:10px;background:#6fd35a;color:#103a10;border:3px solid #120a06;border-radius:7px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 3px 0 #120a06}
+.dif .btn{margin:0}
+.btn.y{background:#ffc62b;color:#4a2a00}.btn.r{background:#e2574c;color:#3a0a06}.btn.g{background:#8a8a9a;color:#1a1a22}
+.btn small{display:block;font-size:6px;margin-top:5px;opacity:.75;line-height:1.4}
+.btn:active{transform:translateY(2px)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0;font-size:7px}
+.stats div{background:#0005;padding:7px 4px;border-radius:6px;line-height:1.7}
+.stats b{display:block;color:#ffd34a;font-size:10px}
+#rot{z-index:30;flex-direction:column;gap:14px;font-size:10px;text-align:center;line-height:1.8;background:#0b0812f2}
+#rot .ph{font-size:46px;animation:turn 1.6s ease-in-out infinite}
+@keyframes turn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (max-height:380px){.cb{width:40px;height:40px;font-size:17px}.ob{width:52px;height:52px}.ob img.u{width:54px;height:54px}#opts{min-height:60px}}
+@media (max-width:700px) and (orientation:landscape){.cb{width:38px;height:38px;font-size:16px}.ob{width:48px;height:50px}.ob img.u{width:50px;height:50px}.ob .nm{display:none}#hl{width:30vw}}
 </style>
 </head>
 <body>
-<div id="app"><canvas id="cv" width="960" height="540"></canvas></div>
+<canvas id="cv"></canvas>
 
-<div id="hud">
-  <button class="hb px" id="back" aria-label="Zur Startseite">🏠</button>
-  <div class="hb px" id="gold"><img src="img/ic_gold.png" alt=""><b id="goldV">0</b></div>
+<div id="hl">
+  <div class="row">
+    <button class="hb px" id="back" aria-label="Zur Startseite">🏠</button>
+    <div class="hb px" id="gold"><img src="img/ic_gold.png" alt=""><b id="goldV">0</b></div>
+  </div>
   <div class="hb px" id="xp"><i id="xpI"></i><span id="xpT">XP</span></div>
-  <div class="hb px" id="queue"></div>
-  <button class="hb px" id="spd" aria-label="Tempo">1×</button>
-  <button class="hb px" id="pause" aria-label="Pause">⏸</button>
+  <div class="hb row" id="queue"></div>
 </div>
-<div id="bar"></div>
-<div class="pan hide" id="tpan"></div>
+
+<div id="hr">
+  <div id="cats">
+    <button class="cb px on" data-c="u" aria-label="Einheiten">⚔️</button>
+    <button class="cb px" data-c="t" aria-label="Türme">🏹</button>
+    <button class="cb px" data-c="s" aria-label="Turm verkaufen">💰</button>
+    <button class="cb px sp" id="spB" aria-label="Spezialangriff">☄️<i class="cd" id="spC"></i></button>
+    <button class="cb px ag" id="agB" aria-label="Zeitalter aufsteigen">⏫<em id="agE"></em></button>
+    <button class="cb px" id="pause" aria-label="Pause">⏸</button>
+  </div>
+  <div id="opts"></div>
+</div>
+
+<canvas id="mini" width="440" height="24"></canvas>
 <div id="toast"></div>
 
 <div class="ov" id="start">
   <div class="card">
-    <span class="tag">BETA · v0.1</span>
+    <span class="tag">BETA · v0.2</span>
     <h1>ZEITENKRIEG</h1>
-    <p>Schick die Bande los, halt die Burg und reiß die feindliche Festung ein. Besiegte Gegner bringen Gold und Erfahrung – mit genug XP steigst du ins nächste Zeitalter auf: neue Helden, neue Türme, neuer Spezialangriff.</p>
-    <button class="btn" data-d="0">LEICHT<small>Feind entwickelt sich langsam</small></button>
-    <button class="btn y" data-d="1">NORMAL<small>Wie im Original</small></button>
-    <button class="btn r" data-d="2">SCHWER<small>Die Asche schläft nie</small></button>
+    <p>Bilde die Bande aus, bau Türme auf deine Burg und reiß die feindliche Festung ein. Besiegte Gegner bringen Gold und XP – mit genug XP steigst du ins nächste Zeitalter auf. Wisch übers Schlachtfeld, um zu scrollen.</p>
+    <div class="dif">
+      <button class="btn" data-d="0">LEICHT<small>Feind entwickelt sich langsam</small></button>
+      <button class="btn y" data-d="1">NORMAL<small>Wie im Original</small></button>
+      <button class="btn r" data-d="2">SCHWER<small>Die Asche schläft nie</small></button>
+    </div>
     <p id="bestT"></p>
-    <div class="rot">📱↻ Quer halten spielt sich besser</div>
   </div>
 </div>
 <div class="ov hide" id="pauseO">
   <div class="card">
     <h2>PAUSE</h2>
     <button class="btn" id="resume">WEITER</button>
+    <button class="btn y" id="spd">TEMPO: 1×</button>
     <button class="btn g" id="restart">NEUSTART</button>
     <button class="btn r" id="quit">ZUR STARTSEITE</button>
   </div>
@@ -118,32 +142,33 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <button class="btn g" id="endHome">ZUR STARTSEITE</button>
   </div>
 </div>
+<div class="ov hide" id="rot"><div class="ph">📱</div>Dreh dein Handy quer<br>für den Zeitenkrieg</div>
 
 <script>
 'use strict';
-const VERSION = '0.1';
+const VERSION = '0.2';
 const $ = id => document.getElementById(id);
 const cv = $('cv'), cx = cv.getContext('2d');
-const W = 960, H = 540, GY = 412;           // Weltgröße, Boden-Linie
-const PBX = 112, EBX = W - 112;             // Burg-Fronten (Spieler links, Feind rechts)
-cx.imageSmoothingEnabled = false;
+const mini = $('mini'), mx = mini.getContext('2d');
+const H = 540, GY = 468, WW = 1900;           // Sichthöhe, Boden-Linie, Breite des Schlachtfelds
+const PBX = 175, EBX = WW - 175;              // Burg-Fronten
+let VW = 960, camX = 0;                        // sichtbare Breite (passt sich ans Display an), Kamera
 
 /* ---------- Bilder ---------- */
 const IM = {};
 function img(n) { if (!IM[n]) { const i = new Image(); i.src = 'img/' + n + '.png'; IM[n] = i; } return IM[n]; }
 
 /* ---------- Zeitalter ---------- */
-// Stärke- und Kosten-Multiplikator pro Zeitalter
-const M = [1, 2.2, 4.6, 9.5, 19];
-const C = [1, 2.6, 6.5, 15, 35];
+const M = [1, 2.2, 4.6, 9.5, 19];                     // Stärke
+const C = [1, 2.6, 6.5, 15, 35];                      // Kosten
 const XPN = [1600, 6500, 20000, 60000];               // XP für den Aufstieg
 const BH = [1000, 1500, 2200, 3200, 4600];            // Burg-Lebenspunkte
 const SLOT = [0, 500, 2000];                          // weitere Turmplätze
 const T = {
-  m: { hp: 55, dmg: 16, rng: 26, spd: 44, cd: 1.0, cost: 15, tr: 1.0 },
-  r: { hp: 36, dmg: 11, rng: 175, spd: 40, cd: 1.5, cost: 25, tr: 1.4 },
-  t: { hp: 210, dmg: 24, rng: 30, spd: 30, cd: 1.7, cost: 100, tr: 3.5 },
-  s: { hp: 420, dmg: 55, rng: 40, spd: 30, cd: 1.3, cost: 210, tr: 6 }
+  m: { hp: 55, dmg: 16, rng: 20, spd: 58, cd: 1.0, cost: 15, tr: 1.0, sz: 60 },
+  r: { hp: 36, dmg: 11, rng: 165, spd: 54, cd: 1.5, cost: 25, tr: 1.4, sz: 58 },
+  t: { hp: 210, dmg: 24, rng: 24, spd: 42, cd: 1.7, cost: 100, tr: 3.5, sz: 68 },
+  s: { hp: 420, dmg: 55, rng: 32, spd: 42, cd: 1.3, cost: 210, tr: 6, sz: 76 }
 };
 const AGES = [
   { n: 'Zeit der Asche', bg: 'bg_r1', sp: 'Pfeilhagel', spk: 'arrow', col: '#c9853a',
@@ -167,21 +192,20 @@ const AGES = [
     f: [['m', 'e_prism'], ['r', 'e_prophet', 'void'], ['t', 'e_abyss'], ['s', 'b_varnok']],
     tw: [['Sonnenturm', 'gold'], ['Himmelskanone', 'gold']] }
 ];
-const TW = [ // a = schnell, b = Flächenschaden
-  { ico: 'sym_bogen', dmg: 12, cd: 0.9, rng: 330, cost: 100, spl: 0 },
-  { ico: 'sym_bombe', dmg: 21, cd: 2.4, rng: 360, cost: 220, spl: 46 }
+const TW = [ // 0 = schnell, 1 = Flächenschaden
+  { ico: 'sym_bogen', dmg: 12, cd: 0.9, rng: 360, cost: 100, spl: 0 },
+  { ico: 'sym_bombe', dmg: 21, cd: 2.4, rng: 390, cost: 220, spl: 40 }
 ];
 const DIFF = [
-  { n: 'Leicht', esp: 120, wave: 120, catchUp: 90, mul: 0.72, ages: [330, 700, 1100, 1550] },
-  { n: 'Normal', esp: 90, wave: 95, catchUp: 65, mul: 0.92, ages: [250, 560, 900, 1260] },
-  { n: 'Schwer', esp: 55, wave: 70, catchUp: 25, mul: 1.3, ages: [190, 430, 720, 1020] }
+  { n: 'Leicht', esp: 120, wave: 120, catchUp: 90, mul: 0.82, ages: [330, 700, 1100, 1550] },
+  { n: 'Normal', esp: 90, wave: 95, catchUp: 65, mul: 1.1, ages: [250, 560, 900, 1260] },
+  { n: 'Schwer', esp: 55, wave: 70, catchUp: 25, mul: 1.45, ages: [190, 430, 720, 1020] }
 ];
 function stat(type, age) {
   const b = T[type];
-  return { hp: Math.round(b.hp * M[age]), dmg: b.dmg * M[age], rng: b.rng, spd: b.spd, cd: b.cd, cost: Math.round(b.cost * C[age]), tr: b.tr };
+  return { hp: Math.round(b.hp * M[age]), dmg: b.dmg * M[age], rng: b.rng, spd: b.spd, cd: b.cd, cost: Math.round(b.cost * C[age]), tr: b.tr, sz: b.sz };
 }
-// Bilder vorladen
-AGES.forEach(a => { img(a.bg); a.u.forEach(u => ['', '_idle', '_atk'].forEach(s => img(u[1] + s))); a.f.forEach(f => ['', f[1][0] === 'b' ? '_idle' : '_walk', '_atk'].forEach(s => img(f[1] + s))); });
+AGES.forEach(a => { img(a.bg); a.u.forEach(u => ['', '_idle', '_atk'].forEach(s => img(u[1] + s))); a.f.forEach(f => ['', f[1].startsWith('b_') ? '_idle' : '_walk', '_atk'].forEach(s => img(f[1] + s))); });
 TW.forEach(t => img(t.ico)); img('ic_gold');
 
 /* ---------- Ton ---------- */
@@ -199,9 +223,10 @@ function snd(f, d, type, v, slide) {
   } catch (e) {}
 }
 let sndBudget = 0;
+const onScreen = x => x > camX - 40 && x < camX + VW + 40;
 const SFX = {
-  hit: () => { if (sndBudget > 6) return; sndBudget++; snd(140 + Math.random() * 60, .07, 'square', .06, .5); },
-  shoot: () => { if (sndBudget > 6) return; sndBudget++; snd(700, .06, 'triangle', .05, .4); },
+  hit: x => { if (sndBudget > 6 || !onScreen(x)) return; sndBudget++; snd(140 + Math.random() * 60, .07, 'square', .06, .5); },
+  shoot: x => { if (sndBudget > 6 || !onScreen(x)) return; sndBudget++; snd(700, .06, 'triangle', .05, .4); },
   spawn: () => snd(330, .08, 'square', .08, 1.6),
   coin: () => snd(990, .07, 'square', .05, 1.3),
   boom: () => snd(90, .35, 'sawtooth', .14, .3),
@@ -210,43 +235,49 @@ const SFX = {
 };
 
 /* ---------- Spielzustand ---------- */
-let G = null, run = false, paused = false, speed = 1, diff = 1;
+let G = null, run = false, paused = false, speed = 1, diff = 1, cat = 'u';
 function newGame(d) {
   diff = d;
   G = {
     t: 0, gold: 175, xp: 0, age: 0, eAge: 0,
-    pb: { hp: BH[0], max: BH[0] }, eb: { hp: BH[0] * .8, max: BH[0] * .8 },
+    pb: { hp: BH[0], max: BH[0] }, eb: { hp: BH[0] * 1.2, max: BH[0] * 1.2 },
     units: [], proj: [], fx: [], txt: [],
     q: [], qt: 0, spCd: 0, slots: 1, tw: [null, null, null],
     eBud: 40, eNext: null, eSpawnCd: 2, eTw: [], kills: 0, lost: 0, goldEarn: 0, shake: 0, flash: 0, banner: null
   };
-  run = true; paused = false; setSpeed(1);
+  run = true; paused = false; setSpeed(1); camX = 0; camT = null;
   ['start', 'endO', 'pauseO'].forEach(i => $(i).classList.add('hide'));
-  closeTw(); buildBar(); banner(AGES[0].n);
+  cat = 'u'; setCat('u'); banner(AGES[0].n);
   try { localStorage.setItem('bb_lp_zeit', Date.now()); } catch (e) {}
+  goLandscape();
+}
+function goLandscape() { // Handy: Vollbild + Querformat (wo der Browser es erlaubt)
+  try {
+    const el = document.documentElement;
+    if (matchMedia('(pointer:coarse)').matches && !document.fullscreenElement && el.requestFullscreen)
+      el.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {});
+  } catch (e) {}
 }
 
 /* ---------- Einheiten ---------- */
 function spawn(side, type, age) {
   const a = AGES[age], def = side === 'p' ? a.u.find(u => u[0] === type) : a.f.find(f => f[0] === type);
-  const s = stat(type, age);
-  const boss = def[1][0] === 'b';
+  const s = stat(type, age), boss = def[1].startsWith('b_');
   const u = {
-    side, type, age, key: def[1], proj: def[3] || def[2], boss,
-    x: side === 'p' ? PBX + 4 : EBX - 4, dir: side === 'p' ? 1 : -1,
-    hp: s.hp, max: s.hp, dmg: s.dmg, rng: s.rng + (boss ? 10 : 0), spd: s.spd, cd0: s.cd, cost: s.cost,
+    side, type, age, key: def[1], proj: side === 'p' ? def[3] : def[2], boss, sz: boss ? 120 : s.sz,
+    x: side === 'p' ? PBX - 30 : EBX + 30, dir: side === 'p' ? 1 : -1,
+    hp: s.hp, max: s.hp, dmg: s.dmg, rng: s.rng + (boss ? 12 : 0), spd: s.spd, cd0: s.cd, cost: s.cost,
     cd: .3, anim: 'walk', at: 0, hitT: -1, tgt: null, hurt: 0, bob: Math.random() * 6
   };
-  if (side === 'e' && type === 'r') u.proj = def[2];
   G.units.push(u);
   return u;
 }
 function spawnFree(side) {
-  const x = side === 'p' ? PBX + 4 : EBX - 4;
+  const x = side === 'p' ? PBX - 30 : EBX + 30;
   return !G.units.some(u => u.side === side && Math.abs(u.x - x) < 24);
 }
 function foes(u) { return G.units.filter(o => o.side !== u.side && o.hp > 0); }
-function front(list, side) { // vorderster Gegner aus Sicht von side
+function front(list, side) {
   let best = null;
   for (const o of list) if (!best || (side === 'p' ? o.x < best.x : o.x > best.x)) best = o;
   return best;
@@ -255,14 +286,14 @@ function blocked(u) {
   for (const o of G.units) {
     if (o === u || o.side !== u.side || o.hp <= 0) continue;
     const d = (o.x - u.x) * u.dir;
-    if (d > 0 && d < (u.boss || o.boss ? 46 : 31)) return true;
+    if (d > 0 && d < (u.boss || o.boss ? 40 : 25)) return true;
   }
   return false;
 }
-function hurtUnit(o, dmg, by) {
+function hurtUnit(o, dmg) {
   if (o.hp <= 0) return;
   o.hp -= dmg; o.hurt = .12;
-  if (o.hp <= 0) killUnit(o, by);
+  if (o.hp <= 0) killUnit(o);
 }
 function killUnit(o) {
   o.hp = 0;
@@ -270,50 +301,43 @@ function killUnit(o) {
   if (o.side === 'e') {
     const g = Math.round(o.cost * 1.05), xp = Math.round(o.cost * 2);
     G.gold += g; G.goldEarn += g; G.xp += xp; G.kills++;
-    G.txt.push({ x: o.x, y: GY - 86, s: '+' + g, c: '#ffd34a', t: 0 });
-    SFX.coin();
-  } else {
-    G.xp += Math.round(o.cost * .4); G.lost++;
-  }
+    G.txt.push({ x: o.x, y: GY - o.sz * .8, s: '+' + g, c: '#ffd34a', t: 0 });
+    if (onScreen(o.x)) SFX.coin();
+  } else { G.xp += Math.round(o.cost * .4); G.lost++; }
 }
 function hurtBase(side, dmg) {
   const b = side === 'p' ? G.pb : G.eb;
-  b.hp -= dmg; if (side === 'p') G.shake = Math.max(G.shake, 3);
+  b.hp -= dmg; if (side === 'p' && camX < 300) G.shake = Math.max(G.shake, 2);
   if (b.hp <= 0 && run) { b.hp = 0; end(side === 'e'); }
 }
-function shoot(from, x, y, tgt, dmg, kind, spl, side, tx) {
-  G.proj.push({ x, y, tgt, tx: tx != null ? tx : (tgt ? tgt.x : x), ty: GY - 34, dmg, kind, spl: spl || 0, side, spd: kind === 'rock' || kind === 'fire' && spl ? 380 : 520, arc: spl ? 1 : 0, sx: x, sy: y });
-  SFX.shoot();
+function shoot(x, y, tgt, dmg, kind, spl, side, tx) {
+  G.proj.push({ x, y, tgt, tx: tx != null ? tx : (tgt ? tgt.x : x), ty: GY - 24, dmg, kind, spl: spl || 0, side, spd: spl ? 400 : 560 });
+  SFX.shoot(x);
 }
-
 function updUnit(u, dt) {
   u.cd -= dt; u.at += dt; if (u.hurt > 0) u.hurt -= dt;
-  // Treffer-Zeitpunkt der Angriffs-Animation
   if (u.hitT >= 0) {
     u.hitT -= dt;
     if (u.hitT < 0) {
-      const t = u.tgt;
+      const t = u.tgt, other = u.side === 'p' ? 'e' : 'p';
       if (u.type === 'r') {
-        if (t === 'base') shoot(u, u.x + u.dir * 20, GY - 46, null, u.dmg, u.proj, 0, u.side, u.side === 'p' ? EBX + 20 : PBX - 20);
-        else if (t && t.hp > 0) shoot(u, u.x + u.dir * 20, GY - 46, t, u.dmg, u.proj, 0, u.side);
-      } else {
-        if (t === 'base') { hurtBase(u.side === 'p' ? 'e' : 'p', u.dmg); SFX.hit(); }
-        else if (t && t.hp > 0) {
-          hurtUnit(t, u.dmg, u); SFX.hit();
-          if (u.boss || u.type === 's') foes(u).forEach(o => { if (o !== t && Math.abs(o.x - t.x) < 40) hurtUnit(o, u.dmg * .5, u); });
-        }
+        if (t === 'base') shoot(u.x + u.dir * 14, GY - 32, null, u.dmg, u.proj, 0, u.side, u.side === 'p' ? EBX + 30 : PBX - 30);
+        else if (t && t.hp > 0) shoot(u.x + u.dir * 14, GY - 32, t, u.dmg, u.proj, 0, u.side);
+      } else if (t === 'base') { hurtBase(other, u.dmg); SFX.hit(u.x); }
+      else if (t && t.hp > 0) {
+        hurtUnit(t, u.dmg); SFX.hit(u.x);
+        if (u.boss || u.type === 's') foes(u).forEach(o => { if (o !== t && Math.abs(o.x - t.x) < 34) hurtUnit(o, u.dmg * .5); });
       }
     }
   }
-  const fs = foes(u), f = front(fs, u.side);
+  const f = front(foes(u), u.side);
   const baseD = u.side === 'p' ? (EBX - u.x) : (u.x - PBX);
   let tgt = null;
-  if (f && Math.abs(f.x - u.x) <= u.rng + (f.boss ? 20 : 0)) tgt = f;
+  if (f && Math.abs(f.x - u.x) <= u.rng + (f.boss ? 16 : 0) + 14) tgt = f;
   else if (baseD <= u.rng) tgt = 'base';
   if (tgt) {
-    if (u.anim !== 'atk' && u.cd <= 0) {
-      u.anim = 'atk'; u.at = 0; u.cd = u.cd0; u.tgt = tgt; u.hitT = .36;
-    } else if (u.anim === 'walk') u.anim = 'idle';
+    if (u.anim !== 'atk' && u.cd <= 0) { u.anim = 'atk'; u.at = 0; u.cd = u.cd0; u.tgt = tgt; u.hitT = .36; }
+    else if (u.anim === 'walk') u.anim = 'idle';
   } else if (!blocked(u)) {
     if (u.anim !== 'atk') u.anim = 'walk';
     u.x += u.dir * u.spd * dt;
@@ -322,50 +346,45 @@ function updUnit(u, dt) {
 }
 
 /* ---------- Türme ---------- */
-const SLOTY = [GY - 176, GY - 132, GY - 88];
-function twPos(side, i) { return { x: side === 'p' ? 96 : W - 96, y: SLOTY[i] }; }
+const SLOTY = [GY - 238, GY - 184, GY - 130];
+function twPos(side, i) { return { x: side === 'p' ? 168 : WW - 168, y: SLOTY[i] }; }
 function updTowers(dt) {
   G.tw.forEach((t, i) => {
     if (!t) return;
     t.cd -= dt; if (t.cd > 0) return;
     const p = twPos('p', i);
-    const list = G.units.filter(o => o.side === 'e' && o.hp > 0 && o.x - p.x <= t.rng);
-    const f = front(list, 'p'); if (!f) return;
-    t.cd = t.cd0;
-    shoot(null, p.x + 10, p.y, f, t.dmg, t.kind, t.spl, 'p');
+    const f = front(G.units.filter(o => o.side === 'e' && o.hp > 0 && o.x - p.x <= t.rng), 'p'); if (!f) return;
+    t.cd = t.cd0; shoot(p.x + 12, p.y, f, t.dmg, t.kind, t.spl, 'p');
   });
-  // Türme der feindlichen Festung
   const n = G.eAge >= 3 ? 2 : G.eAge >= 1 ? 1 : 0;
   while (G.eTw.length < n) G.eTw.push({ cd: 1 });
   G.eTw.forEach((t, i) => {
     t.cd -= dt; if (t.cd > 0) return;
     const p = twPos('e', i + 1);
-    const list = G.units.filter(o => o.side === 'p' && o.hp > 0 && p.x - o.x <= 300);
-    const f = front(list, 'e'); if (!f) return;
-    t.cd = 1.3;
-    shoot(null, p.x - 10, p.y, f, 12 * M[G.eAge] * DIFF[diff].mul, AGES[G.eAge].f[1][2], 0, 'e');
+    const f = front(G.units.filter(o => o.side === 'p' && o.hp > 0 && p.x - o.x <= 340), 'e'); if (!f) return;
+    t.cd = 1.3; shoot(p.x - 12, p.y, f, 12 * M[G.eAge] * DIFF[diff].mul, AGES[G.eAge].f[1][2], 0, 'e');
   });
 }
 function buyTower(k) {
   const a = G.age, b = TW[k], cost = Math.round(b.cost * C[a]);
   const i = G.tw.findIndex((t, j) => j < G.slots && !t);
-  if (i < 0) return toast('Kein freier Turmplatz – kauf einen Platz oder verkauf einen Turm');
+  if (i < 0) { SFX.no(); return toast(G.slots < 3 ? 'Kein freier Platz – kauf erst einen Turmplatz ➕' : 'Alle Plätze belegt – verkauf erst einen Turm 💰'); }
   if (G.gold < cost) { SFX.no(); return toast('Zu wenig Gold'); }
   G.gold -= cost;
   G.tw[i] = { k, age: a, name: AGES[a].tw[k][0], kind: AGES[a].tw[k][1], ico: b.ico, dmg: b.dmg * M[a], cd0: b.cd, cd: .5, rng: b.rng, spl: b.spl, cost };
-  SFX.spawn(); openTw();
+  SFX.spawn(); look(0); renderOpts();
 }
 function sellTower(i) {
   const t = G.tw[i]; if (!t) return;
   const g = Math.round(t.cost * .5); G.gold += g; G.tw[i] = null;
   const p = twPos('p', i); G.txt.push({ x: p.x, y: p.y - 10, s: '+' + g, c: '#ffd34a', t: 0 });
-  SFX.coin(); openTw();
+  SFX.coin(); renderOpts();
 }
 function buySlot() {
   if (G.slots >= 3) return;
   const c = SLOT[G.slots];
   if (G.gold < c) { SFX.no(); return toast('Zu wenig Gold'); }
-  G.gold -= c; G.slots++; SFX.spawn(); openTw();
+  G.gold -= c; G.slots++; SFX.spawn(); look(0); renderOpts();
 }
 
 /* ---------- Geschosse ---------- */
@@ -373,31 +392,27 @@ function updProj(dt) {
   for (const p of G.proj) {
     if (p.tgt && p.tgt.hp > 0) p.tx = p.tgt.x;
     const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), st = p.spd * dt;
-    if (d <= st + 2) {
-      p.dead = 1;
-      if (p.fall) { // Spezialangriff
-        G.units.forEach(o => { if (o.side !== p.side && o.hp > 0 && Math.abs(o.x - p.tx) < p.spl) hurtUnit(o, p.dmg); });
-        G.fx.push({ k: 'boom', x: p.tx, y: GY - 10, t: 0, c: p.kind, r: p.spl });
-        continue;
-      }
-      const enemySide = p.side === 'p' ? 'e' : 'p';
-      if (p.spl) {
-        G.units.forEach(o => { if (o.side === enemySide && o.hp > 0 && Math.abs(o.x - p.tx) < p.spl) hurtUnit(o, p.dmg); });
-        G.fx.push({ k: 'boom', x: p.tx, y: GY - 20, t: 0, c: p.kind, r: p.spl });
-      } else if (p.tgt && p.tgt.hp > 0) hurtUnit(p.tgt, p.dmg);
-      else if (!p.tgt) hurtBase(enemySide, p.dmg);
-      G.fx.push({ k: 'spark', x: p.tx, y: p.ty, t: 0, c: p.kind });
-    } else { p.x += dx / d * st; p.y += dy / d * st; }
+    if (d > st + 2) { p.x += dx / d * st; p.y += dy / d * st; continue; }
+    p.dead = 1;
+    const other = p.side === 'p' ? 'e' : 'p';
+    if (p.fall || p.spl) {
+      G.units.forEach(o => { if (o.side === other && o.hp > 0 && Math.abs(o.x - p.tx) < p.spl) hurtUnit(o, p.dmg); });
+      G.fx.push({ k: 'boom', x: p.tx, y: GY - 8, t: 0, c: p.kind, r: p.spl });
+      if (p.fall) continue;
+    } else if (p.tgt && p.tgt.hp > 0) hurtUnit(p.tgt, p.dmg);
+    else if (!p.tgt) hurtBase(other, p.dmg);
+    G.fx.push({ k: 'spark', x: p.tx, y: p.ty, t: 0, c: p.kind });
   }
   G.proj = G.proj.filter(p => !p.dead);
 }
 function special() {
-  if (G.spCd > 0) return;
-  const a = G.age, n = 26 + a * 4;
+  if (!G || !run) return;
+  if (G.spCd > 0) { SFX.no(); return toast('Spezialangriff lädt noch (' + Math.ceil(G.spCd) + ' s)'); }
+  const a = G.age, n = 30 + a * 5;
   G.spCd = 50;
   for (let i = 0; i < n; i++) {
-    const tx = 170 + Math.random() * (EBX - 190);
-    G.proj.push({ x: tx - 120 - Math.random() * 60, y: -40 - Math.random() * 500, tx, ty: GY - 6, dmg: 32 * M[a], kind: AGES[a].spk, spl: 34, side: 'p', spd: 520, fall: 1 });
+    const tx = PBX + 60 + Math.random() * (EBX - PBX - 120);
+    G.proj.push({ x: tx - 140 - Math.random() * 60, y: -40 - Math.random() * 520, tx, ty: GY - 4, dmg: 32 * M[a], kind: AGES[a].spk, spl: 32, side: 'p', spd: 540, fall: 1 });
   }
   G.flash = .5; SFX.boom(); banner(AGES[a].sp + '!');
 }
@@ -406,29 +421,25 @@ function special() {
 function updAI(dt) {
   const D = DIFF[diff];
   let ta = 0; while (ta < 4 && G.t >= D.ages[ta]) ta++;
-  // Liegt der Spieler vorne, zieht der Feind nach kurzer Zeit nach
   if (G.age > G.eAge) G.catch = (G.catch || 0) + dt; else G.catch = 0;
   const want = Math.min(4, Math.max(ta, G.catch > D.catchUp ? G.eAge + 1 : 0));
   if (want > G.eAge) {
-    const add = Math.round((BH[want] - BH[G.eAge]) * .75);
+    const add = Math.round((BH[want] - BH[G.eAge]) * 1.2);
     G.eAge = want; G.eb.max += add; G.eb.hp += add;
     banner('Der Feind erreicht: ' + AGES[G.eAge].n);
   }
   const ramp = 6.2 + Math.min(G.t, 900) / 60 * .6 + Math.max(0, G.t - 900) / 60 * .7;
   G.eBud += dt * C[G.eAge] * ramp * D.mul;
   G.eSpawnCd -= dt;
-  // Sturmwellen: regelmäßig ein Schwung Bonus-Gold für den Feind
   G.wave = (G.wave || 0) + dt;
   if (G.wave >= D.wave) { G.wave = 0; G.eBud += C[G.eAge] * ramp * D.mul * 22; banner('⚔ Sturmwelle!'); }
   if (!G.eNext) {
-    const r = Math.random(), a = AGES[G.eAge];
-    const opts = a.f.map(f => f[0]);
-    const rich = G.eBud > stat('t', G.eAge).cost * 4;   // viel Gold auf Halde → schwerere Truppen
+    const r = Math.random(), opts = AGES[G.eAge].f.map(f => f[0]);
+    const rich = G.eBud > stat('t', G.eAge).cost * 4;
     let type = rich ? (r < .25 ? 'm' : r < .5 ? 'r' : 't') : (r < .5 ? 'm' : r < .8 ? 'r' : 't');
     if (opts.includes('s') && Math.random() < (rich ? .2 : .07)) type = 's';
     G.eNext = type;
   }
-  // Feindlicher Spezialangriff (bricht festgefahrene Fronten auf)
   G.eSp = (G.eSp == null ? D.esp : G.eSp) - dt;
   const mine = G.units.filter(u => u.side === 'p');
   if (G.eSp <= 0 && mine.length >= 4) {
@@ -436,9 +447,9 @@ function updAI(dt) {
     const n = 18 + G.eAge * 3, lo = Math.min(...mine.map(u => u.x)), hi = Math.max(...mine.map(u => u.x));
     for (let i = 0; i < n; i++) {
       const tx = lo - 20 + Math.random() * (hi - lo + 40);
-      G.proj.push({ x: tx + 120 + Math.random() * 60, y: -40 - Math.random() * 500, tx, ty: GY - 6, dmg: 26 * M[G.eAge] * D.mul, kind: 'void', spl: 32, side: 'e', spd: 520, fall: 1 });
+      G.proj.push({ x: tx + 140 + Math.random() * 60, y: -40 - Math.random() * 520, tx, ty: GY - 4, dmg: 26 * M[G.eAge] * D.mul, kind: 'void', spl: 30, side: 'e', spd: 540, fall: 1 });
     }
-    banner('☠ Der Feind ruft den Leerensturm!'); SFX.boom();
+    banner('☠ Leerensturm!'); SFX.boom();
   }
   const cost = stat(G.eNext, G.eAge).cost;
   if (G.eBud >= cost && G.eSpawnCd <= 0 && spawnFree('e')) {
@@ -452,8 +463,7 @@ function train(type) {
   const s = stat(type, G.age);
   if (G.q.length >= 5) { SFX.no(); return toast('Warteschlange voll (5)'); }
   if (G.gold < s.cost) { SFX.no(); return toast('Zu wenig Gold'); }
-  G.gold -= s.cost; G.q.push({ type, age: G.age, tr: s.tr });
-  SFX.spawn();
+  G.gold -= s.cost; G.q.push({ type, age: G.age, tr: s.tr }); SFX.spawn();
 }
 function updQueue(dt) {
   if (!G.q.length) { G.qt = 0; return; }
@@ -461,172 +471,230 @@ function updQueue(dt) {
   if (G.qt >= G.q[0].tr && spawnFree('p')) { const q = G.q.shift(); spawn('p', q.type, q.age); G.qt = 0; }
 }
 function ageUp() {
-  if (G.age >= 4 || G.xp < XPN[G.age]) { SFX.no(); return; }
+  if (!G || !run) return;
+  if (G.age >= 4) return toast('Höchstes Zeitalter erreicht');
+  if (G.xp < XPN[G.age]) { SFX.no(); return toast('Noch ' + fmt(XPN[G.age] - G.xp) + ' XP bis zum Aufstieg'); }
   const add = BH[G.age + 1] - BH[G.age];
   G.age++; G.pb.max += add; G.pb.hp += add;
-  SFX.age(); G.flash = .8; banner(AGES[G.age].n); buildBar(); closeTw();
+  SFX.age(); G.flash = .8; banner(AGES[G.age].n); renderOpts();
 }
 
 /* ---------- Ende ---------- */
 function end(win) {
   run = false;
   const t = Math.round(G.t), mm = Math.floor(t / 60), ss = String(t % 60).padStart(2, '0');
-  let best = null; try { best = JSON.parse(localStorage.getItem('zk_best') || '{}'); } catch (e) { best = {}; }
+  let best = {}; try { best = JSON.parse(localStorage.getItem('zk_best') || '{}'); } catch (e) {}
   let rec = false;
   if (win && (!best[diff] || t < best[diff])) { best[diff] = t; rec = true; try { localStorage.setItem('zk_best', JSON.stringify(best)); } catch (e) {} }
+  look(win ? WW : 0);
   $('endH').textContent = win ? 'SIEG!' : 'NIEDERLAGE';
   $('endH').style.color = win ? '#ffd34a' : '#e2574c';
   $('endP').textContent = win ? (rec ? 'Neuer Rekord auf ' + DIFF[diff].n + '!' : 'Die feindliche Festung ist gefallen.') : 'Deine Burg ist gefallen. Die Bande sammelt sich neu …';
-  $('endS').innerHTML = `<div>Zeit<b>${mm}:${ss}</b></div><div>Zeitalter<b>${G.age + 1}/5</b></div><div>Besiegt<b>${G.kills}</b></div><div>Gold verdient<b>${fmt(G.goldEarn)}</b></div>`;
-  setTimeout(() => $('endO').classList.remove('hide'), 900);
+  $('endS').innerHTML = `<div>Zeit<b>${mm}:${ss}</b></div><div>Zeitalter<b>${G.age + 1}/5</b></div><div>Besiegt<b>${G.kills}</b></div><div>Gold<b>${fmt(G.goldEarn)}</b></div>`;
+  setTimeout(() => $('endO').classList.remove('hide'), 1100);
   if (win) SFX.age(); else SFX.boom();
 }
 
 /* ---------- Zeichnen ---------- */
 function frames(im) { return im && im.naturalHeight ? Math.max(1, Math.round(im.naturalWidth / im.naturalHeight)) : 1; }
-function drawSheet(im, fr, x, y, sz, flip) {
+function drawSheet(im, fr, x, y, sz) {
   if (!im || !im.complete || !im.naturalWidth) return false;
   const h = im.naturalHeight, n = frames(im); fr = Math.min(n - 1, Math.max(0, fr));
-  cx.save(); cx.translate(Math.round(x), Math.round(y));
-  if (flip) cx.scale(-1, 1);
-  cx.drawImage(im, fr * h, 0, h, h, -sz / 2, -sz, sz, sz);
-  cx.restore(); return true;
+  cx.drawImage(im, fr * h, 0, h, h, Math.round(x - sz / 2), Math.round(y - sz), sz, sz);
+  return true;
 }
 function drawUnit(u, alpha) {
-  const sz = u.boss ? 150 : u.type === 's' ? 96 : u.type === 't' ? 90 : u.type === 'r' && u.side === 'p' ? 74 : 82;
-  const hero = u.side === 'p';
+  if (u.x < camX - 80 || u.x > camX + VW + 80) return;
+  const sz = u.sz, hero = u.side === 'p';
   let im, fr;
   if (u.anim === 'atk') { im = img(u.key + '_atk'); fr = Math.floor(u.at * 14); }
-  else if (!hero && !u.boss && u.anim === 'walk') { im = img(u.key + '_walk'); fr = Math.floor(u.at * 9) % 9; }
-  else { im = img(u.key + (hero || u.boss ? '_idle' : '_walk')); fr = Math.floor(u.at * (hero ? 7 : 6)) % frames(im); if (!hero && !u.boss && u.anim !== 'walk') fr = 0; }
-  const bob = hero && u.anim === 'walk' ? Math.abs(Math.sin((u.at + u.bob) * 9)) * 3 : 0;
+  else if (!hero && !u.boss) { im = img(u.key + '_walk'); fr = u.anim === 'walk' ? Math.floor(u.at * 9) % 9 : 0; }
+  else { im = img(u.key + '_idle'); fr = Math.floor(u.at * 7) % frames(im); }
+  const bob = hero && u.anim === 'walk' ? Math.abs(Math.sin((u.at + u.bob) * 9)) * 2 : 0;
   cx.globalAlpha = alpha == null ? 1 : alpha;
-  // Schatten
-  cx.fillStyle = 'rgba(0,0,0,.35)'; cx.beginPath(); cx.ellipse(u.x, GY + 2, sz * .22, 5, 0, 0, 7); cx.fill();
+  cx.fillStyle = 'rgba(0,0,0,.35)'; cx.beginPath(); cx.ellipse(u.x, GY + 1, sz * .2, 3.5, 0, 0, 7); cx.fill();
   const y = GY + sz * .06 - bob;
-  if (!drawSheet(im, fr, u.x, y, sz, false) && !drawSheet(img(u.key), 0, u.x, y, sz, false)) { cx.fillStyle = hero ? '#6fd35a' : '#e2574c'; cx.fillRect(u.x - 10, GY - 40, 20, 40); }
-  if (u.hurt > 0) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = .5; drawSheet(im, fr, u.x, y, sz, false); cx.globalCompositeOperation = 'source-over'; }
+  if (!drawSheet(im, fr, u.x, y, sz) && !drawSheet(img(u.key), 0, u.x, y, sz)) { cx.fillStyle = hero ? '#6fd35a' : '#e2574c'; cx.fillRect(u.x - 8, GY - 30, 16, 30); }
+  if (u.hurt > 0) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = .5; drawSheet(im, fr, u.x, y, sz); cx.globalCompositeOperation = 'source-over'; }
   cx.globalAlpha = 1;
   if (alpha == null && u.hp < u.max) {
-    const w = u.boss ? 60 : 30, top = GY - sz * .82;
-    cx.fillStyle = '#000a'; cx.fillRect(u.x - w / 2 - 1, top - 1, w + 2, 5);
-    cx.fillStyle = hero ? '#6fd35a' : '#e2574c'; cx.fillRect(u.x - w / 2, top, w * Math.max(0, u.hp / u.max), 3);
+    const w = u.boss ? 44 : 22, top = GY - sz * .86;
+    cx.fillStyle = '#000a'; cx.fillRect(u.x - w / 2 - 1, top - 1, w + 2, 4);
+    cx.fillStyle = hero ? '#6fd35a' : '#e2574c'; cx.fillRect(u.x - w / 2, top, w * Math.max(0, u.hp / u.max), 2);
   }
 }
 const PC = { arrow: '#e8d2a0', rock: '#9a8f86', fire: '#ff7a2a', ice: '#8fd6ff', void: '#b45cff', star: '#fff27a', gold: '#ffd34a' };
 function drawProj(p) {
+  if (p.x < camX - 60 || p.x > camX + VW + 60) return;
   const c = PC[p.kind] || '#fff';
   if (p.kind === 'arrow' && !p.fall) {
     const a = Math.atan2(p.ty - p.y, p.tx - p.x);
-    cx.save(); cx.translate(p.x, p.y); cx.rotate(a); cx.fillStyle = c; cx.fillRect(-9, -1, 14, 2); cx.fillStyle = '#ccc'; cx.fillRect(5, -2, 4, 4); cx.restore(); return;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(a); cx.fillStyle = c; cx.fillRect(-7, -1, 11, 2); cx.fillStyle = '#ddd'; cx.fillRect(4, -1.5, 3, 3); cx.restore(); return;
   }
-  const r = p.fall ? 6 : p.spl ? 6 : 4;
+  const r = p.fall ? 5 : p.spl ? 5 : 3;
   cx.fillStyle = c; cx.globalAlpha = .35; cx.beginPath(); cx.arc(p.x, p.y, r * 2.2, 0, 7); cx.fill();
   cx.globalAlpha = 1; cx.beginPath(); cx.arc(p.x, p.y, r, 0, 7); cx.fill();
-  if (p.fall) { cx.strokeStyle = c; cx.globalAlpha = .4; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x + (p.side === 'e' ? 22 : -22), p.y - 70); cx.stroke(); cx.globalAlpha = 1; }
+  if (p.fall) { cx.strokeStyle = c; cx.globalAlpha = .4; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x + (p.side === 'e' ? 26 : -26), p.y - 80); cx.stroke(); cx.globalAlpha = 1; }
 }
 function castle(side, age) {
-  const L = side === 'p', b = L ? G.pb : G.eb;
-  const x0 = L ? 0 : W - 112, w = 112;
-  const a = AGES[age];
-  const stone = L ? ['#7d6b5a', '#5e4f42', '#3f342b'] : ['#3a2c3a', '#2a1f2b', '#161017'];
-  cx.save();
-  // Hauptturm
-  const top = GY - 210;
-  cx.fillStyle = stone[1]; cx.fillRect(x0 + 8, top, w - 26, 210);
-  cx.fillStyle = stone[0]; for (let y = top + 6; y < GY; y += 16) for (let x = x0 + 10 + ((y / 16) % 2) * 8; x < x0 + w - 22; x += 18) cx.fillRect(x, y, 14, 10);
-  // Zinnen
-  cx.fillStyle = stone[1]; for (let x = x0 + 8; x < x0 + w - 18; x += 16) cx.fillRect(x, top - 14, 10, 14);
-  // Tor
-  cx.fillStyle = stone[2]; cx.beginPath(); cx.moveTo(x0 + 36, GY); cx.lineTo(x0 + 36, GY - 44); cx.arc(x0 + 50, GY - 44, 14, Math.PI, 0); cx.lineTo(x0 + 64, GY); cx.fill();
-  // Fahne / Glut
-  if (L) {
-    cx.fillStyle = '#4a3220'; cx.fillRect(x0 + 46, top - 60, 4, 46);
-    cx.fillStyle = a.col; cx.fillRect(x0 + 50, top - 58, 28, 16);
-    cx.fillStyle = '#0006'; cx.fillRect(x0 + 50, top - 46, 28, 4);
-  } else {
-    const gl = .5 + Math.sin(G.t * 3) * .2;
-    cx.fillStyle = `rgba(255,60,40,${gl})`; cx.fillRect(x0 + 30, top + 30, 8, 14); cx.fillRect(x0 + 62, top + 30, 8, 14);
-    cx.fillStyle = stone[1]; cx.beginPath(); cx.moveTo(x0 + 22, top - 14); cx.lineTo(x0 + 50, top - 70); cx.lineTo(x0 + 78, top - 14); cx.fill();
+  const L = side === 'p', b = L ? G.pb : G.eb, a = AGES[age];
+  const st = L ? ['#8a775f', '#665645', '#3f342b', '#a8937a'] : ['#45334a', '#2e2233', '#161017', '#5a4060'];
+  const w = 165, X = L ? 0 : WW - w, top = GY - 265;
+  // gespiegelt zeichnen: das Tor zeigt immer zur Mitte
+  const fx = v => L ? X + v : X + w - v;
+  const R = (x, y, ww, hh) => cx.fillRect(L ? X + x : X + w - x - ww, y, ww, hh);
+  // Bergfried
+  cx.fillStyle = st[1]; R(10, top, 92, GY - top);
+  cx.fillStyle = st[0]; for (let y = top + 6, r = 0; y < GY; y += 14, r++) for (let x = 12 + (r % 2) * 8; x < 96; x += 17) R(x, y, 13, 8);
+  cx.fillStyle = st[1]; for (let x = 8; x < 100; x += 15) R(x, top - 14, 9, 14);
+  // Vorbau mit Tor
+  cx.fillStyle = st[1]; R(96, GY - 150, 58, 150);
+  cx.fillStyle = st[0]; for (let y = GY - 146, r = 0; y < GY; y += 14, r++) for (let x = 98 + (r % 2) * 8; x < 150; x += 17) R(x, y, 13, 8);
+  cx.fillStyle = st[1]; for (let x = 96; x < 152; x += 15) R(x, GY - 162, 9, 12);
+  cx.fillStyle = st[2]; R(112, GY - 54, 30, 54);
+  cx.fillStyle = st[3]; R(110, GY - 58, 34, 4);
+  // Fenster
+  cx.fillStyle = L ? '#1b140f' : `rgba(255,60,40,${.5 + Math.sin(G.t * 3) * .2})`;
+  R(34, top + 40, 10, 18); R(68, top + 40, 10, 18); R(51, top + 110, 10, 18);
+  if (L) { // Fahne in Zeitalter-Farbe
+    cx.fillStyle = '#4a3220'; R(52, top - 62, 4, 48);
+    cx.fillStyle = a.col; R(56, top - 60, 30, 18); cx.fillStyle = '#0005'; R(56, top - 47, 30, 5);
+  } else { // Spitzdach
+    cx.fillStyle = st[1]; cx.beginPath(); cx.moveTo(fx(6), top - 14); cx.lineTo(fx(56), top - 80); cx.lineTo(fx(106), top - 14); cx.fill();
+    cx.fillStyle = '#8a1f2a'; R(54, top - 92, 4, 14);
   }
   // Turmplätze
   for (let i = 0; i < 3; i++) {
     const p = twPos(side, i), own = L ? i < G.slots : (i >= 1 && i <= G.eTw.length);
     if (!own) continue;
-    cx.fillStyle = stone[2]; cx.fillRect(p.x - 16, p.y + 8, 32, 8);
-    cx.fillStyle = stone[0]; cx.fillRect(p.x - 14, p.y + 6, 28, 4);
-    const t = L ? G.tw[i] : { ico: 'sym_bogen' };
+    cx.fillStyle = st[2]; cx.fillRect(p.x - 20, p.y + 10, 40, 8);
+    cx.fillStyle = st[3]; cx.fillRect(p.x - 18, p.y + 7, 36, 4);
+    cx.fillStyle = st[2]; cx.fillRect(p.x - 3, p.y + 18, 6, 16);
+    const t = L ? G.tw[i] : { ico: 'sym_bogen', age: G.eAge };
     if (t) {
-      cx.fillStyle = L ? AGES[t.age].col : '#7a1f2a'; cx.fillRect(p.x - 11, p.y - 16, 22, 22);
-      cx.fillStyle = '#0005'; cx.fillRect(p.x - 11, p.y + 2, 22, 4);
-      const ic = img(t.ico); if (ic.complete && ic.naturalWidth) { cx.save(); if (!L) { cx.translate(p.x * 2, 0); cx.scale(-1, 1); } cx.drawImage(ic, p.x - 10, p.y - 15, 20, 20); cx.restore(); }
+      cx.fillStyle = L ? AGES[t.age].col : '#7a1f2a'; cx.fillRect(p.x - 13, p.y - 18, 26, 26);
+      cx.fillStyle = '#0005'; cx.fillRect(p.x - 13, p.y + 3, 26, 5);
+      const ic = img(t.ico);
+      if (ic.complete && ic.naturalWidth) { cx.save(); if (!L) { cx.translate(p.x * 2, 0); cx.scale(-1, 1); } cx.drawImage(ic, p.x - 11, p.y - 17, 22, 22); cx.restore(); }
+      if (L && sellMode()) { cx.strokeStyle = '#ff5a4a'; cx.lineWidth = 2; cx.strokeRect(p.x - 16, p.y - 21, 32, 32); }
     }
   }
-  // Lebensbalken
-  const bw = 96, bx = L ? 8 : W - 8 - bw, by = top - 90;
-  cx.fillStyle = '#000b'; cx.fillRect(bx - 2, by - 2, bw + 4, 12);
-  cx.fillStyle = L ? '#6fd35a' : '#e2574c'; cx.fillRect(bx, by, bw * Math.max(0, b.hp / b.max), 8);
-  cx.font = '8px "Press Start 2P",monospace'; cx.fillStyle = '#fff'; cx.textAlign = 'center';
-  cx.fillText(fmt(Math.ceil(b.hp)), bx + bw / 2, by + 22);
-  cx.restore();
+  // Lebensbalken (senkrecht wie im Original)
+  const bx = L ? 4 : WW - 14, bh = 200, by = GY - 20 - bh;
+  cx.fillStyle = '#000c'; cx.fillRect(bx - 1, by - 1, 10, bh + 2);
+  const f = Math.max(0, b.hp / b.max);
+  cx.fillStyle = L ? '#6fd35a' : '#e2574c'; cx.fillRect(bx, by + bh * (1 - f), 8, bh * f);
+  cx.font = '8px "Press Start 2P",monospace'; cx.textAlign = L ? 'left' : 'right';
+  cx.fillStyle = '#000'; cx.fillText(fmt(Math.ceil(b.hp)), L ? 17 : WW - 17, by + 9);
+  cx.fillStyle = '#fff'; cx.fillText(fmt(Math.ceil(b.hp)), L ? 16 : WW - 18, by + 8);
 }
 function drawBg() {
   const a = AGES[G ? G.age : 0], im = img(a.bg);
+  cx.fillStyle = '#1a1222'; cx.fillRect(0, 0, VW, H);
   if (im.complete && im.naturalWidth) {
-    const s = Math.max(W / im.naturalWidth, (GY + 40) / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
-    cx.drawImage(im, (W - w) / 2, GY + 40 - h, w, h);
-  } else { cx.fillStyle = '#21182c'; cx.fillRect(0, 0, W, H); }
-  if (a.gold) { cx.fillStyle = 'rgba(255,190,60,.16)'; cx.fillRect(0, 0, W, H); }
-  // Boden
+    const h = GY + 30, w = Math.ceil(im.naturalWidth * h / im.naturalHeight);
+    const off = -((camX * .45) % (w * 2));
+    for (let x = off, i = 0; x < VW; x += w, i++) {
+      if (i % 2) { cx.save(); cx.translate(x + w, 0); cx.scale(-1, 1); cx.drawImage(im, 0, 0, w, h); cx.restore(); }
+      else cx.drawImage(im, x, 0, w, h);
+    }
+  }
+  if (a.gold) { cx.fillStyle = 'rgba(255,190,60,.14)'; cx.fillRect(0, 0, VW, H); }
   const gr = cx.createLinearGradient(0, GY, 0, H);
-  gr.addColorStop(0, '#3a2a1c'); gr.addColorStop(1, '#140d08');
-  cx.fillStyle = gr; cx.fillRect(0, GY, W, H - GY);
-  cx.fillStyle = '#5a4128'; cx.fillRect(0, GY, W, 4);
-  cx.fillStyle = '#2a1d12'; for (let x = 0; x < W; x += 24) cx.fillRect(x + ((x / 24) % 3) * 5, GY + 12 + ((x / 24) % 4) * 8, 8, 3);
+  gr.addColorStop(0, '#3a2a1c'); gr.addColorStop(1, '#120b07');
+  cx.fillStyle = gr; cx.fillRect(0, GY, VW, H - GY);
+  cx.fillStyle = '#5a4128'; cx.fillRect(0, GY, VW, 3);
+  cx.fillStyle = '#2a1d12';
+  for (let x = -(camX % 30); x < VW; x += 30) { const k = Math.abs(Math.floor((x + camX) / 30)); cx.fillRect(x + (k % 3) * 5, GY + 10 + (k % 4) * 9, 7, 3); }
 }
 function draw() {
   cx.setTransform(1, 0, 0, 1, 0, 0);
-  if (G && G.shake > 0) cx.translate((Math.random() - .5) * G.shake * 2, (Math.random() - .5) * G.shake * 2);
+  cx.imageSmoothingEnabled = false;
   drawBg();
   if (!G) return;
+  cx.save();
+  const sh = G.shake > 0 ? (Math.random() - .5) * G.shake * 2 : 0;
+  cx.translate(-Math.round(camX) + sh, sh * .5);
   castle('p', G.age); castle('e', G.eAge);
-  // Sterbende
   G.fx.filter(f => f.k === 'die').forEach(f => drawUnit(f.u, Math.max(0, .7 - f.t * 1.6)));
-  [...G.units].sort((a, b) => a.x - b.x).forEach(u => drawUnit(u));
+  [...G.units].sort((a, b) => a.sz - b.sz || a.x - b.x).forEach(u => drawUnit(u));
   G.proj.forEach(drawProj);
   G.fx.forEach(f => {
     if (f.k === 'boom') { const r = f.r * (.4 + f.t * 3); cx.globalAlpha = Math.max(0, .7 - f.t * 2); cx.fillStyle = PC[f.c] || '#fff'; cx.beginPath(); cx.arc(f.x, f.y, r, 0, 7); cx.fill(); cx.globalAlpha = 1; }
-    if (f.k === 'spark') { cx.fillStyle = PC[f.c] || '#fff'; cx.globalAlpha = Math.max(0, 1 - f.t * 5); for (let i = 0; i < 4; i++) cx.fillRect(f.x + Math.cos(i * 1.6 + f.t * 9) * f.t * 60, f.y + Math.sin(i * 1.6) * f.t * 50, 3, 3); cx.globalAlpha = 1; }
+    if (f.k === 'spark') { cx.fillStyle = PC[f.c] || '#fff'; cx.globalAlpha = Math.max(0, 1 - f.t * 5); for (let i = 0; i < 4; i++) cx.fillRect(f.x + Math.cos(i * 1.6 + f.t * 9) * f.t * 50, f.y + Math.sin(i * 1.6) * f.t * 40, 2, 2); cx.globalAlpha = 1; }
   });
-  cx.font = '10px "Press Start 2P",monospace'; cx.textAlign = 'center';
-  G.txt.forEach(t => { cx.globalAlpha = Math.max(0, 1 - t.t); cx.fillStyle = '#000'; cx.fillText(t.s, t.x + 1, t.y - t.t * 30 + 1); cx.fillStyle = t.c; cx.fillText(t.s, t.x, t.y - t.t * 30); });
+  cx.font = '8px "Press Start 2P",monospace'; cx.textAlign = 'center';
+  G.txt.forEach(t => { cx.globalAlpha = Math.max(0, 1 - t.t); cx.fillStyle = '#000'; cx.fillText(t.s, t.x + 1, t.y - t.t * 26 + 1); cx.fillStyle = t.c; cx.fillText(t.s, t.x, t.y - t.t * 26); });
   cx.globalAlpha = 1;
-  if (G.flash > 0) { cx.fillStyle = `rgba(255,240,200,${G.flash * .5})`; cx.fillRect(0, 0, W, H); }
+  cx.restore();
+  if (G.flash > 0) { cx.fillStyle = `rgba(255,240,200,${G.flash * .5})`; cx.fillRect(0, 0, VW, H); }
   if (G.banner) {
     const b = G.banner, al = Math.min(1, b.t * 4, (2.4 - b.t) * 2);
     if (al > 0) {
-      cx.globalAlpha = al; cx.fillStyle = '#000a'; cx.fillRect(0, 150, W, 56);
-      cx.font = '18px "Press Start 2P",monospace'; cx.fillStyle = '#ffd34a'; cx.fillText(b.s, W / 2, 188); cx.globalAlpha = 1;
+      cx.globalAlpha = al; cx.fillStyle = '#000a'; cx.fillRect(0, 196, VW, 46);
+      cx.font = '15px "Press Start 2P",monospace'; cx.textAlign = 'center'; cx.fillStyle = '#ffd34a'; cx.fillText(b.s, VW / 2, 227); cx.globalAlpha = 1;
     }
   }
 }
+function drawMini() {
+  const w = mini.width, h = mini.height;
+  mx.clearRect(0, 0, w, h);
+  if (!G) return;
+  const s = w / WW;
+  mx.fillStyle = '#3a2a1c'; mx.fillRect(0, h - 6, w, 6);
+  mx.fillStyle = '#8a775f'; mx.fillRect(0, 4, PBX * s, h - 4);
+  mx.fillStyle = '#45334a'; mx.fillRect(EBX * s, 4, w - EBX * s, h - 4);
+  G.units.forEach(u => { const big = u.boss || u.type === 's'; mx.fillStyle = u.side === 'p' ? '#6fd35a' : '#ff5a4a'; mx.fillRect(Math.round(u.x * s) - 1, big ? 7 : 10, big ? 4 : 2, big ? 10 : 7); });
+  mx.strokeStyle = '#ffd34a'; mx.lineWidth = 2; mx.strokeRect(camX * s + 1, 1, VW * s - 2, h - 2);
+}
+
+/* ---------- Kamera & Touch ---------- */
+let camT = null; // Ziel für sanftes Schwenken
+function clampCam() { camX = Math.max(0, Math.min(WW - VW, camX)); }
+function look(x) { camT = Math.max(0, Math.min(WW - VW, x <= 0 ? 0 : x >= WW ? WW - VW : x - VW / 2)); }
+let drag = null;
+function toWorld(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * VW + camX, y: (e.clientY - r.top) / r.height * H }; }
+cv.addEventListener('pointerdown', e => { drag = { id: e.pointerId, x0: e.clientX, c0: camX, moved: 0 }; camT = null; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+cv.addEventListener('pointermove', e => {
+  if (!drag || drag.id !== e.pointerId) return;
+  const r = cv.getBoundingClientRect(), dx = (e.clientX - drag.x0) / r.width * VW;
+  drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.x0));
+  camX = drag.c0 - dx; clampCam();
+});
+cv.addEventListener('pointerup', e => {
+  if (!drag) return;
+  if (drag.moved < 8 && G && sellMode()) { // Tippen auf einen Turm zum Verkaufen
+    const p = toWorld(e);
+    G.tw.forEach((t, i) => { const q = twPos('p', i); if (t && Math.abs(p.x - q.x) < 26 && Math.abs(p.y - (q.y - 5)) < 26) sellTower(i); });
+  }
+  drag = null;
+});
+cv.addEventListener('pointercancel', () => drag = null);
+cv.addEventListener('wheel', e => { camX += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY); camT = null; clampCam(); e.preventDefault(); }, { passive: false });
+let mdrag = false;
+function miniTo(e) { const r = mini.getBoundingClientRect(); camX = (e.clientX - r.left) / r.width * WW - VW / 2; camT = null; clampCam(); }
+mini.addEventListener('pointerdown', e => { mdrag = true; try { mini.setPointerCapture(e.pointerId); } catch (er) {} miniTo(e); });
+mini.addEventListener('pointermove', e => { if (mdrag) miniTo(e); });
+mini.addEventListener('pointerup', () => mdrag = false);
 
 /* ---------- Schleife ---------- */
+const keys = {};
 let last = performance.now(), uiT = 0;
 function loop(now) {
-  let dt = Math.min(.05, (now - last) / 1000); last = now;
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
   sndBudget = Math.max(0, sndBudget - dt * 30);
-  if (G && run && !paused) {
-    for (let s = 0; s < speed; s++) step(dt);
-  }
+  if (G && run && !paused) for (let s = 0; s < speed; s++) step(dt);
   if (G && G.banner) { G.banner.t += dt; if (G.banner.t > 2.4) G.banner = null; }
-  draw();
+  if (camT != null) { camX += (camT - camX) * Math.min(1, dt * 6); if (Math.abs(camT - camX) < 1) camT = null; }
+  if (keys.l) camX -= 700 * dt; if (keys.r) camX += 700 * dt;
+  clampCam();
+  draw(); drawMini();
   uiT -= dt; if (uiT <= 0 && G) { ui(); uiT = .1; }
   requestAnimationFrame(loop);
 }
 function step(dt) {
   G.t += dt;
-  G.gold += dt * C[G.age] * .9;               // kleines Grundeinkommen
+  G.gold += dt * C[G.age] * .9;
   if (G.spCd > 0) G.spCd -= dt;
   G.shake = Math.max(0, G.shake - dt * 12); G.flash = Math.max(0, G.flash - dt);
   updQueue(dt); updAI(dt);
@@ -641,68 +709,87 @@ function banner(s) { if (G) G.banner = { s, t: 0 }; }
 /* ---------- UI ---------- */
 const fmt = n => { n = Math.floor(n); return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : String(n); };
 let toastT = 0;
-function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1600); }
-function buildBar() {
-  const a = AGES[G.age];
-  let h = a.u.map(u => { const s = stat(u[0], G.age); return `<button class="ub px" data-u="${u[0]}" title="${u[2]}"><img src="img/${u[1]}.png" alt=""><small>${fmt(s.cost)}</small></button>`; }).join('');
-  h += '<span class="sep"></span>';
-  h += `<button class="ub tw px" id="twB"><span class="nm">Türme</span><span class="ico">🏰</span><small>Bauen</small></button>`;
-  h += `<button class="ub sp px" id="spB"><span class="nm">${a.sp}</span><span class="ico">☄️</span><small id="spS">Bereit</small><i class="cd" id="spC"></i></button>`;
-  h += `<button class="ub age px" id="agB"><span class="nm">Aufstieg</span><span class="ico">⏫</span><small id="agS"></small></button>`;
-  $('bar').innerHTML = h;
-  $('bar').querySelectorAll('[data-u]').forEach(b => b.onclick = () => train(b.dataset.u));
-  $('twB').onclick = () => $('tpan').classList.contains('hide') ? openTw() : closeTw();
-  $('spB').onclick = special;
-  $('agB').onclick = ageUp;
+function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1500); }
+const sellMode = () => cat === 's';
+function setCat(c) {
+  cat = cat === c && c !== 'u' ? 'u' : c;
+  document.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === cat));
+  renderOpts();
+  if (cat === 't' || cat === 's') look(0);
 }
-function openTw() {
-  const p = $('tpan'), a = G.age;
-  let h = TW.map((t, k) => { const c = Math.round(t.cost * C[a]); return `<button class="tb px ${G.gold < c ? 'off' : ''}" data-t="${k}"><img src="img/${t.ico}.png" alt="">${AGES[a].tw[k][0]}<b>${fmt(c)}</b></button>`; }).join('');
-  if (G.slots < 3) { const c = SLOT[G.slots]; h += `<button class="tb px ${G.gold < c ? 'off' : ''}" data-slot="1"><span style="font-size:20px">➕</span>Turmplatz ${G.slots + 1}<b>${fmt(c)}</b></button>`; }
-  G.tw.forEach((t, i) => { if (t) h += `<button class="tb sell px" data-sell="${i}"><img src="img/${t.ico}.png" alt="">${t.name} verkaufen<b>+${fmt(t.cost * .5)}</b></button>`; });
-  p.innerHTML = h; p.classList.remove('hide');
-  p.querySelectorAll('[data-t]').forEach(b => b.onclick = () => buyTower(+b.dataset.t));
-  p.querySelectorAll('[data-slot]').forEach(b => b.onclick = buySlot);
-  p.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => sellTower(+b.dataset.sell));
+function renderOpts() {
+  if (!G) return;
+  const o = $('opts'), a = AGES[G.age];
+  let h = '';
+  if (cat === 'u') h = a.u.map(u => { const s = stat(u[0], G.age); return `<button class="ob px" data-u="${u[0]}"><img class="u" src="img/${u[1]}.png" alt=""><span class="nm">${u[2]}</span><small>${fmt(s.cost)}</small></button>`; }).join('');
+  if (cat === 't') {
+    h = TW.map((t, k) => `<button class="ob px" data-t="${k}"><img class="t" src="img/${t.ico}.png" alt=""><span class="nm">${a.tw[k][0]}</span><small>${fmt(t.cost * C[G.age])}</small></button>`).join('');
+    if (G.slots < 3) h += `<button class="ob px" data-slot="1"><span class="ic">➕</span><span class="nm">Turmplatz</span><small>${fmt(SLOT[G.slots])}</small></button>`;
+  }
+  if (cat === 's') {
+    h = G.tw.some(Boolean)
+      ? G.tw.map((t, i) => t ? `<button class="ob sell px" data-sell="${i}"><img class="t" src="img/${t.ico}.png" alt=""><span class="nm">${t.name}</span><small>+${fmt(t.cost * .5)}</small></button>` : '').join('') + '<span class="hint">oder Turm auf der Burg antippen</span>'
+      : '<span class="hint">Du hast noch keine Türme</span>';
+  }
+  o.innerHTML = h;
+  o.querySelectorAll('[data-u]').forEach(b => b.onclick = () => train(b.dataset.u));
+  o.querySelectorAll('[data-t]').forEach(b => b.onclick = () => buyTower(+b.dataset.t));
+  o.querySelectorAll('[data-slot]').forEach(b => b.onclick = buySlot);
+  o.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => sellTower(+b.dataset.sell));
+  ui();
 }
-function closeTw() { $('tpan').classList.add('hide'); }
 function ui() {
+  if (!G) return;
   $('goldV').textContent = fmt(G.gold);
   const need = XPN[G.age];
-  if (G.age < 4) { $('xpI').style.width = Math.min(100, G.xp / need * 100) + '%'; $('xpT').textContent = `${AGES[G.age].n} · ${fmt(G.xp)}/${fmt(need)} XP`; }
+  if (G.age < 4) { $('xpI').style.width = Math.min(100, G.xp / need * 100) + '%'; $('xpT').textContent = `${AGES[G.age].n} · ${fmt(G.xp)}/${fmt(need)}`; }
   else { $('xpI').style.width = '100%'; $('xpT').textContent = AGES[4].n + ' · MAX'; }
-  let q = ''; for (let i = 0; i < 5; i++) { const it = G.q[i]; q += `<span class="q"><i style="height:${it ? (i === 0 ? Math.min(100, G.qt / it.tr * 100) : 0) : 0}%;${it ? '' : 'opacity:0'}"></i>${''}</span>`; }
-  $('queue').innerHTML = q; $('queue').querySelectorAll('.q').forEach((e, i) => e.style.borderColor = G.q[i] ? '#ffd34a' : '#5a4128');
-  $('bar').querySelectorAll('[data-u]').forEach(b => b.classList.toggle('off', G.gold < stat(b.dataset.u, G.age).cost));
-  const sp = $('spB'); if (sp) { sp.classList.toggle('off', G.spCd > 0); $('spC').style.height = (Math.max(0, G.spCd) / 50 * 100) + '%'; $('spS').textContent = G.spCd > 0 ? Math.ceil(G.spCd) + 's' : 'Bereit'; }
-  const ag = $('agB'); if (ag) { const rdy = G.age < 4 && G.xp >= need; ag.classList.toggle('rdy', rdy); ag.classList.toggle('off', !rdy); $('agS').textContent = G.age >= 4 ? 'MAX' : rdy ? 'Los!' : Math.floor(G.xp / need * 100) + '%'; }
-  if (!$('tpan').classList.contains('hide')) $('tpan').querySelectorAll('[data-t]').forEach(b => b.classList.toggle('off', G.gold < Math.round(TW[+b.dataset.t].cost * C[G.age])));
+  let q = ''; for (let i = 0; i < 5; i++) { const it = G.q[i]; q += `<span class="q${it ? ' on' : ''}"><i style="height:${it && i === 0 ? Math.min(100, G.qt / it.tr * 100) : 0}%"></i></span>`; }
+  $('queue').innerHTML = q;
+  $('opts').querySelectorAll('[data-u]').forEach(b => b.classList.toggle('off', G.gold < stat(b.dataset.u, G.age).cost));
+  $('opts').querySelectorAll('[data-t]').forEach(b => b.classList.toggle('off', G.gold < TW[+b.dataset.t].cost * C[G.age]));
+  $('opts').querySelectorAll('[data-slot]').forEach(b => b.classList.toggle('off', G.gold < SLOT[G.slots]));
+  $('spB').classList.toggle('off', G.spCd > 0); $('spC').style.height = (Math.max(0, G.spCd) / 50 * 100) + '%';
+  const rdy = G.age < 4 && G.xp >= need;
+  $('agB').classList.toggle('rdy', rdy); $('agB').classList.toggle('off', !rdy);
+  $('agE').textContent = G.age >= 4 ? 'MAX' : rdy ? 'LOS' : Math.floor(G.xp / need * 100) + '%';
 }
-function setSpeed(s) { speed = s; $('spd').textContent = s + '×'; }
+function setSpeed(s) { speed = s; $('spd').textContent = 'TEMPO: ' + s + '×'; }
 function fit() {
-  const s = Math.min(innerWidth / W, innerHeight / H);
-  cv.style.width = Math.floor(W * s) + 'px'; cv.style.height = Math.floor(H * s) + 'px';
+  const w = innerWidth, h = innerHeight;
+  VW = Math.round(Math.max(640, Math.min(1500, w / h * H)));
+  cv.width = VW; cv.height = H; cx.imageSmoothingEnabled = false;
+  const mw = Math.round(Math.min(440, w * .5)); mini.width = mw; mini.height = 24; mini.style.width = mw + 'px';
+  clampCam();
+  const portrait = h > w && matchMedia('(pointer:coarse)').matches;
+  $('rot').classList.toggle('hide', !portrait);
+  if (portrait && run) paused = true;
+  else if (!portrait && run && $('pauseO').classList.contains('hide')) paused = false;
 }
-addEventListener('resize', fit); fit();
+addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200)); fit();
 
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => setCat(b.dataset.c));
 $('start').querySelectorAll('[data-d]').forEach(b => b.onclick = () => newGame(+b.dataset.d));
+$('spB').onclick = special;
+$('agB').onclick = ageUp;
 $('pause').onclick = () => { if (!run) return; paused = true; $('pauseO').classList.remove('hide'); };
 $('resume').onclick = () => { paused = false; $('pauseO').classList.add('hide'); };
-$('restart').onclick = () => { $('pauseO').classList.add('hide'); run = false; G = null; showStart(); };
+$('restart').onclick = () => { $('pauseO').classList.add('hide'); run = false; G = null; $('opts').innerHTML = ''; showStart(); };
 $('spd').onclick = () => setSpeed(speed === 1 ? 2 : 1);
-const home = () => { location.href = '../'; };
-$('back').onclick = () => { if (run && G && G.t > 20 && !confirmLeave()) return; home(); };
-function confirmLeave() { paused = true; $('pauseO').classList.remove('hide'); return false; }
+const home = () => { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} location.href = '../'; };
+$('back').onclick = () => { if (run && G && G.t > 20) { $('pause').click(); return; } home(); };
 $('quit').onclick = home; $('endHome').onclick = home;
 $('again').onclick = () => { $('endO').classList.add('hide'); showStart(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && run) { paused = true; $('pauseO').classList.remove('hide'); } });
 addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'a') keys.l = 1; if (e.key === 'ArrowRight' || e.key === 'd') keys.r = 1;
   if (!G || !run) return;
   const a = AGES[G.age];
   if (e.key >= '1' && e.key <= '4' && a.u[+e.key - 1]) train(a.u[+e.key - 1][0]);
-  if (e.key === 'q') special(); if (e.key === 'e') ageUp(); if (e.key === 't') ($('tpan').classList.contains('hide') ? openTw() : closeTw());
+  if (e.key === 'q') special(); if (e.key === 'e') ageUp();
   if (e.key === 'p' || e.key === 'Escape') $('pause').click();
 });
+addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'a') keys.l = 0; if (e.key === 'ArrowRight' || e.key === 'd') keys.r = 0; });
 function showStart() {
   let best = {}; try { best = JSON.parse(localStorage.getItem('zk_best') || '{}'); } catch (e) {}
   const s = [0, 1, 2].filter(d => best[d]).map(d => `${DIFF[d].n} ${Math.floor(best[d] / 60)}:${String(best[d] % 60).padStart(2, '0')}`);

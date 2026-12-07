@@ -33,7 +33,7 @@ function khAug(&$d) {
   foreach ($d['users'] as $id => &$u) {
     $x = $u['gs']['mm'] ?? null; if (!$x || !isset($x['d'])) continue;
     $j = json_decode($x['d'], true); if (!is_array($j)) continue;
-    $lv = max(1, min(9999, (int) max($j['best'] ?? 1, $j['level'] ?? 1))); $tp = max(0, min(99, (int) ($j['top'] ?? 0)));
+    $lv = max(1, min(9999, (max(1, (int) ($j['world'] ?? 1)) - 1) * 50 + (int) max($j['best'] ?? 1, $j['level'] ?? 1))); $tp = max(0, min(99, (int) ($j['top'] ?? 0)));
     if ($lv < 2 && $tp < 1) continue;
     $u['best']['mm'] = ['s' => $lv * 100 + $tp, 'm' => ['l' => $lv, 't' => $tp], 't' => (int) (($j['t'] ?? 0) / 1000)];
   }

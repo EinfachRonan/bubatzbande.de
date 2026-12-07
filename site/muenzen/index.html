@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Münz-Mühle · v1.7</title>
+<title>Münz-Mühle · v2.0</title>
 <script src="../bb.js?v=20261203f"></script>
 <script src="bande.js?v=1"></script>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -103,17 +103,19 @@ canvas{display:block;image-rendering:pixelated;touch-action:none}
 const W = 200, H = 232, CX = 100, CY = 130, R = 92, WALL = 12;
 const GRAV = 330, BOUNCE = 238, MAXC = 16;
 const TIERS = [
-  { n: 'STEIN', c: '#9aa3ad' }, { n: 'BRONZE', c: '#c47a3c' }, { n: 'SILBER', c: '#d9e0e8' }, { n: 'GOLD', c: '#ffc62b' },
-  { n: 'SMARAGD', c: '#2fd6a0' }, { n: 'RUBIN', c: '#ff4d6a' }, { n: 'SAPHIR', c: '#4a86ff' }, { n: 'AMETHYST', c: '#b066ff' },
-  { n: 'DIAMANT', c: '#c8f4ff' }, { n: 'OBSIDIAN', c: '#5b4a8a' }, { n: 'KOSMOS', c: '#ff8fe0' }, { n: 'BUBATZ', c: '#7bea4f' }
+  { n: 'STEIN', c: '#9aa3ad' }, { n: 'KUPFER', c: '#d9824a' }, { n: 'BRONZE', c: '#b06a30' }, { n: 'SILBER', c: '#d9e0e8' },
+  { n: 'GOLD', c: '#ffc62b' }, { n: 'PLATIN', c: '#e8f0f2' }, { n: 'JADE', c: '#5fbf8a' }, { n: 'SMARAGD', c: '#2fd6a0' },
+  { n: 'TOPAS', c: '#ffa53b' }, { n: 'RUBIN', c: '#ff4d6a' }, { n: 'SAPHIR', c: '#4a86ff' }, { n: 'AMETHYST', c: '#b066ff' },
+  { n: 'OPAL', c: '#ffd6f0' }, { n: 'DIAMANT', c: '#c8f4ff' }, { n: 'OBSIDIAN', c: '#5b4a8a' }, { n: 'MONDSTEIN', c: '#b9c8ff' },
+  { n: 'SONNENSTEIN', c: '#ff7b2b' }, { n: 'NEBULA', c: '#d04bff' }, { n: 'KOSMOS', c: '#ff8fe0' }, { n: 'BUBATZ', c: '#7bea4f' }
 ];
 const MAXT = TIERS.length - 1;
 const VAL = t => 4 * Math.pow(3, t);           // Geld pro Pad-Treffer
-const RAD = t => 7 + Math.floor(t * 0.62);       // Münzgröße
-const PAD_ORDER = [4, 5, 3, 6, 2, 7, 1];         // Reihenfolge der Pad-Plätze
+const RAD = t => 7 + Math.floor(t * 0.38);       // Münzgröße
+const PAD_ORDER = [4];                            // nur noch ein Pad unten
 const SAVE_KEY = 'mm_save_v1';
 const GG = 2.75, MG = 1.75; // Ziel wächst x2,75 pro Stufe, Einnahmen-Bonus x1,75 pro Stufe
-const goalAt = n => Math.round(5000 * Math.pow(GG, Math.min(n, 20) - 1) * Math.pow(2.45, Math.max(0, n - 20))); // ab Stufe 20 wächst das Ziel langsamer (x2,45)
+const goalAt = n => Math.round(5000 * Math.pow(GG, Math.min(n, 20) - 1) * Math.pow(2.3, Math.max(0, n - 20))); // ab Stufe 20 wächst das Ziel langsamer (x2,3)
 // Bande-Helfer (Marios Pixel-Figuren)
 const HELP = [
   { k: 'kobold', n: 'Kobold', cost: goalAt(10) * 0.5, st: 10, max: 10, d: l => `Schubst alle ${f1(kobT(l))} s die langsamste Münze hoch` },
@@ -128,7 +130,7 @@ const hCost = (H, l) => Math.round(H.cost * Math.pow(3.2, l));
 const hOpen = H => S.level >= H.st;
 // Pad-Upgrades
 const PAD_ST = 10; // Pad-Upgrades erst ab Stufe 10
-const padOpen = () => S.pads >= 7; // Pad-Upgrades erst, wenn alle 7 Pads gekauft sind
+const padOpen = () => false; // Pad-Upgrades erst, wenn alle 7 Pads gekauft sind
 // Allgemeine Pad-Upgrades (gelten für alle Pads), werden nach und nach freigeschaltet
 const PU = [ // ab Stufe 5, dann alle 10 Stufen ein neues Upgrade
   { k: 'sprung', n: 'Sprungkraft', st: 5, max: 10, cost: goalAt(5) * 0.25, g: 2.5, d: l => `Münzen springen ${l * 10} % höher (bis an den Laser = mehr Treffer)`, nx: l => `${l * 10} % höher` },
@@ -136,7 +138,7 @@ const PU = [ // ab Stufe 5, dann alle 10 Stufen ein neues Upgrade
   { k: 'doppel', n: 'Doppel-Treffer', st: 25, max: 10, cost: goalAt(25) * 0.25, g: 2.5, d: l => `${l * 6} % Chance auf doppeltes Geld`, nx: l => `${l * 6} %` },
   { k: 'rand', n: 'Stahlrand', st: 35, max: 10, cost: goalAt(35) * 0.25, g: 2.5, d: l => `Wände zahlen ${l * 15} % vom Münzwert`, nx: l => `${l * 15} %` }
 ];
-const pu = k => padOpen() ? (S.pu && S.pu[k]) | 0 : 0;
+const pu = k => 0; // Spezial-Upgrades entfernt (v2.0)
 const puCost = (U, l) => Math.round(U.cost * Math.pow(U.g, l));
 const puOpen = U => padOpen() && S.level >= U.st;
 const PADCOL = ['#ffc62b', '#ff8a2b', '#6fe05a', '#3fd8ff', '#c56bff', '#ff5ad1'];
@@ -196,15 +198,26 @@ const RO = R + WALL;
 const BELT_Y = 30, BELT_END = 77;
 
 // ================= Spielstand =================
-const SV = 3; // Spielstand-Version: hochzählen = Reset für alle
-const newS = () => ({ v: SV, money: 0, earned: 0, total: 0, level: 1, pads: 1, cb: 0, mb: 0, coins: [0], best: 1, top: 0, snd: 1, t: 0, h: {}, pu: {}, puv: 3 });
+const SV = 4; // Spielstand-Version: hochzählen = Reset für alle
+const newS = () => ({ v: SV, world: 1, pl: 0, money: 0, earned: 0, total: 0, level: 1, pads: 1, cb: 0, mb: 0, coins: [0], best: 1, top: 0, snd: 1, t: 0, h: {}, pu: {}, puv: 3 });
 let S = newS();
 let HT = { kobold: 0, lg3: 0, foku: 0, spawn: 0 }, rushEnd = 0, hAnim = {};
 const hl = k => { const H = HELP.find(x => x.k === k); return H && S.level >= H.st ? (S.h && S.h[k]) | 0 : 0; };
 let coins = [], floats = [], rings = [], parts = [], time = 0;
-const mult = () => Math.pow(MG, S.level - 1);
+const mult = () => Math.pow(MG, S.level - 1) * wMult() * padMult();
 const goal = () => goalAt(S.level);
-const pPad = () => Math.round(250 * Math.pow(3.2, S.pads - 1));
+const pPad = () => Math.round(60 * Math.pow(1.55, S.pl | 0)); // Pad-Upgrade
+const padMult = () => 1 + (S.pl | 0) * 0.25;                     // jede Pad-Stufe +25 % vom Grundwert
+const WORLDS = [
+  { n: 'FABRIK', bg: ['#34558f', '#22396b', '#13213f'], wall: '#7f8d9b' },
+  { n: 'LAVAWERK', bg: ['#9a4434', '#5e221b', '#2a0d0c'], wall: '#8d7a70' },
+  { n: 'DSCHUNGEL', bg: ['#3f8f55', '#1f5a30', '#0c2a15'], wall: '#7a8a6a' },
+  { n: 'WELTALL', bg: ['#5b3f9a', '#2e1f5e', '#100a28'], wall: '#8a86a8' },
+  { n: 'GOLDMINE', bg: ['#9a8034', '#5e4a1b', '#2a200c'], wall: '#9c8c64' }
+];
+const world = () => WORLDS[((S.world || 1) - 1) % WORLDS.length];
+const wMult = () => Math.pow(3, (S.world || 1) - 1); // jede Welt dauerhaft x3
+const MAXL = 50; // nach Stufe 50 geht's in die nächste Welt
 const pCoin = () => Math.round(60 * Math.pow(1.2, S.cb));
 const pMerge = () => Math.round(80 * Math.pow(1.19, S.mb));
 
@@ -231,7 +244,7 @@ function apply(d) {
   S = Object.assign(S, d);
   if (!Array.isArray(S.coins) || !S.coins.length) S.coins = [0];
   S.coins = S.coins.slice(0, MAXC).map(t => Math.max(0, Math.min(MAXT, t | 0)));
-  S.pads = Math.max(1, Math.min(7, S.pads | 0));
+  S.pads = 1; S.pl = Math.max(0, S.pl | 0); S.world = Math.max(1, S.world | 0);
   if (!S.h || typeof S.h !== 'object') S.h = {};
   if (!S.pu || typeof S.pu !== 'object') S.pu = {}; delete S.pl;
   if (oldPU) { S.pu = {}; S.puSeen = 0; S.puv = 3; } // Pad-Upgrades einmal für alle zurückgesetzt (v1.3)
@@ -325,7 +338,6 @@ function physics(dt) {
     if (c.st === 'merge') continue;
     c.vy += GRAV * dt; c.x += c.vx * dt; c.y += c.vy * dt;
     for (let i = 1; i < 8; i++) collideSeg(c, SEG[i], padOn(i));
-    laser(c);
     free.push(c);
   }
   for (let i = 0; i < free.length; i++) for (let j = i + 1; j < free.length; j++) {
@@ -350,7 +362,8 @@ function tick(dt) {
       const sp = Math.hypot(c.vx, c.vy);
       c.still = sp < 12 ? c.still + dt : 0;
       if (c.still > 1.5) { c.vy = -120; c.vx = rnd(-40, 40); c.still = 0; }
-      if (c.y > H + 30 || c.x < -30 || c.x > W + 30 || c.y < -120 || c.y > 222) Object.assign(c, mkCoin(c.t, true));
+      if (c.y < -14 || (c.y < V[0].y && (c.x < V[0].x + 4 || c.x > V[1].x - 4))) { c.y = -12; c.x = rnd(60, 140); c.vx = rnd(-15, 15); c.vy = rnd(20, 60); c.trail = []; } // oben raus → von oben wieder rein
+      else if (c.y > H + 30 || c.x < -30 || c.x > W + 30 || c.y > 222) Object.assign(c, mkCoin(c.t, true));
       c.trail.push(c.x, c.y); if (c.trail.length > 16) c.trail.splice(0, 2);
     }
   }
@@ -430,7 +443,7 @@ function drawWalls() {
   for (let i = 1; i < 8; i++) {
     const a = V[i], b = V[(i + 1) % 8], A = VO[i], B = VO[(i + 1) % 8], s = SEG[i];
     const light = 0.5 - s.ny * 0.5; // nach oben zeigende Flächen heller
-    ctx.fillStyle = mix('#7f8d9b', (light - 0.5) * 0.5);
+    ctx.fillStyle = mix(world().wall, (light - 0.5) * 0.5);
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(B.x, B.y); ctx.lineTo(A.x, A.y); ctx.closePath(); ctx.fill();
     // Innenkante hell, Außenkante dunkel
     ctx.strokeStyle = '#c9d6e0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
@@ -447,7 +460,7 @@ function drawWalls() {
 }
 function drawPads() {
   for (let k = 0; k < S.pads; k++) {
-    const pc = padCol(pu('geld')), s = SEG[PAD_ORDER[k]], L = s.L * 0.86, mx = (s.a.x + s.b.x) / 2 + s.nx * 3.5, my = (s.a.y + s.b.y) / 2 + s.ny * 3.5;
+    const pc = padCol(Math.floor((S.pl | 0) / 5)),  s = SEG[PAD_ORDER[k]], L = s.L * 0.86, mx = (s.a.x + s.b.x) / 2 + s.nx * 3.5, my = (s.a.y + s.b.y) / 2 + s.ny * 3.5;
     ctx.save(); ctx.translate(mx, my); ctx.rotate(Math.atan2(s.ty, s.tx));
     ctx.fillStyle = '#20242c'; ctx.fillRect(-2, 1, 4, 3); // Stütze
     ctx.fillStyle = '#0a1226'; ctx.fillRect(-L / 2 - 1, -3, L + 2, 5);
@@ -455,7 +468,7 @@ function drawPads() {
     ctx.beginPath(); ctx.rect(-L / 2, -2, L, 3); ctx.clip();
     ctx.fillStyle = pc;
     for (let x = -L / 2 - 6; x < L / 2 + 6; x += 9) { ctx.beginPath(); ctx.moveTo(x, 1); ctx.lineTo(x + 4, 1); ctx.lineTo(x + 7, -2); ctx.lineTo(x + 3, -2); ctx.fill(); }
-    if (pu('geld') >= 5) { ctx.fillStyle = `rgba(255,255,255,${0.12 + 0.1 * Math.sin(time * 5 + k)})`; ctx.fillRect(-L / 2, -2, L, 1); }
+    if ((S.pl | 0) >= 10) { ctx.fillStyle = `rgba(255,255,255,${0.12 + 0.1 * Math.sin(time * 5 + k)})`; ctx.fillRect(-L / 2, -2, L, 1); }
     if (s.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${s.flash * 0.7})`; ctx.fillRect(-L / 2, -2, L, 3); }
     ctx.restore();
   }
@@ -504,7 +517,7 @@ function drawHelpers() {
   }
   if (time < rushEnd) { ctx.fillStyle = `rgba(255,200,40,${0.08 + 0.05 * Math.sin(time * 10)})`; ctx.fillRect(0, 0, W, H); txt('GOLDRAUSCH ' + Math.ceil(rushEnd - time) + 's', CX, CY - R + 8, 6, '#ffd84a'); }
 }
-function draw() { drawBG(); drawMachine(); drawHelpers(); drawWalls(); drawCoins(); drawPads(); drawLaser(); drawFx(); }
+function draw() { drawBG(); drawMachine(); drawHelpers(); drawWalls(); drawCoins(); drawPads(); drawFx(); }
 function floatsMsg(t) { floats.push({ x: CX, y: CY - 20, txt: t, life: 2, col: '#ffc62b', big: 1 }); }
 
 // ================= Shop / UI =================
@@ -515,8 +528,9 @@ function mergePair() {
   return null;
 }
 function buyPad() {
-  if (S.pads >= 7 || S.money < pPad()) return no();
-  S.money -= pPad(); S.pads++; SEG[PAD_ORDER[S.pads - 1]].flash = 1; blip(330, 0.12, 'triangle', 0.06); save();
+  if (S.money < pPad()) return no();
+  S.money -= pPad(); S.pl = (S.pl | 0) + 1; SEG[4].flash = 1; blip(330 + Math.min(40, S.pl) * 8, 0.1, 'triangle', 0.06);
+  floats.push({ x: CX, y: SEG[4].a.y - 16, txt: 'PAD LVL ' + S.pl, life: 1, col: padCol(Math.floor(S.pl / 5)) }); save();
 }
 const buyTier = () => Math.min(MAXT - 1, Math.floor(S.level / 10)); // alle 10 Stufen bessere Münze beim Kauf
 function sellLow(quiet) { // alte Münzen unter der Kauf-Stufe werden verkauft
@@ -559,34 +573,28 @@ function helpers(dt) {
   if (hl('foku')) { HT.foku += dt; if (HT.foku >= 60) { HT.foku = 0; rushEnd = time + rushT(hl('foku')); hAnim.foku = 1; floatsMsg('GOLDRAUSCH x3!'); blip(660, 0.3, 'triangle', 0.06); } }
 }
 function no() { blip(110, 0.12, 'sawtooth', 0.03); }
-$('cPad').onclick = () => { if (padOpen()) { if (!S.puSeen) { S.puSeen = 1; save(); } openPanel('pads'); } else buyPad(); }; $('cCoin').onclick = buyCoin; $('cMerge').onclick = doMerge;
+$('cPad').onclick = buyPad; $('cCoin').onclick = buyCoin; $('cMerge').onclick = doMerge;
 
 let lastUI = '', cardMode = -1;
 function padCard() {
-  const m = padOpen() ? 1 : 0, c = $('cPad');
-  if (m !== cardMode) {
-    const first = cardMode === 0 && m === 1; cardMode = m;
-    c.innerHTML = m ? '<div class="ch">UPGRADES</div><div class="ci"><div class="padi"></div><span class="plus" style="color:#ffc62b;text-shadow:2px 2px 0 #7a4a00">▲</span></div><div class="pr" id="pPad">ÖFFNEN</div>'
-                    : '<div class="ch">+ PAD</div><div class="ci"><div class="padi"></div><span class="plus">+</span></div><div class="pr" id="pPad"></div>';
-    if (first) { c.classList.remove('morph'); void c.offsetWidth; c.classList.add('morph'); floatsMsg('PAD-UPGRADES FREI!'); blip(523, 0.15, 'triangle', 0.07); setTimeout(() => blip(784, 0.2, 'triangle', 0.07), 120); }
-  }
-  c.classList.toggle('up', !!m);
-  c.classList.toggle('nudge', !!m && !S.puSeen);
+  if (cardMode !== 2) { cardMode = 2; $('cPad').innerHTML = '<div class="ch">PAD UPGRADE</div><div class="ci"><div class="padi" id="padIco"></div><span class="plus" id="padLv" style="font-size:9px;margin-left:4px">LVL 0</span></div><div class="pr" id="pPad"></div>'; }
+  $('padLv').textContent = 'LVL ' + (S.pl | 0);
+  $('padIco').style.background = `repeating-linear-gradient(-45deg,${padCol(Math.floor((S.pl | 0) / 5))} 0 6px,#20242c 6px 12px)`;
 }
 function ui() {
   const g = goal(), pr = Math.min(1, S.earned / g), mp = mergePair();
-  const pad = S.pads >= 7 ? 'MAX' : '$' + fmt(pPad()), coin = coins.length >= MAXC ? 'MAX' : '$' + fmt(pCoin());
+  const pad = '$' + fmt(pPad()), coin = coins.length >= MAXC ? 'MAX' : '$' + fmt(pCoin());
   const puCan = padOpen() && PU.some(U => puOpen(U) && pu(U.k) < U.max && S.money >= puCost(U, pu(U.k)));
-  const onP = padOpen() ? puCan : S.money >= pPad(), onC = coins.length < MAXC && S.money >= pCoin(), onM = !!mp && S.money >= pMerge();
+  const onP = S.money >= pPad(), onC = coins.length < MAXC && S.money >= pCoin(), onM = !!mp && S.money >= pMerge();
   const mt = mp ? mp[0].t : 0;
-  const key = [Math.floor(S.money), Math.floor(S.earned), S.level, pad, coin, onP, onC, onM, mt, S.puSeen | 0].join('|');
+  const key = [Math.floor(S.money), Math.floor(S.earned), S.level, S.pl, S.world, pad, coin, onP, onC, onM, mt, S.puSeen | 0].join('|');
   padCard();
   if (key === lastUI) return; lastUI = key;
   $('mon').textContent = fmt(S.money);
   $('barT').textContent = fmt(Math.min(S.earned, g)) + ' / ' + fmt(g);
   $('barI').style.width = (pr * 100) + '%';
-  $('lvl').textContent = 'STUFE ' + S.level + (S.level > 1 ? ' · x' + (mult() < 1000 ? f1(mult()) : fmt(mult())) : '');
-  if (!padOpen()) $('pPad').textContent = pad; $('pCoin').textContent = coin; $('pMerge').textContent = '$' + fmt(pMerge());
+  $('lvl').textContent = (S.world > 1 ? 'WELT ' + S.world + ' · ' : '') + 'STUFE ' + S.level + '/' + MAXL + (S.level > 1 ? ' · x' + (mult() < 1000 ? f1(mult()) : fmt(mult())) : '');
+  $('pPad').textContent = pad; $('pCoin').textContent = coin; $('pMerge').textContent = '$' + fmt(pMerge());
   $('bBande').classList.toggle('dot', HELP.some(H => hOpen(H) && hl(H.k) < H.max && S.money >= hCost(H, hl(H.k))));
   $('cPad').classList.toggle('on', onP); $('cCoin').classList.toggle('on', onC); $('cMerge').classList.toggle('on', onM);
   iconCoin($('iM1'), mt); iconCoin($('iM2'), mt); if (iconT !== buyTier()) { iconT = buyTier(); iconCoin($('iCoin'), Math.max(3, iconT)); }
@@ -596,7 +604,19 @@ let iconT = -1;
 
 function showBox(html) { panel = null; $('box').innerHTML = html; $('ov').classList.add('show'); }
 let hideBox = function () { $('ov').classList.remove('show'); }
+function nextWorld() {
+  const w = (S.world || 1) + 1, snd = S.snd, h = S.h;
+  blip(523, 0.2, 'triangle', 0.07); setTimeout(() => blip(784, 0.2, 'triangle', 0.07), 150); setTimeout(() => blip(1046, 0.35, 'triangle', 0.07), 300);
+  const W2 = WORLDS[(w - 1) % WORLDS.length];
+  showBox(`<h2>WELT ${w - 1} GESCHAFFT!</h2><p>Stufe ${MAXL} erreicht – du startest neu in<br><span style="color:#ffc62b;font-size:12px">WELT ${w} · ${W2.n}</span><br><br>Alle Einnahmen dort dauerhaft x${fmt(Math.pow(3, w - 1))}.<br>Geld, Münzen, Pad und Bande fangen wieder bei null an.</p><button class="btn px" id="bNext">AB IN WELT ${w}</button>`);
+  $('bNext').onclick = () => { const best = Math.max(S.best | 0, MAXL), top = S.top | 0, tot = S.total; S = newS(); S.snd = snd; S.world = w; S.best = 1; S.top = top; S.total = tot; S.wbest = ((w - 1) * MAXL); coins = [mkCoin(0, true)]; floats = []; rings = []; hideBox(); applyWorld(); save(true); };
+}
+function applyWorld() {
+  const W1 = world(); $('app').style.background = `radial-gradient(ellipse 90% 60% at 50% 35%,${W1.bg[0]} 0%,${W1.bg[1]} 45%,${W1.bg[2]} 100%)`;
+  document.body.style.background = W1.bg[2];
+}
 function levelUp() {
+  if (S.level >= MAXL) return nextWorld();
   const next = S.level + 1;
   blip(523, 0.15, 'triangle', 0.07); setTimeout(() => blip(659, 0.15, 'triangle', 0.07), 140); setTimeout(() => blip(784, 0.25, 'triangle', 0.07), 280);
   showBox(`<h2>ZIEL ERREICHT!</h2><p>Stufe ${next} ist frei.<br>Alle Einnahmen jetzt x${Math.pow(MG, next - 1) < 1000 ? f1(Math.pow(MG, next - 1)) : fmt(Math.pow(MG, next - 1))}.${next % 10 === 0 ? '<br><span style="color:#ffc62b">Münzkauf gibt jetzt ' + TIERS[Math.min(MAXT - 1, Math.floor(next / 10))].n + '! Ältere Münzen werden verkauft.</span>' : ''}${next % 10 === 0 && HELP.find(H => H.st === next) ? '<br><span style="color:#7cf05a">Neu in der Bande: ' + HELP.find(H => H.st === next).n + '!</span>' : ''}<br>Neues Ziel: $${fmt(goalAt(next))}</p><button class="btn px" id="bNext">WEITER</button>`);
@@ -693,6 +713,7 @@ function loop(ts) {
 (async () => {
   resize();
   await load();
+  applyWorld();
   sellLow(true); // auch bestehende Spielstände: Münzen unter der Kauf-Stufe verkaufen
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastUI = ''; });
   requestAnimationFrame(loop);

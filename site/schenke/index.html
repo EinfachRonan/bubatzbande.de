@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v3.8</title>
+<title>Kräuterschenke · v3.9</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -127,7 +127,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v3.8</div>
+  <div id="ver">Kräuterschenke v3.9</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -368,7 +368,7 @@ function travel(){if(loading)return;const nw=W+1,o=snap();Object.assign(o,{W:nw,
   let p=null;try{if(myId()&&BB.cloud)p=BB.cloud.put('ks',o,true);}catch(e){}
   Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]).then(()=>setTimeout(()=>location.reload(),1400));}
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v3.8';document.title=TH[W].n+' · v3.8';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v3.9';document.title=TH[W].n+' · v3.9';
   const A=ALL.find(i=>i.fam==='ausbau');if(A){A.t='Großer Ausbau'+(W?' '+['','II','III'][W]:'');A.sub=TH[W+1]?'neue Welt: '+TH[W+1].n:'';}}
 function expand(){EXP=1;WH=1260;setBottom();drawBG();for(let i=4;i<8;i++){const t=tables[i];t.room='t';t.seats=[];}relayout();
   ST.grill.slots+=2;ST.grill.inMax+=12;ST.grill.outMax+=8;ST.brew.inMax+=6;ST.soup.inMax+=6;
@@ -492,6 +492,9 @@ function makeOrder(room,vip){const w={cooked:0,beer:0,soup:0};
   if(vip){w.cooked=2;if(ROOM.brau)w.beer=1;if(ROOM.pilze)w.soup=1;if(!ROOM.brau&&!ROOM.pilze)w.cooked=4;return w;}
   if(room==='b'){w.beer=1+(Math.random()<.45?1:0);if(Math.random()<.35)w.cooked=1;if(ROOM.pilze&&Math.random()<.35)w.soup=1;}
   else{w.cooked=Math.min(3,1+(Math.random()*Math.random()*3|0)+(Math.random()<.3?1:0));if(ROOM.brau&&Math.random()<.55){w.beer=1+(Math.random()<.25?1:0);if(w.cooked>2)w.cooked--;}if(ROOM.pilze&&Math.random()<.3){w.soup=1;if(w.cooked>1)w.cooked--;}}
+  // Je mehr Tische, desto größer die Bestellungen (bis zu +4 Teile)
+  const nt=tables.filter(t=>t.unlocked).length,ex=Math.min(4,Math.floor(Math.random()*(nt*.55)));
+  for(let i=0;i<ex;i++){const r=Math.random();if(ROOM.pilze&&r<.25)w.soup++;else if(ROOM.brau&&r<.55)w.beer++;else w.cooked++;}
   return w;}
 const svcCap=()=>3+kellners.reduce((s,k)=>s+Math.ceil(k.cap*.6),0)+(koch?1:0);
 const openOrders=()=>customers.reduce((n,c)=>n+(c.state==='walkIn'||c.state==='waiting'?1:0),0);

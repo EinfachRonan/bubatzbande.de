@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v2.3</title>
+<title>Kräuterschenke · v2.4</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -33,6 +33,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
 #inv{top:56px;right:10px;font-size:12px;line-height:1.2;min-width:108px;padding:5px 8px;opacity:.93;pointer-events:none}
 #inv .ih{display:flex;justify-content:space-between;gap:8px;color:#fff3c4;font-family:'Lilita One',sans-serif;font-weight:400;font-size:12px;letter-spacing:.3px}
 #inv .ih b{font-weight:400;color:#ffd24a}#inv .ih b.full{color:#ff7a5a}
+#inv .ih.wl b{color:#a8f0ff}#inv .bar.w i.f{background:#a8f0ff}
 #inv .bar{display:flex;gap:2px;margin:2px 0 3px}#inv .bar i{flex:1;height:4px;border-radius:2px;background:rgba(255,243,196,.15)}#inv .bar i.f{background:#ffd24a}#inv .bar.m i.f{background:#8dff3a}
 #inv .row{display:flex;align-items:center;gap:5px;color:#e8dcc0;font-size:11.5px}#inv .row img{width:17px;height:13px;image-rendering:pixelated}
 #inv .sep{height:3px}
@@ -126,7 +127,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v2.3</div>
+  <div id="ver">Kräuterschenke v2.4</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -341,7 +342,7 @@ function travel(){if(loading)return;const nw=W+1,o=snap();Object.assign(o,{W:nw,
   let p=null;try{if(myId()&&BB.cloud)p=BB.cloud.put('ks',o,true);}catch(e){}
   Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]).then(()=>setTimeout(()=>location.reload(),1400));}
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v2.3';document.title=TH[W].n+' · v2.3';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v2.4';document.title=TH[W].n+' · v2.4';
   const A=ALL.find(i=>i.fam==='ausbau');if(A){A.t='Großer Ausbau'+(W?' '+['','II','III'][W]:'');A.sub=TH[W+1]?'neue Welt: '+TH[W+1].n:'';}}
 function expand(){EXP=1;WH=1260;setBottom();drawBG();for(let i=4;i<8;i++){const t=tables[i];t.room='t';t.seats=[];}relayout();
   ST.grill.slots+=2;ST.grill.inMax+=12;ST.grill.outMax+=8;ST.brew.inMax+=6;ST.soup.inMax+=6;
@@ -566,9 +567,9 @@ let gold=0,shownGold=-1,kasseT=12;const gEl=document.getElementById('gv'),gBox=d
 function bump(){gBox.classList.add('bump');setTimeout(()=>gBox.classList.remove('bump'),120);}
 
 /* ================= Räume ================= */
-function openGarden(silent){ROOM.garden=true;delCol(lockG);activePlants();if(!silent){sfx('room');toast('🌿 Kräutergarten offen!','Durch die Höhle rechts rein. Als Nächstes die Braustube kaufen, dann werden die Kräuter zu Bier.');burst(410,231,['#8dff3a','#fff3c4'],30,90);}}
-function openBrau(silent){ROOM.brau=true;delCol(lockB);delCol(lockGT);for(const c of [[434,474,494,506],[494,474,574,506]])brauCols.push(addCol(...c));if(!silent){sfx('room');toast('🍺 Braustube eröffnet!','Kräuter in den Braukessel, Bier an der Zapftheke holen. Neues Gartentor: direkt vom Garten runter!');burst(412,885,['#ffd870','#fff3c4'],30,90);}}
-function openPilze(silent){ROOM.pilze=true;activePlants();addCol(434,652,494,686);addCol(494,652,574,686);if(!silent){sfx('room');toast('🍄 Pilzbeete angelegt!','Pilze im Garten ernten, im Suppenkessel (Braustube unten) zu Pilzsuppe kochen.');}}
+function openGarden(silent){ROOM.garden=true;delCol(lockG);activePlants();if(silent)LF.garden=0;else{wallBoom(396,OPEN.y1,28,OPEN.y2-OPEN.y1,T_().wall.slice(1));sfx('room');toast('🌿 Kräutergarten offen!','Durch die Höhle rechts rein. Als Nächstes die Braustube kaufen, dann werden die Kräuter zu Bier.');burst(410,231,['#8dff3a','#fff3c4'],30,90);}}
+function openBrau(silent){ROOM.brau=true;delCol(lockB);delCol(lockGT);if(silent)LF.brau=0;else wallBoom(404,IDOOR.y1,16,IDOOR.y2-IDOOR.y1,['#4a2e18','#5e3b22','#2a1a0e','#8a5a32']);for(const c of [[434,474,494,506],[494,474,574,506]])brauCols.push(addCol(...c));if(!silent){sfx('room');toast('🍺 Braustube eröffnet!','Kräuter in den Braukessel, Bier an der Zapftheke holen. Neues Gartentor: direkt vom Garten runter!');burst(412,885,['#ffd870','#fff3c4'],30,90);}}
+function openPilze(silent){ROOM.pilze=true;activePlants();if(silent)LF.pilze=0;else wallBoom(430,616,150,70,['#4a2e18','#5e3b22','#3a3a3a']);addCol(434,652,494,686);addCol(494,652,574,686);if(!silent){sfx('room');toast('🍄 Pilzbeete angelegt!','Pilze im Garten ernten, im Suppenkessel (Braustube unten) zu Pilzsuppe kochen.');}}
 
 /* ================= Kauf-Felder (Upgrade-Stationen) =================
    Jede Station zeigt immer das nächste passende Upgrade ihrer Reihe. Ist dessen
@@ -925,12 +926,18 @@ function drawBubble(c){if(c.state!=='waiting'&&c.state!=='eating')return;const x
   rows.forEach((t,i)=>{const cx=x0+3+i*17;if(t==='cooked')g.drawImage(COOKI,cx,y-4);else{const im=ITEM[t].im;g.drawImage(im,cx+Math.round((10-im.width)/2),y-im.height/2-1|0);}txt(String(need(c,t)),cx+13,y,8.5,'#2a1a0e');});
   const pf=1-clamp((c.pat||0)/PATIENCE(),0,1);R('#000',x0,y-11,w,3);R(pf>.6?'#8dff3a':pf>.3?'#ffd24a':'#ff5a3a',x0+1,y-10,Math.max(1,Math.round((w-2)*pf)),1);}
 function drawArrowGuide(t){if(!t)return;const y=Math.round(t.y-42+Math.sin(time*6)*3),x=Math.round(t.x);R('#000',x-5,y-9,10,9);R('#000',x-8,y-1,16,2);R('#ffd24a',x-4,y-8,8,8);for(let i=0;i<7;i++)R(i?'#ffd24a':'#000',x-7+i,y+i,14-2*i,1);R('#000',x,y+7,1,1);}
-function drawLocks(){
-  if(!ROOM.garden){g.fillStyle='rgba(0,0,0,.78)';g.fillRect(422,0,WW-422,430);for(let j=OPEN.y1-4;j<OPEN.y2+4;j+=6)for(let i=396;i<424;i+=6)R(pick(['#3a4a2c','#2e3c22','#33422a','#1a2214']),i,j,6,6);
-    txt('🔒 Kräutergarten',630,210,16,'#fff3c4');txt('Freischalten in der Höhle (rechts)',630,232,10,'#d8ccb0');}
-  if(!ROOM.brau){g.fillStyle='rgba(0,0,0,.8)';g.fillRect(BR.x1,BR.y1,BR.x2-BR.x1+16,BR.y2-BR.y1+16);R('#3e2614',404,IDOOR.y1,16,IDOOR.y2-IDOOR.y1);for(let j=IDOOR.y1+2;j<IDOOR.y2;j+=6)R('#6b4428',405,j,14,4);
-    txt('🔒 Braustube',538,560,15,'#fff3c4');txt(ROOM.garden?'Kauf-Feld rechts in der Schenke':'Erst den Kräutergarten öffnen',538,580,9,'#d8ccb0');}
-  else if(!ROOM.pilze){g.fillStyle='rgba(0,0,0,.6)';g.fillRect(430,616,150,74);txt('🔒 Suppenküche',505,660,10,'#d8ccb0');}}
+// Gesperrte Bereiche: komplett schwarz, Öffnung zugemauert; beim Freischalten fliegt die Mauer weg
+const LF={garden:1,brau:1,pilze:1};let shakeT=0;
+const hsh=(i,j)=>((i*73856093)^(j*19349663))>>>0;
+function stoneWall(x,y,w,h,cols,dark){R(dark,x,y,w,h);for(let j=0,r=0;j<h;j+=7,r++)for(let i=-(r%2)*5;i<w;i+=10){const a=Math.max(0,i),b=Math.min(w,i+9);if(b-a<2)continue;R(cols[hsh(i+x,j+y)%cols.length],x+a,y+j,b-a,6);R('rgba(255,255,255,.08)',x+a,y+j,b-a,1);}}
+function plankWall(x,y,w,h){R('#2a1a0e',x,y,w,h);for(let j=0;j<h;j+=8){R('#4a2e18',x+1,y+j,w-2,7);R('#5e3b22',x+2,y+j+1,w-4,2);}}
+function updLocks(dt){for(const k in LF){if(ROOM[k]&&LF[k]>0)LF[k]=Math.max(0,LF[k]-dt/1.2);else if(!ROOM[k])LF[k]=1;}if(shakeT>0)shakeT-=dt;}
+function wallBoom(x,y,w,h,cols){shakeT=.45;for(let i=0;i<46;i++)parts.push({x:x+rnd(0,w),y:y+rnd(0,h),vx:rnd(-110,110),vy:rnd(-170,-30),c:pick(cols),life:rnd(.7,1.3),s:rnd(2,5)|0});
+  for(let i=0;i<30;i++)parts.push({x:x+w/2+rnd(-20,20),y:y+h/2+rnd(-20,20),vx:rnd(-60,60),vy:rnd(-90,10),c:pick(['#ffd24a','#fff3c4','#c8a8ff','#8dff3a']),life:rnd(.5,1),s:1+(Math.random()<.3)});sfx('buy');}
+function drawLocks(){const T=T_(),wc=T.wall.slice(1);
+  if(LF.garden>0){g.globalAlpha=LF.garden;R('#05040a',422,0,WW-422,ROOM.brau?430:446);stoneWall(396,OPEN.y1-6,28,OPEN.y2-OPEN.y1+12,wc,T.wall[0]);g.globalAlpha=1;}
+  if(LF.brau>0){g.globalAlpha=LF.brau;R('#05040a',BR.x1,BR.y1,BR.x2-BR.x1+16,BR.y2-BR.y1+16);plankWall(404,IDOOR.y1,16,IDOOR.y2-IDOOR.y1);g.globalAlpha=1;}
+  if(ROOM.brau&&LF.pilze>0){g.globalAlpha=LF.pilze;R('#05040a',428,614,156,80);plankWall(428,610,156,6);g.globalAlpha=1;}}
 
 /* ================= Ziel / Hinweis ================= */
 const hintEl=document.getElementById('hint');let hintTxt='',hintNew='';
@@ -1017,12 +1024,14 @@ rb.onclick=async()=>{if(Date.now()-resetArm<2500){ready=false;try{localStorage.r
 /* ================= Inventar-Anzeige ================= */
 const invEl=document.getElementById('inv');let invKey='';
 const ICON={};for(const k of Object.keys(ITEM)){const c=document.createElement('canvas');c.width=12;c.height=10;const x=c.getContext('2d');if(k==='cooked'){x.drawImage(PLATEI,0,6);x.drawImage(COOKI,1,0);}else{const im=ITEM[k].im;x.drawImage(im,Math.round((12-im.width)/2),Math.round((10-im.height)/2));}ICON[k]=c.toDataURL();}
-function updInv(){const p=player,cs={};for(const k of Object.keys(ITEM))cs[k]=cnt(p,k);const iN=ingrN(p),inS=Math.min(iN,p.sack),gu=genUsed(p),key=JSON.stringify(cs)+p.cap+p.sack;if(key===invKey)return;invKey=key;
+const WI=()=>ALL.filter(it=>!it.hero&&it.fam!=='ausbau'&&(W>0||(!it.tier2&&!/EXP/.test(it.req.toString()))));
+function worldPct(){const l=WI();return l.length?Math.round(100*l.filter(it=>lv[it.id]).length/l.length):0;}
+function updInv(){const p=player,cs={};for(const k of Object.keys(ITEM))cs[k]=cnt(p,k);const iN=ingrN(p),inS=Math.min(iN,p.sack),gu=genUsed(p),wp=worldPct(),key=JSON.stringify(cs)+p.cap+p.sack+'|'+W+'|'+wp;if(key===invKey)return;invKey=key;
   const bar=(n,m,c)=>`<div class="bar ${c||''}">${Array.from({length:Math.min(m,14)},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</div>`;
   const row=(t,n)=>n?`<div class="row"><img src="${ICON[t]}">${n}× ${ITEM[t].n}</div>`:'';
   let inSack=inS,rows='',srows='';for(const t of INGR){const n=cs[t],a=Math.min(n,inSack);inSack-=a;srows+=row(t,a);rows+=row(t,n-a);}
   for(const t of [...SERVE,'dirty'])rows+=row(t,cs[t]);
-  invEl.innerHTML=`<div class="ih">Inventar<b class="${gu>=p.cap?'full':''}">${gu}/${p.cap}</b></div>${bar(gu,p.cap)}${rows||'<div class="row" style="opacity:.5">leer</div>'}
+  invEl.innerHTML=`<div class="ih wl">Welt ${W+1}/${TH.length}<b>${TH[W].n}</b></div><div class="ih">Ausbau<b>${wp} %</b></div>${bar(Math.round(wp/10),10,'w')}<div class="sep"></div><div class="ih">Inventar<b class="${gu>=p.cap?'full':''}">${gu}/${p.cap}</b></div>${bar(gu,p.cap)}${rows||'<div class="row" style="opacity:.5">leer</div>'}
   <div class="sep"></div><div class="ih">Zutatensack<b class="${inS>=p.sack?'full':''}">${inS}/${p.sack}</b></div>${bar(inS,p.sack,'m')}${srows}<div class="sep"></div><div class="ih">Goldbeutel<b>∞</b></div>`;}
 
 unlockTable(0);refreshPads();init();
@@ -1045,7 +1054,7 @@ function update(dt){time+=dt;
   tickActor(player,dt);updInv();
   for(const t of tables){if(t.unlocked&&t.money>0&&dist(player,moneyPos(t))<20){const m=moneyPos(t);gold+=t.money;tot+=t.money;floatText(m.x,m.y-10,'+'+t.money);for(let i=0;i<Math.min(14,t.cs||1);i++)flyCoins.push({x:m.x+rnd(-12,12),y:m.y+rnd(-6,4),life:.25+i*.03});t.money=0;t.cs=0;t.fall=[];sfx('coin');bump();}}
   if(L('u_kasse')){kasseT-=dt;if(kasseT<=0){kasseT=L('u_kasse')>1?6:12;let sum=0;for(const t of tables)if(t.unlocked&&t.money>0){sum+=t.money;const m=moneyPos(t);for(let i=0;i<Math.min(6,t.cs||1);i++)flyCoins.push({x:m.x+rnd(-12,12),y:m.y,life:.3+i*.04});t.money=0;t.cs=0;t.fall=[];}if(sum){gold+=sum;tot+=sum;floatText(player.x,player.y-50,'Goldkiste +'+sum);sfx('coin');bump();}}}
-  updStations(dt);updCustomers(dt);music();updMoneyVis(dt);updPads(dt);
+  updStations(dt);updLocks(dt);updCustomers(dt);music();updMoneyVis(dt);updPads(dt);
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;p.vy+=200*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.life<=0)parts.splice(i,1);}
   for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.life-=dt;f.y-=24*dt;if(f.life<=0)floats.splice(i,1);}
   for(let i=flyCoins.length-1;i>=0;i--){const c=flyCoins[i];c.life-=dt;const k=Math.min(1,dt*14);c.x+=(player.x-c.x)*k;c.y+=(player.y-30-c.y)*k;if(c.life<=0)flyCoins.splice(i,1);}
@@ -1056,7 +1065,7 @@ function update(dt){time+=dt;
 }
 
 function render(){g.setTransform(1,0,0,1,0,0);g.fillStyle='#050505';g.fillRect(0,0,VW,VH);
-  const cx=Math.round(camX),cy=Math.round(camY);CX=cx;CY=cy;g.setTransform(1,0,0,1,-cx,-cy);
+  const sk=shakeT>0?shakeT*8:0,cx=Math.round(camX+rnd(-sk,sk)),cy=Math.round(camY+rnd(-sk,sk));CX=cx;CY=cy;g.setTransform(1,0,0,1,-cx,-cy);
   g.drawImage(BG,0,0);
   g.globalCompositeOperation='lighter';for(const [lx,ly] of LAMPS){if(lx>420&&ly>440&&!ROOM.brau)continue;const r=46+Math.sin(time*3+lx)*3;const gr=g.createRadialGradient(lx,ly,2,lx,ly,r);gr.addColorStop(0,'rgba(255,170,80,.22)');gr.addColorStop(1,'rgba(255,170,80,0)');g.fillStyle=gr;g.fillRect(lx-r,ly-r,r*2,r*2);}
   if(ROOM.garden){const gr=g.createRadialGradient(630,200,10,630,200,220);gr.addColorStop(0,'rgba(200,255,150,.10)');gr.addColorStop(1,'rgba(200,255,150,0)');g.fillStyle=gr;g.fillRect(410,0,430,440);}

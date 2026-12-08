@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v2.1</title>
+<title>Kräuterschenke · v2.2</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -126,7 +126,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v2.1</div>
+  <div id="ver">Kräuterschenke v2.2</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -239,7 +239,7 @@ function toast(t,s){toastEl.innerHTML=t+(s?`<small>${s}</small>`:'');toastEl.cla
 /* ================= Welt =================
    Höhle (links oben) · Kräutergarten (rechts oben) · Schenke (links unten) · Braustube (rechts unten) */
 const WW=840;let WH=1010,EXP=0,W=0;
-const CMW=[1,3,9],CM=()=>CMW[W];
+const CMW=[1,2.5,6],CM=()=>CMW[W],EMW=[1,2,4],EM=()=>EMW[W];
 const TH=[
  {n:'Kräuterschenke',fl:['#3a3b2e','#424334','#34352a'],sc:['#2c2d22','#4a4b3a'],gr:['#3c5a26','#5a8a32','#2e4a1c','#8dff3a'],gf:['#2f3d22','#344526','#2a381e'],gs:['#4a6a2a','#3c5a22','#5a7a32'],fw:['#e8e070','#ff8ab0'],wall:['#1a2214','#3a4a2c','#2e3c22','#33422a'],ban:['#3c7a10','#2e5a12','#f3c246'],glow:'140,255,100'},
  {n:'Frostschenke',fl:['#56677a','#5e7086','#4e5e70'],sc:['#3e4a58','#8a9cb0'],gr:['#c8dcec','#ffffff','#8aa8c0','#a8f0ff'],gf:['#64788a','#6c8094','#5c6e80'],gs:['#dce8f4','#b8cadc','#f4f8fc'],fw:['#a8f0ff','#ffffff'],wall:['#1a2430','#46586c','#3a4a5c','#52667a'],ban:['#2a5a8a','#1e4268','#e8f4ff'],glow:'140,220,255',tint:'hue-rotate(175deg) saturate(.8) brightness(1.2)',snow:1},
@@ -335,13 +335,13 @@ function tableCol(t){if(t.col)delCol(t.col);t.col=t.len?addCol(t.x-11,t.y-t.len/
 function unlockTable(i){const t=tables[i];if(t.unlocked)return;t.unlocked=true;tableCol(t);}
 const moneyPos=t=>t.len?{x:t.x,y:t.y-t.len/2-16}:{x:t.x+30,y:t.y-30};
 const TAFEL_X=[60,150,240,330];
-function travel(){if(loading)return;const nw=W+1,o=snap();Object.assign(o,{W:nw,gold:120*CMW[nw],lv:{},paid:{},rate:0,t:Date.now()});ready=false;
+function travel(){if(loading)return;const nw=W+1,o=snap();Object.assign(o,{W:nw,gold:0,lv:{},paid:{},rate:0,t:Date.now()});ready=false;
   toast('🏰 Großer Ausbau!','Auf in die '+TH[nw].n+' …');burst(player.x,player.y-20,['#ffd24a','#8dff3a','#fff3c4'],60,140);sfx('room');
   try{localStorage.setItem(KEY,JSON.stringify(o));sessionStorage.setItem('ks_arrive',String(nw));}catch(e){}
   let p=null;try{if(myId()&&BB.cloud)p=BB.cloud.put('ks',o,true);}catch(e){}
   Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]).then(()=>setTimeout(()=>location.reload(),1400));}
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v2.1';document.title=TH[W].n+' · v2.1';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v2.2';document.title=TH[W].n+' · v2.2';
   const A=ALL.find(i=>i.fam==='ausbau');if(A){A.t='Großer Ausbau'+(W?' '+['','II','III'][W]:'');A.sub=TH[W+1]?'neue Welt: '+TH[W+1].n:'';}}
 function expand(){EXP=1;WH=1260;setBottom();drawBG();for(let i=4;i<8;i++){const t=tables[i];t.room='t';t.seats=[];}relayout();
   ST.grill.slots+=2;ST.grill.inMax+=12;ST.grill.outMax+=8;ST.brew.inMax+=6;ST.soup.inMax+=6;
@@ -447,7 +447,7 @@ function floatText(x,y,t,c){floats.push({x,y,t,c:c||'#ffd24a',life:1});}
 /* ================= Gäste ================= */
 const GUESTS=['f1','fu1','k2b','k3a','ku2','m2a','m2b','s1','s2b','w1','bu1','r1','su1','ku1','k1','r2a','m1','b1','mu3'];
 const PRICE={cooked:6,beer:9,soup:13};
-const priceMul=()=>(1+.15*L('u_preis')+(barde?.1:0))*CM();
+const priceMul=()=>(1+.15*L('u_preis')+(barde?.1:0))*EM();
 const priceOf=ty=>PRICE[ty]+(ty==='cooked'?2*L('u_gewuerz'):ty==='beer'?3*L('u_fass'):ty==='soup'?3*L('u_kraut'):0);
 const customers=[];let spawnT=1.2;
 function freeSeats(){const r=[];for(const t of tables)if(t.unlocked&&t.dirty===0)t.seats.forEach(s=>{if(!s.cust)r.push([t,s]);});return r;}
@@ -578,9 +578,9 @@ const star=k=>()=>{STL[k]++;staffStats();};
 const has=k=>()=>({kellner:kellners,jaeger:jaegers,spueler:spuelers,gaertner:gaertners,pilzer:pilzers}[k]||[]).length>0;
 const SLOTS=[
  // Tische
- {x:280,y:650,q:[I('tisch2','TISCH','+2 Plätze','table',30,null,()=>unlockTable(1))]},
- {x:140,y:780,q:[I('tisch3','TISCH','+2 Plätze','table',60,()=>L('kellner'),()=>unlockTable(2))]},
- {x:280,y:780,q:[I('tisch4','TISCH','+2 Plätze','table',150,()=>L('tisch3'),()=>unlockTable(3))]},
+ {x:280,y:650,tab:1,q:[I('tisch2','TISCH','+2 Plätze','table',30,null,()=>unlockTable(1))]},
+ {x:140,y:780,tab:2,q:[I('tisch3','TISCH','+2 Plätze','table',60,()=>L('kellner'),()=>unlockTable(2))]},
+ {x:280,y:780,tab:3,q:[I('tisch4','TISCH','+2 Plätze','table',150,()=>L('tisch3'),()=>unlockTable(3))]},
  // Ausrüster: dein Held
  {x:112,y:880,moveExp:1,name:'Ausrüster',q:[
   I('tragen','INVENTAR','+2 Plätze','bag',50,()=>L('tisch2'),()=>{player.cap+=2;}),
@@ -624,7 +624,7 @@ const SLOTS=[
   I('u_schild','WERBESCHILD','mehr Gäste','sign',1000),
   I('u_preis','SPEISEKARTE','Preise +15 %','menu',1500)]},
  // Saal: aus runden Tischen werden lange Tafeln
- {x:222,y:614,name:'Saal',q:[
+ {x:208,y:614,name:'Saal',q:[
   I('u_tafel','LANGE TAFELN','4 Plätze pro Tafel','tafel',250,()=>L('tisch4'),()=>relayout()),
   I('u_tafel','LANGE TAFELN','6 Plätze pro Tafel','tafel',650,null,()=>relayout()),
   I('u_tafel','RITTERSAAL','8 Plätze pro Tafel','tafel',1200,null,()=>relayout()),
@@ -739,10 +739,10 @@ const SLOTS=[
   I('u_kraut','KRÄUTERSUD','Suppe +3 Gold','soup',650)]},
  // Großer Ausbau (wenn im Hauptraum alles gekauft ist)
  {x:210,y:858,big:1,moveExp:1,q:[I('ausbau','','','castle',3000,()=>W<TH.length-1&&worldDone(),()=>travel())]},
- {x:60,y:1000,q:[I('tisch5','','','tafel',400,()=>EXP&&L('tisch4'),()=>unlockTable(4))]},
- {x:150,y:1000,q:[I('tisch6','','','tafel',600,()=>L('tisch5'),()=>unlockTable(5))]},
- {x:240,y:1000,q:[I('tisch7','','','tafel',800,()=>L('tisch6'),()=>unlockTable(6))]},
- {x:330,y:1000,q:[I('tisch8','','','tafel',1000,()=>L('tisch7'),()=>unlockTable(7))]},
+ {x:60,y:1000,tab:4,q:[I('tisch5','','','tafel',400,()=>EXP&&L('tisch4'),()=>unlockTable(4))]},
+ {x:150,y:1000,tab:5,q:[I('tisch6','','','tafel',600,()=>L('tisch5'),()=>unlockTable(5))]},
+ {x:240,y:1000,tab:6,q:[I('tisch7','','','tafel',800,()=>L('tisch6'),()=>unlockTable(6))]},
+ {x:330,y:1000,tab:7,q:[I('tisch8','','','tafel',1000,()=>L('tisch7'),()=>unlockTable(7))]},
  // Heldentafel (kein Kauf: öffnet die Heldenwahl)
  {x:292,y:892,moveExp:1,q:[I('hero','HELDEN','Held wechseln','crown',0,null,null,{hero:1})]},
 ];
@@ -786,9 +786,10 @@ function buyItem(it){lv[it.id]=1;FAMC[it.fam]=(FAMC[it.fam]||0)+1;it.a();}
 function avail(it){if(it.tier2&&!EXP)return false;if(!it.req())return false;const sl=it.slot;if(it!==sl.q[0]&&!lv[sl.q[0].id]&&!sl.q[0].hero)return false;
   if(it.n>1){const prev=ALL.find(x=>x.fam===it.fam&&x.n===it.n-1);if(prev&&!lv[prev.id])return false;}return true;}
 function nextOf(sl){for(const it of sl.q)if(!lv[it.id]&&!it.hero&&avail(it))return it;return sl.q[0].hero?sl.q[0]:null;}
-function refreshPads(){for(const sl of SLOTS){const yy=sl.y+(sl.moveExp&&EXP?240:0);const it=nextOf(sl);let p=pads.find(p=>p.slot===sl);
-  if(it&&(!p||p.it!==it)){if(p)pads.splice(pads.indexOf(p),1);pads.push({slot:sl,it,x:sl.x,y:yy,title:it.t,cost:it.c*CM(),paid:paidSave[it.id]||0,s:0,big:sl.big});}
-  else if(!it&&p)pads.splice(pads.indexOf(p),1);if(p&&it&&p.it===it)p.y=yy;}}
+function slotPos(sl){if(sl.tab!=null){const t=tables[sl.tab];if(t&&t.len)return {x:t.x,y:t.y};}return {x:sl.x,y:sl.y+(sl.moveExp&&EXP?240:0)};}
+function refreshPads(){for(const sl of SLOTS){const sp=slotPos(sl),yy=sp.y;const it=nextOf(sl);let p=pads.find(p=>p.slot===sl);
+  if(it&&(!p||p.it!==it)){if(p)pads.splice(pads.indexOf(p),1);pads.push({slot:sl,it,x:sp.x,y:yy,title:it.t,cost:Math.round(it.c*CM()),paid:paidSave[it.id]||0,s:0,big:sl.big});}
+  else if(!it&&p)pads.splice(pads.indexOf(p),1);if(p&&it&&p.it===it){p.x=sp.x;p.y=yy;}}}
 function updPads(dt){for(const p of pads){p.s=Math.min(1,p.s+dt*4);const on=dist(player,p)<18;
   if(p.it.hero){if(on&&!heroLatch){heroLatch=true;openHeroes();}else if(!on&&dist(player,p)>28)heroLatch=false;continue;}
   if(on&&gold>.01){const rate=Math.max(25,p.cost/1.4),pay=Math.min(gold,rate*dt,p.cost-p.paid);gold-=pay;p.paid+=pay;paidSave[p.it.id]=p.paid;
@@ -869,7 +870,7 @@ function drawPlant(p){if(!p.active){R('#3a2a1a',p.x-8,p.y-3,16,6);return;}R('#2a
   if(p.type==='herb'){if(k<1){const h=Math.round(2+k*7);R('#3c7a10',p.x-1,p.y-h,2,h);R('#5a9a2a',p.x-3,p.y-h,2,2);R('#5a9a2a',p.x+1,p.y-h+1,2,2);}
     else{const b=Math.sin(time*3+p.x)*.8;g.drawImage(HERBI,Math.round(p.x-4+b),p.y-9);g.drawImage(HERBI,Math.round(p.x-1-b),p.y-11);R('rgba(141,255,58,.25)',p.x-7,p.y-13,14,2);}}
   else{if(k<1){const h=Math.round(1+k*4);R('#f2e2c4',p.x-1,p.y-h,2,h);R('#a03028',p.x-2,p.y-h-1,4,2);}else g.drawImage(MUSHI,p.x-4,p.y-8);}}
-function padIcon(ic,x,y){
+function padIcon(ic,x,y){if(ic==='table'&&tables[0].len)ic='tafel';
   if(IMG[ic])return drawSpr(ic,x,y+10,1,'idle',time*5,.55);
   if(ic==='table'){g.fillStyle='#a8683f';g.beginPath();g.ellipse(x,y-3,9,4,0,0,7);g.fill();R('#5e3b22',x-1,y,3,5);R('#a06a3a',x-15,y-1,5,3);R('#a06a3a',x+10,y-1,5,3);}
   else if(ic==='fire'){R('#ff6a2a',x-4,y-7,8,9);R('#ffd24a',x-2,y-4,4,6);R('#5a564c',x-7,y+2,14,3);}
@@ -953,7 +954,7 @@ function showAway(){if(!away)return;const h=Math.floor(away.real/3600),m=Math.fl
   document.getElementById('awG').innerHTML='<img src="img/coin.png" alt="">+'+away.gain;document.getElementById('away').classList.add('on');}
 document.getElementById('awB').onclick=()=>{if(away){gold+=away.gain;tot+=away.gain;floatText(player.x,player.y-50,'+'+away.gain);sfx('coin');bump();away=null;save(true);}document.getElementById('away').classList.remove('on');};
 document.getElementById('away').addEventListener('pointerdown',e=>e.stopPropagation());
-function start(){if(started||!ready)return;started=true;try{const a=sessionStorage.getItem('ks_arrive');if(a){sessionStorage.removeItem('ks_arrive');setTimeout(()=>{toast('🏰 Willkommen in der '+TH[W].n+'!','Neue Welt, neue Preise: alles kostet mehr, Gäste zahlen das '+CM()+'-fache. Der große Saal ist schon da.');sfx('room');},900);}}catch(e){}setTimeout(showAway,450);intro.style.opacity=0;intro.style.pointerEvents='none';setTimeout(()=>intro.remove(),500);try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();}catch(e){}}
+function start(){if(started||!ready)return;started=true;try{const a=sessionStorage.getItem('ks_arrive');if(a){sessionStorage.removeItem('ks_arrive');setTimeout(()=>{toast('🏰 Willkommen in der '+TH[W].n+'!','Neustart bei 0 Gold. Upgrades kosten das '+String(CM()).replace('.',',')+'-fache, Gäste zahlen das '+EM()+'-fache. Der große Saal ist schon da.');sfx('room');},900);}}catch(e){}setTimeout(showAway,450);intro.style.opacity=0;intro.style.pointerEvents='none';setTimeout(()=>intro.remove(),500);try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();}catch(e){}}
 document.getElementById('go').onclick=start;
 addEventListener('pointerdown',e=>{if(e.target.closest&&(e.target.closest('button')||e.target.closest('.modal')))return;if(!started)return;try{AC&&AC.resume();}catch(_){}if(joy.id!==null)return;joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.dx=joy.dy=0;
   jb.style.display=jk.style.display='block';jb.style.left=jk.style.left=e.clientX+'px';jb.style.top=jk.style.top=e.clientY+'px';});
@@ -969,7 +970,7 @@ const KEY='kraeuterschenke_v01';
 let tot=0,ready=false,rate=0,rateT=0,rateTot=0,away=null;
 const OFF_MAX=4*3600;
 const myId=()=>{try{return (window.BB&&BB.loggedIn&&BB.profile&&BB.profile.id)||'';}catch(e){return '';}};
-function snap(){return {v:6,W,gold:Math.floor(gold),lv,paid:paidSave,hero:heroKey,owned,tot:Math.floor(tot),rate:+rate.toFixed(3),t:Date.now(),own:myId()};}
+function snap(){return {v:7,W,gold:Math.floor(gold),lv,paid:paidSave,hero:heroKey,owned,tot:Math.floor(tot),rate:+rate.toFixed(3),t:Date.now(),own:myId()};}
 function save(now){if(!ready)return;const o=snap();try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}try{if(myId()&&BB.cloud)BB.cloud.put('ks',o,now);}catch(e){}}
 function applySave(s){if(!s)return;loading=true;gold=s.gold||0;tot=s.tot||0;
   let bought=s.lv||{};
@@ -977,7 +978,8 @@ function applySave(s){if(!s)return;loading=true;gold=s.gold||0;tot=s.tot||0;
     bought={};const old=s.lv||{};for(const [f,n] of Object.entries(old))for(let i=1;i<=n;i++)bought[f+'#'+i]=1;
     for(const [k,l] of Object.entries(s.st||{}))for(let i=1;i<l;i++)bought['st_'+k+'#'+i]=1;}
   else Object.assign(paidSave,s.paid||{});
-  let w=s.W|0;if(!s.W&&bought['ausbau#1']){w=1;bought=Object.assign({},bought);delete bought['ausbau#1'];}// alter Ausbau → zweite Welt
+  let w=s.W|0;if(!s.W&&bought['ausbau#1'])w=1;
+  if(w>0&&!(s.v>=7)){bought={};gold=0;for(const k in paidSave)delete paidSave[k];}// neue Welt (alter Stand): Neustart bei 0 Gold
   setWorld(w);
   for(const it of ALL)if(bought[it.id])buyItem(it);
   if(Array.isArray(s.owned))owned=s.owned.filter(k=>HEROES[k]);if(!owned.includes('kobold'))owned.unshift('kobold');if(s.hero&&owned.includes(s.hero))setHero(s.hero,true);staffStats();activePlants();loading=false;}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v3.4</title>
+<title>Kräuterschenke · v3.5</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -127,7 +127,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v3.4</div>
+  <div id="ver">Kräuterschenke v3.5</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -279,9 +279,9 @@ function drawBG(){const x=BG.getContext('2d');x.clearRect(0,0,WW,1270);const R=(
   for(let k=0;k<40;k++){const a=rnd(430,WW-24)|0,b=rnd(60,420)|0;R(T.fw[0],a,b,1,1);R(T.fw[1],a+2,b+1,1,1);}
   const wall=(a,b,w,h)=>{R(T.wall[0],a,b,w,h);if(pat('t_rock')){x.fillStyle=pat('t_rock');x.fillRect(a,b,w,h);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(a,b,w,h);return;}for(let i=a;i<a+w;i+=6)for(let j=b;j<b+h;j+=6){if(Math.random()<.7)R(pick(T.wall.slice(1)),i,j,5,5);}};
   wall(0,0,WW,48);wall(0,0,22,440);wall(WW-22,0,22,440);wall(398,0,24,OPEN.y1);wall(398,OPEN.y2,24,438-OPEN.y2);
-  for(let i=0;i<WW;i+=10){const h=rnd(4,12)|0;if(pat('t_rock')){if(T.snow){R('#e8f0f8',i,44,10,4);}continue;}R(T.wall[2],i,48,10,h);R(T.wall[1],i+1,48,8,h-2);if(T.snow){R('#e8f0f8',i,44,10,4);R('#ffffff',i+1,44,8,1);}if(T.lava&&Math.random()<.3)R('#ff6a2a',i+3,48+h-2,2,2);}
+  for(let i=0;i<WW;i+=10){const h=rnd(4,12)|0;if(pat('t_rock'))continue;R(T.wall[2],i,48,10,h);R(T.wall[1],i+1,48,8,h-2);if(T.snow){R('#e8f0f8',i,44,10,4);R('#ffffff',i+1,44,8,1);}if(T.lava&&Math.random()<.3)R('#ff6a2a',i+3,48+h-2,2,2);}
   for(let j=OPEN.y1;j<OPEN.y2;j+=4)for(let i=398;i<422;i+=4)R(pick(fl),i,j,4,4);
-  if(W===1){x.fillStyle='rgba(205,225,245,.5)';x.fillRect(0,0,WW,446);for(let k=0;k<120;k++){const a=rnd(10,WW-10)|0,b=rnd(50,430)|0,w=rnd(6,18)|0;R('#eef4fa',a,b,w,3);R('#ffffff',a+1,b,w-2,1);}}
+  if(W===1){x.globalCompositeOperation='multiply';x.fillStyle='rgb(175,205,240)';x.fillRect(0,0,WW,446);x.globalCompositeOperation='source-over';for(let k=0;k<120;k++){const a=rnd(10,WW-10)|0,b=rnd(50,430)|0,w=rnd(6,18)|0;R('#eef4fa',a,b,w,3);R('#ffffff',a+1,b,w-2,1);}}
   if(W===2){x.globalCompositeOperation='multiply';x.fillStyle='rgb(200,110,90)';x.fillRect(0,0,WW,446);x.globalCompositeOperation='source-over';for(let k=0;k<30;k++){let a=rnd(30,WW-30)|0,b=rnd(70,420)|0;for(let s=0;s<rnd(6,14);s++){R('#ff6a2a',a,b,2,1);R('#ffd24a',a,b,1,1);a+=rnd(-1,3)|0;b+=rnd(-1,2)|0;}}}
   for(let j=410;j<470;j+=4)for(let i=GATE.x1+4;i<GATE.x2-4;i+=4)R(pick(['#5a4a32','#62513a','#4e402c']),i,j,4,4);
   // Schenke: Dielen
@@ -368,7 +368,7 @@ function travel(){if(loading)return;const nw=W+1,o=snap();Object.assign(o,{W:nw,
   let p=null;try{if(myId()&&BB.cloud)p=BB.cloud.put('ks',o,true);}catch(e){}
   Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]).then(()=>setTimeout(()=>location.reload(),1400));}
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v3.4';document.title=TH[W].n+' · v3.4';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v3.5';document.title=TH[W].n+' · v3.5';
   const A=ALL.find(i=>i.fam==='ausbau');if(A){A.t='Großer Ausbau'+(W?' '+['','II','III'][W]:'');A.sub=TH[W+1]?'neue Welt: '+TH[W+1].n:'';}}
 function expand(){EXP=1;WH=1260;setBottom();drawBG();for(let i=4;i<8;i++){const t=tables[i];t.room='t';t.seats=[];}relayout();
   ST.grill.slots+=2;ST.grill.inMax+=12;ST.grill.outMax+=8;ST.brew.inMax+=6;ST.soup.inMax+=6;

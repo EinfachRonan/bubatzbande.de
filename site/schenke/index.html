@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v4.9</title>
+<title>Kräuterschenke · v5.0</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -127,7 +127,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v4.9</div>
+  <div id="ver">Kräuterschenke v5.0</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -416,7 +416,7 @@ function forgeSetup(){STARSUB.koch='webt schneller';HERBI=ERZI;MUSHI=HOLZI;RAWI=
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v4.9';document.title=TH[W].n+' · v4.9';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v5.0';document.title=TH[W].n+' · v5.0';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -545,7 +545,7 @@ function floatText(x,y,t,c){floats.push({x,y,t,c:c||'#ffd24a',life:1});}
 // Gäste: nur Figuren, die weder Held noch Personal sind
 let GUESTS=['f1','fu1','k2b','k3a','ku2','m2a','m2b','s1','s2b','bu1','r1','ku1'];
 const PRICE={cooked:6,beer:9,soup:13,schwert:16,schild:22,ruest:34};
-const priceMul=()=>(1+.15*L('u_preis')+(barde?.1:0))*EM();
+const priceMul=()=>(1+.15*L('u_preis')+.05*L('u_schild')+(barde?.1:0))*EM();
 const priceOf=ty=>PRICE[ty]+(ty==='cooked'?2*L('u_gewuerz'):(ty==='beer'||ty==='schwert')?3*L('u_fass'):(ty==='soup'||ty==='schild')?3*L('u_kraut'):0);
 const customers=[];let spawnT=1.2;
 function freeSeats(){const r=[];for(const t of tables)if(t.unlocked)t.seats.forEach(s=>{if(!s.cust&&!s.dirty)r.push([t,s]);});return r;}
@@ -577,7 +577,7 @@ function checkGuest(c,by){if(c.armed){c.state='kicked';c.kv=by&&by.x<c.x?1:(Math
   else{c.checked=true;floatText(c.x,c.y-46,'✓','#8dff3a');sfx('pop');}}
 function spawnBouncer(){bouncer=actor(SK('tuersteher','su1'),-6,LDOOR.y-30,{role:'bouncer',sc:1,cd:1});if(!loading)toast('🛡️ Der Türsteher ist da!','Er lässt die Gäste rein, wenn ein Platz frei ist. Selber geht es schneller.');}
 function bouncerAI(dt){const b=bouncer;b.x=-6;b.y=LDOOR.y-30;b.face=-1;tickActor(b,dt);}
-const PATIENCE=()=>(45+5*L('u_schild'))*(1+.15*L('u_kamin')+(barde?.1:0));
+const PATIENCE=()=>45*(1+.15*L('u_kamin')+(barde?.1:0));
 const DAY={st:{sold:{cooked:0,beer:0,soup:0},served:0,angry:0,mood:0,earned:0,lost:0,tips:0}};
 function moodOf(c){const P=PATIENCE(),w=c.pat||0;return 1-.5*clamp((w-.3*P)/(.7*P),0,1);}
 function leave(c,angry){c.sitY=0;c.state='leaving';const t=c.table;let full=0,got=0;for(const ty of SERVE){full+=c.got[ty]*priceOf(ty);got+=c.got[ty];DAY.st.sold[ty]+=c.got[ty];}full=Math.round(full*priceMul()*(c.vip&&!angry?2:1));
@@ -588,7 +588,7 @@ const need=(c,t)=>c.state==='waiting'?(c.want[t]||0)-(c.got[t]||0):0;
 const needAny=c=>SERVE.reduce((s,t)=>s+need(c,t),0);
 const totalNeed=t=>customers.reduce((s,c)=>s+need(c,t),0);
 function tableNeeding(from,types){let lb=null,lp=-1;for(const t of tables){if(!t.unlocked)continue;for(const s of t.seats){const c=s.cust;if(c&&c.state==='waiting'&&types.some(ty=>need(c,ty)>0)&&(c.pat||0)>lp){lp=c.pat||0;lb=t;}}}if(lb)return lb;let b=null,bd=1e9;for(const t of tables){if(!t.unlocked)continue;if(t.seats.some(s=>s.cust&&types.some(ty=>need(s.cust,ty)>0))){const d=from?dist(from,t)+(region(from)!==(t.room==='b'?'B':'T')?200:0):0;if(d<bd){bd=d;b=t;}}}return b;}
-function updCustomers(dt){spawnT-=dt;if(spawnT<=0){spawnT=rnd(1.1,2)/(1+.025*tables.reduce((n,t)=>n+(t.unlocked?t.seats.length:0),0))/(1+.25*L('u_schild'))/(ROOM.brau?1.25:1);spawnCustomer();}
+function updCustomers(dt){spawnT-=dt;if(spawnT<=0){spawnT=rnd(1.1,2)/(1+.025*tables.reduce((n,t)=>n+(t.unlocked?t.seats.length:0),0))/(ROOM.brau?1.25:1);spawnCustomer();}
   const Q=queue();Q.forEach((c,i)=>{c.qi=i;});
   {const F=Q[0];if(F)F.lt=0;if(F&&dist(F,qSlot(0))<6&&freeSeats().length){const near=dist(player,{x:4,y:LDOOR.y})<36;
     const rate=Math.max(near?1/.6:0,bouncer?1/TBT[Math.min(4,STL.tuersteher-1)]:0);if(rate){F.chk+=dt*rate;F.lt=1;if(bouncer&&!near)bouncer.atkT=bouncer.atkT<0&&F.chk>.9?0:bouncer.atkT;if(F.chk>=1){F.chk=0;admit(F);sfx('pop');}}}}
@@ -734,23 +734,23 @@ const SLOTS=[
   I('u_tablett','','','plate',1400,null,()=>staffStats())]},
  // Gastraum: Gäste & Preise
  {x:372,y:892,moveExp:1,name:'Gastraum',q:[
-  I('u_schild','WERBESCHILD','mehr Gäste','sign',60,()=>L('tisch2')),
+  I('u_schild','WERBESCHILD','+5 % Gold','sign',60,()=>L('tisch2')),
   I('u_kamin','KAMIN','Gäste warten länger','fire',180,()=>L('tisch3')),
-  I('u_schild','WERBESCHILD','mehr Gäste','sign',150),
+  I('u_schild','WERBESCHILD','+5 % Gold','sign',150),
   I('u_preis','SPEISEKARTE','Preise +15 %','menu',120,()=>L('tisch3')),
   I('u_kamin','KAMIN','Gäste warten länger','fire',420),
   I('u_preis','SPEISEKARTE','Preise +15 %','menu',260),
   I('u_trink','TRINKGELD','Chance auf x2','coin',150,()=>L('u_preis')>=1),
-  I('u_schild','WERBESCHILD','mehr Gäste','sign',320),
+  I('u_schild','WERBESCHILD','+5 % Gold','sign',320),
   I('u_kasse','GOLDKISTE','Gold kommt von selbst','coin',400,()=>L('u_preis')>=2),
   I('u_preis','SPEISEKARTE','Preise +15 %','menu',500),
   I('u_trink','TRINKGELD','Chance auf x2','coin',350),
   I('u_kamin','KAMIN','Gäste warten länger','fire',800),
-  I('u_schild','WERBESCHILD','mehr Gäste','sign',600),
+  I('u_schild','WERBESCHILD','+5 % Gold','sign',600),
   I('u_kasse','GOLDKISTE','doppelt so oft','coin',900),
   I('u_preis','SPEISEKARTE','Preise +15 %','menu',900),
   I('u_trink','TRINKGELD','Chance auf x2','coin',700),
-  I('u_schild','WERBESCHILD','mehr Gäste','sign',1000),
+  I('u_schild','WERBESCHILD','+5 % Gold','sign',1000),
   I('u_preis','SPEISEKARTE','Preise +15 %','menu',1500)]},
  // Saal: aus runden Tischen werden lange Tafeln
  {x:208,y:614,name:'Saal',q:[
@@ -894,7 +894,7 @@ const ALL=SLOTS.flatMap(s=>s.q);
 const famMax=f=>ALL.filter(i=>i.fam===f).length;
 const NAMES={tisch2:['Tisch','+2 Sitzplätze'],tisch3:['Tisch','+2 Sitzplätze'],tisch4:['Tisch','+2 Sitzplätze'],
  tragen:['Größere Tasche','+2 Tragplätze'],sack:['Zutatensack','+2 Zutaten'],tempo:['Lederstiefel','schneller laufen'],
- u_stiefel:['Siebenmeilenstiefel','ganzes Team schneller'],u_tablett:['Großes Tablett','Schankmaiden tragen +3'],ruestm:['Rüstungsschmiede','Metall + Fell + Holz → Rüstung'],u_schild:['Wirtshausschild','mehr Gäste'],u_kamin:['Kaminfeuer','Gäste warten länger'],
+ u_stiefel:['Siebenmeilenstiefel','ganzes Team schneller'],u_tablett:['Großes Tablett','Schankmaiden tragen +3'],ruestm:['Rüstungsschmiede','Metall + Fell + Holz → Rüstung'],u_schild:['Wirtshausschild','alle Einnahmen +5 %'],u_kamin:['Kaminfeuer','Gäste warten länger'],
  u_preis:['Speisekarte','alle Preise +15 %'],u_trink:['Trinkgeldkrug','Chance auf doppeltes Gold'],u_kasse:['Goldkiste','sammelt ein, wenn ein Tisch voll bezahlt hat'],
  u_bank:['Vorratskammer','mehr Platz für Zutaten'],grill:['Grillrost','+1 Grillplatz'],u_gewuerz:['Gewürzregal','Braten +2 Gold'],u_theke:['Lange Theke','+4 Ablageplätze'],
  u_falle:['Monsterköder','Monster kommen schneller'],u_metzger:['Fleischermesser','Chance auf Extra-Keule'],u_netz:['Fangnetz','Jäger tragen +2'],u_revier:['Tiefere Höhle','stärkere Monster, mehr Fleisch'],u_wams:['Lederwams','Jäger +8 Leben'],u_bolzen:['Eisenbolzen','Jäger treffen härter'],

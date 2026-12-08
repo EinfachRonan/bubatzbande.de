@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v2.4</title>
+<title>Kräuterschenke · v2.5</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -127,7 +127,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v2.4</div>
+  <div id="ver">Kräuterschenke v2.5</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -277,6 +277,10 @@ function drawBG(){const x=BG.getContext('2d');x.clearRect(0,0,WW,1270);const R=(
   const pl=['#6b4428','#734a2c','#5e3b22','#68422a'];
   for(let j=446;j<BOTY()+4;j+=8){let i=16;while(i<404){const w=rnd(30,70)|0;R(pick(pl),i,j,Math.min(w,404-i),7);R('#3e2614',i+w-1,j,1,7);i+=w;}R('#3e2614',16,j+7,388,1);}
   for(let k=0;k<120;k++)R('#4a2e18',rnd(18,402)|0,rnd(448,BOTY())|0,1,1);
+  // Küchenrückwand hinter Fleischbank, Grill, Theke und Waschzuber (lückenlos bis zur Wand)
+  const back=(a,b)=>{R('#2a1a0e',a,446,b-a,34);for(let j=448;j<478;j+=6)R(pick(['#4a2e18','#432a16']),a+1,j,b-a-2,5);R('#2a1a0e',a,458,b-a,3);R('#8a5a32',a,457,b-a,1);
+    for(let i=a+6;i<b-8;i+=rnd(9,16)|0){const c=pick(['#c0c8cc','#b87333','#7a5a3a','#3c7a10','#a8443a']);R(c,i,451,4,6);R('#e8dcb8',i+1,450,2,1);}};
+  back(16,GATE.x1-4);back(GATE.x2+4,404);
   // außerhalb: Fels
   wall(420,446,WW-420,BOTY()-430);
   // Braustube (klein, direkt neben der Küche): Steinboden + grüner Läufer
@@ -314,6 +318,8 @@ const ST={
   soup:{inT:'mush',outT:'soup',stock:0,inMax:10,out:0,outMax:8,slots:1,time:3.6,cook:[],zin:{x:464,y:632,w:50,h:24},zout:{x:534,y:632,w:72,h:24},on:()=>ROOM.pilze,n:'Der Suppenkessel'}};
 const OUT2ST={cooked:ST.grill,beer:ST.brew,soup:ST.soup},IN2ST={raw:ST.grill,herb:ST.brew,mush:ST.soup};
 addCol(34,478,92,506);addCol(114,474,230,506);addCol(332,480,390,506);
+// Küchenzeile steht direkt an der Wand: dahinter kann man nicht mehr durchlaufen
+addCol(16,446,GATE.x1,480);addCol(GATE.x2,446,404,482);
 const brauCols=[];
 const zSpu={x:361,y:526,w:56,h:24},zSpu2={x:792,y:528,w:44,h:24};
 const sinks=()=>[zSpu];
@@ -342,7 +348,7 @@ function travel(){if(loading)return;const nw=W+1,o=snap();Object.assign(o,{W:nw,
   let p=null;try{if(myId()&&BB.cloud)p=BB.cloud.put('ks',o,true);}catch(e){}
   Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]).then(()=>setTimeout(()=>location.reload(),1400));}
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v2.4';document.title=TH[W].n+' · v2.4';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v2.5';document.title=TH[W].n+' · v2.5';
   const A=ALL.find(i=>i.fam==='ausbau');if(A){A.t='Großer Ausbau'+(W?' '+['','II','III'][W]:'');A.sub=TH[W+1]?'neue Welt: '+TH[W+1].n:'';}}
 function expand(){EXP=1;WH=1260;setBottom();drawBG();for(let i=4;i<8;i++){const t=tables[i];t.room='t';t.seats=[];}relayout();
   ST.grill.slots+=2;ST.grill.inMax+=12;ST.grill.outMax+=8;ST.brew.inMax+=6;ST.soup.inMax+=6;

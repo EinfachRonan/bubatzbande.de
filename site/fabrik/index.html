@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#121212">
-<title>Bubatz-Fabrik · v0.6</title>
+<title>Bubatz-Fabrik · v0.7</title>
 <script src="../bb.js?v=20261203f"></script>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -75,6 +75,7 @@ html,body{height:100%;overflow:hidden;background:#0d0d0e;font-family:'Rubik',sys
 .cell .v{font-size:19px;color:var(--gold2);margin-top:5px;font-weight:500;white-space:nowrap}
 .cell .v small{font-size:13px;color:#8a8a90}
 .cell .v.red{color:#ff6b55}
+.cell .k .lv{color:#7a7a80;font-weight:600;letter-spacing:0;text-transform:none}
 .cell .s{font-size:9.5px;color:#7a7a80;margin-top:2px}
 .btn{flex:0 0 auto;width:78px;min-height:44px;border:0;border-radius:6px;background:linear-gradient(#c1922a,#a87b1c);color:#fff;font:700 14px 'Rubik',sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px;line-height:1.1;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
 .btn .c{display:flex;align-items:center;gap:3px}
@@ -164,7 +165,7 @@ body.shot #title small{display:block;font-size:.26em;font-weight:600;color:#ddd;
 <div id="load">Lädt …</div>
 <script>
 'use strict';
-const VER = '0.6';
+const VER = '0.7';
 const $ = id => document.getElementById(id);
 const SHOT = /[?&]shot=1/.test(location.search);
 if (SHOT) document.body.classList.add('shot');
@@ -192,11 +193,11 @@ const LINES = [
   { id: 'krone', n: 'Goldkrone', v: 3e7, cost: 9e11, cb: 2.6e8, lv: 12 }
 ];
 const MS = [50, 100, 250, 500, 1000, 2500, 5000, 1e4, 2.5e4, 5e4, 1e5, 2.5e5, 5e5, 1e6, 2.5e6, 5e6, 1e7];
-const MAXSP = 60, MAXQ = 15, MAXRB = 5;
+const MAXSP = 60, MAXQ = 15, MAXRB = 5, MAXLOG = 150;
 
 /* ---------- Spielstand ---------- */
 const KEY = 'fb_save';
-const freshLine = i => ({ on: i === 0 ? 1 : 0, sp: 1, su: 1, rb: 0, q: 0, n: 0 });
+const freshLine = i => ({ on: i === 0 ? 1 : 0, sp: 1, su: 1, rb: 0, q: 0, n: 0, pa: 1, tk: 1, st: 0 });
 const fresh = () => ({
   v: 1, c: 40, gem: 5, L: LINES.map((_, i) => freshLine(i)), f: { pw: 0, st: 0, fl: 0, rs: 0 },
   lvl: 1, xp: 0, gi: 0, goal: null, orders: [], ordT: 0, boost: { until: 0, m: 1 }, free: 0,
@@ -242,17 +243,27 @@ function gMult() {
   if (S.boost.until > Date.now()) m *= S.boost.m;
   return m;
 }
-const perItem = (i, g = gMult()) => { const l = S.L[i]; return LINES[i].v * Math.pow(2, msN(l)) * Math.pow(1.5, l.rb) * Math.pow(1.1, l.q) * g; };
-const lineMin = (i, g) => S.L[i].on ? eff(S.L[i]) * perItem(i, g) : 0;
+// Palette + LKW: alle 15 Stufen gibt's einen Geldbonus (×1,15 pro Meilenstein)
+const palCap = l => 16 + 8 * (l.pa - 1);
+const tkCap = l => 8 + 4 * (l.tk - 1);
+const BON15 = 1.15, bonN = lv => Math.floor(lv / 15);
+const logiMult = l => Math.pow(BON15, bonN(l.pa) + bonN(l.tk));
+const TCYC = 7.2; // Sekunden pro LKW-Fahrt (rein, laden, raus)
+const truckMin = l => Math.min(tkCap(l), palCap(l)) * 60 / TCYC;
+const thr = l => Math.min(eff(l), truckMin(l)); // was wirklich pro Minute ausgeliefert wird
+const perItem = (i, g = gMult()) => { const l = S.L[i]; return LINES[i].v * Math.pow(2, msN(l)) * Math.pow(1.5, l.rb) * Math.pow(1.1, l.q) * logiMult(l) * g; };
+const lineMin = (i, g) => S.L[i].on ? thr(S.L[i]) * perItem(i, g) : 0;
 const totalMin = g => S.L.reduce((a, _, i) => a + lineMin(i, g), 0);
 const baseMin = () => { const g = gMult() / (S.boost.until > Date.now() ? S.boost.m : 1); return totalMin(g); };
 const COST = {
   sp: (i, l) => LINES[i].cb * Math.pow(1.33, l.sp - 1) * disc(),
   su: (i, l) => LINES[i].cb * 2.4 * Math.pow(1.52, l.su - 1) * disc(),
   rb: (i, l) => LINES[i].cb * 30 * Math.pow(6.5, l.rb) * disc(),
-  q: (i, l) => LINES[i].cb * 6 * Math.pow(1.78, l.q) * disc()
+  q: (i, l) => LINES[i].cb * 6 * Math.pow(1.78, l.q) * disc(),
+  pa: (i, l) => LINES[i].cb * 1.5 * Math.pow(1.3, l.pa - 1) * disc(),
+  tk: (i, l) => LINES[i].cb * 2.5 * Math.pow(1.34, l.tk - 1) * disc()
 };
-const CAN = { sp: l => l.sp < MAXSP, su: l => cap(l) < 2 * 10 + 5 * (MAXSP - 1) * 1.5, rb: l => l.rb < MAXRB, q: l => l.q < MAXQ };
+const CAN = { sp: l => l.sp < MAXSP, su: l => cap(l) < 2 * 10 + 5 * (MAXSP - 1) * 1.5, rb: l => l.rb < MAXRB, q: l => l.q < MAXQ, pa: l => l.pa < MAXLOG, tk: l => l.tk < MAXLOG };
 const lvNeed = () => 3 + Math.floor((S.lvl - 1) / 2);
 const FU = [
   { k: 'pw', ico: '⚡', n: 'Stromnetz', d: lv => 'Alle Linien +25 % Ertrag', e: lv => '×' + fmt(Math.pow(1.25, lv)) + ' Ertrag', c: lv => 2500 * Math.pow(7, lv), max: 25 },
@@ -389,7 +400,7 @@ function hazard(x0, x1, y) {
   for (let k = 0; k < n; k++) { const a = x0 + k * .32; poly([P(a, y), P(a + .32, y), P(a + .32, y + .14), P(a, y + .14)], k % 2 ? '#1c1c1c' : '#c9a227'); }
 }
 /* ---------- Kisten, LKW, Arbeiter ---------- */
-const BOX = [], TR = [], ACC = [], BOXT = [], FLY = [];
+const TR = [], FLY = [];
 const VEST = ['#ff7a1a', '#2fbf5a', '#2b8fd6', '#d6302a', '#b24bd6', '#f2c230', '#1fc6b8', '#e8e8e8'];
 const LANE = BL + 1.75, TRW = .95, TRL = 2.5, CAB = .9;
 function boxSpot(i, k) { const o = i * SP; return [o + BL + .22 + (k % 2) * .55, o + .02 + (Math.floor(k / 2) % 2) * .6, .14 + (k >= 4 ? .42 : 0)]; }
@@ -429,9 +440,10 @@ function truck(i, t) {
   box(x + .05, yc, .25, TRW - .1, CAB + .05, .85, '#e3b32a', '#c18f16', '#f2c230', 'rgba(0,0,0,.2)');
   box(x + .12, yc + .06, .72, TRW - .24, .3, .3, '#5c7fa0', '#3d5a74', '#9ec2e0');
   // Auflieger
-  box(x, y0, .28, TRW, TRL, 1.15, '#f2f3f4', '#c8cbcf', '#e4e6e9', 'rgba(0,0,0,.2)');
+  const tt = Math.min(3, bonN(S.L[i].tk)), TC = [['#f2f3f4', '#c8cbcf', '#e4e6e9'], ['#3f8fd6', '#2a6aa6', '#3580c4'], ['#3a3d44', '#24262b', '#2f3238'], ['#f2c230', '#b88a14', '#d9a91f']][tt];
+  box(x, y0, .28, TRW, TRL, 1.15, TC[0], TC[1], TC[2], 'rgba(0,0,0,.2)');
   poly([P(x + TRW, y0 + .1, .55), P(x + TRW, y1 - .1, .55), P(x + TRW, y1 - .1, .68), P(x + TRW, y0 + .1, .68)], '#f2c230');
-  faceText(x + TRW, (y0 + y1) / 2, 1.02, 'BUBATZ', 46, '#1d1d1d');
+  faceText(x + TRW, (y0 + y1) / 2, 1.02, 'BUBATZ', 46, tt === 1 || tt === 2 ? '#ffffff' : '#1d1d1d');
   // Warnschild hinten
   const w = P(x + TRW * .5, y1, .9); cx.fillStyle = '#f2c230'; cx.beginPath(); cx.moveTo(w[0], w[1] - 7); cx.lineTo(w[0] + 7, w[1] + 5); cx.lineTo(w[0] - 7, w[1] + 5); cx.closePath(); cx.fill(); cx.strokeStyle = '#1d1d1d'; cx.lineWidth = 1.5; cx.stroke();
   cx.fillStyle = '#1d1d1d'; cx.font = '800 8px Rubik,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('⚡', w[0], w[1] + 1);
@@ -446,22 +458,30 @@ function drawLanes(ns) {
     poly([P(x0, o + 1.45), P(x1, o + 1.45), P(x1, o + 1.6), P(x0, o + 1.6)], '#c9a227');
   }
 }
+const IDLE = [], BT = [];
+const boxesOn = l => l.st <= 0 ? 0 : Math.min(8, Math.max(1, Math.ceil(l.st / palCap(l) * 8)));
 function trucks(dt) {
   for (let i = 0; i < LINES.length; i++) {
     const l = S.L[i]; if (!l.on) continue;
-    BOX[i] = BOX[i] || 0; BOXT[i] = (BOXT[i] || 0) + dt;
-    const per = Math.max(.8, Math.min(3, 40 / Math.max(1, eff(l))));
-    if (BOXT[i] > per) { BOXT[i] = 0; if (BOX[i] < 8) BOX[i]++; }
     let T = TR[i];
-    if (!T && BOX[i] >= 6) T = TR[i] = { ph: 'in', t: 0, k: 0 };
-    if (!T) continue;
+    if (!T) {
+      IDLE[i] = (IDLE[i] || 0) + dt;
+      const want = Math.min(tkCap(l), palCap(l));
+      // LKW kommt, wenn genug für eine volle Ladung da ist, die Palette voll ist – oder nach 25 s für den Rest
+      if (l.st >= want - 1e-6 || l.st >= palCap(l) - 1e-6 || (l.st >= 1 && IDLE[i] > 25)) { T = TR[i] = { ph: 'in', t: 0 }; IDLE[i] = 0; }
+      else continue;
+    }
     T.t += dt;
-    if (T.ph === 'in' && T.t >= 2.4) { T.ph = 'load'; T.t = 0; }
+    if (T.ph === 'in' && T.t >= 2.4) { T.ph = 'load'; T.t = 0; T.amt = Math.floor(Math.min(l.st, tkCap(l))); T.left = T.amt; T.chunk = Math.max(1, palCap(l) / 8); }
     else if (T.ph === 'load') {
-      if (T.t > .16 && BOX[i] > 0) { T.t = 0; BOX[i]--; const [bx, by, bz] = boxSpot(i, BOX[i]); FLY.push({ i, x: bx, y: by, z: bz, t: 0 }); tick(); }
-      else if (BOX[i] <= 0 && T.t > .5) {
-        T.ph = 'out'; T.t = 0; const o = i * SP, c = P(o + LANE + .5, o + 1.3, 1.9);
-        if (ACC[i] > 0) { pops.push({ x: c[0], y: c[1] + camY, v: ACC[i], t: 0 }); ACC[i] = 0; }
+      if (T.t > .16 && T.left > 0) {
+        T.t = 0; const before = boxesOn(l), c = Math.min(T.left, T.chunk); T.left -= c; l.st = Math.max(0, l.st - c);
+        const [bx, by, bz] = boxSpot(i, Math.max(0, before - 1)); FLY.push({ i, x: bx, y: by, z: bz, t: 0 }); tick();
+      } else if (T.left <= 0 && T.t > .4) {
+        T.ph = 'out'; T.t = 0;
+        const val = T.amt * perItem(i); S.c += val; S.run += val; S.life += val;
+        const o = i * SP, c = P(o + LANE + .5, o + 1.3, 1.9);
+        if (val > 0) pops.push({ x: c[0], y: c[1] + camY, v: val, t: 0 });
         tone(140, .5, 'sawtooth', .025, 90);
       }
     } else if (T.ph === 'out' && T.t >= 2.4) TR[i] = null;
@@ -487,6 +507,7 @@ function drawLine(i, t) {
     return;
   }
   hazard(ox - 1, ox + BL + 1.4, oy - 1.0); hazard(ox - 1, ox + BL + 1.4, oy + 2.1);
+  const tw = t; t = BT[i] || 0; // Band-Uhr: steht, wenn die Palette voll ist
   // Band
   const bh = .45;
   box(ox, oy, 0, BL, 1.2, bh, '#3b3f48', '#b9bcc2', '#d7d9dd', 'rgba(0,0,0,.25)');
@@ -517,22 +538,24 @@ function drawLine(i, t) {
   const lp = P(ox + .55, oy + .25, 1.05); cx.fillStyle = ((t * 2 | 0) % 2) ? '#3ce06a' : '#1e7a3a'; cx.fillRect(lp[0] - 3, lp[1] - 3, 6, 4);
   [0, 1, 2].forEach(k => { const q = P(ox + .55, oy + .55 + k * .18, .75); cx.fillStyle = k === 1 ? '#f2c230' : '#d33b2f'; cx.fillRect(q[0] - 2, q[1] - 2, 4, 4); });
   // Palette mit Kisten am Ende
-  box(ox + BL + .15, oy - .05, 0, 1.25, 1.3, .14, '#9a6b3a', '#6e4a26', '#83592f');
-  for (let k = 0; k < Math.min(8, BOX[i] || 0); k++) { const [bx, by, bz] = boxSpot(i, k); box(bx, by, bz, .5, .5, .42, '#efe6d2', '#c9b897', '#dccca9', 'rgba(0,0,0,.15)'); }
+  const pt = Math.min(3, bonN(l.pa)), PC = [['#9a6b3a', '#6e4a26', '#83592f'], ['#5c7fa0', '#3d5a74', '#4d6d8a'], ['#c9ccd1', '#8f949b', '#a9aeb5'], ['#e3b32a', '#a87b1c', '#c99a22']][pt];
+  box(ox + BL + .15, oy - .05, 0, 1.25, 1.3, .14, PC[0], PC[1], PC[2]);
+  if (l.st >= palCap(l) - 1e-6) { const c = P(ox + BL + .2, oy + .9, 2.1); cx.fillStyle = '#d6302a'; rr(cx, c[0] - 22, c[1] - 9, 44, 18, 9); cx.fill(); cx.fillStyle = '#fff'; cx.font = '800 11px Rubik,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('VOLL', c[0], c[1] + 1); }
+  for (let k = 0; k < boxesOn(l); k++) { const [bx, by, bz] = boxSpot(i, k); box(bx, by, bz, .5, .5, .42, '#efe6d2', '#c9b897', '#dccca9', 'rgba(0,0,0,.15)'); }
   // Arbeiter
-  worker(ox - .15, oy + 2.35, t + i * 1.3, VEST[i % VEST.length]);
+  worker(ox - .15, oy + 2.35, tw + i * 1.3, VEST[i % VEST.length]);
   // LKW holt die Kisten ab
   truck(i, t);
   // Upgrade-Hinweis
   if (canAny(i)) {
-    const a = P(ox - .22, oy + .6, 2.1), bob = Math.sin(t * 4) * 3;
+    const a = P(ox - .22, oy + .6, 2.1), bob = Math.sin(tw * 4) * 3;
     cx.fillStyle = '#111'; rr(cx, a[0] - 14, a[1] - 30 + bob, 28, 26, 5); cx.fill();
     cx.beginPath(); cx.moveTo(a[0] - 6, a[1] - 4 + bob); cx.lineTo(a[0] + 6, a[1] - 4 + bob); cx.lineTo(a[0], a[1] + 3 + bob); cx.fill();
     cx.fillStyle = '#f3c443'; cx.beginPath(); cx.moveTo(a[0], a[1] - 25 + bob); cx.lineTo(a[0] + 8, a[1] - 16 + bob); cx.lineTo(a[0] + 3, a[1] - 16 + bob); cx.lineTo(a[0] + 3, a[1] - 9 + bob); cx.lineTo(a[0] - 3, a[1] - 9 + bob); cx.lineTo(a[0] - 3, a[1] - 16 + bob); cx.lineTo(a[0] - 8, a[1] - 16 + bob); cx.fill();
   }
 }
 function render(dt) {
-  tm += dt; if (!SHOT) trucks(dt);
+  tm += dt;
   if (!drag) {
     // camT = Ziel nur nach Antippen einer Linie; nach dem Wischen bleibt die Kamera, wo man sie hinschiebt (mit Schwung)
     if (camT != null) { camY += (camT - camY) * Math.min(1, dt * 6); if (Math.abs(camT - camY) < .5) { camY = camT; camT = null; } }
@@ -580,7 +603,7 @@ function focus(i, scroll, cam = true) {
 /* ---------- Kaufen ---------- */
 let mode = 1; // 1, 10, 0 = MAX
 const canBuy = (i, k) => S.L[i].on && CAN[k](S.L[i]) && S.c >= COST[k](i, S.L[i]);
-const canAny = i => ['sp', 'su', 'rb', 'q'].some(k => canBuy(i, k));
+const canAny = i => ['sp', 'su', 'rb', 'q', 'pa', 'tk'].some(k => canBuy(i, k));
 function buy(i, k) {
   const l = S.L[i]; let n = 0, lim = k === 'rb' ? 1 : (mode || 999);
   while (n < lim && CAN[k](l) && S.c >= COST[k](i, l)) { S.c -= COST[k](i, l); l[k]++; n++; }
@@ -590,7 +613,7 @@ function buy(i, k) {
 function unlockLine(i) {
   const L = LINES[i];
   if (S.L[i].on || S.lvl < L.lv || S.c < L.cost * disc()) { sNo(); return; }
-  S.c -= L.cost * disc(); S.L[i].on = 1; sLvl(); toast('Neue Linie: ' + L.n + '!'); TR[i] = null; BOX[i] = 0;
+  S.c -= L.cost * disc(); S.L[i].on = 1; sLvl(); toast('Neue Linie: ' + L.n + '!'); TR[i] = null;
   checkGoal(); renderPanel(); hud(); focus(i); save(true);
 }
 function buyFU(k) {
@@ -604,7 +627,7 @@ function newGoal() {
   const g = S.gi, on = S.L.map((l, i) => l.on ? i : -1).filter(i => i >= 0), last = on[on.length - 1];
   const pick = on[(g * 5 + 3) % on.length];
   const next = S.L.findIndex(l => !l.on);
-  let t = ['make', 'sp', 'q', 'earn', 'rb', 'su', 'make', 'unl'][g % 8];
+  let t = ['make', 'sp', 'pa', 'q', 'earn', 'tk', 'rb', 'su', 'make', 'unl'][g % 10];
   if (t === 'unl' && (next < 0 || LINES[next].lv > S.lvl)) t = 'sp';
   if (t === 'rb' && S.L[last].rb >= MAXRB) t = 'q';
   if (t === 'q' && S.L[pick].q >= MAXQ) t = 'make';
@@ -614,6 +637,8 @@ function newGoal() {
   else if (t === 'q') S.goal = { t, i: li, need: l.q + 1 };
   else if (t === 'rb') S.goal = { t, i: li, need: l.rb + 1 };
   else if (t === 'su') S.goal = { t, i: li, need: l.su + 1 };
+  else if (t === 'pa') S.goal = { t, i: li, need: l.pa + 2 + Math.floor(g / 12) };
+  else if (t === 'tk') S.goal = { t, i: li, need: l.tk + 2 + Math.floor(g / 12) };
   else if (t === 'earn') S.goal = { t, need: Math.max(200, baseMin() * 2.5), b: S.run };
   else S.goal = { t, i: next, need: 1 };
 }
@@ -625,6 +650,8 @@ function goalState() {
   if (G.t === 'q') return [l.q, G.need, N + ': ' + G.need + ' Qualitäts-Sterne'];
   if (G.t === 'rb') return [l.rb, G.need, N + ': ' + G.need + ' Roboter'];
   if (G.t === 'su') return [l.su, G.need, N + ': Nachschub Stufe ' + G.need];
+  if (G.t === 'pa') return [l.pa, G.need, N + ': Palette Stufe ' + G.need];
+  if (G.t === 'tk') return [l.tk, G.need, N + ': LKW Stufe ' + G.need];
   if (G.t === 'earn') return [S.run - G.b, G.need, 'Verdiene ' + fmt(G.need) + ' Taler'];
   if (G.t === 'unl') return [l.on, 1, 'Schalte ' + N + ' frei'];
   return [0, 1, ''];
@@ -703,7 +730,7 @@ function offline(show) {
   const bEnd = Math.max(S.t, Math.min(now, S.boost.until)), bSec = Math.max(0, (bEnd - S.t) / 1000);
   const base = baseMin() / 60;
   earned = base * dt + (S.boost.until > S.t ? base * (S.boost.m - 1) * Math.min(dt, bSec) : 0);
-  S.L.forEach(l => { if (l.on) l.n += Math.floor(eff(l) / 60 * dt); });
+  S.L.forEach(l => { if (l.on) l.n += Math.floor(thr(l) / 60 * dt); });
   S.c += earned; S.run += earned; S.life += earned; S.t = now;
   if (show && earned > 0) modal(`<h2>Willkommen zurück!</h2><p>Die Bande hat ${fmtT(dt)} für dich weitergeschuftet${dt >= (2 + S.f.st) * 3600 - 5 ? ' (Lager voll – bau die Lagerhalle aus)' : ''}.</p><div class="big"><span class="cn"></span>${fmt(earned)}</div><div class="row"><button class="btn" data-m="ok">Einsammeln</button></div>`);
 }
@@ -719,6 +746,7 @@ function starHtml(q) {
   const tier = qTier(q), col = ['#f3c443', '#cfd8e3', '#ff7ad9'][tier], base = tier * 5, k = Math.max(0, q - base);
   return `<div class="stars" style="--st:${col}">${[0, 1, 2, 3, 4].map(j => `<span class="${j < k || (q > 0 && q === base && tier > 0) ? 'y' : ''}">★</span>`).join('')}</div>`;
 }
+const bonTxt = lv => { const n = bonN(lv); return (n ? 'Bonus ×' + fmt(Math.pow(BON15, n)) + ' · ' : '') + (lv < MAXLOG ? 'Geld+ ab St. ' + (n + 1) * 15 : 'max'); };
 function cardHtml(i) {
   const L = LINES[i], l = S.L[i];
   if (!l.on) {
@@ -736,6 +764,8 @@ function cardHtml(i) {
     <div class="cell"><div class="l"><div class="k">Roboter <i>i</i></div><div class="bots">${[0, 1, 2, 3, 4].map(j => `<span class="${j < l.rb ? 'y' : ''}"></span>`).join('')}</div><div class="s">${l.rb ? '×' + fmt(Math.pow(1.5, l.rb)) + ' Profit' : 'noch keiner'}</div></div>${CAN.rb(l) ? bt('rb:' + i, COST.rb(i, l), 'Profit +50 %', !canBuy(i, 'rb')) : '<button class="btn max">MAX</button>'}</div>
     <div class="cell"><div class="l"><div class="k">Nachschub <i>i</i></div><div class="v${supP < 100 ? ' red' : ''}">${supP} %</div><div class="s">vom Bedarf</div></div>${bt('su:' + i, COST.su(i, l), '+' + suUp + ' %', !canBuy(i, 'su'))}</div>
     <div class="cell"><div class="l"><div class="k">Qualität <i>i</i></div>${starHtml(l.q)}<div class="s">+10 % / Stück</div></div>${CAN.q(l) ? bt('q:' + i, COST.q(i, l), qSub, !canBuy(i, 'q')) : '<button class="btn max">MAX</button>'}</div>
+    <div class="cell"><div class="l"><div class="k">Palette <span class="lv">St. ${l.pa}</span></div><div class="v" data-live="st:${i}">0 <small>/ ${palCap(l)}</small></div><div class="s">${bonTxt(l.pa)}</div></div>${CAN.pa(l) ? bt('pa:' + i, COST.pa(i, l), '+8 Platz', !canBuy(i, 'pa')) : '<button class="btn max">MAX</button>'}</div>
+    <div class="cell"><div class="l"><div class="k">LKW <span class="lv">St. ${l.tk}</span></div><div class="v${truckMin(l) < eff(l) ? ' red' : ''}">${tkCap(l)} <small>/ Fahrt</small></div><div class="s">${truckMin(l) < eff(l) ? 'Engpass! ' : ''}${bonTxt(l.tk)}</div></div>${CAN.tk(l) ? bt('tk:' + i, COST.tk(i, l), '+4 Ladung', !canBuy(i, 'tk')) : '<button class="btn max">MAX</button>'}</div>
   </div></div>`;
 }
 function renderPanel() {
@@ -773,7 +803,7 @@ function renderPanel() {
 $('panel').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   const [a, v] = b.dataset.a.split(':');
-  if (a === 'sp' || a === 'su' || a === 'rb' || a === 'q') buy(+v, a);
+  if (a === 'sp' || a === 'su' || a === 'rb' || a === 'q' || a === 'pa' || a === 'tk') buy(+v, a);
   else if (a === 'un') unlockLine(+v);
   else if (a === 'fo') { focus(+v); }
   else if (a === 'mode') { mode = +v; renderPanel(); }
@@ -787,6 +817,7 @@ function live() {
   document.querySelectorAll('#panel [data-live]').forEach(el => {
     const [k, v] = el.dataset.live.split(':');
     if (k === 'inc') el.textContent = fmt(lineMin(+v, g));
+    else if (k === 'st') { const l = S.L[+v], full = l.st >= palCap(l) - 1e-6; el.innerHTML = Math.floor(l.st) + ' <small>/ ' + palCap(l) + '</small>'; el.classList.toggle('red', full); }
     else if (k === 'pb' || k === 'ms' || k === 'msn') {
       const l = S.L[+v], m = msN(l), prev = m ? MS[m - 1] : 0, nx = MS[m];
       if (k === 'pb') el.style.width = nx ? Math.min(100, (l.n - prev) / (nx - prev) * 100) + '%' : '100%';
@@ -834,9 +865,10 @@ function sim(dt) {
   const g = gMult();
   S.L.forEach((l, i) => {
     if (!l.on) return;
-    const made = eff(l) / 60 * dt, before = Math.floor(l.n);
-    l.n += made; const whole = Math.floor(l.n) - before;
-    const val = perItem(i, g) * made; ACC[i] = (ACC[i] || 0) + val; S.c += val; S.run += val; S.life += val;
+    // Produktion landet auf der Palette – ist sie voll, steht das Band
+    const room = Math.max(0, palCap(l) - l.st), made = Math.min(room, eff(l) / 60 * dt), before = Math.floor(l.n);
+    if (made > 0) BT[i] = (BT[i] || 0) + dt * made / (eff(l) / 60 * dt);
+    l.n += made; l.st += made; const whole = Math.floor(l.n) - before;
     if (whole > 0) { S.made += whole; S.orders.forEach(o => { if (o.st && o.i === i && o.got < o.need) o.got = Math.min(o.need, o.got + whole); }); }
   });
   // abgelaufene Aufträge
@@ -845,6 +877,7 @@ function sim(dt) {
   if (S.orders.length < 3 && !S.ordT) S.ordT = now + 45000;
   if (S.orders.length < 3 && now >= S.ordT) { fillOrders(); ch = 1; }
   if (ch && tab === 'o') renderPanel();
+  trucks(dt);
 }
 function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now;
@@ -860,7 +893,7 @@ $('back').onclick = () => { save(true); try { BB.cloud && BB.cloud.flush(); } ca
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save(true); try { BB.cloud && BB.cloud.flush(); } catch (e) {} } else { offline(1); hud(); } });
 window.addEventListener('resize', () => { resize(); camY = Math.min(camY, camMax()); });
 if (SHOT) { S = fresh(); S.lvl = 6; [0, 1, 2, 3, 4].forEach(i => Object.assign(S.L[i], { on: 1, sp: 12, su: 8, rb: [5, 4, 3, 2, 1][i], q: 4, n: 300 })); }
-if (SHOT) { [0, 1, 2, 3, 4].forEach(i => BOX[i] = [3, 6, 4, 7, 5][i]); TR[0] = { ph: 'load', t: 0 }; TR[2] = { ph: 'in', t: 1.6 }; }
+if (SHOT) { [0, 1, 2, 3, 4].forEach(i => S.L[i].st = palCap(S.L[i]) * [3, 6, 4, 7, 5][i] / 8); TR[0] = { ph: 'load', t: 0 }; TR[2] = { ph: 'in', t: 1.6 }; }
 if (!S.goal) newGoal();
 if (!SHOT) { offline(1); fillOrders(); }
 resize(); camY = SHOT ? 0 : camFor(0); camT = null;

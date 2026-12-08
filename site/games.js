@@ -15,7 +15,7 @@ const GAMES = [
 ];
 // Geheim-Spiele: erscheinen nur, wenn per „Code eingeben“ freigeschaltet (mit Konto im Profil, sonst auf diesem Gerät)
 const SECRET = [
-  { k: 'fb', url: 'fabrik/', name: 'Bubatz-Fabrik', img: 'fabrik/key.jpg?v=2', pos: '50% 50%', text: 'Idle-Tycoon wie Factory Idle: Fließbänder, Roboter, Nachschub, Qualität – LKWs holen die Kisten ab, Großaufträge liefern, an die Börse gehen.', tag: 'Testphase · v0.6', sec: 1, cls: 'xl' },
+  { k: 'fb', url: 'fabrik/', name: 'Bubatz-Fabrik', img: 'fabrik/key.jpg?v=3', pos: '50% 50%', text: 'Idle-Tycoon wie Factory Idle: Fließbänder, Roboter, Qualität – Paletten füllen, LKWs liefern aus und bringen das Geld. Alles aufrüstbar.', tag: 'Testphase · v0.7', sec: 1, cls: 'xl' },
   { k: 'bt', url: 'beet/', name: 'Bubatz-Beet', img: 'beet/key.jpg', pos: '50% 50%', text: 'Wie Plants vs. Zombies: Bande ins Beet pflanzen, Kräuter sammeln, die Brut aufhalten – 20 Level in 4 Welten, jedes Level ein neuer Held.', tag: 'Testphase · v0.1', sec: 1, cls: 'xl' },
   { k: 'sl', url: 'schleuder/', name: 'Bubatz-Schleuder', img: 'schleuder/key.jpg', pos: '50% 50%', text: 'Stein in die Schleuder, zurückziehen, loslassen – Schleuder, Stein und Ertrag aufrüsten, bis du die Zielflagge knackst.', tag: 'Testphase · v0.5', sec: 1, cls: 'xl' },
   { k: 'zk', url: 'zeit/', name: 'Zeitenkrieg', img: 'zeit/key.jpg', pos: '50% 60%', text: 'Wie Age of War: Bande ausbilden und aufwerten, Türme bauen, Burg ausbauen und durch 5 Zeitalter die feindliche Festung einreißen.', tag: 'Testphase · v0.4', sec: 1, cls: 'xl' },

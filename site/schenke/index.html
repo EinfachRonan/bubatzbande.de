@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v2.2</title>
+<title>Kräuterschenke · v2.3</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -126,7 +126,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v2.2</div>
+  <div id="ver">Kräuterschenke v2.3</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -341,7 +341,7 @@ function travel(){if(loading)return;const nw=W+1,o=snap();Object.assign(o,{W:nw,
   let p=null;try{if(myId()&&BB.cloud)p=BB.cloud.put('ks',o,true);}catch(e){}
   Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]).then(()=>setTimeout(()=>location.reload(),1400));}
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v2.2';document.title=TH[W].n+' · v2.2';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v2.3';document.title=TH[W].n+' · v2.3';
   const A=ALL.find(i=>i.fam==='ausbau');if(A){A.t='Großer Ausbau'+(W?' '+['','II','III'][W]:'');A.sub=TH[W+1]?'neue Welt: '+TH[W+1].n:'';}}
 function expand(){EXP=1;WH=1260;setBottom();drawBG();for(let i=4;i<8;i++){const t=tables[i];t.room='t';t.seats=[];}relayout();
   ST.grill.slots+=2;ST.grill.inMax+=12;ST.grill.outMax+=8;ST.brew.inMax+=6;ST.soup.inMax+=6;
@@ -461,7 +461,9 @@ function makeOrder(room,vip){const w={cooked:0,beer:0,soup:0};
   if(room==='b'){w.beer=1+(Math.random()<.45?1:0);if(Math.random()<.35)w.cooked=1;if(ROOM.pilze&&Math.random()<.35)w.soup=1;}
   else{w.cooked=Math.min(3,1+(Math.random()*Math.random()*3|0)+(Math.random()<.3?1:0));if(ROOM.brau&&Math.random()<.55){w.beer=1+(Math.random()<.25?1:0);if(w.cooked>2)w.cooked--;}if(ROOM.pilze&&Math.random()<.3){w.soup=1;if(w.cooked>1)w.cooked--;}}
   return w;}
-function spawnCustomer(){const fs=freeSeats();if(!fs.length)return;const [t,s]=pick(fs);const vip=Math.random()<.08;
+const svcCap=()=>3+kellners.reduce((s,k)=>s+Math.ceil(k.cap*.6),0)+(koch?1:0);
+const openOrders=()=>customers.reduce((n,c)=>n+(c.state==='walkIn'||c.state==='waiting'?1:0),0);
+function spawnCustomer(){const fs=freeSeats();if(!fs.length||openOrders()>=svcCap())return;const [t,s]=pick(fs);const vip=Math.random()<.08;
   const used=[player,...kellners,...jaegers,...spuelers,...gaertners,...pilzers,koch,barde].filter(Boolean).map(a=>a.key);const key=vip?'kl':pick(GUESTS.filter(k=>!used.includes(k)));const c=actor(key,210,BOTY()+64,{speed:52,sc:vip?1.05:.92,role:'cust'});
   Object.assign(c,{state:'walkIn',table:t,seat:s,want:makeOrder(t.room,vip),got:{cooked:0,beer:0,soup:0},eatT:0,vip});
   s.cust=c;c.path=seatPath(t,s);customers.push(c);}
@@ -488,7 +490,7 @@ function updCustomers(dt){spawnT-=dt;if(spawnT<=0){spawnT=rnd(1.6,2.8)/(1+.25*L(
 const kellners=[],jaegers=[],spuelers=[],gaertners=[],pilzers=[];let koch=null;
 const STL={kellner:1,jaeger:1,spueler:1,koch:1,gaertner:1,pilzer:1},SMAX=5,SCOST=[0,60,140,300,600];
 function staffStats(){const f=k=>1+.15*(STL[k]-1),c=k=>STL[k]-1;
-  kellners.forEach(a=>{a.speed=62*f('kellner');a.cap=3+2*c('kellner');});jaegers.forEach(a=>{a.speed=58*f('jaeger');a.cap=3+2*c('jaeger');a.rof=1.3/(1+.2*c('jaeger'));});
+  kellners.forEach(a=>{a.speed=62*f('kellner');a.cap=3+2*c('kellner')+3*L('u_tablett');});jaegers.forEach(a=>{a.speed=58*f('jaeger');a.cap=3+2*c('jaeger');a.rof=1.3/(1+.2*c('jaeger'));});
   spuelers.forEach(a=>{a.speed=60*f('spueler');a.cap=4+2*c('spueler');});gaertners.forEach(a=>{a.speed=55*f('gaertner');a.cap=3+2*c('gaertner')+2*L('u_korb');});pilzers.forEach(a=>{a.speed=55*f('pilzer');a.cap=3+2*c('pilzer');});
   const boot=1+.1*L('u_stiefel');for(const a of [...kellners,...jaegers,...spuelers,...gaertners,...pilzers])a.speed*=boot;jaegers.forEach(a=>{a.cap+=2*L('u_netz');a.rof/=1+.25*L('u_netz');const m=10+3*c('jaeger')+8*L('u_wams'),r=a.mhp?a.hp/a.mhp:1;a.mhp=m;a.hp=m*r;a.dmg=1+.4*c('jaeger')+.8*L('u_bolzen');});}
 kochBonus=()=>koch?Math.max(.4,.78-.08*(STL.koch-1)):1;
@@ -602,7 +604,11 @@ const SLOTS=[
   I('u_stiefel','STIEFEL','Team +10 % Tempo','boot',700,null,()=>staffStats()),
   I('st_kellner','KELLNER ★5','schneller, trägt +2','k2a',600,null,star('kellner')),
   I('kellner','','','k2a',900,()=>EXP,spawnKellner),
-  I('u_stiefel','STIEFEL','Team +10 % Tempo','boot',1200,null,()=>staffStats())]},
+  I('u_tablett','','','plate',500,()=>EXP&&kellners.length>=2,()=>staffStats()),
+  I('u_stiefel','STIEFEL','Team +10 % Tempo','boot',1200,null,()=>staffStats()),
+  I('u_tablett','','','plate',900,null,()=>staffStats()),
+  I('kellner','','','k2a',1300,()=>EXP,spawnKellner),
+  I('u_tablett','','','plate',1400,null,()=>staffStats())]},
  // Gastraum: Gäste & Preise
  {x:372,y:892,moveExp:1,name:'Gastraum',q:[
   I('u_schild','WERBESCHILD','mehr Gäste','sign',60,()=>L('tisch2')),
@@ -655,6 +661,7 @@ const SLOTS=[
   I('spueler','SPÜLERIN','räumt ab & spült','f2b',90,()=>L('kellner'),spawnSpueler),
   I('st_spueler','SPÜLERIN ★2','schneller, trägt +2','f2b',60,has('spueler'),star('spueler')),
   I('spueler','2. SPÜLERIN','für viele Tische','f2b',300,()=>L('tisch4'),spawnSpueler),
+  I('spueler','','','f2b',800,()=>EXP&&L('tisch5'),spawnSpueler),
   I('st_spueler','SPÜLERIN ★3','schneller, trägt +2','f2b',140,null,star('spueler')),
   I('st_spueler','SPÜLERIN ★4','schneller, trägt +2','f2b',300,null,star('spueler')),
   I('st_spueler','SPÜLERIN ★5','schneller, trägt +2','f2b',600,null,star('spueler'))]},
@@ -760,7 +767,7 @@ const ALL=SLOTS.flatMap(s=>s.q);
 const famMax=f=>ALL.filter(i=>i.fam===f).length;
 const NAMES={tisch2:['Tisch','+2 Sitzplätze'],tisch3:['Tisch','+2 Sitzplätze'],tisch4:['Tisch','+2 Sitzplätze'],
  tragen:['Größere Tasche','+2 Tragplätze'],sack:['Zutatensack','+2 Zutaten'],tempo:['Lederstiefel','schneller laufen'],
- u_stiefel:['Siebenmeilenstiefel','ganzes Team schneller'],u_schild:['Wirtshausschild','mehr Gäste'],u_kamin:['Kaminfeuer','Gäste warten länger'],
+ u_stiefel:['Siebenmeilenstiefel','ganzes Team schneller'],u_tablett:['Großes Tablett','Schankmaiden tragen +3'],u_schild:['Wirtshausschild','mehr Gäste'],u_kamin:['Kaminfeuer','Gäste warten länger'],
  u_preis:['Speisekarte','alle Preise +15 %'],u_trink:['Trinkgeldkrug','Chance auf doppeltes Gold'],u_kasse:['Goldkiste','sammelt das Tisch-Gold ein'],
  u_bank:['Vorratskammer','mehr Platz für Zutaten'],grill:['Grillrost','+1 Grillplatz'],u_gewuerz:['Gewürzregal','Braten +2 Gold'],u_theke:['Lange Theke','+4 Ablageplätze'],
  u_falle:['Monsterköder','Monster kommen schneller'],u_metzger:['Fleischermesser','Chance auf Extra-Keule'],u_netz:['Fangnetz','Jäger tragen +2'],u_revier:['Tiefere Höhle','stärkere Monster, mehr Fleisch'],u_wams:['Lederwams','Jäger +8 Leben'],u_bolzen:['Eisenbolzen','Jäger treffen härter'],

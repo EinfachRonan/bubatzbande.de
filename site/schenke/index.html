@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v3.6</title>
+<title>Kräuterschenke · v3.7</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -127,7 +127,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v3.6</div>
+  <div id="ver">Kräuterschenke v3.7</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -368,7 +368,7 @@ function travel(){if(loading)return;const nw=W+1,o=snap();Object.assign(o,{W:nw,
   let p=null;try{if(myId()&&BB.cloud)p=BB.cloud.put('ks',o,true);}catch(e){}
   Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]).then(()=>setTimeout(()=>location.reload(),1400));}
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v3.6';document.title=TH[W].n+' · v3.6';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v3.7';document.title=TH[W].n+' · v3.7';
   const A=ALL.find(i=>i.fam==='ausbau');if(A){A.t='Großer Ausbau'+(W?' '+['','II','III'][W]:'');A.sub=TH[W+1]?'neue Welt: '+TH[W+1].n:'';}}
 function expand(){EXP=1;WH=1260;setBottom();drawBG();for(let i=4;i<8;i++){const t=tables[i];t.room='t';t.seats=[];}relayout();
   ST.grill.slots+=2;ST.grill.inMax+=12;ST.grill.outMax+=8;ST.brew.inMax+=6;ST.soup.inMax+=6;
@@ -833,6 +833,8 @@ for(const it of ALL){const f=it.fam,m=famMax(f);
   else if(f.startsWith('st_')){const k=f.slice(3);it.t=HIRE[k][0]+' '+'★'.repeat(it.n+1);it.sub=STARSUB[k];}
   else if(f==='u_tafel'){it.t=['','Lange Tafeln','Lange Tafeln II','Rittersaal'][it.n];it.sub=['',' 4 Plätze je Tafel','6 Plätze je Tafel','8 Plätze je Tafel'][it.n].trim();}
   else if(NAMES[f]){it.t=NAMES[f][0]+(m>1?' '+ROM[it.n]:'');it.sub=NAMES[f][1];if(f==='u_kasse'&&it.n>1)it.sub='doppelt so oft';}}
+// Türsteher: Tempo direkt am Feld anzeigen
+for(const it of ALL){const fm=t=>t.toFixed(1).replace('.',',')+' s pro Gast';if(it.fam==='tuersteher')it.sub='lässt Gäste rein · '+fm(2.4);if(it.fam==='st_tuersteher')it.sub='lässt schneller rein · '+fm(2.4/(1+.3*it.n));}
 const MAIN=['Ausrüster','Theke','Gastraum','Saal','Küche','Grillmeister','Spüle','Jäger','Jagd'];
 for(const it of ALL)if(MAIN.includes(it.slot.name)&&it.c>450&&!HIRE[it.fam])it.tier2=1;
 const worldDone=()=>W===0?tier1Done():L('tisch8')&&ALL.every(it=>!MAIN.includes(it.slot.name)||lv[it.id]);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v4.1</title>
+<title>Kräuterschenke · v4.2</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -127,7 +127,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v4.1</div>
+  <div id="ver">Kräuterschenke v4.2</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -379,7 +379,7 @@ const GLUT={names:{garten:['Glutmine','neuer Raum'],brau:['Feuerküche','Raum ne
 const ZONE={0:{g:'Garten',b:'Braukessel',z:'Zapftheke',s:'Suppenkessel',t:'Suppentheke'},2:{g:'Glutmine',b:'Glutkessel',z:'Trankausgabe',s:'Spießgrill',t:'Spießtheke'}};const ZN=()=>ZONE[W===2?2:0];
 const STAFFSKIN=k=>W===2&&GLUT.skin[k]?GLUT.skin[k]:{gaertner:'bl',pilzer:'w1'}[k];
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v4.1';document.title=TH[W].n+' · v4.1';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v4.2';document.title=TH[W].n+' · v4.2';
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   if(W===2){Object.assign(NAMES,GLUT.names);Object.assign(HIRE,GLUT.hire);STARSUB.gaertner='schneller, trägt +2';
     HERBI=CRYSI;MUSHI=BUGI;BEERI=FIREI;SOUPI=SPIESI;Object.assign(ITEM.herb,{im:CRYSI,n:'Glutkristall'});Object.assign(ITEM.mush,{im:BUGI,n:'Feuerkäfer'});Object.assign(ITEM.beer,{im:FIREI,n:'Feuertrank'});Object.assign(ITEM.soup,{im:SPIESI,n:'Käferspieß'});
@@ -633,7 +633,7 @@ function interact(c,dt){const can=CAN[c.role];
     if(can[s.outT]&&canTake(c,s.outT)&&s.out>0&&inZ(c,s.zout)&&(c.role!=='kellner'||(c.mode==='fetch'&&c.ft===s.outT&&c.stack.length<c.goal))){s.out--;pushItem(c,s.outT);c.xferT=X;sfx('pop');return;}}
   for(const t of tables){if(!t.unlocked||tdist(c,t)>(t.len?24:40))continue;
     for(const ty of SERVE){if(!hasT(c,ty))continue;const s=t.seats.find(s=>s.cust&&need(s.cust,ty)>0);if(s){popT(c,ty);const cu=s.cust;cu.got[ty]++;if(needAny(cu)<=0){cu.mood=moodOf(cu);cu.state='eating';cu.eatT=2.6;}c.xferT=X;sfx('serve');return;}}
-    if(can.dirty&&canTake(c,'dirty')&&t.dirty>0&&(c.role==='player'||c.mode==='clear')){t.dirty--;pushItem(c,'dirty');c.xferT=X;sfx('pop');return;}}
+    if(can.dirty&&canTake(c,'dirty')&&t.dirty>0&&((c.role==='player'&&!spuelers.length)||c.mode==='clear')){t.dirty--;pushItem(c,'dirty');c.xferT=X;sfx('pop');return;}}
   if(hasT(c,'dirty'))for(const z of sinks())if(inZ(c,z)){popT(c,'dirty');if(z===zSpu)sinkBoost=1;else sinkBoost2=1;c.xferT=X;sfx('drop');return;}}
 
 /* ================= Gold ================= */

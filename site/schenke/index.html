@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v3.9</title>
+<title>Kräuterschenke · v4.0</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -127,7 +127,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v3.9</div>
+  <div id="ver">Kräuterschenke v4.0</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -188,7 +188,7 @@ const HERBI=pix(["..g..g..",".gGg.gG.","gGGgGGg.",".gGGGg..","..gbg...","...b...
 const MUSHI=pix(["..rrrr..",".rwrrwr.","rrrrrrrr","rrwrrrwr","...ss...","...ss...","..ssss.."],{r:'#c0392b',w:'#fff3e0',s:'#f2e2c4'});
 const BEERI=pix(["wwwwww..","wwwwwwa.","yyyyyya.","yhyyyyaa","yhyyyy.a","yhyyyyaa","yyyyyya.","aaaaaa.."],{w:'#fffbe8',y:'#e8a020',h:'#ffd870',a:'#8a5a2a'});
 const SOUPI=pix(["..s.s....","...s.s...","bbbbbbbbb","bppppgppb",".bbbbbbb.","..bbbbb.."],{s:'#ffffff',b:'#6b4428',p:'#c8a060',g:'#8dff3a'});
-const ITEM={raw:{im:RAWI,h:4,n:'Fleisch'},cooked:{h:5,n:'Braten'},dirty:{im:DIRTYI,h:2,n:'Geschirr'},herb:{im:HERBI,h:5,n:'Kräuter'},mush:{im:MUSHI,h:5,n:'Pilze'},beer:{im:BEERI,h:7,n:'Kräuterbier'},soup:{im:SOUPI,h:5,n:'Pilzsuppe'}};
+const ITEM={raw:{im:RAWI,h:4,n:'Fleisch'},cooked:{h:5,n:'Braten'},dirty:{im:DIRTYI,h:2,n:'Geschirr'},herb:{im:HERBI,h:5,n:'Hopfen'},mush:{im:MUSHI,h:5,n:'Pilze'},beer:{im:BEERI,h:7,n:'Kräuterbier'},soup:{im:SOUPI,h:5,n:'Pilzsuppe'}};
 const INGR=['raw','herb','mush'],SERVE=['cooked','beer','soup'];
 function drawCooked(x,y){g.drawImage(PLATEI,Math.round(x-6),Math.round(y-2));g.drawImage(COOKI,Math.round(x-5),Math.round(y-7));}
 function drawItem(t,x,y){if(t==='cooked')return drawCooked(x,y);const im=ITEM[t].im;g.drawImage(im,Math.round(x-im.width/2),Math.round(y-im.height+2));}
@@ -368,7 +368,7 @@ function travel(){if(loading)return;const nw=W+1,o=snap();Object.assign(o,{W:nw,
   let p=null;try{if(myId()&&BB.cloud)p=BB.cloud.put('ks',o,true);}catch(e){}
   Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]).then(()=>setTimeout(()=>location.reload(),1400));}
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v3.9';document.title=TH[W].n+' · v3.9';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v4.0';document.title=TH[W].n+' · v4.0';
   const A=ALL.find(i=>i.fam==='ausbau');if(A){A.t='Großer Ausbau'+(W?' '+['','II','III'][W]:'');A.sub=TH[W+1]?'neue Welt: '+TH[W+1].n:'';}}
 function expand(){EXP=1;WH=1260;setBottom();drawBG();for(let i=4;i<8;i++){const t=tables[i];t.room='t';t.seats=[];}relayout();
   ST.grill.slots+=2;ST.grill.inMax+=12;ST.grill.outMax+=8;ST.brew.inMax+=6;ST.soup.inMax+=6;
@@ -385,8 +385,9 @@ const tdist=(c,t)=>t.len?Math.hypot(Math.max(0,Math.abs(c.x-t.x)-11),Math.max(0,
 
 /* ================= Garten: Beete ================= */
 const plants=[];
-for(let j=0;j<3;j++)for(let i=0;i<4;i++)plants.push({x:480+i*92,y:110+j*82,type:'herb',grow:Math.random(),active:false,n:j*4+i});
-for(let i=0;i<6;i++)plants.push({x:476+i*62,y:378,type:'mush',grow:Math.random(),active:false,n:i});
+const BX=[462,517,572,652,707,762];
+for(let j=0;j<2;j++)for(let i=0;i<6;i++)plants.push({x:BX[i],y:110+j*66,type:'herb',grow:Math.random(),active:false,n:j*6+i});
+for(let j=0;j<2;j++)for(let i=0;i<6;i++)plants.push({x:BX[i],y:336+j*62,type:'mush',grow:Math.random(),active:false,n:j*6+i});
 function activePlants(){const h=6+3*L('beete');for(const p of plants)p.active=ROOM.garden&&(p.type==='herb'?p.n<h:ROOM.pilze);}
 const growRate=p=>(p.type==='herb'?1/7:1/10)*(1+.3*L('u_duenger'));
 function updPlants(dt){for(const p of plants)if(p.active&&p.grow<1)p.grow=Math.min(1,p.grow+growRate(p)*dt);}
@@ -586,7 +587,7 @@ function gaertnerAI(k,dt){let tg=null;
   if(k.mode==='pick'){if(k.stack.length>=k.cap)k.mode='ret';else{let b=null,bd=1e9;for(const p of plants)if(ripe(p)&&(!k.only||k.only===p.type)&&(k.type===null||k.type===p.type)&&IN2ST[p.type].on()){const s=IN2ST[p.type];const d=dist(k,p)+(s.stock>=s.inMax?400:0);if(d<bd){bd=d;b=p;}}
       if(b)tg=b;else if(k.stack.length)k.mode='ret';}}
   if(k.mode==='ret'){if(!k.stack.length)k.mode='pick';else{const s=IN2ST[k.type];tg=s.stock>=s.inMax?{x:s.zin.x,y:s.zin.y+30}:s.zin;}}
-  if(!tg)tg=k.only==='mush'?{x:640+pilzers.indexOf(k)*20,y:356}:{x:500+gaertners.indexOf(k)*20,y:330};
+  if(!tg)tg=k.only==='mush'?{x:650+pilzers.indexOf(k)*20,y:292}:{x:500+gaertners.indexOf(k)*20,y:292};
   walk(k,tg,dt);tickActor(k,dt);}
 function shoot(j,p,kind,keep,dmg){if(!keep)j.atk=j.rof||1.3;j.atkT=0;j.face=p.x>j.x?1:-1;p.marked=true;arrows.push({x:j.x+j.face*8,y:j.y-22,t:p,k:kind||'arrow',sp:kind==='orb'?200:280,dmg:dmg||j.dmg||1});sfx('arrow');}
 function updArrows(dt){for(let i=arrows.length-1;i>=0;i--){const a=arrows[i],p=a.t;const dx=p.x-a.x,dy=(p.y-12)-a.y,d=Math.hypot(dx,dy);const s=(a.sp||260)*dt;a.ang=Math.atan2(dy,dx);
@@ -749,10 +750,10 @@ const SLOTS=[
  // Räume
  {x:368,y:231,big:1,q:[I('garten','KRÄUTERGARTEN','neuer Raum','herb',200,()=>L('tisch3'),()=>openGarden(loading))]},
  {x:372,y:590,big:1,q:[I('brau','BRAUSTUBE','Raum nebenan','beer',350,()=>L('garten'),()=>openBrau(loading))]},
- {x:640,y:310,big:1,q:[I('pilze','PILZBEETE','Pilze & Suppe','mush',650,()=>L('brau'),()=>openPilze(loading))]},
+ {x:592,y:256,big:1,q:[I('pilze','PILZBEETE','Pilze & Suppe','mush',650,()=>L('brau'),()=>openPilze(loading))]},
  {x:44,y:560,big:1,q:[I('barde','SÄNGERIN','Preise +10 %','wu1',500,()=>L('brau'),spawnBarde)]},
  // Garten
- {x:470,y:330,name:'Gärtnerin',q:[
+ {x:496,y:256,name:'Gärtnerin',q:[
   I('gaertner','','','bl',150,()=>L('garten'),spawnGaertner),
   I('st_gaertner','','','bl',60,has('gaertner'),star('gaertner')),
   I('u_korb','','','bag',120,has('gaertner'),()=>staffStats()),
@@ -765,14 +766,14 @@ const SLOTS=[
   I('gaertner','','','bl',700,()=>L('pilze'),spawnGaertner),
   I('st_gaertner','','','bl',600,null,star('gaertner')),
   I('u_sichel','','','knife',800)]},
- {x:790,y:330,name:'Garten',q:[
+ {x:792,y:256,name:'Garten',q:[
   I('beete','','','herb',140,()=>L('garten'),()=>activePlants()),
   I('u_duenger','','','herb',150),
   I('beete','','','herb',320,null,()=>activePlants()),
   I('u_duenger','','','herb',350),
   I('u_duenger','','','herb',700)]},
  // Pilzsammler (Personal)
- {x:700,y:330,name:'Pilzsammler',q:[
+ {x:694,y:256,name:'Pilzsammler',q:[
   I('pilzer','','','w1',300,()=>L('pilze'),spawnPilzer),
   I('st_pilzer','','','w1',100,()=>pilzers.length>0,star('pilzer')),
   I('pilzer','','','w1',600,null,spawnPilzer),
@@ -825,7 +826,7 @@ const NAMES={tisch2:['Tisch','+2 Sitzplätze'],tisch3:['Tisch','+2 Sitzplätze']
  u_bank:['Vorratskammer','mehr Platz für Zutaten'],grill:['Grillrost','+1 Grillplatz'],u_gewuerz:['Gewürzregal','Braten +2 Gold'],u_theke:['Lange Theke','+4 Ablageplätze'],
  u_falle:['Monsterköder','Monster kommen schneller'],u_metzger:['Fleischermesser','Chance auf Extra-Keule'],u_netz:['Fangnetz','Jäger tragen +2'],u_revier:['Tiefere Höhle','stärkere Monster, mehr Fleisch'],u_wams:['Lederwams','Jäger +8 Leben'],u_bolzen:['Eisenbolzen','Jäger treffen härter'],
  garten:['Kräutergarten','neuer Raum'],brau:['Braustube','Raum neben der Küche'],pilze:['Pilzbeete','Pilze & Pilzsuppe'],barde:['Sängerin','Gäste zahlen 10 % mehr'],
- beete:['Neue Beete','+3 Kräuterbeete'],u_duenger:['Dünger','Beete wachsen schneller'],u_korb:['Kräuterkorb','Gärtnerin trägt +2'],u_sichel:['Sichel','Chance auf Doppelernte'],
+ beete:['Neue Beete','+3 Hopfenbeete'],u_duenger:['Dünger','Beete wachsen schneller'],u_korb:['Kräuterkorb','Gärtnerin trägt +2'],u_sichel:['Sichel','Chance auf Doppelernte'],
  kessel:['Braukessel','+1 Bier gleichzeitig'],u_hopfen:['Höhlenhopfen','braut schneller'],u_fass:['Eichenfass','Bier +3 Gold'],
  ausbau:['Großer Ausbau','neue Welt: Frostschenke'],tisch5:['Neue Tafel','mehr Sitzplätze'],tisch6:['Neue Tafel','mehr Sitzplätze'],tisch7:['Neue Tafel','mehr Sitzplätze'],tisch8:['Neue Tafel','mehr Sitzplätze'],suppe:['Suppentopf','+1 Suppe gleichzeitig'],u_trueffel:['Trüffelschwein','Chance auf doppelte Pilze'],u_kraut:['Kräutersud','Suppe +3 Gold'],hero:['Heldentafel','Held wechseln']};
 const HIRE={tuersteher:['Türsteher','lässt die Gäste rein'],pilzer:['Pilzsammler','sammelt Pilze für dich'],kellner:['Schankmaid','bringt Essen & Bier'],koch:['Grillmeister','legt fertiges Fleisch auf die Theke'],spueler:['Spülmagd','räumt ab & spült'],jaeger:['Jäger','jagt Monster für dich'],gaertner:['Gärtnerin','erntet für dich']};
@@ -1029,7 +1030,7 @@ function goal(){const p=player,empty=!p.stack.length,free=!SERVE.some(t=>hasT(p,
   const carryS=SERVE.filter(t=>hasT(p,t));
   if(carryS.length){const t=tableNeeding(p,carryS);if(t)return [t,'Gäste bedienen'];}
   if(carryI.length){if(carryI.includes('raw')&&canTake(p,'raw')&&region(p)==='C'){const d=nearest(drops,d=>d.landed?d:null);if(d&&dist(p,d)<120)return [d,'Fleisch aufheben'];}
-    const ty=carryI[0],s=IN2ST[ty];const where={raw:'Fleisch zur Fleischbank',herb:'Kräuter in den Braukessel',mush:'Pilze in den Suppenkessel'}[ty];return s.stock>=s.inMax?[s.zin,s.n+' ist voll – kurz warten']:[s.zin,where];}
+    const ty=carryI[0],s=IN2ST[ty];const where={raw:'Fleisch zur Fleischbank',herb:'Hopfen in den Braukessel',mush:'Pilze in den Suppenkessel'}[ty];return s.stock>=s.inMax?[s.zin,s.n+' ist voll – kurz warten']:[s.zin,where];}
   if(hasT(p,'dirty'))return [nearestZ(p,sinks()),'Geschirr in den Waschzuber'];
   if(carryS.length)return [null,'Warte auf Gäste…'];
   if(!kellners.length)for(const t of SERVE){const s=OUT2ST[t];if(s.on()&&totalNeed(t)>0&&s.out>0)return [s.zout,ITEM[t].n+(t==='cooked'&&!koch?' am Grill abholen':' an der Theke abholen')];}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v4.8</title>
+<title>Kräuterschenke · v4.9</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -127,7 +127,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v4.8</div>
+  <div id="ver">Kräuterschenke v4.9</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -137,7 +137,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
 <p>Bau deine Schenke Stück für Stück aus: Kräutergarten, Braustube, Pilzsuppe, eigenes Team und lange Tafeln. Gekauft wird auf den Feldern am Boden.</p>
 <div id="acct"></div><button id="go" disabled>Lädt…</button></div></div>
 <script>
-const SPR={"b1":{"i":1,"a":1,"w":0,"L":0},"b2b":{"i":1,"a":1,"w":0,"L":0},"bl":{"i":1,"a":1,"w":0,"L":0},"bu1":{"i":1,"a":1,"w":0,"L":0},"e_eater":{"i":0,"a":1,"w":1,"L":1},"e_goblin":{"i":0,"a":1,"w":1,"L":1},"e_wolf":{"i":0,"a":1,"w":1,"L":1},"f1":{"i":1,"a":1,"w":0,"L":0},"f2b":{"i":1,"a":1,"w":0,"L":0},"f3a":{"i":1,"a":1,"w":0,"L":0},"fu1":{"i":1,"a":1,"w":0,"L":0},"k1":{"i":1,"a":1,"w":0,"L":0},"k2a":{"i":1,"a":1,"w":0,"L":0},"k2b":{"i":1,"a":1,"w":0,"L":0},"k3a":{"i":1,"a":1,"w":0,"L":0},"kl":{"i":1,"a":1,"w":0,"L":0},"ku1":{"i":1,"a":1,"w":0,"L":0},"ku2":{"i":1,"a":1,"w":0,"L":0},"m1":{"i":1,"a":1,"w":0,"L":0},"m2a":{"i":1,"a":1,"w":0,"L":0},"m2b":{"i":1,"a":1,"w":0,"L":0},"mu3":{"i":1,"a":1,"w":0,"L":0},"r1":{"i":1,"a":1,"w":0,"L":0},"r2a":{"i":1,"a":1,"w":0,"L":0},"s1":{"i":1,"a":1,"w":0,"L":0},"s2b":{"i":1,"a":1,"w":0,"L":0},"su1":{"i":1,"a":1,"w":0,"L":0},"w1":{"i":1,"a":1,"w":0,"L":0},"wu1":{"i":1,"a":1,"w":0,"L":0},"e_golem":{"i":0,"a":1,"w":1,"L":1},"e_imp":{"i":0,"a":1,"w":1,"L":1},"e_hound":{"i":0,"a":1,"w":1,"L":1},"e_spider":{"i":0,"a":1,"w":1,"L":1},"e_wisp":{"i":0,"a":1,"w":1,"L":1},"e_bat":{"i":0,"a":1,"w":1,"L":1},"w3a":{"i":1,"a":1,"w":0,"L":0},"w2a":{"i":1,"a":1,"w":0,"L":0},"fl":{"i":1,"a":1,"w":0,"L":0},"mu1":{"i":1,"a":1,"w":0,"L":0},"mu2":{"i":1,"a":1,"w":0,"L":0},"bu2":{"i":1,"a":1,"w":0,"L":0},"ku3":{"i":1,"a":1,"w":0,"L":0},"sl":{"i":1,"a":1,"w":0,"L":0},"ru1":{"i":1,"a":1,"w":0,"L":0},"s3a":{"i":1,"a":1,"w":0,"L":0},"fu2":{"i":1,"a":1,"w":0,"L":0},"fu3":{"i":1,"a":1,"w":0,"L":0},"m3a":{"i":1,"a":1,"w":0,"L":0},"k3b":{"i":1,"a":1,"w":0,"L":0},"w3b":{"i":1,"a":1,"w":0,"L":0},"wu2":{"i":1,"a":1,"w":0,"L":0},"r3b":{"i":1,"a":1,"w":0,"L":0},"f2a":{"i":1,"a":1,"w":0,"L":0},"s3b":{"i":1,"a":1,"w":0,"L":0},"su3":{"i":1,"a":1,"w":0,"L":0},"w2b":{"i":1,"a":1,"w":0,"L":0},"f3b":{"i":1,"a":1,"w":0,"L":0},"m3b":{"i":1,"a":1,"w":0,"L":0},"ml":{"i":1,"a":1,"w":0,"L":0},"bu3":{"i":1,"a":1,"w":0,"L":0},"e_shaman":{"i":0,"a":1,"w":1,"L":1},"e_prism":{"i":0,"a":1,"w":1,"L":1},"e_colossus":{"i":0,"a":1,"w":1,"L":1},"e_knight":{"i":0,"a":1,"w":1,"L":1},"e_abyss":{"i":0,"a":1,"w":1,"L":1},"e_prophet":{"i":0,"a":1,"w":1,"L":1},"su2":{"i":1,"a":1,"w":0,"L":0},"b3a":{"i":1,"a":1,"w":0,"L":0},"r2b":{"i":1,"a":1,"w":0,"L":0},"ru2":{"i":1,"a":1,"w":0,"L":0},"npc":{"i":1,"a":1,"w":0,"L":0},"r3a":{"i":1,"a":1,"w":0,"L":0},"ru3":{"i":1,"a":1,"w":0,"L":0},"rl":{"i":1,"a":1,"w":0,"L":0}};
+const SPR={"b1":{"i":1,"a":1,"w":0,"L":0},"b2b":{"i":1,"a":1,"w":0,"L":0},"bl":{"i":1,"a":1,"w":0,"L":0},"bu1":{"i":1,"a":1,"w":0,"L":0},"e_eater":{"i":0,"a":1,"w":1,"L":1},"e_goblin":{"i":0,"a":1,"w":1,"L":1},"e_wolf":{"i":0,"a":1,"w":1,"L":1},"f1":{"i":1,"a":1,"w":0,"L":0},"f2b":{"i":1,"a":1,"w":0,"L":0},"f3a":{"i":1,"a":1,"w":0,"L":0},"fu1":{"i":1,"a":1,"w":0,"L":0},"k1":{"i":1,"a":1,"w":0,"L":0},"k2a":{"i":1,"a":1,"w":0,"L":0},"k2b":{"i":1,"a":1,"w":0,"L":0},"k3a":{"i":1,"a":1,"w":0,"L":0},"kl":{"i":1,"a":1,"w":0,"L":0},"ku1":{"i":1,"a":1,"w":0,"L":0},"ku2":{"i":1,"a":1,"w":0,"L":0},"m1":{"i":1,"a":1,"w":0,"L":0},"m2a":{"i":1,"a":1,"w":0,"L":0},"m2b":{"i":1,"a":1,"w":0,"L":0},"mu3":{"i":1,"a":1,"w":0,"L":0},"r1":{"i":1,"a":1,"w":0,"L":0},"r2a":{"i":1,"a":1,"w":0,"L":0},"s1":{"i":1,"a":1,"w":0,"L":0},"s2b":{"i":1,"a":1,"w":0,"L":0},"su1":{"i":1,"a":1,"w":0,"L":0},"w1":{"i":1,"a":1,"w":0,"L":0},"wu1":{"i":1,"a":1,"w":0,"L":0},"e_golem":{"i":0,"a":1,"w":1,"L":1},"e_imp":{"i":0,"a":1,"w":1,"L":1},"e_hound":{"i":0,"a":1,"w":1,"L":1},"e_spider":{"i":0,"a":1,"w":1,"L":1},"e_wisp":{"i":0,"a":1,"w":1,"L":1},"e_bat":{"i":0,"a":1,"w":1,"L":1},"w3a":{"i":1,"a":1,"w":0,"L":0},"w2a":{"i":1,"a":1,"w":0,"L":0},"fl":{"i":1,"a":1,"w":0,"L":0},"mu1":{"i":1,"a":1,"w":0,"L":0},"mu2":{"i":1,"a":1,"w":0,"L":0},"bu2":{"i":1,"a":1,"w":0,"L":0},"ku3":{"i":1,"a":1,"w":0,"L":0},"sl":{"i":1,"a":1,"w":0,"L":0},"ru1":{"i":1,"a":1,"w":0,"L":0},"s3a":{"i":1,"a":1,"w":0,"L":0},"fu2":{"i":1,"a":1,"w":0,"L":0},"fu3":{"i":1,"a":1,"w":0,"L":0},"m3a":{"i":1,"a":1,"w":0,"L":0},"k3b":{"i":1,"a":1,"w":0,"L":0},"w3b":{"i":1,"a":1,"w":0,"L":0},"wu2":{"i":1,"a":1,"w":0,"L":0},"r3b":{"i":1,"a":1,"w":0,"L":0},"f2a":{"i":1,"a":1,"w":0,"L":0},"s3b":{"i":1,"a":1,"w":0,"L":0},"su3":{"i":1,"a":1,"w":0,"L":0},"w2b":{"i":1,"a":1,"w":0,"L":0},"f3b":{"i":1,"a":1,"w":0,"L":0},"m3b":{"i":1,"a":1,"w":0,"L":0},"ml":{"i":1,"a":1,"w":0,"L":0},"bu3":{"i":1,"a":1,"w":0,"L":0},"e_shaman":{"i":0,"a":1,"w":1,"L":1},"e_prism":{"i":0,"a":1,"w":1,"L":1},"e_colossus":{"i":0,"a":1,"w":1,"L":1},"e_knight":{"i":0,"a":1,"w":1,"L":1},"e_abyss":{"i":0,"a":1,"w":1,"L":1},"e_prophet":{"i":0,"a":1,"w":1,"L":1},"su2":{"i":1,"a":1,"w":0,"L":0},"b3a":{"i":1,"a":1,"w":0,"L":0},"r2b":{"i":1,"a":1,"w":0,"L":0},"ru2":{"i":1,"a":1,"w":0,"L":0},"npc":{"i":1,"a":1,"w":0,"L":0},"r3a":{"i":1,"a":1,"w":0,"L":0},"ru3":{"i":1,"a":1,"w":0,"L":0},"rl":{"i":1,"a":1,"w":0,"L":0},"s2a":{"i":1,"a":1,"w":0,"L":0},"b3b":{"i":1,"a":1,"w":0,"L":0}};
 (function(){
 'use strict';
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,pick=a=>a[Math.random()*a.length|0];
@@ -404,17 +404,20 @@ const SCHM={names:{garten:['Wald & Mine','neuer Raum'],brau:['Schmiede','Schmelz
   hire:{gaertner:['Erzschürfer','baut Erz ab'],pilzer:['Holzfäller','fällt Bäume'],koch:['Schneidermeister','webt schneller'],spueler:['Schmiedelehrling','trägt Metall zu den Werkbänken'],jaeger:['Felljäger','jagt Wölfe für Fell'],kellner:['Händlerin','bringt Ware zu den Kunden']},skin:{gaertner:'w3a',pilzer:'w2b'}};
 const WCFG=()=>[null,null,GLUT,SCHM,HAFEN,KRIS][W];
 const ZONE={0:{g:'Garten',b:'Braukessel',z:'Zapftheke',s:'Suppenkessel',t:'Suppentheke'},2:{g:'Glutmine',b:'Glutkessel',z:'Trankausgabe',s:'Spießgrill',t:'Spießtheke'},5:{g:'Kristallgrotte',b:'Sternenkessel',z:'Trankausgabe',s:'Lichtgrill',t:'Spießtheke'},4:{g:'Hafenbecken',b:'Räucherofen',z:'Räucherfisch',s:'Eintopfkessel',t:'Eintopf'},3:{g:'Wald & Mine',b:'Schmelzofen',z:'Metall',s:'Amboss',t:'Schwerter'}};const ZN=()=>ZONE[W>=2?W:0];
+const STAFFW=[null,{kellner:'mu2',jaeger:'bu2',spueler:'ru1',koch:'fu3',tuersteher:'s3a'},{kellner:'fu2',jaeger:'k3b',spueler:'f2a',koch:'m3a',tuersteher:'su3'},{kellner:'m3b',jaeger:'b3b',spueler:'bu3',koch:'ml',tuersteher:'s2a'},{kellner:'ku3',jaeger:'w2a',spueler:'r2b',koch:'w3b',tuersteher:'s3b'},{kellner:'sl',jaeger:'b3a',spueler:'ru2',koch:'npc',tuersteher:'r3a'}];
+const SK=(k,d)=>(STAFFW[W]&&STAFFW[W][k])||d;
 const STAFFSKIN=k=>WCFG()&&WCFG().skin[k]?WCFG().skin[k]:{gaertner:'bl',pilzer:'w1'}[k];
 const WITEM=[null,null,{herb:'Glutkristall',mush:'Feuerkäfer',beer:'Feuertrank',soup:'Käferspieß'},{herb:'Erz',mush:'Holz',beer:'Metall',soup:'Schwert'},{herb:'Muschel',mush:'Krabbe',beer:'Räucherfisch',soup:'Krabbeneintopf'},{herb:'Mondkristall',mush:'Lichtkäfer',beer:'Sternentrank',soup:'Leuchtspieß'}];
-function forgeSetup(){HERBI=ERZI;MUSHI=HOLZI;RAWI=FELLI;
+function forgeSetup(){STARSUB.koch='webt schneller';HERBI=ERZI;MUSHI=HOLZI;RAWI=FELLI;
   Object.assign(ITEM.herb,{im:ERZI,n:'Erz'});Object.assign(ITEM.mush,{im:HOLZI,n:'Holz'});Object.assign(ITEM.raw,{im:FELLI,n:'Fell'});Object.assign(ITEM.cooked,{im:KLEIDI,n:'Kleidung'});
   INGR=['raw','herb','mush','metall'];SERVE=['cooked','schwert','schild','ruest'];
   ST.grill.n='Der Webstuhl';ST.brew.outT='metall';ST.brew.n='Der Schmelzofen';ST.soup.inT='metall';ST.soup.outT='schwert';ST.soup.on=()=>ROOM.brau;ST.soup.n='Der Amboss';ST.soup.time=3.4;
   OUT2ST.metall=ST.brew;OUT2ST.schwert=ST.soup;OUT2ST.schild=ST.schild;OUT2ST.ruest=ST.ruest;IN2ST.metall=ST.soup;IN2ST.mush=ST.schild;
-  for(const it of ALL){if(it.fam==='spueler'||it.fam==='st_spueler')it.ic='f2a';if(it.fam==='jaeger'||it.fam==='st_jaeger')it.ic='b2b';}}
+}
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v4.8';document.title=TH[W].n+' · v4.8';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v4.9';document.title=TH[W].n+' · v4.9';
+  if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
     const sw=W===5?(r,g2,b)=>[Math.min(255,b*.9+40),Math.min(255,g2*.6+r*.2),Math.min(255,r*.9+30)]:W===4?(r,g2,b)=>{const l=(r+g2+b)/3;return [l*.4,Math.min(255,l*.85+g2*.2),Math.min(255,l*.9+b*.35+30)];}:W===-1?(r,g2,b)=>{const l=(r+g2+b)/3;return [l*.6+r*.15,l*.55,Math.min(255,l*.9+b*.3+20)];}:null;
@@ -572,7 +575,7 @@ function admit(c){const fs=freeSeats();if(!fs.length)return false;const [t,s]=pi
   Object.assign(c,{state:'walkIn',table:t,seat:s,want:makeOrder(t.room,c.vip),got:{cooked:0,beer:0,soup:0,schwert:0,schild:0,ruest:0},eatT:0,pat:0});s.cust=c;c.path=seatPath(t,s);return true;}
 function checkGuest(c,by){if(c.armed){c.state='kicked';c.kv=by&&by.x<c.x?1:(Math.random()<.5?-1:1);c.alpha=1;c.kr=0;burst(c.x,c.y-20,['#ff6a5a','#fff3c4','#c0c8cc'],16,90);floatText(c.x,c.y-50,'Waffe! Rausgeworfen!','#ff6a5a');sfx('hit');if(by)by.atkT=0;}
   else{c.checked=true;floatText(c.x,c.y-46,'✓','#8dff3a');sfx('pop');}}
-function spawnBouncer(){bouncer=actor('su1',-6,LDOOR.y-30,{role:'bouncer',sc:1,cd:1});if(!loading)toast('🛡️ Der Türsteher ist da!','Er lässt die Gäste rein, wenn ein Platz frei ist. Selber geht es schneller.');}
+function spawnBouncer(){bouncer=actor(SK('tuersteher','su1'),-6,LDOOR.y-30,{role:'bouncer',sc:1,cd:1});if(!loading)toast('🛡️ Der Türsteher ist da!','Er lässt die Gäste rein, wenn ein Platz frei ist. Selber geht es schneller.');}
 function bouncerAI(dt){const b=bouncer;b.x=-6;b.y=LDOOR.y-30;b.face=-1;tickActor(b,dt);}
 const PATIENCE=()=>(45+5*L('u_schild'))*(1+.15*L('u_kamin')+(barde?.1:0));
 const DAY={st:{sold:{cooked:0,beer:0,soup:0},served:0,angry:0,mood:0,earned:0,lost:0,tips:0}};
@@ -608,10 +611,10 @@ function staffStats(){const f=k=>1+.15*(STL[k]-1),c=k=>STL[k]-1;
   spuelers.forEach(a=>{a.speed=60*f('spueler');a.cap=4+2*c('spueler');});gaertners.forEach(a=>{a.speed=55*f('gaertner');a.cap=3+2*c('gaertner')+2*L('u_korb');});pilzers.forEach(a=>{a.speed=55*f('pilzer');a.cap=3+2*c('pilzer');});
   const boot=1+.1*L('u_stiefel');for(const a of [...kellners,...jaegers,...spuelers,...gaertners,...pilzers])a.speed*=boot;jaegers.forEach(a=>{a.cap+=2*L('u_netz');a.rof/=1+.25*L('u_netz');const m=10+3*c('jaeger')+8*L('u_wams'),r=a.mhp?a.hp/a.mhp:1;a.mhp=m;a.hp=m*r;a.dmg=1+.4*c('jaeger')+.8*L('u_bolzen');});}
 kochBonus=()=>koch?Math.max(.4,.78-.08*(STL.koch-1)):1;
-function spawnSpueler(){spuelers.push(actor('f2b',378,700,{role:'spueler',cap:4,speed:60}));staffStats();}
-function spawnKoch(){koch=actor('f3a',150,524,{role:'koch',sc:.95,kt:0,kw:0});}
-function spawnKellner(){kellners.push(actor('k2a',40,700,{role:'kellner',cap:3,speed:62}));staffStats();}
-function spawnJaeger(){jaegers.push(actor('b2b',281,470,{role:'jaeger',cap:3,speed:58,mode:'hunt'}));spawnPreyN(2);staffStats();}
+function spawnSpueler(){spuelers.push(actor(SK('spueler','f2b'),378,700,{role:'spueler',cap:4,speed:60}));staffStats();}
+function spawnKoch(){koch=actor(SK('koch','f3a'),150,524,{role:'koch',sc:.95,kt:0,kw:0});}
+function spawnKellner(){kellners.push(actor(SK('kellner','k2a'),40,700,{role:'kellner',cap:3,speed:62}));staffStats();}
+function spawnJaeger(){jaegers.push(actor(SK('jaeger','b2b'),281,470,{role:'jaeger',cap:3,speed:58,mode:'hunt'}));spawnPreyN(2);staffStats();}
 let barde=null;
 function spawnBarde(){barde=actor('wu1',40,598,{role:'barde',sc:1});if(!loading)toast('🎻 Die Sängerin spielt auf!','Gäste zahlen 10 % mehr und warten länger.');}
 function spawnPilzer(){pilzers.push(actor(STAFFSKIN('pilzer'),640,360,{role:'gaertner',only:'mush',cap:3,speed:55,sc:1}));staffStats();if(!loading)MW()?toast('🦎 Der '+HIRE.pilzer[0]+' ist da!','Er fängt die '+ITEM.mush.n+' und bringt sie zum '+ZN().s+'.'):toast('🍄 Der Pilzsammler ist da!','Er sammelt die Pilze und bringt sie zum Suppenkessel.');}

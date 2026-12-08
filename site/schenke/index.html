@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v1.8</title>
+<title>Kräuterschenke · v1.9</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -126,7 +126,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v1.8</div>
+  <div id="ver">Kräuterschenke v1.9</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -456,8 +456,8 @@ function updCustomers(dt){spawnT-=dt;if(spawnT<=0){spawnT=rnd(1.6,2.8)/(1+.25*L(
 const kellners=[],jaegers=[],spuelers=[],gaertners=[],pilzers=[];let koch=null;
 const STL={kellner:1,jaeger:1,spueler:1,koch:1,gaertner:1,pilzer:1},SMAX=5,SCOST=[0,60,140,300,600];
 function staffStats(){const f=k=>1+.15*(STL[k]-1),c=k=>STL[k]-1;
-  kellners.forEach(a=>{a.speed=62*f('kellner');a.cap=3+c('kellner');});jaegers.forEach(a=>{a.speed=58*f('jaeger');a.cap=3+c('jaeger');a.rof=1.3/(1+.2*c('jaeger'));});
-  spuelers.forEach(a=>{a.speed=60*f('spueler');a.cap=4+c('spueler');});gaertners.forEach(a=>{a.speed=55*f('gaertner');a.cap=3+c('gaertner')+2*L('u_korb');});pilzers.forEach(a=>{a.speed=55*f('pilzer');a.cap=3+c('pilzer');});
+  kellners.forEach(a=>{a.speed=62*f('kellner');a.cap=3+2*c('kellner');});jaegers.forEach(a=>{a.speed=58*f('jaeger');a.cap=3+2*c('jaeger');a.rof=1.3/(1+.2*c('jaeger'));});
+  spuelers.forEach(a=>{a.speed=60*f('spueler');a.cap=4+2*c('spueler');});gaertners.forEach(a=>{a.speed=55*f('gaertner');a.cap=3+2*c('gaertner')+2*L('u_korb');});pilzers.forEach(a=>{a.speed=55*f('pilzer');a.cap=3+2*c('pilzer');});
   const boot=1+.1*L('u_stiefel');for(const a of [...kellners,...jaegers,...spuelers,...gaertners,...pilzers])a.speed*=boot;jaegers.forEach(a=>{a.cap+=2*L('u_netz');a.rof/=1+.25*L('u_netz');});}
 kochBonus=()=>koch?Math.max(.4,.78-.08*(STL.koch-1)):1;
 function spawnSpueler(){spuelers.push(actor('f2b',378,700,{role:'spueler',cap:4,speed:60}));staffStats();}
@@ -558,15 +558,15 @@ const SLOTS=[
  // Theke: Kellner
  {x:44,y:650,name:'Theke',q:[
   I('kellner','KELLNER','bedient Gäste','k2a',40,()=>L('tisch2'),spawnKellner),
-  I('st_kellner','KELLNER ★2','schneller, trägt +1','k2a',60,has('kellner'),star('kellner')),
+  I('st_kellner','KELLNER ★2','schneller, trägt +2','k2a',60,has('kellner'),star('kellner')),
   I('kellner','2. KELLNER','noch mehr Service','k2a',160,()=>L('tisch3'),spawnKellner),
-  I('st_kellner','KELLNER ★3','schneller, trägt +1','k2a',140,null,star('kellner')),
+  I('st_kellner','KELLNER ★3','schneller, trägt +2','k2a',140,null,star('kellner')),
   I('u_stiefel','STIEFEL','Team +10 % Tempo','boot',300,()=>kellners.length>=2,()=>staffStats()),
   I('kellner','3. KELLNER','für Bier & Suppe','k2a',400,()=>L('brau'),spawnKellner),
   I('kellner','','','k2a',600,()=>L('u_tafel'),spawnKellner),
-  I('st_kellner','KELLNER ★4','schneller, trägt +1','k2a',300,null,star('kellner')),
+  I('st_kellner','KELLNER ★4','schneller, trägt +2','k2a',300,null,star('kellner')),
   I('u_stiefel','STIEFEL','Team +10 % Tempo','boot',700,null,()=>staffStats()),
-  I('st_kellner','KELLNER ★5','schneller, trägt +1','k2a',600,null,star('kellner')),
+  I('st_kellner','KELLNER ★5','schneller, trägt +2','k2a',600,null,star('kellner')),
   I('kellner','','','k2a',900,()=>EXP,spawnKellner),
   I('u_stiefel','STIEFEL','Team +10 % Tempo','boot',1200,null,()=>staffStats())]},
  // Gastraum: Gäste & Preise
@@ -619,11 +619,11 @@ const SLOTS=[
  // Waschzuber
  {x:378,y:650,name:'Spüle',q:[
   I('spueler','SPÜLERIN','räumt ab & spült','f2b',90,()=>L('kellner'),spawnSpueler),
-  I('st_spueler','SPÜLERIN ★2','schneller, trägt +1','f2b',60,has('spueler'),star('spueler')),
+  I('st_spueler','SPÜLERIN ★2','schneller, trägt +2','f2b',60,has('spueler'),star('spueler')),
   I('spueler','2. SPÜLERIN','für viele Tische','f2b',300,()=>L('tisch4'),spawnSpueler),
-  I('st_spueler','SPÜLERIN ★3','schneller, trägt +1','f2b',140,null,star('spueler')),
-  I('st_spueler','SPÜLERIN ★4','schneller, trägt +1','f2b',300,null,star('spueler')),
-  I('st_spueler','SPÜLERIN ★5','schneller, trägt +1','f2b',600,null,star('spueler'))]},
+  I('st_spueler','SPÜLERIN ★3','schneller, trägt +2','f2b',140,null,star('spueler')),
+  I('st_spueler','SPÜLERIN ★4','schneller, trägt +2','f2b',300,null,star('spueler')),
+  I('st_spueler','SPÜLERIN ★5','schneller, trägt +2','f2b',600,null,star('spueler'))]},
  // Jäger (Personal)
  {x:292,y:566,name:'Jäger',q:[
   I('jaeger','','','b2b',80,()=>L('kellner'),spawnJaeger),
@@ -724,7 +724,7 @@ const NAMES={tisch2:['Tisch','+2 Sitzplätze'],tisch3:['Tisch','+2 Sitzplätze']
  kessel:['Braukessel','+1 Bier gleichzeitig'],u_hopfen:['Höhlenhopfen','braut schneller'],u_fass:['Eichenfass','Bier +3 Gold'],
  ausbau:['Großer Ausbau','größere Schenke, Steingrill'],tisch5:['Neue Tafel','mehr Sitzplätze'],tisch6:['Neue Tafel','mehr Sitzplätze'],tisch7:['Neue Tafel','mehr Sitzplätze'],tisch8:['Neue Tafel','mehr Sitzplätze'],suppe:['Suppentopf','+1 Suppe gleichzeitig'],u_trueffel:['Trüffelschwein','Chance auf doppelte Pilze'],u_kraut:['Kräutersud','Suppe +3 Gold'],hero:['Heldentafel','Held wechseln']};
 const HIRE={pilzer:['Pilzsammler','sammelt Pilze für dich'],kellner:['Schankmaid','bringt Essen & Bier'],koch:['Grillmeister','holt & wendet das Fleisch'],spueler:['Spülmagd','räumt ab & spült'],jaeger:['Jäger','jagt Monster für dich'],gaertner:['Gärtnerin','erntet für dich']};
-const STARSUB={pilzer:'schneller, trägt +1',kellner:'schneller, trägt +1',koch:'brät schneller',spueler:'schneller, trägt +1',jaeger:'schneller, trägt +1',gaertner:'schneller, trägt +1'};
+const STARSUB={pilzer:'schneller, trägt +2',kellner:'schneller, trägt +2',koch:'brät schneller',spueler:'schneller, trägt +2',jaeger:'schneller, trägt +2',gaertner:'schneller, trägt +2'};
 const ROM=['','I','II','III','IV','V'];
 for(const it of ALL){const f=it.fam,m=famMax(f);
   if(HIRE[f]){it.t=(it.n>1?it.n+'. ':'')+HIRE[f][0];it.sub=HIRE[f][1];}

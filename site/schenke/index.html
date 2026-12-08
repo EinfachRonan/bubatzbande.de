@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v3.1</title>
+<title>Kräuterschenke · v3.2</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -127,7 +127,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v3.1</div>
+  <div id="ver">Kräuterschenke v3.2</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -279,7 +279,7 @@ function drawBG(){const x=BG.getContext('2d');x.clearRect(0,0,WW,1270);const R=(
   for(let k=0;k<40;k++){const a=rnd(430,WW-24)|0,b=rnd(60,420)|0;R(T.fw[0],a,b,1,1);R(T.fw[1],a+2,b+1,1,1);}
   const wall=(a,b,w,h)=>{R(T.wall[0],a,b,w,h);if(pat('t_rock')){x.fillStyle=pat('t_rock');x.fillRect(a,b,w,h);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(a,b,w,h);return;}for(let i=a;i<a+w;i+=6)for(let j=b;j<b+h;j+=6){if(Math.random()<.7)R(pick(T.wall.slice(1)),i,j,5,5);}};
   wall(0,0,WW,48);wall(0,0,22,440);wall(WW-22,0,22,440);wall(398,0,24,OPEN.y1);wall(398,OPEN.y2,24,438-OPEN.y2);
-  for(let i=0;i<WW;i+=10){const h=rnd(4,12)|0;R(T.wall[2],i,48,10,h);R(T.wall[1],i+1,48,8,h-2);if(T.snow){R('#e8f0f8',i,44,10,4);R('#ffffff',i+1,44,8,1);}if(T.lava&&Math.random()<.3)R('#ff6a2a',i+3,48+h-2,2,2);}
+  for(let i=0;i<WW;i+=10){const h=rnd(4,12)|0;if(pat('t_rock')){if(T.snow){R('#e8f0f8',i,44,10,4);}continue;}R(T.wall[2],i,48,10,h);R(T.wall[1],i+1,48,8,h-2);if(T.snow){R('#e8f0f8',i,44,10,4);R('#ffffff',i+1,44,8,1);}if(T.lava&&Math.random()<.3)R('#ff6a2a',i+3,48+h-2,2,2);}
   for(let j=OPEN.y1;j<OPEN.y2;j+=4)for(let i=398;i<422;i+=4)R(pick(fl),i,j,4,4);
   if(W===1){x.fillStyle='rgba(205,225,245,.5)';x.fillRect(0,0,WW,446);for(let k=0;k<120;k++){const a=rnd(10,WW-10)|0,b=rnd(50,430)|0,w=rnd(6,18)|0;R('#eef4fa',a,b,w,3);R('#ffffff',a+1,b,w-2,1);}}
   if(W===2){x.globalCompositeOperation='multiply';x.fillStyle='rgb(200,110,90)';x.fillRect(0,0,WW,446);x.globalCompositeOperation='source-over';for(let k=0;k<30;k++){let a=rnd(30,WW-30)|0,b=rnd(70,420)|0;for(let s=0;s<rnd(6,14);s++){R('#ff6a2a',a,b,2,1);R('#ffd24a',a,b,1,1);a+=rnd(-1,3)|0;b+=rnd(-1,2)|0;}}}
@@ -368,7 +368,7 @@ function travel(){if(loading)return;const nw=W+1,o=snap();Object.assign(o,{W:nw,
   let p=null;try{if(myId()&&BB.cloud)p=BB.cloud.put('ks',o,true);}catch(e){}
   Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]).then(()=>setTimeout(()=>location.reload(),1400));}
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v3.1';document.title=TH[W].n+' · v3.1';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v3.2';document.title=TH[W].n+' · v3.2';
   const A=ALL.find(i=>i.fam==='ausbau');if(A){A.t='Großer Ausbau'+(W?' '+['','II','III'][W]:'');A.sub=TH[W+1]?'neue Welt: '+TH[W+1].n:'';}}
 function expand(){EXP=1;WH=1260;setBottom();drawBG();for(let i=4;i<8;i++){const t=tables[i];t.room='t';t.seats=[];}relayout();
   ST.grill.slots+=2;ST.grill.inMax+=12;ST.grill.outMax+=8;ST.brew.inMax+=6;ST.soup.inMax+=6;
@@ -499,9 +499,8 @@ function admit(c){const fs=freeSeats();if(!fs.length||openOrders()>=svcCap())ret
   Object.assign(c,{state:'walkIn',table:t,seat:s,want:makeOrder(t.room,c.vip),got:{cooked:0,beer:0,soup:0},eatT:0,pat:0});s.cust=c;c.path=seatPath(t,s);return true;}
 function checkGuest(c,by){if(c.armed){c.state='kicked';c.kv=by&&by.x<c.x?1:(Math.random()<.5?-1:1);c.alpha=1;c.kr=0;burst(c.x,c.y-20,['#ff6a5a','#fff3c4','#c0c8cc'],16,90);floatText(c.x,c.y-50,'Waffe! Rausgeworfen!','#ff6a5a');sfx('hit');if(by)by.atkT=0;}
   else{c.checked=true;floatText(c.x,c.y-46,'✓','#8dff3a');sfx('pop');}}
-function spawnBouncer(){bouncer=actor('su1',244,BOTY()+30,{role:'bouncer',sc:1,cd:1});if(!loading)toast('🛡️ Der Türsteher ist da!','Er prüft die Gäste am Eingang und wirft Bewaffnete raus.');}
-function bouncerAI(dt){const b=bouncer;b.cd-=dt;b.x=244;b.y=BOTY()+30;b.face=-1;if(b.cd>0){tickActor(b,dt);return;}
-  const q=queue();const c=q.find((c,i)=>!c.checked&&dist(c,qSlot(i))<6);if(c){b.cd=1.8/(1+.35*(STL.tuersteher-1));checkGuest(c,b);}tickActor(b,dt);}
+function spawnBouncer(){bouncer=actor('su1',-6,LDOOR.y-30,{role:'bouncer',sc:1,cd:1});if(!loading)toast('🛡️ Der Türsteher ist da!','Er lässt die Gäste rein, wenn ein Platz frei ist. Selber geht es schneller.');}
+function bouncerAI(dt){const b=bouncer;b.x=-6;b.y=LDOOR.y-30;b.face=-1;tickActor(b,dt);}
 const PATIENCE=()=>(45+5*L('u_schild'))*(1+.15*L('u_kamin')+(barde?.1:0));
 const DAY={st:{sold:{cooked:0,beer:0,soup:0},served:0,angry:0,mood:0,earned:0,lost:0,tips:0}};
 function moodOf(c){const P=PATIENCE(),w=c.pat||0;return 1-.5*clamp((w-.3*P)/(.7*P),0,1);}
@@ -515,7 +514,9 @@ const totalNeed=t=>customers.reduce((s,c)=>s+need(c,t),0);
 function tableNeeding(from,types){let lb=null,lp=-1;for(const t of tables){if(!t.unlocked)continue;for(const s of t.seats){const c=s.cust;if(c&&c.state==='waiting'&&types.some(ty=>need(c,ty)>0)&&(c.pat||0)>lp){lp=c.pat||0;lb=t;}}}if(lb)return lb;let b=null,bd=1e9;for(const t of tables){if(!t.unlocked)continue;if(t.seats.some(s=>s.cust&&types.some(ty=>need(s.cust,ty)>0))){const d=from?dist(from,t)+(region(from)!==(t.room==='b'?'B':'T')?200:0):0;if(d<bd){bd=d;b=t;}}}return b;}
 function updCustomers(dt){spawnT-=dt;if(spawnT<=0){spawnT=rnd(1.1,2)/(1+.25*L('u_schild'))/(ROOM.brau?1.25:1);spawnCustomer();}
   const Q=queue();Q.forEach((c,i)=>{c.qi=i;});
-  if(Q[0]&&Q[0].checked&&dist(Q[0],qSlot(0))<6)admit(Q[0]);
+  {const F=Q[0];if(F)F.lt=0;if(F&&dist(F,qSlot(0))<6&&freeSeats().length&&openOrders()<svcCap()){const near=dist(player,{x:4,y:LDOOR.y})<36;
+    const rate=near?1/.6:bouncer?1/(2.4/(1+.3*(STL.tuersteher-1))):0;if(rate){F.chk+=dt*rate;F.lt=1;if(bouncer&&!near)bouncer.atkT=bouncer.atkT<0&&F.chk>.9?0:bouncer.atkT;if(F.chk>=1){F.chk=0;admit(F);sfx('pop');}}}}
+  if(bouncer)bouncerAI(dt);
   for(let i=customers.length-1;i>=0;i--){const c=customers[i];
     if(c.state==='queue'){const sl=qSlot(c.qi);c.speed=52;c.moving=!stepTo(c,sl.x,sl.y,dt,false);if(!c.moving)c.face=1;c.qpat+=dt;
       if(c.qpat>QPAT){c.state='leaving';c.path=[{x:QX+12,y:c.y},{x:QX+12,y:452}];floatText(c.x,c.y-46,'Zu voll…','#ffd24a');}tickActor(c,dt);continue;}
@@ -792,6 +793,8 @@ const SLOTS=[
  {x:150,y:1000,tab:5,q:[I('tisch6','','','tafel',600,()=>L('tisch5'),()=>unlockTable(5))]},
  {x:240,y:1000,tab:6,q:[I('tisch7','','','tafel',800,()=>L('tisch6'),()=>unlockTable(6))]},
  {x:330,y:1000,tab:7,q:[I('tisch8','','','tafel',1000,()=>L('tisch7'),()=>unlockTable(7))]},
+ // Türsteher (innen neben der Tür links)
+ {x:66,y:906,name:'Türsteher',q:[I('tuersteher','','','su1',120,()=>L('tisch2'),spawnBouncer),I('st_tuersteher','','','su1',150,()=>!!bouncer,star('tuersteher')),I('st_tuersteher','','','su1',300,null,star('tuersteher')),I('st_tuersteher','','','su1',600,null,star('tuersteher')),I('st_tuersteher','','','su1',900,null,star('tuersteher'))]},
  // Heldentafel (kein Kauf: öffnet die Heldenwahl)
  {x:292,y:892,moveExp:1,q:[I('hero','HELDEN','Held wechseln','crown',0,null,null,{hero:1})]},
 ];
@@ -817,8 +820,8 @@ const NAMES={tisch2:['Tisch','+2 Sitzplätze'],tisch3:['Tisch','+2 Sitzplätze']
  beete:['Neue Beete','+3 Kräuterbeete'],u_duenger:['Dünger','Beete wachsen schneller'],u_korb:['Kräuterkorb','Gärtnerin trägt +2'],u_sichel:['Sichel','Chance auf Doppelernte'],
  kessel:['Braukessel','+1 Bier gleichzeitig'],u_hopfen:['Höhlenhopfen','braut schneller'],u_fass:['Eichenfass','Bier +3 Gold'],
  ausbau:['Großer Ausbau','neue Welt: Frostschenke'],tisch5:['Neue Tafel','mehr Sitzplätze'],tisch6:['Neue Tafel','mehr Sitzplätze'],tisch7:['Neue Tafel','mehr Sitzplätze'],tisch8:['Neue Tafel','mehr Sitzplätze'],suppe:['Suppentopf','+1 Suppe gleichzeitig'],u_trueffel:['Trüffelschwein','Chance auf doppelte Pilze'],u_kraut:['Kräutersud','Suppe +3 Gold'],hero:['Heldentafel','Held wechseln']};
-const HIRE={tuersteher:['Türsteher','prüft die Gäste am Eingang'],pilzer:['Pilzsammler','sammelt Pilze für dich'],kellner:['Schankmaid','bringt Essen & Bier'],koch:['Grillmeister','legt fertiges Fleisch auf die Theke'],spueler:['Spülmagd','räumt ab & spült'],jaeger:['Jäger','jagt Monster für dich'],gaertner:['Gärtnerin','erntet für dich']};
-const STARSUB={tuersteher:'prüft schneller',pilzer:'schneller, trägt +2',kellner:'schneller, trägt +2',koch:'brät schneller',spueler:'schneller, trägt +2',jaeger:'schneller, trägt +2',gaertner:'schneller, trägt +2'};
+const HIRE={tuersteher:['Türsteher','lässt die Gäste rein'],pilzer:['Pilzsammler','sammelt Pilze für dich'],kellner:['Schankmaid','bringt Essen & Bier'],koch:['Grillmeister','legt fertiges Fleisch auf die Theke'],spueler:['Spülmagd','räumt ab & spült'],jaeger:['Jäger','jagt Monster für dich'],gaertner:['Gärtnerin','erntet für dich']};
+const STARSUB={tuersteher:'lässt schneller rein',pilzer:'schneller, trägt +2',kellner:'schneller, trägt +2',koch:'brät schneller',spueler:'schneller, trägt +2',jaeger:'schneller, trägt +2',gaertner:'schneller, trägt +2'};
 const ROM=['','I','II','III','IV','V'];
 for(const it of ALL){const f=it.fam,m=famMax(f);
   if(HIRE[f]){it.t=(it.n>1?it.n+'. ':'')+HIRE[f][0];it.sub=HIRE[f][1];}
@@ -973,7 +976,8 @@ function drawPad(p){const s=p.s,big=p.big,W=Math.round((big?54:44)*s),H=Math.rou
   // Stufen-Punkte der Reihe
   const fm=famMax(it.fam);if(fm>1){const n=it.n;for(let i=0;i<fm;i++)R(i<n-1?'#f3c246':i===n-1?'#ffe08a':'#0008',p.x-fm*2.5+i*5,y+4,3,3);}
   g.drawImage(COINI,x+4,y+H-11);txt(String(Math.ceil(p.cost-p.paid)),p.x+4,y+H-7,10,aff?'#8dff3a':'#ffd24a');}
-function drawBubble(c){if(c.state==='queue'&&c.qpat>QPAT*.35){const f=1-c.qpat/QPAT,x=Math.round(c.x-7),y=Math.round(c.y-44*c.sc-6);R('#000',x,y,14,3);R(f>.4?'#ffd24a':'#ff5a3a',x+1,y+1,Math.max(1,Math.round(12*f)),1);return;}
+function drawBubble(c){if(c.state==='queue'&&c.lt&&c.chk>0){const x=Math.round(c.x-9),y=Math.round(c.y-44*c.sc-8);R('#120c1c',x-1,y-1,20,5);R('#2a2046',x,y,18,3);R('#8dff3a',x,y,Math.round(18*Math.min(1,c.chk)),3);return;}
+  if(c.state==='queue'&&c.qpat>QPAT*.35){const f=1-c.qpat/QPAT,x=Math.round(c.x-7),y=Math.round(c.y-44*c.sc-6);R('#000',x,y,14,3);R(f>.4?'#ffd24a':'#ff5a3a',x+1,y+1,Math.max(1,Math.round(12*f)),1);return;}
   if(c.state==='queue'&&!c.checked){const x=Math.round(c.x),y=Math.round(c.y-44*c.sc-8);R('#120c1c',x-6,y-8,12,12);R('#fff3c4',x-5,y-7,10,10);txt('?',x,y+1,9,'#2a1a0e');
     if(c.chk>0){R('#000',x-7,y+6,14,3);R('#8dff3a',x-6,y+7,Math.round(12*c.chk/.45),1);}return;}
   if(c.state!=='waiting'&&c.state!=='eating')return;const x=Math.round(c.x),y=Math.round(c.y-44*c.sc-10);
@@ -1007,6 +1011,7 @@ const hintEl=document.getElementById('hint');let hintTxt='',hintNew='';
 function nearest(list,f){let b=null,bd=1e9;for(const o of list){const p=f(o);if(!p)continue;const d=dist(player,p);if(d<bd){bd=d;b=p;}}return b;}
 function goal(){const p=player,empty=!p.stack.length,free=!SERVE.some(t=>hasT(p,t))&&!hasT(p,'dirty');
   if(free){let b=null;for(const pd of pads)if(!pd.it.hero&&gold>.01&&gold>=pd.cost-pd.paid-.5&&(!b||pd.cost<b.cost))b=pd;if(b)return [b,'Kaufen: '+b.title];}
+  if(!bouncer){const F=queue()[0];if(F&&F.qi===0&&freeSeats().length&&openOrders()<svcCap())return [{x:10,y:LDOOR.y},'Gäste reinlassen'];}
   const carryI=INGR.filter(t=>hasT(p,t));
   for(const t of tables)if(t.unlocked&&t.money>0&&(!carryI.length||region(p)===(t.room==='b'?'B':'T')))return [moneyPos(t),'Gold einsammeln'];
   hintNew='';if(empty&&!pads.some(pd=>!pd.it.hero&&gold>=pd.cost-pd.paid-.5)){const nh=HORDER.find(k=>!owned.includes(k));if(nh&&gold>=HEROES[nh].cost)hintNew=HEROES[nh].n;}

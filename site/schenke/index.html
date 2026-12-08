@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v4.3</title>
+<title>Kräuterschenke · v4.4</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -127,7 +127,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v4.3</div>
+  <div id="ver">Kräuterschenke v4.4</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -379,7 +379,7 @@ const GLUT={names:{garten:['Glutmine','neuer Raum'],brau:['Feuerküche','Raum ne
 const ZONE={0:{g:'Garten',b:'Braukessel',z:'Zapftheke',s:'Suppenkessel',t:'Suppentheke'},2:{g:'Glutmine',b:'Glutkessel',z:'Trankausgabe',s:'Spießgrill',t:'Spießtheke'}};const ZN=()=>ZONE[W===2?2:0];
 const STAFFSKIN=k=>W===2&&GLUT.skin[k]?GLUT.skin[k]:{gaertner:'bl',pilzer:'w1'}[k];
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v4.3';document.title=TH[W].n+' · v4.3';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v4.4';document.title=TH[W].n+' · v4.4';
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   if(W===2){Object.assign(NAMES,GLUT.names);Object.assign(HIRE,GLUT.hire);STARSUB.gaertner='schneller, trägt +2';
     HERBI=CRYSI;MUSHI=BUGI;BEERI=FIREI;SOUPI=SPIESI;Object.assign(ITEM.herb,{im:CRYSI,n:'Glutkristall'});Object.assign(ITEM.mush,{im:BUGI,n:'Feuerkäfer'});Object.assign(ITEM.beer,{im:FIREI,n:'Feuertrank'});Object.assign(ITEM.soup,{im:SPIESI,n:'Käferspieß'});
@@ -505,10 +505,10 @@ const PRICE={cooked:6,beer:9,soup:13};
 const priceMul=()=>(1+.15*L('u_preis')+(barde?.1:0))*EM();
 const priceOf=ty=>PRICE[ty]+(ty==='cooked'?2*L('u_gewuerz'):ty==='beer'?3*L('u_fass'):ty==='soup'?3*L('u_kraut'):0);
 const customers=[];let spawnT=1.2;
-function freeSeats(){const r=[];for(const t of tables)if(t.unlocked&&t.dirty===0)t.seats.forEach(s=>{if(!s.cust)r.push([t,s]);});return r;}
-function seatPath(t,s){const D0={x:24,y:LDOOR.y};if(t.len){const sx=s.x+s.side*12,by=t.y+t.len/2+20;return [D0,{x:sx,y:by},{x:sx,y:s.y},{x:s.x,y:s.y-1}];}
+function freeSeats(){const r=[];for(const t of tables)if(t.unlocked)t.seats.forEach(s=>{if(!s.cust&&!s.dirty)r.push([t,s]);});return r;}
+function seatPath(t,s){const D0={x:24,y:LDOOR.y};if(t.len){const sx=s.x+s.side*12;return [D0,{x:sx,y:LDOOR.y},{x:sx,y:s.y},{x:s.x,y:s.y-1}];}
   const ax=t.room==='b'?640:210,ya=s.top?t.y-44:s.y+(s.bot?22:26);
-  const pre=t.room==='b'?[D0,{x:210,y:900},{x:390,y:900},{x:440,y:885},{x:640,y:885}]:[D0];return [...pre,{x:ax,y:ya},{x:s.x,y:ya},{x:s.x,y:s.y-1}];}
+  const pre=t.room==='b'?[D0,{x:210,y:900},{x:390,y:900},{x:440,y:885},{x:640,y:885}]:[D0,{x:210,y:LDOOR.y}];return [...pre,{x:ax,y:ya},{x:s.x,y:ya},{x:s.x,y:s.y-1}];}
 const leavePath=(t,s)=>[...seatPath(t,s).slice(0,-1).reverse(),{x:QX+12,y:LDOOR.y+6},{x:QX+12,y:BOTY()-12}];
 function staffKeys(){const k=[];if(spuelers.length)k.push('dino');if(koch)k.push('krieger');if(gaertners.length)k.push('lg3');return k;}
 function makeOrder(room,vip){const w={cooked:0,beer:0,soup:0};
@@ -538,7 +538,7 @@ function moodOf(c){const P=PATIENCE(),w=c.pat||0;return 1-.5*clamp((w-.3*P)/(.7*
 function leave(c,angry){c.sitY=0;c.state='leaving';const t=c.table;let full=0,got=0;for(const ty of SERVE){full+=c.got[ty]*priceOf(ty);got+=c.got[ty];DAY.st.sold[ty]+=c.got[ty];}full=Math.round(full*priceMul()*(c.vip&&!angry?2:1));
   const m=angry?.5:(c.mood??1);let pay=Math.round(full*m);DAY.st.lost+=full-pay;if(angry)DAY.st.angry++;else{DAY.st.served++;DAY.st.mood+=m;}
   if(angry){floatText(c.x,c.y-50,'Zu langsam!','#ff7a5a');}else{const tip=Math.random()<.1*L('u_trink');if(tip){DAY.st.tips+=pay;pay*=2;floatText(c.x,c.y-50,'Trinkgeld!','#8dff3a');}else if(c.vip)floatText(c.x,c.y-50,'VIP x2!','#8dff3a');else if(m<.75)floatText(c.x,c.y-50,'Hat gedauert…','#ffd24a');}
-  DAY.st.earned+=pay;t.money+=pay;if(got)t.dirty++;c.seat.cust=null;c.path=leavePath(t,c.seat);}
+  DAY.st.earned+=pay;t.money+=pay;if(got){t.dirty++;c.seat.dirty=1;}c.seat.cust=null;c.path=leavePath(t,c.seat);}
 const need=(c,t)=>c.state==='waiting'?(c.want[t]||0)-(c.got[t]||0):0;
 const needAny=c=>SERVE.reduce((s,t)=>s+need(c,t),0);
 const totalNeed=t=>customers.reduce((s,c)=>s+need(c,t),0);
@@ -633,7 +633,7 @@ function interact(c,dt){const can=CAN[c.role];
     if(can[s.outT]&&canTake(c,s.outT)&&s.out>0&&inZ(c,s.zout)&&(c.role!=='kellner'||(c.mode==='fetch'&&c.ft===s.outT&&c.stack.length<c.goal))){s.out--;pushItem(c,s.outT);c.xferT=X;sfx('pop');return;}}
   for(const t of tables){if(!t.unlocked||tdist(c,t)>(t.len?24:40))continue;
     for(const ty of SERVE){if(!hasT(c,ty))continue;const s=t.seats.find(s=>s.cust&&need(s.cust,ty)>0);if(s){popT(c,ty);const cu=s.cust;cu.got[ty]++;if(needAny(cu)<=0){cu.mood=moodOf(cu);cu.state='eating';cu.eatT=2.6;}c.xferT=X;sfx('serve');return;}}
-    if(can.dirty&&canTake(c,'dirty')&&t.dirty>0&&((c.role==='player'&&!spuelers.length)||c.mode==='clear')){t.dirty--;pushItem(c,'dirty');c.xferT=X;sfx('pop');return;}}
+    if(can.dirty&&canTake(c,'dirty')&&t.dirty>0&&((c.role==='player'&&!spuelers.length)||c.mode==='clear')){t.dirty--;const ds=t.seats.find(q=>q.dirty);if(ds)ds.dirty=0;if(!t.dirty)t.seats.forEach(q=>q.dirty=0);pushItem(c,'dirty');c.xferT=X;sfx('pop');return;}}
   if(hasT(c,'dirty'))for(const z of sinks())if(inZ(c,z)){popT(c,'dirty');if(z===zSpu)sinkBoost=1;else sinkBoost2=1;c.xferT=X;sfx('drop');return;}}
 
 /* ================= Gold ================= */
@@ -951,14 +951,14 @@ function drawLong(t){const {x,y,len}=t,y0=Math.round(y-len/2);
   for(let j=y0+len/4;j<y0+len;j+=len/2){R('#f4ead8',x-1,j-4,2,5);R(Math.sin(time*9+j)>0?'#ffd24a':'#ff8a2a',x-1,j-6,2,2);}
   t.seats.forEach(s=>{const c=s.cust;if(!c||c.state==='walkIn'||c.state==='leaving')return;const ox=x+s.side*6,oy=s.y-6;
     if(c.got.cooked)drawCooked(ox,oy);if(c.got.beer)g.drawImage(BEERI,ox-4,oy-14);if(c.got.soup)g.drawImage(SOUPI,ox-4,oy-9);});
-  for(let i=0;i<t.dirty;i++)g.drawImage(DIRTYI,x-6,y-2-i*2);}
+  for(const s of t.seats)if(s.dirty)g.drawImage(DIRTYI,Math.round(x+s.side*6-6),Math.round(s.y-9));}
 function drawTable(t){if(t.len)return drawLong(t);const {x,y}=t;if(aok('round'))g.drawImage(AS.round,x-36,y-30);
   if(!aok('round'))t.seats.forEach((s,i)=>{if(!s.cust||s.cust.state!=='waiting'&&s.cust.state!=='eating'){const sy=s.top?y-27:s.bot?y+10:y-6;R('#2a1a0e',s.x-7,sy,14,8);R('#a06a3a',s.x-6,sy,12,5);R('#5e3b22',s.x-6,sy+5,12,2);}});
   if(!aok('round')){g.fillStyle='#2a1a0e';g.beginPath();g.ellipse(x,y-8,21,12,0,0,7);g.fill();g.fillStyle=t.room==='b'?'#6b4a2a':'#8a5236';g.beginPath();g.ellipse(x,y-9,20,10,0,0,7);g.fill();
   g.fillStyle=t.room==='b'?'#8a6a40':'#a8683f';g.beginPath();g.ellipse(x,y-10,17,7,0,0,7);g.fill();R('#5e3b22',x-3,y-1,6,6);}
   t.seats.forEach((s,i)=>{const c=s.cust;if(!c||c.state==='walkIn'||c.state==='leaving')return;const ox=i<2?x+(i?9:-9):x,oy=i===2?y-13:i===3?y-5:y-9;
     if(c.got.cooked)drawCooked(ox,oy);if(c.got.beer)g.drawImage(BEERI,ox+(i===1?-2:-5),oy-9);if(c.got.soup)g.drawImage(SOUPI,ox-4,oy-5);});
-  for(let i=0;i<t.dirty;i++)g.drawImage(DIRTYI,x-6,y-11-i*2);}
+  t.seats.forEach((s,i)=>{if(!s.dirty)return;const ox=i<2?x+(i?9:-9):x,oy=i===2?y-13:i===3?y-5:y-9;g.drawImage(DIRTYI,Math.round(ox-6),Math.round(oy-3));});}
 function coinSlot(i){const Lr=[[5,3,0,0,0],[4,3,2,1,3],[4,2,2,3,6],[3,2,5,3,8],[2,1,7,5,10],[1,1,10,5,12]];let o=0;for(const [c,r,ox,oy,h] of Lr){const n=c*r;if(i<o+n){const k=i-o;return {x:-13+ox+(k%c)*5,y:-7+oy+((k/c)|0)*4,h};}o+=n;}return {x:-3,y:-2,h:12};}
 function updMoneyVis(dt){for(const t of tables){if(!t.unlocked)continue;t.cs=t.cs||0;t.fall=t.fall||[];t.ct=(t.ct||0)-dt;const target=Math.min(44,Math.ceil(t.money/3));
   if(t.cs+t.fall.length<target&&t.ct<=0){t.ct=.08;t.fall.push({i:t.cs+t.fall.length,z:30});}

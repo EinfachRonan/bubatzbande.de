@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v2.5</title>
+<title>Kräuterschenke · v2.6</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -127,7 +127,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v2.5</div>
+  <div id="ver">Kräuterschenke v2.6</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -348,7 +348,7 @@ function travel(){if(loading)return;const nw=W+1,o=snap();Object.assign(o,{W:nw,
   let p=null;try{if(myId()&&BB.cloud)p=BB.cloud.put('ks',o,true);}catch(e){}
   Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]).then(()=>setTimeout(()=>location.reload(),1400));}
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v2.5';document.title=TH[W].n+' · v2.5';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v2.6';document.title=TH[W].n+' · v2.6';
   const A=ALL.find(i=>i.fam==='ausbau');if(A){A.t='Großer Ausbau'+(W?' '+['','II','III'][W]:'');A.sub=TH[W+1]?'neue Welt: '+TH[W+1].n:'';}}
 function expand(){EXP=1;WH=1260;setBottom();drawBG();for(let i=4;i<8;i++){const t=tables[i];t.room='t';t.seats=[];}relayout();
   ST.grill.slots+=2;ST.grill.inMax+=12;ST.grill.outMax+=8;ST.brew.inMax+=6;ST.soup.inMax+=6;
@@ -512,10 +512,12 @@ function spawnGaertner(){gaertners.push(actor('bl',520,330,{role:'gaertner',only
 const approach=t=>t.len?{x:t.x,y:t.y-t.len/2-12}:{x:t.x-26,y:t.y-26};
 function walk(a,tg,dt){const n=nav(a,tg);stepTo(a,n.x,n.y,dt,2);}
 function kellnerAI(k,dt){let tg=null;
-  if(k.mode==='idle'){if(k.stack.length&&SERVE.includes(k.type))k.mode='deliver';
+  if(k.mode==='idle'){if(k.stack.length&&k.type==='dirty')k.mode='wash';else if(k.stack.length&&SERVE.includes(k.type))k.mode='deliver';
     else{let best=null,bn=0;for(const t of SERVE){const s=OUT2ST[t];if(!s.on())continue;const n=totalNeed(t);if(n>0&&s.out>0&&n>bn){bn=n;best=t;}}
       if(best){k.mode='fetch';k.ft=best;k.goal=Math.min(k.cap,bn);}
-      else if(!spuelers.length){const t=tables.find(t=>t.unlocked&&t.dirty>0);if(t){k.mode='clear';k.tt=t;}}}}
+      else{// nichts zu servieren: Kellner räumen auch ab (Tische, die noch niemand abräumt)
+        const taken=new Set([...kellners,...spuelers].filter(o=>o!==k&&o.mode==='clear').map(o=>o.tt));let bt=null,bd=1e9;
+        for(const t of tables)if(t.unlocked&&t.dirty>0&&!taken.has(t)){const d=dist(k,t);if(d<bd){bd=d;bt=t;}}if(bt){k.mode='clear';k.tt=bt;}}}}
   if(k.mode==='fetch'){const s=OUT2ST[k.ft];tg=s.zout;if(inZ(k,s.zout)&&(k.stack.length>=k.goal||s.out===0))k.mode=k.stack.length?'deliver':'idle';}
   if(k.mode==='deliver'){if(!k.stack.length)k.mode='idle';else{const t=tableNeeding(k,[k.type]);tg=t?approach(t):{x:210,y:585};}}
   if(k.mode==='clear'){const t=k.tt;if(t.dirty===0||k.stack.length>=k.cap)k.mode=k.stack.length?'wash':'idle';else tg=approach(t);}

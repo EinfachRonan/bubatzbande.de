@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#121212">
+<title>Bubatz-Fabrik · v0.5</title>
+<script src="../bb.js?v=20261203f"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#0d0d0e;font-family:'Rubik',system-ui,sans-serif;color:#fff}
+:root{--gold:#d7a72e;--gold2:#f3c443;--card:#1b1b1d;--line:#2a2a2d;--dim:#8a8a90}
+#app{position:relative;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:#121213}
+#top{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 6px;background:#121213;z-index:3}
+.ib{width:38px;height:38px;border:0;border-radius:12px;background:#222225;color:#d9d9de;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
+.ib svg{width:20px;height:20px}
+#money{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:24px;font-weight:700;letter-spacing:.3px;min-width:0}
+.cn{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#ffe38a,#f0b62a 60%,#c58a10);box-shadow:inset 0 -2px 0 #a8730a;display:inline-flex;align-items:center;justify-content:center;color:#8a5a00;font-size:13px;font-weight:800;flex:0 0 auto}
+.cn::after{content:'B'}
+.cn.s{width:15px;height:15px;font-size:9px;box-shadow:inset 0 -1px 0 #a8730a}
+#gems{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:700;color:#9fe0ff;background:#1d2228;border-radius:10px;padding:5px 8px}
+#lv{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:11px;font-weight:700;letter-spacing:.6px;min-width:56px}
+#lv .bar{width:56px;height:3px;background:#333;border-radius:2px;overflow:hidden}
+#lv .bar i{display:block;height:100%;background:var(--gold2);width:0;transition:width .3s}
+#view{position:relative;flex:1 1 44%;min-height:180px;overflow:hidden;touch-action:none;background:#26272a}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#goal{position:absolute;left:10px;right:10px;top:8px;height:40px;border-radius:20px;background:rgba(18,18,19,.82);border:1px solid #3a3a3e;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;overflow:hidden;cursor:pointer;z-index:2;backdrop-filter:blur(4px)}
+#goal .gf{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(215,167,46,.22),rgba(215,167,46,.38));width:0;transition:width .3s}
+#goal .gt{position:relative;padding:0 46px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#goal .gi{position:absolute;left:12px;width:18px;height:18px;border-radius:50%;border:1.5px solid #777;color:#888;font-size:11px;display:flex;align-items:center;justify-content:center}
+#goal .gp{position:absolute;right:14px;font-size:12px;color:var(--gold2)}
+#goal.done{border-color:var(--gold2);background:rgba(60,45,8,.9);animation:pulse 1s infinite}
+#goal.done .gt{color:#ffe27a}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(243,196,67,.25)}}
+#side{position:absolute;left:10px;top:58px;display:flex;flex-direction:column;gap:8px;z-index:2}
+.sb{width:40px;height:40px;border-radius:50%;border:0;background:#18181a;color:var(--gold2);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;position:relative;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.sb .bd{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;border-radius:8px;background:#e5483a;color:#fff;font-size:10px;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 4px}
+.sb.on .bd{display:flex}
+#turbo{position:absolute;right:10px;top:58px;z-index:2;background:rgba(18,18,19,.85);border:1px solid var(--gold);border-radius:12px;padding:6px 10px;font-size:12px;font-weight:700;color:var(--gold2);display:none}
+#tabs{flex:0 0 auto;display:flex;background:#121213;padding:6px 6px 0;gap:4px;z-index:3}
+.tb{flex:1;border:0;background:#0d0d0e;color:#9a9aa0;font:700 11px 'Rubik',sans-serif;letter-spacing:.6px;text-transform:uppercase;padding:11px 2px;border-radius:12px 12px 0 0;cursor:pointer;position:relative}
+.tb.on{background:#1b1b1d;color:#fff}
+.tb .up{color:var(--gold2);margin-left:3px;display:none}
+.tb.hint .up{display:inline}
+.tb .wr{color:#e5483a;margin-left:3px;display:none}
+.tb.warn .wr{display:inline}
+#panel{flex:1 1 56%;overflow-y:auto;background:#1b1b1d;padding:8px 8px calc(16px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#panel::-webkit-scrollbar{display:none}
+.mb{display:flex;justify-content:flex-end;gap:4px;margin:2px 2px 8px}
+.mb button{border:1px solid #333;background:#141415;color:#aaa;font:700 11px 'Rubik',sans-serif;padding:5px 10px;border-radius:8px;cursor:pointer}
+.mb button.on{border-color:var(--gold);color:var(--gold2)}
+.card{background:#111112;border-radius:14px;margin-bottom:10px;overflow:hidden;border:1px solid #1f1f21}
+.card.sel{border-color:#4a3c16}
+.ch{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.ch img{width:58px;height:58px;flex:0 0 auto}
+.ch .mid{flex:1;min-width:0}
+.ch .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ch .nm{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch .inc{font-size:16px;font-weight:600;color:var(--gold2);white-space:nowrap;display:flex;align-items:center;gap:4px}
+.ch .inc small{color:#ddd;font-weight:500}
+.pb{height:5px;background:#2b2b2e;border-radius:3px;margin-top:9px;overflow:hidden}
+.pb i{display:block;height:100%;background:linear-gradient(90deg,#b8891f,var(--gold2));border-radius:3px;width:0}
+.ms{font-size:11px;color:var(--dim);margin-top:5px;display:flex;justify-content:space-between}
+.ms b{color:#cfcfd4;font-weight:600}
+.gr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid #1f1f21}
+.cell{padding:10px 8px 10px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #1f1f21;min-height:74px}
+.cell:nth-child(odd){border-right:1px solid #1f1f21}
+.cell:nth-last-child(-n+2){border-bottom:0}
+.cell .l{flex:1;min-width:0}
+.cell .k{font-size:10.5px;font-weight:700;letter-spacing:.6px;color:#cfcfd4;text-transform:uppercase;display:flex;align-items:center;gap:4px}
+.cell .k i{width:11px;height:11px;border:1px solid #555;border-radius:50%;font-size:8px;color:#777;font-style:normal;display:inline-flex;align-items:center;justify-content:center}
+.cell .v{font-size:19px;color:var(--gold2);margin-top:5px;font-weight:500;white-space:nowrap}
+.cell .v small{font-size:13px;color:#8a8a90}
+.cell .v.red{color:#ff6b55}
+.cell .s{font-size:9.5px;color:#7a7a80;margin-top:2px}
+.btn{flex:0 0 auto;width:78px;min-height:44px;border:0;border-radius:6px;background:linear-gradient(#c1922a,#a87b1c);color:#fff;font:700 14px 'Rubik',sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px;line-height:1.1;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.btn .c{display:flex;align-items:center;gap:3px}
+.btn small{font-size:9.5px;font-weight:600;opacity:.85;margin-top:2px}
+.btn.off{background:#3a3220;color:#9c8a5c;box-shadow:none}
+.btn.max{background:none;border:1px solid #333;color:#555}
+.btn:active:not(.off):not(.max){transform:translateY(1px);filter:brightness(1.1)}
+.bots{display:flex;gap:4px;margin:8px 0 3px}
+.bots span{width:11px;height:11px;border-radius:3px;background:#2e2e31}
+.bots span.y{background:var(--gold2);box-shadow:0 0 6px rgba(243,196,67,.4)}
+.stars{margin-top:6px;font-size:14px;letter-spacing:1px;color:#444}
+.stars .y{color:var(--st,#f3c443)}
+.lock{padding:18px 14px;display:flex;align-items:center;gap:12px}
+.lock img{width:52px;height:52px;opacity:.35;filter:grayscale(1)}
+.lock .t{flex:1}
+.lock .t b{display:block;font-size:16px}
+.lock .t span{font-size:12px;color:var(--dim)}
+.lock .btn{width:120px}
+.sec{font-size:11px;font-weight:700;letter-spacing:.8px;color:#8a8a90;text-transform:uppercase;margin:12px 4px 8px}
+.fu{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.fu .ico{width:46px;height:46px;border-radius:12px;background:#1f1f22;display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 auto}
+.fu .t{flex:1;min-width:0}
+.fu .t b{display:block;font-size:15px}
+.fu .t>span{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.fu .t em{font-style:normal;color:var(--gold2);font-size:12px}
+.fu .btn{width:96px}
+.or .t b{display:flex;align-items:center;gap:8px}
+.or img{width:42px;height:42px}
+.tm{font-size:12px;color:#9fe0ff}
+.tm.red{color:#ff6b55}
+.empty{text-align:center;color:#666;font-size:13px;padding:22px}
+.gem{color:#9fe0ff}
+.btn.blue{background:linear-gradient(#2c8fc4,#1f6f9c)}
+.btn.blue.off{background:#1d2a33;color:#5a7a8c}
+.note{font-size:11.5px;color:#777;padding:6px 6px 0;line-height:1.45}
+#ver{font-size:10.5px;color:#555;text-align:center;padding:14px 0 4px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.66);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+#modal.on{display:flex}
+#modal .bx{background:#18181a;border:1px solid #3a3220;border-radius:18px;padding:22px 20px 18px;max-width:340px;width:100%;text-align:center}
+#modal h2{font-size:21px;margin-bottom:8px;color:var(--gold2)}
+#modal p{font-size:14px;color:#cfcfd4;line-height:1.45}
+#modal .big{font-size:30px;font-weight:700;margin:14px 0;display:flex;align-items:center;justify-content:center;gap:8px}
+#modal .row{display:flex;gap:8px;margin-top:14px}
+#modal .row .btn{flex:1;width:auto;min-height:46px;font-size:15px}
+#toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-20px);background:#1d1a10;border:1px solid var(--gold);color:#ffe27a;padding:9px 16px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;transition:.25s;z-index:30;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#load{position:fixed;inset:0;background:#121213;display:flex;align-items:center;justify-content:center;color:#777;z-index:40}
+/* Titelbild */
+body.shot #top,body.shot #tabs,body.shot #panel,body.shot #goal,body.shot #side,body.shot #turbo{display:none}
+body.shot #app{max-width:none}
+body.shot #view{flex:1 1 100%}
+#title{display:none}
+body.shot #title{display:block;position:fixed;left:6%;bottom:9%;z-index:9;font-weight:800;line-height:.9;font-size:min(10vw,120px);color:#fff;text-shadow:0 6px 0 #000,0 0 40px rgba(0,0,0,.6)}
+body.shot #title span{color:var(--gold2)}
+body.shot #title small{display:block;font-size:.26em;font-weight:600;color:#ddd;letter-spacing:2px;margin-top:14px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <button class="ib" id="back" aria-label="Zur Startseite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="money"><span class="cn"></span><span id="mv">0</span></div>
+    <div id="gems">💎 <span id="gv">0</span></div>
+    <div id="lv"><span id="lvt">LEVEL 1</span><div class="bar"><i id="lvb"></i></div></div>
+    <button class="ib" id="snd" aria-label="Ton"></button>
+  </div>
+  <div id="view">
+    <canvas id="gl"></canvas>
+    <div id="goal"><div class="gf"></div><span class="gi">i</span><span class="gt">…</span><span class="gp"></span></div>
+    <div id="side">
+      <button class="sb" id="sOrd" title="Großaufträge">✉<span class="bd">!</span></button>
+      <button class="sb" id="sBoo" title="Booster">⚡<span class="bd">!</span></button>
+    </div>
+    <div id="turbo"></div>
+  </div>
+  <div id="tabs">
+    <button class="tb on" data-t="p">Produkte<span class="up">⬆</span></button>
+    <button class="tb" data-t="f">Fabrik<span class="up">⬆</span></button>
+    <button class="tb" data-t="o">Aufträge<span class="up">⬆</span><span class="wr">⚠</span></button>
+    <button class="tb" data-t="b">Booster<span class="up">⬆</span></button>
+  </div>
+  <div id="panel"></div>
+</div>
+<div id="modal"><div class="bx" id="mbx"></div></div>
+<div id="toast"></div>
+<div id="title">BUBATZ-<br><span>FABRIK</span><small>BAU DEIN KRÄUTER-IMPERIUM</small></div>
+<div id="load">Lädt …</div>
+<script>
+'use strict';
+const VER = '0.5';
+const $ = id => document.getElementById(id);
+const SHOT = /[?&]shot=1/.test(location.search);
+if (SHOT) document.body.classList.add('shot');
+
+/* ---------- Zahlen ---------- */
+const SUF = ['', 'K', 'M', 'B', 'T', 'aa', 'ab', 'ac', 'ad', 'ae', 'af', 'ag', 'ah'];
+function fmt(n) {
+  if (!isFinite(n)) return '∞';
+  if (n < 1000) return n < 10 && n % 1 ? n.toFixed(1).replace('.', ',') : String(Math.floor(n));
+  let i = 0; while (n >= 1000 && i < SUF.length - 1) { n /= 1000; i++; }
+  return (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)).replace('.', ',') + SUF[i];
+}
+const fmtT = s => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60; return h ? h + ' Std. ' + m + ' Min.' : m ? m + ':' + String(r).padStart(2, '0') + ' Min.' : r + ' s'; };
+
+/* ---------- Produkte (Linien) ---------- */
+// v = Wert pro Stück, cost = Freischalten, cb = Basispreis der Upgrades, lv = nötiges Fabrik-Level, s = Vorarbeiter (Bande-Pixelfigur)
+const LINES = [
+  { id: 'shirt', n: 'Bande-Shirt', v: 6, cost: 0, cb: 10, lv: 1, s: 'b1', w: 'Jäger' },
+  { id: 'kicks', n: 'Kräuter-Kicks', v: 56, cost: 750, cb: 120, lv: 1, s: 'bl', w: 'Kräuterhexe' },
+  { id: 'seife', n: 'Kräuterseife', v: 480, cost: 2.2e4, cb: 1.4e3, lv: 2, s: 'k1', w: 'Rekrut' },
+  { id: 'brause', n: 'Bubatz-Brause', v: 4200, cost: 6e5, cb: 1.6e4, lv: 3, s: 's1', w: 'Wachmann' },
+  { id: 'loescher', n: 'Drachen-Löscher', v: 3.6e4, cost: 1.8e7, cb: 1.8e5, lv: 5, s: 'm2a', w: 'Feuermagier' },
+  { id: 'kappe', n: 'Bande-Cap', v: 3.2e5, cost: 6e8, cb: 2e6, lv: 7, s: 'mu1', w: 'Frostweberin' },
+  { id: 'muehle', n: 'Kräutermühle', v: 3e6, cost: 2.2e10, cb: 2.3e7, lv: 9, s: 'b3a', w: 'Sturmläuferin' },
+  { id: 'krone', n: 'Goldkrone', v: 3e7, cost: 9e11, cb: 2.6e8, lv: 12, s: 'ml', w: 'Ilmara' }
+];
+const MS = [50, 100, 250, 500, 1000, 2500, 5000, 1e4, 2.5e4, 5e4, 1e5, 2.5e5, 5e5, 1e6, 2.5e6, 5e6, 1e7];
+const MAXSP = 60, MAXQ = 15, MAXRB = 5;
+
+/* ---------- Spielstand ---------- */
+const KEY = 'fb_save';
+const freshLine = i => ({ on: i === 0 ? 1 : 0, sp: 1, su: 1, rb: 0, q: 0, n: 0 });
+const fresh = () => ({
+  v: 1, c: 40, gem: 5, L: LINES.map((_, i) => freshLine(i)), f: { pw: 0, st: 0, fl: 0, rs: 0 },
+  lvl: 1, xp: 0, gi: 0, goal: null, orders: [], ordT: 0, boost: { until: 0, m: 1 }, free: 0,
+  sh: 0, run: 0, life: 0, t: Date.now(), made: 0
+});
+let S = fresh();
+try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) S = merge(j); } catch (e) {}
+function merge(j) {
+  const o = Object.assign(fresh(), j);
+  o.L = LINES.map((_, i) => Object.assign(freshLine(i), (j.L || [])[i] || {}));
+  o.f = Object.assign(fresh().f, j.f || {});
+  o.boost = Object.assign({ until: 0, m: 1 }, j.boost || {});
+  return o;
+}
+const myId = () => { try { return window.BB && BB.loggedIn && BB.profile ? BB.profile.id : null; } catch (e) { return null; } };
+let cloudReady = false;
+function save(now) {
+  S.t = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  try { if (myId() && BB.cloud && cloudReady) BB.cloud.put('fb', S, now); } catch (e) {}
+}
+async function cloudLoad() {
+  if (!(myId() && window.BB && BB.cloud)) { cloudReady = true; return; }
+  let c = null;
+  try { c = await Promise.race([BB.cloud.get('fb'), new Promise(r => setTimeout(() => r(null), 6000))]); } catch (e) {}
+  try { if (typeof c === 'string') c = JSON.parse(c); } catch (e) { c = null; }
+  // Konto-Stand nehmen, wenn er weiter ist (mehr verdient) oder neuer bei gleichem Fortschritt
+  if (c && c.v === 1 && Array.isArray(c.L) && ((c.life || 0) > (S.life || 0) * 1.0001 || ((c.t || 0) > (S.t || 0) && (c.life || 0) >= (S.life || 0)))) {
+    const lastT = S.t; S = merge(c); offline(lastT > S.t ? 0 : 1); renderPanel(); hud();
+  }
+  cloudReady = true; save(true);
+}
+
+/* ---------- Werte ---------- */
+const disc = () => Math.pow(0.94, S.f.rs);
+const speed = l => 10 + 5 * (l.sp - 1);                 // Stück/min
+const cap = l => 10 * (l.su + 1);                        // Nachschub/min
+const eff = l => Math.min(speed(l), cap(l));
+const msN = l => { let k = 0; while (k < MS.length && l.n >= MS[k]) k++; return k; };
+const qTier = q => q <= 5 ? 0 : q <= 10 ? 1 : 2;
+function gMult() {
+  let m = (1 + 0.1 * (S.lvl - 1)) * Math.pow(1.25, S.f.pw) * (1 + 0.1 * S.sh);
+  if (S.boost.until > Date.now()) m *= S.boost.m;
+  return m;
+}
+const perItem = (i, g = gMult()) => { const l = S.L[i]; return LINES[i].v * Math.pow(2, msN(l)) * Math.pow(1.5, l.rb) * Math.pow(1.1, l.q) * g; };
+const lineMin = (i, g) => S.L[i].on ? eff(S.L[i]) * perItem(i, g) : 0;
+const totalMin = g => S.L.reduce((a, _, i) => a + lineMin(i, g), 0);
+const baseMin = () => { const g = gMult() / (S.boost.until > Date.now() ? S.boost.m : 1); return totalMin(g); };
+const COST = {
+  sp: (i, l) => LINES[i].cb * Math.pow(1.33, l.sp - 1) * disc(),
+  su: (i, l) => LINES[i].cb * 2.4 * Math.pow(1.52, l.su - 1) * disc(),
+  rb: (i, l) => LINES[i].cb * 30 * Math.pow(6.5, l.rb) * disc(),
+  q: (i, l) => LINES[i].cb * 6 * Math.pow(1.78, l.q) * disc()
+};
+const CAN = { sp: l => l.sp < MAXSP, su: l => cap(l) < 2 * 10 + 5 * (MAXSP - 1) * 1.5, rb: l => l.rb < MAXRB, q: l => l.q < MAXQ };
+const lvNeed = () => 3 + Math.floor((S.lvl - 1) / 2);
+const FU = [
+  { k: 'pw', ico: '⚡', n: 'Stromnetz', d: lv => 'Alle Linien +25 % Ertrag', e: lv => '×' + fmt(Math.pow(1.25, lv)) + ' Ertrag', c: lv => 2500 * Math.pow(7, lv), max: 25 },
+  { k: 'st', ico: '🏭', n: 'Lagerhalle', d: lv => 'Fabrik läuft offline länger', e: lv => (2 + lv) + ' Std. offline', c: lv => 8000 * Math.pow(12, lv), max: 6 },
+  { k: 'fl', ico: '🚚', n: 'Lieferflotte', d: lv => 'Großaufträge zahlen +25 % mehr', e: lv => '+' + (25 * lv) + ' % Auftragslohn', c: lv => 4000 * Math.pow(6, lv), max: 12 },
+  { k: 'rs', ico: '🧪', n: 'Forschungslabor', d: lv => 'Alle Linien-Upgrades 6 % günstiger', e: lv => '−' + Math.round((1 - Math.pow(0.94, lv)) * 100) + ' % Kosten', c: lv => 15000 * Math.pow(9, lv), max: 12 }
+];
+
+/* ---------- Sound ---------- */
+let AC = null, mute = localStorage.getItem('fb_mute') === '1';
+const vol = () => { let v = 1; try { if (window.BB && BB.vol) v = BB.vol('sfx'); } catch (e) {} return mute ? 0 : v; };
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+function tone(f, d, type = 'sine', v = .15, f2, delay = 0) {
+  const a = ac(), V = vol() * v; if (!a || !V) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + delay;
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(V, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .02);
+}
+const sBuy = () => { tone(520, .08, 'square', .06); tone(780, .1, 'triangle', .08, null, .05); };
+const sNo = () => tone(160, .12, 'square', .05);
+const sCash = () => { tone(1320, .09, 'triangle', .12); tone(1760, .16, 'triangle', .12, null, .07); };
+const sLvl = () => [523, 659, 784, 1046].forEach((f, i) => tone(f, .22, 'triangle', .12, null, i * .09));
+function drawSnd() { $('snd').innerHTML = mute ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8.5a5 5 0 010 7M19.5 6a8.5 8.5 0 010 12"/></svg>'; }
+$('snd').onclick = () => { mute = !mute; localStorage.setItem('fb_mute', mute ? '1' : '0'); drawSnd(); if (!mute) sBuy(); };
+drawSnd();
+
+/* ---------- Produkt-Icons (gezeichnet) ---------- */
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function leaf(c, x, y, s, col = '#3fbf5a') {
+  c.save(); c.translate(x, y); c.fillStyle = col;
+  for (let k = -2; k <= 2; k++) { c.save(); c.rotate(k * .42); c.beginPath(); c.ellipse(0, -s * .5, s * .13, s * .5, 0, 0, Math.PI * 2); c.fill(); c.restore(); }
+  c.restore();
+}
+function icon(c, id, x, y, s) {
+  // zeichnet zentriert auf (x,y), Größe s
+  c.save(); c.translate(x - s / 2, y - s / 2); c.scale(s / 100, s / 100); c.lineJoin = 'round'; c.lineCap = 'round';
+  const out = (col = '#1a1a1a', w = 4) => { c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
+  if (id === 'shirt') {
+    c.beginPath(); c.moveTo(30, 14); c.lineTo(42, 18); c.quadraticCurveTo(50, 26, 58, 18); c.lineTo(70, 14); c.lineTo(92, 32); c.lineTo(80, 46); c.lineTo(72, 40); c.lineTo(72, 88); c.lineTo(28, 88); c.lineTo(28, 40); c.lineTo(20, 46); c.lineTo(8, 32); c.closePath();
+    c.fillStyle = '#f4f4f2'; c.fill(); out();
+    c.fillStyle = '#d9d9d6'; c.fillRect(30, 80, 40, 6);
+    c.beginPath(); c.arc(50, 52, 13, 0, Math.PI * 2); c.fillStyle = '#1e2a1e'; c.fill(); leaf(c, 50, 58, 20);
+  } else if (id === 'kicks') {
+    c.beginPath(); c.moveTo(10, 72); c.lineTo(12, 46); c.quadraticCurveTo(26, 46, 34, 32); c.lineTo(52, 36); c.quadraticCurveTo(60, 54, 82, 58); c.quadraticCurveTo(94, 62, 92, 74); c.closePath();
+    c.fillStyle = '#f6f6f4'; c.fill(); out();
+    c.beginPath(); c.moveTo(8, 72); c.lineTo(94, 74); c.lineTo(92, 84); c.lineTo(10, 84); c.closePath(); c.fillStyle = '#e6e6e2'; c.fill(); out();
+    c.fillStyle = '#3fbf5a'; c.beginPath(); c.moveTo(30, 60); c.quadraticCurveTo(48, 48, 66, 62); c.lineTo(62, 68); c.quadraticCurveTo(48, 58, 34, 68); c.closePath(); c.fill();
+    c.fillStyle = '#d63a3a'; c.fillRect(14, 50, 10, 16);
+    c.strokeStyle = '#999'; c.lineWidth = 3; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(38 + k * 6, 36 + k * 3); c.lineTo(46 + k * 6, 40 + k * 3); c.stroke(); }
+  } else if (id === 'seife') {
+    c.fillStyle = '#2a2a2a'; c.fillRect(44, 6, 10, 14); c.fillRect(40, 6, 26, 6);
+    rr(c, 40, 18, 22, 10, 3); c.fillStyle = '#3a3a3a'; c.fill();
+    rr(c, 26, 26, 48, 68, 12); c.fillStyle = '#a8662a'; c.fill(); out();
+    rr(c, 32, 48, 36, 30, 4); c.fillStyle = '#efe6d2'; c.fill(); leaf(c, 50, 70, 18);
+    c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(30, 32, 6, 54);
+  } else if (id === 'brause') {
+    rr(c, 28, 10, 44, 82, 8); c.fillStyle = '#2b6fd6'; c.fill(); out();
+    c.fillStyle = '#c9d3e0'; c.fillRect(30, 10, 40, 8); c.fillRect(30, 84, 40, 7);
+    c.fillStyle = '#163d7a'; c.fillRect(30, 30, 40, 40); leaf(c, 50, 62, 22, '#7cf05a');
+    c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(34, 20, 5, 62);
+  } else if (id === 'loescher') {
+    c.strokeStyle = '#1a1a1a'; c.lineWidth = 6; c.beginPath(); c.moveTo(46, 16); c.quadraticCurveTo(22, 14, 20, 40); c.lineTo(22, 62); c.stroke();
+    rr(c, 32, 24, 36, 70, 14); c.fillStyle = '#d6302a'; c.fill(); out();
+    c.fillStyle = '#2a2a2a'; c.fillRect(42, 10, 16, 16); c.fillRect(54, 12, 18, 5);
+    rr(c, 36, 46, 28, 26, 3); c.fillStyle = '#f2f2ee'; c.fill();
+    c.fillStyle = '#ff8a1a'; c.beginPath(); c.moveTo(50, 50); c.quadraticCurveTo(60, 60, 50, 69); c.quadraticCurveTo(40, 60, 50, 50); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(37, 30, 5, 58);
+  } else if (id === 'kappe') {
+    c.beginPath(); c.moveTo(14, 64); c.quadraticCurveTo(16, 22, 52, 20); c.quadraticCurveTo(84, 22, 84, 62); c.closePath(); c.fillStyle = '#2f8f45'; c.fill(); out();
+    c.beginPath(); c.moveTo(50, 62); c.quadraticCurveTo(80, 56, 96, 70); c.quadraticCurveTo(80, 80, 50, 74); c.closePath(); c.fillStyle = '#1f6a32'; c.fill(); out();
+    c.fillStyle = '#1a1a1a'; c.beginPath(); c.arc(52, 22, 5, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(42, 44, 12, 0, Math.PI * 2); c.fillStyle = '#f4f4f2'; c.fill(); leaf(c, 42, 50, 18);
+  } else if (id === 'muehle') {
+    rr(c, 18, 22, 64, 22, 8); c.fillStyle = '#3fbf5a'; c.fill(); out();
+    rr(c, 22, 44, 56, 42, 8); c.fillStyle = '#b9c0c8'; c.fill(); out();
+    c.fillStyle = '#8e969e'; for (let k = 0; k < 6; k++) c.fillRect(26 + k * 9, 50, 4, 30);
+    c.fillStyle = '#2a7a3c'; for (let k = 0; k < 5; k++) c.fillRect(24 + k * 12, 26, 6, 14);
+    c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(24, 28, 54, 4);
+  } else if (id === 'krone') {
+    c.beginPath(); c.moveTo(12, 78); c.lineTo(8, 30); c.lineTo(32, 52); c.lineTo(50, 18); c.lineTo(68, 52); c.lineTo(92, 30); c.lineTo(88, 78); c.closePath();
+    c.fillStyle = '#f0b62a'; c.fill(); out();
+    c.fillStyle = '#c58a10'; c.fillRect(12, 70, 76, 12); c.strokeRect(12, 70, 76, 12);
+    [[30, 76, '#d6302a'], [50, 76, '#3fbf5a'], [70, 76, '#2b6fd6']].forEach(([a, b, col]) => { c.fillStyle = col; c.beginPath(); c.arc(a, b, 5, 0, Math.PI * 2); c.fill(); });
+    [[8, 30], [50, 18], [92, 30]].forEach(([a, b]) => { c.fillStyle = '#fff3c4'; c.beginPath(); c.arc(a, b, 5, 0, Math.PI * 2); c.fill(); });
+  }
+  c.restore();
+}
+const ICON = {};
+LINES.forEach(L => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d'); icon(c, L.id, 64, 64, 112); ICON[L.id] = cv; ICON[L.id + '_url'] = cv.toDataURL(); });
+
+/* ---------- Vorarbeiter-Sprites ---------- */
+const SPR = {};
+LINES.forEach(L => { const im = new Image(); im.src = 'img/' + L.s + '_idle.png'; SPR[L.s] = im; });
+
+/* ---------- Isometrische Fabrik ---------- */
+const cv = $('gl'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, TW = 70, TH = 35, OX = 0, OY = 0;
+const BL = 8, SP = 3.7; // Bandlänge, Linienabstand
+let camY = 0, camT = 0, drag = null, vel = 0, focusLine = 0;
+function resize() {
+  const r = $('view').getBoundingClientRect();
+  DPR = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  TW = Math.max(40, Math.min(84, (SHOT ? Math.min(W * .5, H * 1.1) : W) / 7.3)); TH = TW / 2;
+  OX = (SHOT ? W * .66 : W / 2) - 2.9 * TW / 2;
+}
+const P = (x, y, z = 0) => [OX + (x - y) * TW / 2, OY + (x + y) * TH / 2 - z * TH * 1.15];
+function poly(pts, fill, stroke) { cx.beginPath(); pts.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); cx.closePath(); if (fill) { cx.fillStyle = fill; cx.fill(); } if (stroke) { cx.strokeStyle = stroke; cx.lineWidth = 1; cx.stroke(); } }
+function box(x, y, z, w, d, h, top, left, right, edge) {
+  poly([P(x, y + d, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x, y + d, z + h)], left, edge);
+  poly([P(x + w, y, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x + w, y, z + h)], right, edge);
+  poly([P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h)], top, edge);
+}
+const lineY = i => { const o = i * SP; return P(o + BL / 2, o + .6, 0)[1] - OY; };
+const shown = () => Math.min(LINES.length, S.L.filter(l => l.on).length + 1);
+const camMax = () => Math.max(0, lineY(shown() - 1) - H * .55 + TH * 2);
+const camFor = i => Math.max(0, Math.min(camMax(), lineY(i) - H * .52));
+
+let tm = 0, pops = [], lastPop = [];
+function arm(bx, by, oy, side, t, k) {
+  const sh = P(bx, by, .62);
+  const sw = Math.sin(t * 2.4 + k * 1.7), dip = Math.max(0, Math.sin(t * 4.8 + k * 1.7));
+  const tx = bx + sw * .35, ty = oy + .6, tz = .62 + .55 - dip * .45;
+  const ex = (bx + tx) / 2 - sw * .2, ey = (by + ty) / 2, ez = 1.55 + dip * .1;
+  const E = P(ex, ey, ez), T = P(tx, ty, tz);
+  box(bx - .28, by - .28, 0, .56, .56, .32, '#f2c230', '#c9971a', '#ddaa22');
+  const seg = (a, b, w) => { cx.lineCap = 'round'; cx.strokeStyle = '#7a5a0a'; cx.lineWidth = w + 3; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); cx.strokeStyle = '#f2c230'; cx.lineWidth = w; cx.stroke(); };
+  const B = P(bx, by, .32);
+  seg(B, sh, TW * .16); seg(sh, E, TW * .13); seg(E, T, TW * .1);
+  [sh, E].forEach(p => { cx.fillStyle = '#d33b2f'; cx.beginPath(); cx.arc(p[0], p[1], TW * .065, 0, 7); cx.fill(); cx.fillStyle = '#7a1f18'; cx.beginPath(); cx.arc(p[0], p[1], TW * .025, 0, 7); cx.fill(); });
+  cx.strokeStyle = '#2a2a2a'; cx.lineWidth = TW * .035; const g = TW * .07;
+  cx.beginPath(); cx.moveTo(T[0] - g, T[1]); cx.lineTo(T[0] - g, T[1] + g * 1.3); cx.moveTo(T[0] + g, T[1]); cx.lineTo(T[0] + g, T[1] + g * 1.3); cx.stroke();
+}
+function hazard(x0, x1, y) {
+  const n = Math.floor((x1 - x0) / .32);
+  for (let k = 0; k < n; k++) { const a = x0 + k * .32; poly([P(a, y), P(a + .32, y), P(a + .32, y + .14), P(a, y + .14)], k % 2 ? '#1c1c1c' : '#c9a227'); }
+}
+function drawLine(i, t) {
+  const L = LINES[i], l = S.L[i], o = i * SP, ox = o, oy = o;
+  if (!l.on) { // gesperrte Linie: Platzhalter
+    cx.setLineDash([6, 6]); poly([P(ox - .6, oy - .3), P(ox + BL, oy - .3), P(ox + BL, oy + 1.5), P(ox - .6, oy + 1.5)], 'rgba(255,255,255,.03)', 'rgba(255,255,255,.18)'); cx.setLineDash([]);
+    const c = P(ox + BL / 2 - .3, oy + .6, .3);
+    cx.fillStyle = 'rgba(15,15,16,.85)'; rr(cx, c[0] - 78, c[1] - 18, 156, 36, 18); cx.fill();
+    cx.fillStyle = '#ddd'; cx.font = '600 13px Rubik,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText(S.lvl >= L.lv ? '🔒 Linie ' + (i + 1) + ' verfügbar' : '🔒 Linie ' + (i + 1) + ' · ab Level ' + L.lv, c[0], c[1] + 1);
+    return;
+  }
+  hazard(ox - 1, ox + BL + 1.4, oy - 1.0); hazard(ox - 1, ox + BL + 1.4, oy + 2.1);
+  // Band
+  const bh = .45;
+  box(ox, oy, 0, BL, 1.2, bh, '#3b3f48', '#b9bcc2', '#d7d9dd', 'rgba(0,0,0,.25)');
+  const e = eff(l), rate = e / 60; // Stück pro Sekunde
+  const n = Math.max(3, Math.min(12, rate * 7)), Tt = n / Math.max(rate, .01); // Durchlaufzeit
+  const v = BL / Tt, ph = (t * v) % .4;
+  cx.strokeStyle = '#2a2d34'; cx.lineWidth = 1.5;
+  for (let x = ox + ph; x < ox + BL; x += .4) { const a = P(x, oy + .08, bh), b = P(x, oy + 1.12, bh); cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); }
+  // Roboter hinter dem Band
+  const rob = [];
+  for (let k = 0; k < l.rb; k++) rob.push({ x: ox + 2.1 + k * 1.15, side: k % 2 ? 1 : 0, k });
+  rob.filter(r => !r.side).forEach(r => arm(r.x, oy - .75, oy, 0, t, r.k));
+  // Teile auf dem Band
+  const first = rob.length ? ox + 2.1 : ox - 1;
+  const j1 = Math.floor((t - Tt) * rate), j2 = Math.floor(t * rate);
+  for (let j = Math.max(j1, j2 - 14); j <= j2; j++) {
+    const p = (t - j / rate) / Tt; if (p < 0 || p > 1) continue;
+    const x = ox + .6 + p * (BL - .3), s = TW * .42 * (p > .93 ? Math.max(0, (1 - p) / .07) : 1);
+    if (x < first + .1) { box(x - .17, oy + .43, bh, .34, .34, .26, '#9aa0aa', '#6e747e', '#838993'); }
+    else { const c = P(x, oy + .6, bh + .25); icon(cx, L.id, c[0], c[1], s); }
+  }
+  rob.filter(r => r.side).forEach(r => arm(r.x, oy + 1.95, oy, 1, t, r.k));
+  // Maschine am Anfang
+  box(ox - 1.0, oy - .3, 0, 1.55, 1.8, 1.35, '#eceeef', '#c6c9cd', '#dcdfe2', 'rgba(0,0,0,.2)');
+  box(ox - .95, oy + 1.38, .5, .9, .14, .55, '#40444c', '#40444c', '#40444c');
+  const top = P(ox - .22, oy + .6, 1.35);
+  cx.save(); cx.translate(top[0], top[1]); cx.transform(1, -.5, 1, .5, 0, 0); cx.fillStyle = '#a9adb3'; cx.font = '700 ' + Math.round(TW * .38) + 'px Rubik,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(String(i + 1), 0, 0); cx.restore();
+  const lp = P(ox + .55, oy + .25, 1.05); cx.fillStyle = ((t * 2 | 0) % 2) ? '#3ce06a' : '#1e7a3a'; cx.fillRect(lp[0] - 3, lp[1] - 3, 6, 4);
+  [0, 1, 2].forEach(k => { const q = P(ox + .55, oy + .55 + k * .18, .75); cx.fillStyle = k === 1 ? '#f2c230' : '#d33b2f'; cx.fillRect(q[0] - 2, q[1] - 2, 4, 4); });
+  // Palette mit Kisten am Ende
+  box(ox + BL + .15, oy - .05, 0, 1.25, 1.3, .14, '#9a6b3a', '#6e4a26', '#83592f');
+  const stack = 1 + (Math.floor(l.n / 7) % 4);
+  for (let k = 0; k < stack; k++) { const bx = ox + BL + .25 + (k % 2) * .55, by = oy + .05 + (k > 1 ? .6 : 0); box(bx, by, .14, .5, .5, .42, '#efe6d2', '#c9b897', '#dccca9', 'rgba(0,0,0,.15)'); }
+  // Vorarbeiter (Bande)
+  const im = SPR[L.s];
+  if (im && im.complete && im.naturalWidth) {
+    const f = Math.floor(t * 6 + i) % 5, fp = P(ox + .75, oy + 2.55, 0), sz = TW * 1.2;
+    cx.imageSmoothingEnabled = false; cx.drawImage(im, f * 64, 0, 64, 64, fp[0] - sz / 2, fp[1] - sz * .86, sz, sz); cx.imageSmoothingEnabled = true;
+  }
+  // Upgrade-Hinweis
+  if (canAny(i)) {
+    const a = P(ox - .22, oy + .6, 2.1), bob = Math.sin(t * 4) * 3;
+    cx.fillStyle = '#111'; rr(cx, a[0] - 14, a[1] - 30 + bob, 28, 26, 5); cx.fill();
+    cx.beginPath(); cx.moveTo(a[0] - 6, a[1] - 4 + bob); cx.lineTo(a[0] + 6, a[1] - 4 + bob); cx.lineTo(a[0], a[1] + 3 + bob); cx.fill();
+    cx.fillStyle = '#f3c443'; cx.beginPath(); cx.moveTo(a[0], a[1] - 25 + bob); cx.lineTo(a[0] + 8, a[1] - 16 + bob); cx.lineTo(a[0] + 3, a[1] - 16 + bob); cx.lineTo(a[0] + 3, a[1] - 9 + bob); cx.lineTo(a[0] - 3, a[1] - 9 + bob); cx.lineTo(a[0] - 3, a[1] - 16 + bob); cx.lineTo(a[0] - 8, a[1] - 16 + bob); cx.fill();
+  }
+  // Ertrag-Popups
+  if (!SHOT && rate > 0) {
+    lastPop[i] = lastPop[i] || 0;
+    if (t - lastPop[i] > Math.max(.9, 1 / rate)) { const c = P(ox + BL + .7, oy + .6, 1.4); pops.push({ x: c[0], y: c[1] + camY, v: perItem(i) * rate * (t - lastPop[i]), t: 0 }); lastPop[i] = t; }
+  }
+}
+function render(dt) {
+  tm += dt;
+  if (!drag) { camY += vel; vel *= .9; if (Math.abs(vel) < .2) { vel = 0; camY += (camT - camY) * Math.min(1, dt * 5); } camY = Math.max(-40, Math.min(camMax() + 40, camY)); }
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  cx.fillStyle = '#26272a'; cx.fillRect(0, 0, W, H);
+  OY = (SHOT ? H * .08 : 70) - camY;
+  // Boden-Raster
+  cx.strokeStyle = 'rgba(255,255,255,.035)'; cx.lineWidth = 1; cx.beginPath();
+  const st = TW, off = ((OX - (OY * 2)) % st + st) % st, off2 = ((OX + OY * 2) % st + st) % st;
+  for (let x = -H * 2 + off; x < W + H * 2; x += st) { cx.moveTo(x, 0); cx.lineTo(x + H * 2, H); }
+  for (let x = -H * 2 + off2; x < W + H * 2; x += st) { cx.moveTo(x + H * 2, 0); cx.lineTo(x, H); }
+  cx.stroke();
+  const ns = shown();
+  for (let i = 0; i < ns; i++) { const y = lineY(i) + OY; if (y > -TH * 8 && y < H + TH * 6) drawLine(i, tm); }
+  // Popups
+  cx.font = '700 14px Rubik,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  pops = pops.filter(p => (p.t += dt) < 1.3);
+  pops.forEach(p => { const y = p.y - camY - p.t * 34; cx.globalAlpha = Math.min(1, (1.3 - p.t) * 2); cx.fillStyle = '#000'; cx.fillText('+' + fmt(p.v), p.x + 1, y + 1); cx.fillStyle = '#f3c443'; cx.fillText('+' + fmt(p.v), p.x, y); });
+  cx.globalAlpha = 1;
+}
+// Kamera ziehen + Linie antippen
+cv.addEventListener('pointerdown', e => { drag = { y: e.clientY, c: camY, t: performance.now(), moved: 0, ly: e.clientY }; vel = 0; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!drag) return; const d = e.clientY - drag.y; if (Math.abs(d) > 6) drag.moved = 1; camY = drag.c - d; vel = -(e.clientY - drag.ly); drag.ly = e.clientY; });
+cv.addEventListener('pointerup', e => {
+  if (!drag) return; const d = drag; drag = null;
+  if (d.moved) { camT = Math.max(0, Math.min(camMax(), camY + vel * 8)); return; }
+  vel = 0; const r = cv.getBoundingClientRect(), y = e.clientY - r.top + camY - (70);
+  let best = 0, bd = 1e9; for (let i = 0; i < shown(); i++) { const dd = Math.abs(lineY(i) - y + TH); if (dd < bd) { bd = dd; best = i; } }
+  focus(best, true);
+});
+function focus(i, scroll) {
+  focusLine = i; camT = camFor(i);
+  if (scroll) { if (tab !== 'p') setTab('p'); const el = document.querySelector('[data-card="' + i + '"]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  document.querySelectorAll('.card.sel').forEach(c => c.classList.remove('sel'));
+  const el = document.querySelector('[data-card="' + i + '"]'); if (el) el.classList.add('sel');
+}
+
+/* ---------- Kaufen ---------- */
+let mode = 1; // 1, 10, 0 = MAX
+const canBuy = (i, k) => S.L[i].on && CAN[k](S.L[i]) && S.c >= COST[k](i, S.L[i]);
+const canAny = i => ['sp', 'su', 'rb', 'q'].some(k => canBuy(i, k));
+function buy(i, k) {
+  const l = S.L[i]; let n = 0, lim = k === 'rb' ? 1 : (mode || 999);
+  while (n < lim && CAN[k](l) && S.c >= COST[k](i, l)) { S.c -= COST[k](i, l); l[k]++; n++; }
+  if (!n) { sNo(); return; }
+  sBuy(); focus(i); checkGoal(); renderPanel(); hud(); save();
+}
+function unlockLine(i) {
+  const L = LINES[i];
+  if (S.L[i].on || S.lvl < L.lv || S.c < L.cost * disc()) { sNo(); return; }
+  S.c -= L.cost * disc(); S.L[i].on = 1; sLvl(); toast('Neue Linie: ' + L.n + ' · Vorarbeiter: ' + L.w);
+  checkGoal(); renderPanel(); hud(); focus(i); save(true);
+}
+function buyFU(k) {
+  const u = FU.find(x => x.k === k), lv = S.f[k];
+  if (lv >= u.max || S.c < u.c(lv)) { sNo(); return; }
+  S.c -= u.c(lv); S.f[k]++; sBuy(); renderPanel(); hud(); save();
+}
+
+/* ---------- Ziele & Level ---------- */
+function newGoal() {
+  const g = S.gi, on = S.L.map((l, i) => l.on ? i : -1).filter(i => i >= 0), last = on[on.length - 1];
+  const pick = on[(g * 5 + 3) % on.length];
+  const next = S.L.findIndex(l => !l.on);
+  let t = ['make', 'sp', 'q', 'earn', 'rb', 'su', 'make', 'unl'][g % 8];
+  if (t === 'unl' && (next < 0 || LINES[next].lv > S.lvl)) t = 'sp';
+  if (t === 'rb' && S.L[last].rb >= MAXRB) t = 'q';
+  if (t === 'q' && S.L[pick].q >= MAXQ) t = 'make';
+  const l = S.L[t === 'make' || t === 'q' ? pick : last], li = t === 'make' || t === 'q' ? pick : last;
+  if (t === 'make') S.goal = { t, i: li, need: Math.round(Math.max(20, eff(l) * (1.2 + g * .1)) / 10) * 10, b: l.n };
+  else if (t === 'sp') S.goal = { t, i: li, need: l.sp + 2 + Math.floor(g / 10) };
+  else if (t === 'q') S.goal = { t, i: li, need: l.q + 1 };
+  else if (t === 'rb') S.goal = { t, i: li, need: l.rb + 1 };
+  else if (t === 'su') S.goal = { t, i: li, need: l.su + 1 };
+  else if (t === 'earn') S.goal = { t, need: Math.max(200, baseMin() * 2.5), b: S.run };
+  else S.goal = { t, i: next, need: 1 };
+}
+function goalState() {
+  const G = S.goal; if (!G) return [0, 1, ''];
+  const N = G.i != null ? LINES[G.i].n : '', l = G.i != null ? S.L[G.i] : null;
+  if (G.t === 'make') return [Math.floor(l.n - G.b), G.need, 'Produziere ' + fmt(G.need) + ' × ' + N];
+  if (G.t === 'sp') return [l.sp, G.need, N + ': Tempo auf Stufe ' + G.need];
+  if (G.t === 'q') return [l.q, G.need, N + ': ' + G.need + ' Qualitäts-Sterne'];
+  if (G.t === 'rb') return [l.rb, G.need, N + ': ' + G.need + ' Roboter'];
+  if (G.t === 'su') return [l.su, G.need, N + ': Nachschub Stufe ' + G.need];
+  if (G.t === 'earn') return [S.run - G.b, G.need, 'Verdiene ' + fmt(G.need) + ' Taler'];
+  if (G.t === 'unl') return [l.on, 1, 'Schalte ' + N + ' frei'];
+  return [0, 1, ''];
+}
+const goalDone = () => { const [a, b] = goalState(); return a >= b; };
+const goalReward = () => Math.max(60, baseMin() * 1.2);
+function checkGoal() { if (!S.goal) newGoal(); }
+function claimGoal() {
+  if (!goalDone()) { const [, , txt] = goalState(); toast(txt); return; }
+  const r = goalReward(), gm = 1 + (S.gi % 4 === 3 ? 2 : 0);
+  S.c += r; S.run += r; S.life += r; S.gem += gm; S.gi++; S.xp++;
+  sCash(); toast('Ziel geschafft: +' + fmt(r) + ' Taler · +' + gm + ' 💎');
+  if (S.xp >= lvNeed()) { S.xp = 0; S.lvl++; S.gem += 5; setTimeout(() => { sLvl(); modal(`<h2>Level ${S.lvl}!</h2><p>Die ganze Fabrik produziert jetzt <b>+${(S.lvl - 1) * 10} %</b> mehr.</p><div class="big">💎 +5</div>${LINES.some(L => L.lv === S.lvl) ? '<p>Neue Linie freigeschaltet: <b>' + LINES.find(L => L.lv === S.lvl).n + '</b></p>' : ''}${S.lvl === 10 ? '<p>Neu im Fabrik-Tab: <b>Börsengang</b></p>' : ''}<div class="row"><button class="btn" data-m="ok">Weiter</button></div>`); }, 400); }
+  newGoal(); renderPanel(); hud(); save();
+}
+$('goal').onclick = claimGoal;
+
+/* ---------- Großaufträge ---------- */
+function makeOrder() {
+  const on = S.L.map((l, i) => l.on ? i : -1).filter(i => i >= 0);
+  const i = on[Math.floor(Math.random() * on.length)], mins = [3, 5, 8, 12][Math.floor(Math.random() * 4)];
+  const need = Math.max(20, Math.round(eff(S.L[i]) * mins * (.8 + Math.random() * .3) / 5) * 5);
+  const o = { id: Math.random().toString(36).slice(2, 8), i, need, got: 0, dur: Math.round(mins * 1.5 * 60), mins, st: 0, end: 0, m: 2.5 + Math.random() * 1.5, gem: 1 + Math.floor(Math.random() * 3) };
+  o.r = need * perItem(i, gMult() / (S.boost.until > Date.now() ? S.boost.m : 1)) * o.m; return o;
+}
+const ordReward = o => (o.r || 0) * (1 + .25 * S.f.fl);
+function fillOrders() { while (S.orders.length < 3 && Date.now() >= S.ordT) { S.orders.push(makeOrder()); S.ordT = S.orders.length < 3 ? Date.now() + 45000 : 0; } }
+function ordAct(id, a) {
+  const k = S.orders.findIndex(o => o.id === id); if (k < 0) return; const o = S.orders[k];
+  if (a === 'go') { o.st = 1; o.end = Date.now() + o.dur * 1000; sBuy(); }
+  else if (a === 'get' && o.got >= o.need) { const r = ordReward(o); S.c += r; S.run += r; S.life += r; S.gem += o.gem; S.orders.splice(k, 1); S.ordT = Date.now() + 30000; sCash(); toast('Auftrag geliefert: +' + fmt(r) + ' · +' + o.gem + ' 💎'); }
+  else if (a === 'no') { S.orders.splice(k, 1); S.ordT = Date.now() + 30000; }
+  renderPanel(); hud(); save();
+}
+
+/* ---------- Booster ---------- */
+const BOO = [
+  { k: 't2', n: 'Turbo ×2', d: '15 Min. doppelter Ertrag', g: 10, m: 2, s: 900 },
+  { k: 't3', n: 'Mega-Turbo ×3', d: '30 Min. dreifacher Ertrag', g: 35, m: 3, s: 1800 },
+  { k: 'jump', n: 'Zeitsprung 1 Std.', d: 'Sofort den Ertrag einer Stunde', g: 25, j: 3600 },
+  { k: 'jump4', n: 'Zeitsprung 4 Std.', d: 'Sofort den Ertrag von 4 Stunden', g: 80, j: 14400 }
+];
+const FREE_CD = 4 * 3600e3;
+function useBoost(k) {
+  const b = BOO.find(x => x.k === k);
+  if (k === 'free') { if (Date.now() < S.free) return sNo(); S.free = Date.now() + FREE_CD; addTurbo(2, 600); toast('Gratis-Turbo ×2 für 10 Min.!'); }
+  else if (S.gem < b.g) { sNo(); toast('Zu wenig 💎 – Ziele und Aufträge bringen welche'); return; }
+  else if (b.j) { S.gem -= b.g; const r = baseMin() * b.j / 60; S.c += r; S.run += r; S.life += r; sCash(); toast('+' + fmt(r) + ' Taler'); }
+  else { S.gem -= b.g; addTurbo(b.m, b.s); toast(b.n + ' aktiv!'); }
+  renderPanel(); hud(); save();
+}
+function addTurbo(m, s) {
+  const now = Date.now(), cur = S.boost.until > now ? S.boost : null;
+  if (cur && cur.m === m) S.boost.until += s * 1000;
+  else S.boost = { m: cur ? Math.max(m, cur.m) : m, until: Math.max(now, cur ? cur.until : 0) + s * 1000 };
+  sLvl();
+}
+
+/* ---------- Börsengang (Prestige) ---------- */
+const shareGain = () => Math.floor(Math.sqrt(S.run / 1e9) * 3);
+function ipo() {
+  const g = shareGain(); if (S.lvl < 10 || g < 1) return sNo();
+  modal(`<h2>Börsengang</h2><p>Du verkaufst die Fabrik an die Börse und fängst mit einer neuen an. Linien, Taler, Fabrik-Ausbau und Level werden zurückgesetzt.</p><div class="big">📈 +${g} Anteile</div><p>Jeder Anteil gibt dauerhaft <b>+10 %</b> Ertrag. Kristalle bleiben.</p><div class="row"><button class="btn max" data-m="ok">Abbrechen</button><button class="btn" data-m="ipo">Verkaufen</button></div>`);
+}
+function doIpo() {
+  const g = shareGain(), keep = { gem: S.gem + 10, sh: S.sh + g, life: S.life, free: S.free, made: S.made };
+  S = Object.assign(fresh(), keep); S.c = 30 * (1 + keep.sh); newGoal(); closeModal(); sLvl(); toast('📈 Neue Fabrik! Anteile: ' + S.sh); camT = camY = 0; renderPanel(); hud(); save(true);
+}
+
+/* ---------- Offline ---------- */
+function offline(show) {
+  const now = Date.now(), dt = Math.min((now - (S.t || now)) / 1000, (2 + S.f.st) * 3600);
+  if (dt < 30) return;
+  let earned = 0;
+  // Turbo läuft offline nur so lange, wie er noch aktiv war
+  const bEnd = Math.max(S.t, Math.min(now, S.boost.until)), bSec = Math.max(0, (bEnd - S.t) / 1000);
+  const base = baseMin() / 60;
+  earned = base * dt + (S.boost.until > S.t ? base * (S.boost.m - 1) * Math.min(dt, bSec) : 0);
+  S.L.forEach(l => { if (l.on) l.n += Math.floor(eff(l) / 60 * dt); });
+  S.c += earned; S.run += earned; S.life += earned; S.t = now;
+  if (show && earned > 0) modal(`<h2>Willkommen zurück!</h2><p>Die Bande hat ${fmtT(dt)} für dich weitergeschuftet${dt >= (2 + S.f.st) * 3600 - 5 ? ' (Lager voll – bau die Lagerhalle aus)' : ''}.</p><div class="big"><span class="cn"></span>${fmt(earned)}</div><div class="row"><button class="btn" data-m="ok">Einsammeln</button></div>`);
+}
+
+/* ---------- UI ---------- */
+let tab = 'p';
+function setTab(t) { tab = t; document.querySelectorAll('.tb').forEach(b => b.classList.toggle('on', b.dataset.t === t)); renderPanel(); $('panel').scrollTop = 0; }
+document.querySelectorAll('.tb').forEach(b => b.onclick = () => { setTab(b.dataset.t); sBuy(); });
+$('sOrd').onclick = () => setTab('o'); $('sBoo').onclick = () => setTab('b');
+const coin = '<span class="cn s"></span>';
+const bt = (a, cost, sub, off, extra = '') => `<button class="btn${off ? ' off' : ''}${extra}" data-a="${a}" data-cost="${cost}"><span class="c">${coin}${fmt(cost)}</span>${sub ? '<small>' + sub + '</small>' : ''}</button>`;
+function starHtml(q) {
+  const tier = qTier(q), col = ['#f3c443', '#cfd8e3', '#ff7ad9'][tier], base = tier * 5, k = Math.max(0, q - base);
+  return `<div class="stars" style="--st:${col}">${[0, 1, 2, 3, 4].map(j => `<span class="${j < k || (q > 0 && q === base && tier > 0) ? 'y' : ''}">★</span>`).join('')}</div>`;
+}
+function cardHtml(i) {
+  const L = LINES[i], l = S.L[i];
+  if (!l.on) {
+    const ok = S.lvl >= L.lv, c = L.cost * disc();
+    return `<div class="card" data-card="${i}"><div class="lock"><img src="${ICON[L.id + '_url']}" alt=""><div class="t"><b>Linie ${i + 1}: ${L.n}</b><span>${ok ? 'Vorarbeiter: ' + L.w : 'Freigeschaltet ab Fabrik-Level ' + L.lv}</span></div>${ok ? `<button class="btn${S.c >= c ? '' : ' off'}" data-a="un:${i}" data-cost="${c}"><span class="c">${coin}${fmt(c)}</span><small>freischalten</small></button>` : `<button class="btn max">Level ${L.lv}</button>`}</div></div>`;
+  }
+  const sp = speed(l), e = eff(l), supP = Math.round(cap(l) / sp * 100);
+  const nSp = 10 + 5 * l.sp, spUp = Math.round((nSp / sp - 1) * 100);
+  const nSu = 10 * (l.su + 2), suUp = Math.round((nSu / cap(l) - 1) * 100);
+  const qn = l.q + 1, qSub = qn <= 5 ? qn + ' Sterne' : qn <= 10 ? 'Silber ' + (qn - 5) : 'Diamant ' + (qn - 10);
+  return `<div class="card${focusLine === i ? ' sel' : ''}" data-card="${i}">
+  <div class="ch" data-a="fo:${i}"><img src="${ICON[L.id + '_url']}" alt=""><div class="mid"><div class="row"><span class="nm">"${L.n}"</span><span class="inc">${coin}<span data-live="inc:${i}">${fmt(lineMin(i))}</span><small>/ min</small></span></div><div class="pb"><i data-live="pb:${i}"></i></div><div class="ms"><span data-live="ms:${i}"></span><b data-live="msn:${i}"></b></div></div></div>
+  <div class="gr">
+    <div class="cell"><div class="l"><div class="k">Tempo <i>i</i></div><div class="v${e < sp ? '' : ''}">${e}${e < sp ? ` <small>(${sp})</small>` : ''}</div><div class="s">Stück / min</div></div>${CAN.sp(l) ? bt('sp:' + i, COST.sp(i, l), '+' + spUp + ' %', !canBuy(i, 'sp')) : '<button class="btn max">MAX</button>'}</div>
+    <div class="cell"><div class="l"><div class="k">Roboter <i>i</i></div><div class="bots">${[0, 1, 2, 3, 4].map(j => `<span class="${j < l.rb ? 'y' : ''}"></span>`).join('')}</div><div class="s">${l.rb ? '×' + fmt(Math.pow(1.5, l.rb)) + ' Profit' : 'noch keiner'}</div></div>${CAN.rb(l) ? bt('rb:' + i, COST.rb(i, l), 'Profit +50 %', !canBuy(i, 'rb')) : '<button class="btn max">MAX</button>'}</div>
+    <div class="cell"><div class="l"><div class="k">Nachschub <i>i</i></div><div class="v${supP < 100 ? ' red' : ''}">${supP} %</div><div class="s">vom Bedarf</div></div>${bt('su:' + i, COST.su(i, l), '+' + suUp + ' %', !canBuy(i, 'su'))}</div>
+    <div class="cell"><div class="l"><div class="k">Qualität <i>i</i></div>${starHtml(l.q)}<div class="s">+10 % / Stück</div></div>${CAN.q(l) ? bt('q:' + i, COST.q(i, l), qSub, !canBuy(i, 'q')) : '<button class="btn max">MAX</button>'}</div>
+  </div></div>`;
+}
+function renderPanel() {
+  let h = '';
+  if (tab === 'p') {
+    h += `<div class="mb"><button data-a="mode:1" class="${mode === 1 ? 'on' : ''}">×1</button><button data-a="mode:10" class="${mode === 10 ? 'on' : ''}">×10</button><button data-a="mode:0" class="${mode === 0 ? 'on' : ''}">MAX</button></div>`;
+    for (let i = 0; i < shown(); i++) h += cardHtml(i);
+    if (shown() < LINES.length) h += `<div class="note">Weitere Linien kommen mit höherem Fabrik-Level. Ziele oben erledigen = Level-Fortschritt.</div>`;
+  } else if (tab === 'f') {
+    h += '<div class="sec">Fabrik-Ausbau</div>';
+    FU.forEach(u => { const lv = S.f[u.k], mx = lv >= u.max; h += `<div class="card"><div class="fu"><div class="ico">${u.ico}</div><div class="t"><b>${u.n} <span style="color:#777;font-size:12px">Stufe ${lv}</span></b><span>${u.d(lv)}</span><em>Jetzt: ${u.e(lv)}</em></div>${mx ? '<button class="btn max">MAX</button>' : bt('fu:' + u.k, u.c(lv), 'Stufe ' + (lv + 1), S.c < u.c(lv))}</div></div>`; });
+    h += '<div class="sec">Börse</div>';
+    const g = shareGain(), ok = S.lvl >= 10 && g >= 1;
+    h += `<div class="card"><div class="fu"><div class="ico">📈</div><div class="t"><b>Börsengang</b><span>${S.lvl < 10 ? 'Ab Fabrik-Level 10. ' : ''}Fabrik verkaufen, neu starten – Anteile geben dauerhaft +10 % Ertrag.</span><em>Anteile: ${S.sh} (+${S.sh * 10} %) · beim Verkauf: +<span data-live="ipo">${g}</span></em></div><button class="btn${ok ? '' : ' off'}" data-a="ipo" data-ipo="1"><span class="c">📈 +<span data-live="ipo2">${g}</span></span><small>verkaufen</small></button></div></div>`;
+    h += `<div class="sec">Statistik</div><div class="card"><div class="fu"><div class="ico">📊</div><div class="t"><span>Ertrag gesamt: <b style="color:#ddd">${fmt(S.life)}</b> Taler</span><span>Dieser Durchlauf: <b style="color:#ddd" data-live="run">${fmt(S.run)}</b></span><span>Fabrik-Bonus: ×${fmt(gMult())}</span></div></div></div>`;
+    h += `<div id="ver">Bubatz-Fabrik · v${VER} · Testphase</div>`;
+  } else if (tab === 'o') {
+    h += '<div class="sec">Großaufträge</div>';
+    if (!S.orders.length) h += '<div class="empty">Gerade keine Aufträge – gleich kommt ein neuer.</div>';
+    S.orders.forEach(o => {
+      const L = LINES[o.i], r = ordReward(o), done = o.got >= o.need;
+      h += `<div class="card or"><div class="fu"><img src="${ICON[L.id + '_url']}" alt=""><div class="t"><b>${fmt(o.need)} × ${L.n}</b><span>Lohn: ${coin} ${fmt(r)} · <span class="gem">+${o.gem} 💎</span></span>${o.st ? `<span class="tm" data-live="ot:${o.id}"></span>` : `<span class="tm">Zeit: ${fmtT(o.dur)}</span>`}</div>${!o.st ? `<button class="btn" data-a="og:${o.id}"><span class="c">Annehmen</span></button>` : done ? `<button class="btn" data-a="oc:${o.id}"><span class="c">Liefern</span><small>abholen</small></button>` : `<button class="btn max" data-a="on:${o.id}"><span class="c" data-live="op:${o.id}">0 %</span><small>abbrechen</small></button>`}</div></div>`;
+    });
+    if (S.orders.length < 3) h += `<div class="note" data-live="onext"></div>`;
+    h += '<div class="note">Angenommene Aufträge zählen nur, was ab jetzt produziert wird. Nicht rechtzeitig geliefert = Auftrag weg. Die Lieferflotte (Fabrik-Tab) erhöht den Lohn.</div>';
+  } else {
+    h += '<div class="sec">Gratis</div>';
+    h += `<div class="card"><div class="fu"><div class="ico">🎁</div><div class="t"><b>Gratis-Turbo ×2</b><span>10 Min. doppelter Ertrag, alle 4 Std.</span></div><button class="btn blue" data-a="bo:free" data-free="1"><span class="c" data-live="free">Holen</span></button></div></div>`;
+    h += '<div class="sec">Mit Kristallen 💎</div>';
+    BOO.forEach(b => { h += `<div class="card"><div class="fu"><div class="ico">${b.j ? '⏩' : '⚡'}</div><div class="t"><b>${b.n}</b><span>${b.d}${b.j ? ' (≈ ' + fmt(baseMin() * b.j / 60) + ')' : ''}</span></div><button class="btn blue${S.gem < b.g ? ' off' : ''}" data-a="bo:${b.k}" data-gem="${b.g}"><span class="c">💎 ${b.g}</span></button></div></div>`; });
+    h += '<div class="note">Kristalle gibt es für Ziele, Level-Aufstiege und Großaufträge. Turbos laufen auch offline weiter, solange sie aktiv sind.</div>';
+  }
+  $('panel').innerHTML = h; live();
+}
+$('panel').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const [a, v] = b.dataset.a.split(':');
+  if (a === 'sp' || a === 'su' || a === 'rb' || a === 'q') buy(+v, a);
+  else if (a === 'un') unlockLine(+v);
+  else if (a === 'fo') { focus(+v); }
+  else if (a === 'mode') { mode = +v; renderPanel(); }
+  else if (a === 'fu') buyFU(v);
+  else if (a === 'ipo') ipo();
+  else if (a === 'og') ordAct(v, 'go'); else if (a === 'oc') ordAct(v, 'get'); else if (a === 'on') ordAct(v, 'no');
+  else if (a === 'bo') useBoost(v);
+});
+function live() {
+  const g = gMult();
+  document.querySelectorAll('#panel [data-live]').forEach(el => {
+    const [k, v] = el.dataset.live.split(':');
+    if (k === 'inc') el.textContent = fmt(lineMin(+v, g));
+    else if (k === 'pb' || k === 'ms' || k === 'msn') {
+      const l = S.L[+v], m = msN(l), prev = m ? MS[m - 1] : 0, nx = MS[m];
+      if (k === 'pb') el.style.width = nx ? Math.min(100, (l.n - prev) / (nx - prev) * 100) + '%' : '100%';
+      else if (k === 'ms') el.textContent = nx ? fmt(Math.floor(l.n)) + ' / ' + fmt(nx) + ' Stück' : fmt(Math.floor(l.n)) + ' Stück';
+      else el.textContent = nx ? 'Meilenstein: Wert ×2' : 'Alle Meilensteine ✓ (×' + fmt(Math.pow(2, m)) + ')';
+    }
+    else if (k === 'ot') { const o = S.orders.find(x => x.id === v); if (o) { const s = (o.end - Date.now()) / 1000; el.textContent = 'Noch ' + fmtT(s) + ' · ' + fmt(Math.min(o.got, o.need)) + ' / ' + fmt(o.need); el.classList.toggle('red', s < 60); } }
+    else if (k === 'op') { const o = S.orders.find(x => x.id === v); if (o) el.textContent = Math.floor(Math.min(1, o.got / o.need) * 100) + ' %'; }
+    else if (k === 'onext') el.textContent = S.ordT ? 'Nächster Auftrag in ' + fmtT((S.ordT - Date.now()) / 1000) : '';
+    else if (k === 'free') el.textContent = Date.now() >= S.free ? 'Holen' : fmtT((S.free - Date.now()) / 1000).replace(' Min.', '');
+    else if (k === 'run') el.textContent = fmt(S.run);
+    else if (k === 'ipo' || k === 'ipo2') el.textContent = shareGain();
+  });
+  document.querySelectorAll('#panel [data-cost]').forEach(el => el.classList.toggle('off', S.c < +el.dataset.cost));
+  document.querySelectorAll('#panel [data-gem]').forEach(el => el.classList.toggle('off', S.gem < +el.dataset.gem));
+  document.querySelectorAll('#panel [data-free]').forEach(el => el.classList.toggle('off', Date.now() < S.free));
+  document.querySelectorAll('#panel [data-ipo]').forEach(el => el.classList.toggle('off', !(S.lvl >= 10 && shareGain() >= 1)));
+}
+function hud() {
+  $('mv').textContent = fmt(S.c); $('gv').textContent = S.gem;
+  $('lvt').textContent = 'LEVEL ' + S.lvl; $('lvb').style.width = (S.xp / lvNeed() * 100) + '%';
+  const [a, b, txt] = goalState(), done = a >= b;
+  $('goal').classList.toggle('done', done);
+  $('goal').querySelector('.gt').textContent = done ? '✓ ' + txt + ' – abholen!' : txt;
+  $('goal').querySelector('.gf').style.width = Math.min(100, a / b * 100) + '%';
+  $('goal').querySelector('.gp').textContent = done ? '' : (b > 1 ? Math.floor(Math.min(1, a / b) * 100) + '%' : '');
+  const anyP = S.L.some((_, i) => canAny(i) || (!S.L[i].on && S.lvl >= LINES[i].lv && S.c >= LINES[i].cost * disc() && i < shown()));
+  const anyF = FU.some(u => S.f[u.k] < u.max && S.c >= u.c(S.f[u.k]));
+  const ordDone = S.orders.some(o => o.st && o.got >= o.need), ordNew = S.orders.some(o => !o.st), ordLate = S.orders.some(o => o.st && o.got < o.need && o.end - Date.now() < 60000);
+  const tbs = document.querySelectorAll('.tb');
+  tbs[0].classList.toggle('hint', anyP); tbs[1].classList.toggle('hint', anyF); tbs[2].classList.toggle('hint', ordDone || ordNew); tbs[2].classList.toggle('warn', ordLate); tbs[3].classList.toggle('hint', Date.now() >= S.free);
+  $('sOrd').classList.toggle('on', ordDone || ordNew); $('sOrd').querySelector('.bd').textContent = ordDone ? '✓' : S.orders.filter(o => !o.st).length || '';
+  $('sBoo').classList.toggle('on', Date.now() >= S.free); $('sBoo').querySelector('.bd').textContent = '1';
+  const tb = $('turbo'); if (S.boost.until > Date.now()) { tb.style.display = 'block'; tb.textContent = '⚡ ×' + S.boost.m + ' · ' + fmtT((S.boost.until - Date.now()) / 1000); } else tb.style.display = 'none';
+}
+let toT = 0;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toT); toT = setTimeout(() => el.classList.remove('on'), 2400); }
+function modal(h) { $('mbx').innerHTML = h; $('modal').classList.add('on'); }
+function closeModal() { $('modal').classList.remove('on'); }
+$('modal').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) { if (e.target.id === 'modal') closeModal(); return; } if (b.dataset.m === 'ipo') doIpo(); else { closeModal(); sCash(); } });
+
+/* ---------- Spielschleife ---------- */
+let last = performance.now(), acc = 0, slow = 0, saveT = 0;
+function sim(dt) {
+  const g = gMult();
+  S.L.forEach((l, i) => {
+    if (!l.on) return;
+    const made = eff(l) / 60 * dt, before = Math.floor(l.n);
+    l.n += made; const whole = Math.floor(l.n) - before;
+    const val = perItem(i, g) * made; S.c += val; S.run += val; S.life += val;
+    if (whole > 0) { S.made += whole; S.orders.forEach(o => { if (o.st && o.i === i && o.got < o.need) o.got = Math.min(o.need, o.got + whole); }); }
+  });
+  // abgelaufene Aufträge
+  const now = Date.now(); let ch = 0;
+  S.orders = S.orders.filter(o => { if (o.st && o.got < o.need && now > o.end) { ch = 1; toast('Auftrag verpasst: ' + LINES[o.i].n); if (!S.ordT) S.ordT = now + 30000; return false; } return true; });
+  if (S.orders.length < 3 && !S.ordT) S.ordT = now + 45000;
+  if (S.orders.length < 3 && now >= S.ordT) { fillOrders(); ch = 1; }
+  if (ch && tab === 'o') renderPanel();
+}
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (!SHOT) sim(dt);
+  render(dt);
+  slow += dt; if (slow > .25) { slow = 0; hud(); live(); }
+  saveT += dt; if (saveT > 8 && !SHOT) { saveT = 0; save(); }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Start ---------- */
+$('back').onclick = () => { save(true); try { BB.cloud && BB.cloud.flush(); } catch (e) {} location.href = '../'; };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { save(true); try { BB.cloud && BB.cloud.flush(); } catch (e) {} } else { offline(1); hud(); } });
+window.addEventListener('resize', () => { resize(); camT = camFor(focusLine); });
+if (SHOT) { S = fresh(); S.lvl = 6; [0, 1, 2, 3, 4].forEach(i => Object.assign(S.L[i], { on: 1, sp: 12, su: 8, rb: [5, 4, 3, 2, 1][i], q: 4, n: 300 })); }
+if (!S.goal) newGoal();
+if (!SHOT) { offline(1); fillOrders(); }
+resize(); camY = camT = SHOT ? 0 : camFor(0);
+renderPanel(); hud(); $('load').remove();
+requestAnimationFrame(frame);
+if (!SHOT) cloudLoad();
+</script>
+</body>
+</html>

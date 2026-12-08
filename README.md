@@ -24,7 +24,7 @@ bubatzbande.de zeigt eine Spielauswahl mit mehreren Spielen:
 
 - **Bubatz-Schleuder** (`site/schleuder/`, Geheim-Testphase v0.5, Code 187): Schleuder-Spiel in 3D (Three.js über CDN, alles prozedural außer `key.jpg`). Stein zurückziehen und loslassen, fliegt und rollt über die Dschungelwiese bis zur Zielflagge (Konfetti, nächstes Level wird länger). Tacho, Fortschrittsbalken mit Bestmarke, Boost-Pads, Rampen, Schlammlöcher, Felsen, Münzen auf der Strecke. Upgrades: Schleuder (Abschuss), Stein (rollt weiter), Ertrag (Münz-Multiplikator). Spielstand im Konto (`g = sl`), ohne Konto auf dem Gerät. `?shot=1` = Titelbild-Ansicht.
 
-- **Bubatz-Fabrik** (`site/fabrik/`, Geheim-Testphase v0.5, Code 555): Idle-Tycoon im Stil von „Factory: Idle & Tycoon“. Isometrische Fabrik im Canvas (alles prozedural, Vorarbeiter = Marios Pixel-Figuren in `img/`). Pro Linie Tempo, Roboter, Nachschub, Qualität + Meilensteine; Ziele/Level, Großaufträge, Booster mit Kristallen, Börsengang als Prestige. Spielstand im Konto unter `fb`.
+- **Bubatz-Fabrik** (`site/fabrik/`, Geheim-Testphase v0.6, Code 555): Idle-Tycoon im Stil von „Factory: Idle & Tycoon“. Isometrische Fabrik im Canvas (alles prozedural, eigenes Design: Arbeiter mit Helm, LKWs holen die Kisten an jeder Linie ab). Pro Linie Tempo, Roboter, Nachschub, Qualität + Meilensteine; Ziele/Level, Großaufträge, Booster mit Kristallen, Börsengang als Prestige. Spielstand im Konto unter `fb`.
 
 **Mario-Schleuse:** Mario pusht nur auf den Branch `mario`; `.github/workflows/mario-schleuse.yml` übernimmt davon ausschließlich `site/kraeuterhoehle/` nach master (Regeln in `CLAUDE.md`).
 

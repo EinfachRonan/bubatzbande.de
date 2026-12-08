@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#121212">
-<title>Bubatz-Fabrik · v0.5</title>
+<title>Bubatz-Fabrik · v0.6</title>
 <script src="../bb.js?v=20261203f"></script>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -35,7 +35,7 @@ html,body{height:100%;overflow:hidden;background:#0d0d0e;font-family:'Rubik',sys
 #goal.done{border-color:var(--gold2);background:rgba(60,45,8,.9);animation:pulse 1s infinite}
 #goal.done .gt{color:#ffe27a}
 @keyframes pulse{50%{box-shadow:0 0 0 4px rgba(243,196,67,.25)}}
-#side{position:absolute;left:10px;top:58px;display:flex;flex-direction:column;gap:8px;z-index:2}
+#side{position:absolute;left:10px;bottom:10px;display:flex;flex-direction:column;gap:8px;z-index:2}
 .sb{width:40px;height:40px;border-radius:50%;border:0;background:#18181a;color:var(--gold2);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;position:relative;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .sb .bd{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;border-radius:8px;background:#e5483a;color:#fff;font-size:10px;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 4px}
 .sb.on .bd{display:flex}
@@ -164,7 +164,7 @@ body.shot #title small{display:block;font-size:.26em;font-weight:600;color:#ddd;
 <div id="load">Lädt …</div>
 <script>
 'use strict';
-const VER = '0.5';
+const VER = '0.6';
 const $ = id => document.getElementById(id);
 const SHOT = /[?&]shot=1/.test(location.search);
 if (SHOT) document.body.classList.add('shot');
@@ -180,16 +180,16 @@ function fmt(n) {
 const fmtT = s => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60; return h ? h + ' Std. ' + m + ' Min.' : m ? m + ':' + String(r).padStart(2, '0') + ' Min.' : r + ' s'; };
 
 /* ---------- Produkte (Linien) ---------- */
-// v = Wert pro Stück, cost = Freischalten, cb = Basispreis der Upgrades, lv = nötiges Fabrik-Level, s = Vorarbeiter (Bande-Pixelfigur)
+// v = Wert pro Stück, cost = Freischalten, cb = Basispreis der Upgrades, lv = nötiges Fabrik-Level
 const LINES = [
-  { id: 'shirt', n: 'Bande-Shirt', v: 6, cost: 0, cb: 10, lv: 1, s: 'b1', w: 'Jäger' },
-  { id: 'kicks', n: 'Kräuter-Kicks', v: 56, cost: 750, cb: 120, lv: 1, s: 'bl', w: 'Kräuterhexe' },
-  { id: 'seife', n: 'Kräuterseife', v: 480, cost: 2.2e4, cb: 1.4e3, lv: 2, s: 'k1', w: 'Rekrut' },
-  { id: 'brause', n: 'Bubatz-Brause', v: 4200, cost: 6e5, cb: 1.6e4, lv: 3, s: 's1', w: 'Wachmann' },
-  { id: 'loescher', n: 'Drachen-Löscher', v: 3.6e4, cost: 1.8e7, cb: 1.8e5, lv: 5, s: 'm2a', w: 'Feuermagier' },
-  { id: 'kappe', n: 'Bande-Cap', v: 3.2e5, cost: 6e8, cb: 2e6, lv: 7, s: 'mu1', w: 'Frostweberin' },
-  { id: 'muehle', n: 'Kräutermühle', v: 3e6, cost: 2.2e10, cb: 2.3e7, lv: 9, s: 'b3a', w: 'Sturmläuferin' },
-  { id: 'krone', n: 'Goldkrone', v: 3e7, cost: 9e11, cb: 2.6e8, lv: 12, s: 'ml', w: 'Ilmara' }
+  { id: 'shirt', n: 'Bande-Shirt', v: 6, cost: 0, cb: 10, lv: 1 },
+  { id: 'kicks', n: 'Kräuter-Kicks', v: 56, cost: 750, cb: 120, lv: 1 },
+  { id: 'seife', n: 'Kräuterseife', v: 480, cost: 2.2e4, cb: 1.4e3, lv: 2 },
+  { id: 'brause', n: 'Bubatz-Brause', v: 4200, cost: 6e5, cb: 1.6e4, lv: 3 },
+  { id: 'loescher', n: 'Drachen-Löscher', v: 3.6e4, cost: 1.8e7, cb: 1.8e5, lv: 5 },
+  { id: 'kappe', n: 'Bande-Cap', v: 3.2e5, cost: 6e8, cb: 2e6, lv: 7 },
+  { id: 'muehle', n: 'Kräutermühle', v: 3e6, cost: 2.2e10, cb: 2.3e7, lv: 9 },
+  { id: 'krone', n: 'Goldkrone', v: 3e7, cost: 9e11, cb: 2.6e8, lv: 12 }
 ];
 const MS = [50, 100, 250, 500, 1000, 2500, 5000, 1e4, 2.5e4, 5e4, 1e5, 2.5e5, 5e5, 1e6, 2.5e6, 5e6, 1e7];
 const MAXSP = 60, MAXQ = 15, MAXRB = 5;
@@ -344,21 +344,18 @@ function icon(c, id, x, y, s) {
 const ICON = {};
 LINES.forEach(L => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d'); icon(c, L.id, 64, 64, 112); ICON[L.id] = cv; ICON[L.id + '_url'] = cv.toDataURL(); });
 
-/* ---------- Vorarbeiter-Sprites ---------- */
-const SPR = {};
-LINES.forEach(L => { const im = new Image(); im.src = 'img/' + L.s + '_idle.png'; SPR[L.s] = im; });
 
 /* ---------- Isometrische Fabrik ---------- */
 const cv = $('gl'), cx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1, TW = 70, TH = 35, OX = 0, OY = 0;
-const BL = 8, SP = 3.7; // Bandlänge, Linienabstand
+const BL = 7.4, SP = 3.7; // Bandlänge, Linienabstand
 let camY = 0, camT = 0, drag = null, vel = 0, focusLine = 0;
 function resize() {
   const r = $('view').getBoundingClientRect();
   DPR = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-  TW = Math.max(40, Math.min(84, (SHOT ? Math.min(W * .5, H * 1.1) : W) / 7.3)); TH = TW / 2;
-  OX = (SHOT ? W * .66 : W / 2) - 2.9 * TW / 2;
+  TW = Math.max(40, Math.min(84, (SHOT ? Math.min(W * .5, H * 1.1) : W) / 7.9)); TH = TW / 2;
+  OX = (SHOT ? W * .7 : W / 2) - 4.85 * TW / 2;
 }
 const P = (x, y, z = 0) => [OX + (x - y) * TW / 2, OY + (x + y) * TH / 2 - z * TH * 1.15];
 function poly(pts, fill, stroke) { cx.beginPath(); pts.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); cx.closePath(); if (fill) { cx.fillStyle = fill; cx.fill(); } if (stroke) { cx.strokeStyle = stroke; cx.lineWidth = 1; cx.stroke(); } }
@@ -390,6 +387,94 @@ function arm(bx, by, oy, side, t, k) {
 function hazard(x0, x1, y) {
   const n = Math.floor((x1 - x0) / .32);
   for (let k = 0; k < n; k++) { const a = x0 + k * .32; poly([P(a, y), P(a + .32, y), P(a + .32, y + .14), P(a, y + .14)], k % 2 ? '#1c1c1c' : '#c9a227'); }
+}
+/* ---------- Kisten, LKW, Arbeiter ---------- */
+const BOX = [], TR = [], ACC = [], BOXT = [], FLY = [];
+const VEST = ['#ff7a1a', '#2fbf5a', '#2b8fd6', '#d6302a', '#b24bd6', '#f2c230', '#1fc6b8', '#e8e8e8'];
+const LANE = BL + 1.75, TRW = .95, TRL = 2.5, CAB = .9;
+function boxSpot(i, k) { const o = i * SP; return [o + BL + .22 + (k % 2) * .55, o + .02 + (Math.floor(k / 2) % 2) * .6, .14 + (k >= 4 ? .42 : 0)]; }
+function worker(x, y, t, vest) {
+  const f = P(x, y, 0), u = TW / 64, bob = Math.sin(t * 3) * u * .8, look = Math.sin(t * .7) > .6;
+  cx.fillStyle = 'rgba(0,0,0,.28)'; cx.beginPath(); cx.ellipse(f[0], f[1], 9 * u, 4 * u, 0, 0, 7); cx.fill();
+  cx.fillStyle = '#2b2f3a'; cx.fillRect(f[0] - 6 * u, f[1] - 18 * u, 5 * u, 18 * u); cx.fillRect(f[0] + 1 * u, f[1] - 18 * u, 5 * u, 18 * u);
+  cx.fillStyle = '#1a1a1a'; cx.fillRect(f[0] - 7 * u, f[1] - 3 * u, 6 * u, 3 * u); cx.fillRect(f[0] + 1 * u, f[1] - 3 * u, 6 * u, 3 * u);
+  const by = f[1] - 18 * u + bob;
+  cx.fillStyle = '#3a4150'; rr(cx, f[0] - 8 * u, by - 18 * u, 16 * u, 19 * u, 4 * u); cx.fill();
+  cx.fillStyle = vest; rr(cx, f[0] - 8 * u, by - 18 * u, 16 * u, 17 * u, 4 * u); cx.fill();
+  cx.fillStyle = 'rgba(255,255,255,.75)'; cx.fillRect(f[0] - 8 * u, by - 9 * u, 16 * u, 2.2 * u);
+  // Arm mit Klemmbrett
+  cx.fillStyle = vest; cx.fillRect(f[0] + 6 * u, by - 16 * u, 4 * u, 10 * u);
+  cx.fillStyle = '#a5753a'; cx.fillRect(f[0] + 4 * u, by - 10 * u, 9 * u, 11 * u); cx.fillStyle = '#f4f4f2'; cx.fillRect(f[0] + 5.5 * u, by - 8 * u, 6 * u, 8 * u);
+  cx.fillStyle = '#e8b98f'; cx.beginPath(); cx.arc(f[0] + (look ? 1.5 : 0) * u, by - 24 * u, 6 * u, 0, 7); cx.fill();
+  cx.fillStyle = '#f2c230'; cx.beginPath(); cx.arc(f[0] + (look ? 1.5 : 0) * u, by - 26 * u, 7 * u, Math.PI, 0); cx.fill(); cx.fillRect(f[0] - 8.5 * u + (look ? 1.5 : 0) * u, by - 26.5 * u, 17 * u, 2.5 * u);
+}
+function faceText(x, y0, z0, txt, size, col) {
+  // Schrift auf der rechten Seitenwand (x = const), läuft Richtung −y
+  const o = P(x, y0, z0), U = 100;
+  cx.save(); cx.setTransform(DPR * TW / 2 / U, -DPR * TH / 2 / U, 0, DPR * 1.15 * TH / U, DPR * o[0], DPR * o[1]);
+  cx.font = '800 ' + size + 'px Rubik,sans-serif'; cx.fillStyle = col; cx.textBaseline = 'middle'; cx.textAlign = 'center'; cx.fillText(txt, 0, 0); cx.restore();
+}
+function truck(i, t) {
+  const T = TR[i]; if (!T) return;
+  const o = i * SP, x = o + LANE, dock = o + 1.3;
+  // Heck-Position: kommt rückwärts von hinten (−y), lädt, fährt vorwärts wieder weg
+  let rear;
+  if (T.ph === 'in') { const k = Math.min(1, T.t / 2.4), e = 1 - Math.pow(1 - k, 3); rear = dock - 9 + 9 * e; }
+  else if (T.ph === 'load') rear = dock;
+  else { const k = Math.min(1, T.t / 2.4); rear = dock - 10 * k * k; }
+  const y1 = rear, y0 = rear - TRL, yc = y0 - CAB;
+  // Räder
+  [y1 - .45, y0 + .5, yc + .35].forEach(wy => { box(x - .04, wy - .2, 0, .14, .4, .28, '#222', '#151515', '#1d1d1d'); box(x + TRW - .1, wy - .2, 0, .14, .4, .28, '#222', '#151515', '#1d1d1d'); });
+  // Zugmaschine
+  box(x + .05, yc, .25, TRW - .1, CAB + .05, .85, '#e3b32a', '#c18f16', '#f2c230', 'rgba(0,0,0,.2)');
+  box(x + .12, yc + .06, .72, TRW - .24, .3, .3, '#5c7fa0', '#3d5a74', '#9ec2e0');
+  // Auflieger
+  box(x, y0, .28, TRW, TRL, 1.15, '#f2f3f4', '#c8cbcf', '#e4e6e9', 'rgba(0,0,0,.2)');
+  poly([P(x + TRW, y0 + .1, .55), P(x + TRW, y1 - .1, .55), P(x + TRW, y1 - .1, .68), P(x + TRW, y0 + .1, .68)], '#f2c230');
+  faceText(x + TRW, (y0 + y1) / 2, 1.02, 'BUBATZ', 46, '#1d1d1d');
+  // Warnschild hinten
+  const w = P(x + TRW * .5, y1, .9); cx.fillStyle = '#f2c230'; cx.beginPath(); cx.moveTo(w[0], w[1] - 7); cx.lineTo(w[0] + 7, w[1] + 5); cx.lineTo(w[0] - 7, w[1] + 5); cx.closePath(); cx.fill(); cx.strokeStyle = '#1d1d1d'; cx.lineWidth = 1.5; cx.stroke();
+  cx.fillStyle = '#1d1d1d'; cx.font = '800 8px Rubik,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('⚡', w[0], w[1] + 1);
+}
+function drawLanes(ns) {
+  for (let i = 0; i < ns; i++) {
+    if (!S.L[i].on) continue;
+    const o = i * SP, x0 = o + LANE - .35, x1 = o + LANE + TRW + .35;
+    poly([P(x0, o - 11), P(x1, o - 11), P(x1, o + 1.6), P(x0, o + 1.6)], '#1e1f22');
+    for (let y = o - 10.6; y < o + 1.3; y += .7) poly([P(x0 + .05, y), P(x0 + .12, y), P(x0 + .12, y + .35), P(x0 + .05, y + .35)], 'rgba(255,255,255,.25)');
+    // Ladezone
+    poly([P(x0, o + 1.45), P(x1, o + 1.45), P(x1, o + 1.6), P(x0, o + 1.6)], '#c9a227');
+  }
+}
+function trucks(dt) {
+  for (let i = 0; i < LINES.length; i++) {
+    const l = S.L[i]; if (!l.on) continue;
+    BOX[i] = BOX[i] || 0; BOXT[i] = (BOXT[i] || 0) + dt;
+    const per = Math.max(.8, Math.min(3, 40 / Math.max(1, eff(l))));
+    if (BOXT[i] > per) { BOXT[i] = 0; if (BOX[i] < 8) BOX[i]++; }
+    let T = TR[i];
+    if (!T && BOX[i] >= 6) T = TR[i] = { ph: 'in', t: 0, k: 0 };
+    if (!T) continue;
+    T.t += dt;
+    if (T.ph === 'in' && T.t >= 2.4) { T.ph = 'load'; T.t = 0; }
+    else if (T.ph === 'load') {
+      if (T.t > .16 && BOX[i] > 0) { T.t = 0; BOX[i]--; const [bx, by, bz] = boxSpot(i, BOX[i]); FLY.push({ i, x: bx, y: by, z: bz, t: 0 }); tick(); }
+      else if (BOX[i] <= 0 && T.t > .5) {
+        T.ph = 'out'; T.t = 0; const o = i * SP, c = P(o + LANE + .5, o + 1.3, 1.9);
+        if (ACC[i] > 0) { pops.push({ x: c[0], y: c[1] + camY, v: ACC[i], t: 0 }); ACC[i] = 0; }
+        tone(140, .5, 'sawtooth', .025, 90);
+      }
+    } else if (T.ph === 'out' && T.t >= 2.4) TR[i] = null;
+  }
+}
+const tick = () => tone(900 + Math.random() * 200, .04, 'square', .02);
+function drawFly(dt) {
+  FLY.forEach(f => {
+    f.t += dt * 3.2; const k = Math.min(1, f.t), o = f.i * SP, tx = o + LANE + .2, ty = o + .8;
+    const x = f.x + (tx - f.x) * k, y = f.y + (ty - f.y) * k, z = f.z + (0.6 - f.z) * k + Math.sin(k * Math.PI) * .8;
+    box(x, y, z, .45, .45, .38, '#efe6d2', '#c9b897', '#dccca9', 'rgba(0,0,0,.15)');
+  });
+  for (let k = FLY.length - 1; k >= 0; k--) if (FLY[k].t >= 1) FLY.splice(k, 1);
 }
 function drawLine(i, t) {
   const L = LINES[i], l = S.L[i], o = i * SP, ox = o, oy = o;
@@ -433,14 +518,11 @@ function drawLine(i, t) {
   [0, 1, 2].forEach(k => { const q = P(ox + .55, oy + .55 + k * .18, .75); cx.fillStyle = k === 1 ? '#f2c230' : '#d33b2f'; cx.fillRect(q[0] - 2, q[1] - 2, 4, 4); });
   // Palette mit Kisten am Ende
   box(ox + BL + .15, oy - .05, 0, 1.25, 1.3, .14, '#9a6b3a', '#6e4a26', '#83592f');
-  const stack = 1 + (Math.floor(l.n / 7) % 4);
-  for (let k = 0; k < stack; k++) { const bx = ox + BL + .25 + (k % 2) * .55, by = oy + .05 + (k > 1 ? .6 : 0); box(bx, by, .14, .5, .5, .42, '#efe6d2', '#c9b897', '#dccca9', 'rgba(0,0,0,.15)'); }
-  // Vorarbeiter (Bande)
-  const im = SPR[L.s];
-  if (im && im.complete && im.naturalWidth) {
-    const f = Math.floor(t * 6 + i) % 5, fp = P(ox + .75, oy + 2.55, 0), sz = TW * 1.2;
-    cx.imageSmoothingEnabled = false; cx.drawImage(im, f * 64, 0, 64, 64, fp[0] - sz / 2, fp[1] - sz * .86, sz, sz); cx.imageSmoothingEnabled = true;
-  }
+  for (let k = 0; k < Math.min(8, BOX[i] || 0); k++) { const [bx, by, bz] = boxSpot(i, k); box(bx, by, bz, .5, .5, .42, '#efe6d2', '#c9b897', '#dccca9', 'rgba(0,0,0,.15)'); }
+  // Arbeiter
+  worker(ox - .15, oy + 2.35, t + i * 1.3, VEST[i % VEST.length]);
+  // LKW holt die Kisten ab
+  truck(i, t);
   // Upgrade-Hinweis
   if (canAny(i)) {
     const a = P(ox - .22, oy + .6, 2.1), bob = Math.sin(t * 4) * 3;
@@ -448,14 +530,9 @@ function drawLine(i, t) {
     cx.beginPath(); cx.moveTo(a[0] - 6, a[1] - 4 + bob); cx.lineTo(a[0] + 6, a[1] - 4 + bob); cx.lineTo(a[0], a[1] + 3 + bob); cx.fill();
     cx.fillStyle = '#f3c443'; cx.beginPath(); cx.moveTo(a[0], a[1] - 25 + bob); cx.lineTo(a[0] + 8, a[1] - 16 + bob); cx.lineTo(a[0] + 3, a[1] - 16 + bob); cx.lineTo(a[0] + 3, a[1] - 9 + bob); cx.lineTo(a[0] - 3, a[1] - 9 + bob); cx.lineTo(a[0] - 3, a[1] - 16 + bob); cx.lineTo(a[0] - 8, a[1] - 16 + bob); cx.fill();
   }
-  // Ertrag-Popups
-  if (!SHOT && rate > 0) {
-    lastPop[i] = lastPop[i] || 0;
-    if (t - lastPop[i] > Math.max(.9, 1 / rate)) { const c = P(ox + BL + .7, oy + .6, 1.4); pops.push({ x: c[0], y: c[1] + camY, v: perItem(i) * rate * (t - lastPop[i]), t: 0 }); lastPop[i] = t; }
-  }
 }
 function render(dt) {
-  tm += dt;
+  tm += dt; if (!SHOT) trucks(dt);
   if (!drag) { camY += vel; vel *= .9; if (Math.abs(vel) < .2) { vel = 0; camY += (camT - camY) * Math.min(1, dt * 5); } camY = Math.max(-40, Math.min(camMax() + 40, camY)); }
   cx.setTransform(DPR, 0, 0, DPR, 0, 0);
   cx.fillStyle = '#26272a'; cx.fillRect(0, 0, W, H);
@@ -467,7 +544,9 @@ function render(dt) {
   for (let x = -H * 2 + off2; x < W + H * 2; x += st) { cx.moveTo(x + H * 2, 0); cx.lineTo(x, H); }
   cx.stroke();
   const ns = shown();
+  drawLanes(ns);
   for (let i = 0; i < ns; i++) { const y = lineY(i) + OY; if (y > -TH * 8 && y < H + TH * 6) drawLine(i, tm); }
+  drawFly(dt);
   // Popups
   cx.font = '700 14px Rubik,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
   pops = pops.filter(p => (p.t += dt) < 1.3);
@@ -504,7 +583,7 @@ function buy(i, k) {
 function unlockLine(i) {
   const L = LINES[i];
   if (S.L[i].on || S.lvl < L.lv || S.c < L.cost * disc()) { sNo(); return; }
-  S.c -= L.cost * disc(); S.L[i].on = 1; sLvl(); toast('Neue Linie: ' + L.n + ' · Vorarbeiter: ' + L.w);
+  S.c -= L.cost * disc(); S.L[i].on = 1; sLvl(); toast('Neue Linie: ' + L.n + '!'); TR[i] = null; BOX[i] = 0;
   checkGoal(); renderPanel(); hud(); focus(i); save(true);
 }
 function buyFU(k) {
@@ -637,7 +716,7 @@ function cardHtml(i) {
   const L = LINES[i], l = S.L[i];
   if (!l.on) {
     const ok = S.lvl >= L.lv, c = L.cost * disc();
-    return `<div class="card" data-card="${i}"><div class="lock"><img src="${ICON[L.id + '_url']}" alt=""><div class="t"><b>Linie ${i + 1}: ${L.n}</b><span>${ok ? 'Vorarbeiter: ' + L.w : 'Freigeschaltet ab Fabrik-Level ' + L.lv}</span></div>${ok ? `<button class="btn${S.c >= c ? '' : ' off'}" data-a="un:${i}" data-cost="${c}"><span class="c">${coin}${fmt(c)}</span><small>freischalten</small></button>` : `<button class="btn max">Level ${L.lv}</button>`}</div></div>`;
+    return `<div class="card" data-card="${i}"><div class="lock"><img src="${ICON[L.id + '_url']}" alt=""><div class="t"><b>Linie ${i + 1}: ${L.n}</b><span>${ok ? 'Neue Produktionslinie' : 'Freigeschaltet ab Fabrik-Level ' + L.lv}</span></div>${ok ? `<button class="btn${S.c >= c ? '' : ' off'}" data-a="un:${i}" data-cost="${c}"><span class="c">${coin}${fmt(c)}</span><small>freischalten</small></button>` : `<button class="btn max">Level ${L.lv}</button>`}</div></div>`;
   }
   const sp = speed(l), e = eff(l), supP = Math.round(cap(l) / sp * 100);
   const nSp = 10 + 5 * l.sp, spUp = Math.round((nSp / sp - 1) * 100);
@@ -750,7 +829,7 @@ function sim(dt) {
     if (!l.on) return;
     const made = eff(l) / 60 * dt, before = Math.floor(l.n);
     l.n += made; const whole = Math.floor(l.n) - before;
-    const val = perItem(i, g) * made; S.c += val; S.run += val; S.life += val;
+    const val = perItem(i, g) * made; ACC[i] = (ACC[i] || 0) + val; S.c += val; S.run += val; S.life += val;
     if (whole > 0) { S.made += whole; S.orders.forEach(o => { if (o.st && o.i === i && o.got < o.need) o.got = Math.min(o.need, o.got + whole); }); }
   });
   // abgelaufene Aufträge
@@ -774,6 +853,7 @@ $('back').onclick = () => { save(true); try { BB.cloud && BB.cloud.flush(); } ca
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save(true); try { BB.cloud && BB.cloud.flush(); } catch (e) {} } else { offline(1); hud(); } });
 window.addEventListener('resize', () => { resize(); camT = camFor(focusLine); });
 if (SHOT) { S = fresh(); S.lvl = 6; [0, 1, 2, 3, 4].forEach(i => Object.assign(S.L[i], { on: 1, sp: 12, su: 8, rb: [5, 4, 3, 2, 1][i], q: 4, n: 300 })); }
+if (SHOT) { [0, 1, 2, 3, 4].forEach(i => BOX[i] = [3, 6, 4, 7, 5][i]); TR[0] = { ph: 'load', t: 0 }; TR[2] = { ph: 'in', t: 1.6 }; }
 if (!S.goal) newGoal();
 if (!SHOT) { offline(1); fillOrders(); }
 resize(); camY = camT = SHOT ? 0 : camFor(0);

@@ -366,7 +366,7 @@ function box(x, y, z, w, d, h, top, left, right, edge) {
 }
 const lineY = i => { const o = i * SP; return P(o + BL / 2, o + .6, 0)[1] - OY; };
 const shown = () => Math.min(LINES.length, S.L.filter(l => l.on).length + 1);
-const camMax = () => Math.max(0, lineY(shown() - 1) - H * .55 + TH * 2);
+const camMax = () => Math.max(0, lineY(shown() - 1) - H * .3 + TH * 3);
 const camFor = i => Math.max(0, Math.min(camMax(), lineY(i) - H * .52));
 
 let tm = 0, pops = [], lastPop = [];
@@ -533,7 +533,14 @@ function drawLine(i, t) {
 }
 function render(dt) {
   tm += dt; if (!SHOT) trucks(dt);
-  if (!drag) { camY += vel; vel *= .9; if (Math.abs(vel) < .2) { vel = 0; camY += (camT - camY) * Math.min(1, dt * 5); } camY = Math.max(-40, Math.min(camMax() + 40, camY)); }
+  if (!drag) {
+    // camT = Ziel nur nach Antippen einer Linie; nach dem Wischen bleibt die Kamera, wo man sie hinschiebt (mit Schwung)
+    if (camT != null) { camY += (camT - camY) * Math.min(1, dt * 6); if (Math.abs(camT - camY) < .5) { camY = camT; camT = null; } }
+    else if (vel) { camY += vel * dt * 60; vel *= Math.pow(.92, dt * 60); if (Math.abs(vel) < .1) vel = 0; }
+    const mx = camMax();
+    if (camY < 0) { camY += (0 - camY) * Math.min(1, dt * 10); if (vel < 0) vel = 0; }
+    else if (camY > mx) { camY += (mx - camY) * Math.min(1, dt * 10); if (vel > 0) vel = 0; }
+  }
   cx.setTransform(DPR, 0, 0, DPR, 0, 0);
   cx.fillStyle = '#26272a'; cx.fillRect(0, 0, W, H);
   OY = (SHOT ? H * .08 : 70) - camY;
@@ -554,17 +561,17 @@ function render(dt) {
   cx.globalAlpha = 1;
 }
 // Kamera ziehen + Linie antippen
-cv.addEventListener('pointerdown', e => { drag = { y: e.clientY, c: camY, t: performance.now(), moved: 0, ly: e.clientY }; vel = 0; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', e => { if (!drag) return; const d = e.clientY - drag.y; if (Math.abs(d) > 6) drag.moved = 1; camY = drag.c - d; vel = -(e.clientY - drag.ly); drag.ly = e.clientY; });
+cv.addEventListener('pointerdown', e => { camT = null; drag = { y: e.clientY, c: camY, t: performance.now(), moved: 0, ly: e.clientY }; vel = 0; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!drag) return; const d = e.clientY - drag.y; if (Math.abs(d) > 6) drag.moved = 1; camY = drag.c - d; const mx = camMax(); if (camY < 0) camY *= .4; else if (camY > mx) camY = mx + (camY - mx) * .4; vel = -(e.clientY - drag.ly); drag.ly = e.clientY; });
 cv.addEventListener('pointerup', e => {
   if (!drag) return; const d = drag; drag = null;
-  if (d.moved) { camT = Math.max(0, Math.min(camMax(), camY + vel * 8)); return; }
+  if (d.moved) { camT = null; return; }
   vel = 0; const r = cv.getBoundingClientRect(), y = e.clientY - r.top + camY - (70);
   let best = 0, bd = 1e9; for (let i = 0; i < shown(); i++) { const dd = Math.abs(lineY(i) - y + TH); if (dd < bd) { bd = dd; best = i; } }
   focus(best, true);
 });
-function focus(i, scroll) {
-  focusLine = i; camT = camFor(i);
+function focus(i, scroll, cam = true) {
+  focusLine = i; if (cam) { camT = camFor(i); vel = 0; }
   if (scroll) { if (tab !== 'p') setTab('p'); const el = document.querySelector('[data-card="' + i + '"]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   document.querySelectorAll('.card.sel').forEach(c => c.classList.remove('sel'));
   const el = document.querySelector('[data-card="' + i + '"]'); if (el) el.classList.add('sel');
@@ -578,7 +585,7 @@ function buy(i, k) {
   const l = S.L[i]; let n = 0, lim = k === 'rb' ? 1 : (mode || 999);
   while (n < lim && CAN[k](l) && S.c >= COST[k](i, l)) { S.c -= COST[k](i, l); l[k]++; n++; }
   if (!n) { sNo(); return; }
-  sBuy(); focus(i); checkGoal(); renderPanel(); hud(); save();
+  sBuy(); focus(i, false, false); checkGoal(); renderPanel(); hud(); save();
 }
 function unlockLine(i) {
   const L = LINES[i];
@@ -684,7 +691,7 @@ function ipo() {
 }
 function doIpo() {
   const g = shareGain(), keep = { gem: S.gem + 10, sh: S.sh + g, life: S.life, free: S.free, made: S.made };
-  S = Object.assign(fresh(), keep); S.c = 30 * (1 + keep.sh); newGoal(); closeModal(); sLvl(); toast('📈 Neue Fabrik! Anteile: ' + S.sh); camT = camY = 0; renderPanel(); hud(); save(true);
+  S = Object.assign(fresh(), keep); S.c = 30 * (1 + keep.sh); newGoal(); closeModal(); sLvl(); toast('📈 Neue Fabrik! Anteile: ' + S.sh); camT = null; camY = 0; renderPanel(); hud(); save(true);
 }
 
 /* ---------- Offline ---------- */
@@ -851,12 +858,12 @@ function frame(now) {
 /* ---------- Start ---------- */
 $('back').onclick = () => { save(true); try { BB.cloud && BB.cloud.flush(); } catch (e) {} location.href = '../'; };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save(true); try { BB.cloud && BB.cloud.flush(); } catch (e) {} } else { offline(1); hud(); } });
-window.addEventListener('resize', () => { resize(); camT = camFor(focusLine); });
+window.addEventListener('resize', () => { resize(); camY = Math.min(camY, camMax()); });
 if (SHOT) { S = fresh(); S.lvl = 6; [0, 1, 2, 3, 4].forEach(i => Object.assign(S.L[i], { on: 1, sp: 12, su: 8, rb: [5, 4, 3, 2, 1][i], q: 4, n: 300 })); }
 if (SHOT) { [0, 1, 2, 3, 4].forEach(i => BOX[i] = [3, 6, 4, 7, 5][i]); TR[0] = { ph: 'load', t: 0 }; TR[2] = { ph: 'in', t: 1.6 }; }
 if (!S.goal) newGoal();
 if (!SHOT) { offline(1); fillOrders(); }
-resize(); camY = camT = SHOT ? 0 : camFor(0);
+resize(); camY = SHOT ? 0 : camFor(0); camT = null;
 renderPanel(); hud(); $('load').remove();
 requestAnimationFrame(frame);
 if (!SHOT) cloudLoad();

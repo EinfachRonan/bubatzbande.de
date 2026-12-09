@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v0.1</title>
+<title>Kräuterschenke · v0.2</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v0.1</div>
+  <div id="ver">Kräuterschenke v0.2</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -427,7 +427,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v0.1';document.title=TH[W].n+' · v0.1';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v0.2';document.title=TH[W].n+' · v0.2';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -698,9 +698,12 @@ function jaegerAI(j,dt){let tg=null;
   if(j.dead){j.deadT+=dt;j.alpha=Math.max(0,1-j.deadT*1.5);if(j.deadT>4){j.dead=false;j.alpha=1;j.hp=j.mhp;j.x=JSPAWN.x;j.y=JSPAWN.y;j.mode='hunt';j.atk=0;burst(j.x,j.y-14,['#fff3c4','#8dff3a'],14,60);floatText(j.x,j.y-40,'Wieder fit!','#8dff3a');}return;}
   j.hp=Math.min(j.mhp,j.hp+dt*(region(j)==='C'?.15:2.5));
   if(j.mode==='hunt'){if(j.stack.length>=j.cap)j.mode='ret';else{let b=null,bd=1e9;for(const d of drops)if(d.landed){const dd=dist(j,d);if(dd<bd){bd=dd;b=d;}}
-      if(!b||bd>140){for(const p of prey)if(p.alive&&!p.marked){const dd=dist(j,p);if(dd<bd){bd=dd;b=p;}}}
+      if(!b||bd>140){// festes Ziel behalten, bis es tot ist (sonst springt er zwischen Monstern hin und her)
+        if(j.prey&&j.prey.alive&&region(j.prey)==='C'){b=j.prey;bd=dist(j,b);}else{j.prey=null;for(const p of prey)if(p.alive&&(!p.marked||p.markBy===j)&&!jaegers.some(o=>o!==j&&o.prey===p)){const dd=dist(j,p);if(dd<bd){bd=dd;b=p;}}
+          if(!b)for(const p of prey)if(p.alive){const dd=dist(j,p);if(dd<bd){bd=dd;b=p;}}if(b)j.prey=b;}}
       if(b){tg=b;if(b.alive!==undefined&&bd<95&&region(j)==='C'){tg=null;j.moving=false;j.face=b.x>j.x?1:-1;if(j.atk<=0)shoot(j,b);}}else if(j.stack.length)j.mode='ret';}}
-  if(j.mode==='ret'){if(!j.stack.length)j.mode='hunt';else{const d=FW()?dest('raw'):ST.grill;tg=stk(d,'raw')>=d.inMax?{x:110,y:560}:d.zin;}}
+  if(j.mode==='ret'){if(!j.stack.length)j.mode='hunt';else{const d=FW()?dest('raw'):ST.grill;// Grill voll: in der Nähe ruhig warten statt hin und her zu tänzeln
+    if(stk(d,'raw')>=d.inMax){if(dist(j,d.zin)>70)tg={x:110+jaegers.indexOf(j)*14,y:562};else{tg=null;j.face=d.zin.x>j.x?1:-1;}}else tg=d.zin;}}
   j.atk-=dt;if(tg)walk(j,tg,dt);else j.moving=false;tickActor(j,dt);}
 function gaertnerAI(k,dt){let tg=null;
   if(k.mode==='idle'){if(k.stack.length)k.mode='ret';else k.mode='pick';}
@@ -709,7 +712,7 @@ function gaertnerAI(k,dt){let tg=null;
   if(k.mode==='ret'){if(!k.stack.length)k.mode='pick';else{const s=dest(k.type);tg=stk(s,k.type)>=s.inMax?(FW()?null:{x:s.zin.x,y:s.zin.y+30}):s.zin;}}
   if(!tg)tg=k.only==='mush'?{x:650+pilzers.indexOf(k)*20,y:292}:{x:500+gaertners.indexOf(k)*20,y:292};
   walk(k,tg,dt);tickActor(k,dt);}
-function shoot(j,p,kind,keep,dmg){if(!keep)j.atk=j.rof||1.3;j.atkT=0;j.face=p.x>j.x?1:-1;p.marked=true;arrows.push({x:j.x+j.face*8,y:j.y-22,t:p,k:kind||'arrow',sp:kind==='orb'?200:280,dmg:dmg||j.dmg||1});sfx('arrow');}
+function shoot(j,p,kind,keep,dmg){if(!keep)j.atk=j.rof||1.3;j.atkT=0;j.face=p.x>j.x?1:-1;p.marked=true;p.markBy=j;arrows.push({x:j.x+j.face*8,y:j.y-22,t:p,k:kind||'arrow',sp:kind==='orb'?200:280,dmg:dmg||j.dmg||1});sfx('arrow');}
 function updArrows(dt){for(let i=arrows.length-1;i>=0;i--){const a=arrows[i],p=a.t;const dx=p.x-a.x,dy=(p.y-12)-a.y,d=Math.hypot(dx,dy);const s=(a.sp||260)*dt;a.ang=Math.atan2(dy,dx);
   if(!p.alive){arrows.splice(i,1);p.marked=false;continue;}if(d<s+3){p.marked=false;hitPrey(p,a.dmg||1);arrows.splice(i,1);}else{a.x+=dx/d*s;a.y+=dy/d*s;}}}
 

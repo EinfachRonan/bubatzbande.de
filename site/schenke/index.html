@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v6.2</title>
+<title>Kräuterschenke · v6.3</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v6.2</div>
+  <div id="ver">Kräuterschenke v6.3</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -363,7 +363,7 @@ const ST={
   brew:{inT:'herb',outT:'beer',stock:0,inMax:10,out:0,outMax:10,slots:1,time:3,cook:[],zin:{x:464,y:528,w:50,h:24},zout:{x:534,y:528,w:72,h:24},on:()=>ROOM.brau,n:'Der Braukessel'},
   soup:{inT:'mush',outT:'soup',stock:0,inMax:10,out:0,outMax:8,slots:1,time:3.6,cook:[],zin:{x:464,y:632,w:50,h:24},zout:{x:534,y:632,w:72,h:24},on:()=>ROOM.pilze,n:'Der Suppenkessel'}};
 ST.schild={ins:{mush:1,metall:1},inT:'',outT:'schild',st:{mush:0,metall:0},stock:0,inMax:12,out:0,outMax:8,slots:1,time:3.6,cook:[],zin:{x:464,y:766,w:44,h:24},zout:{x:520,y:766,w:44,h:24},on:()=>FW()&&ROOM.pilze,n:'Die Schildwerkbank'};
-ST.ruest={ins:{metall:1,raw:1,mush:1},inT:'',outT:'ruest',st:{metall:0,raw:0,mush:0},stock:0,inMax:12,out:0,outMax:6,slots:1,time:5,cook:[],zin:{x:464,y:866,w:44,h:24},zout:{x:520,y:866,w:44,h:24},on:()=>FW()&&!!L('ruestm'),n:'Die Rüstungsschmiede'};
+ST.ruest={ins:{metall:1,cooked:1,mush:1},inT:'',outT:'ruest',st:{metall:0,cooked:0,mush:0},stock:0,inMax:12,out:0,outMax:6,slots:1,time:5,cook:[],zin:{x:464,y:866,w:44,h:24},zout:{x:520,y:866,w:44,h:24},on:()=>FW()&&!!L('ruestm'),n:'Die Rüstungsschmiede'};
 const OUT2ST={cooked:ST.grill,beer:ST.brew,soup:ST.soup},IN2ST={raw:ST.grill,herb:ST.brew,mush:ST.soup};
 const stk=(s,t)=>s.ins?s.st[t]:s.stock;
 let metRR=0;
@@ -425,7 +425,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v6.2';document.title=TH[W].n+' · v6.2';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v6.3';document.title=TH[W].n+' · v6.3';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -653,8 +653,15 @@ function kellnerAI(k,dt){let tg=null;
   walk(k,tg,dt);tickActor(k,dt);}
 function nearestZ(a,list){let b=list[0],bd=1e9;for(const z of list){const d=dist(a,z)+(region(a)!==region(z)?300:0);if(d<bd){bd=d;b=z;}}return b;}
 function spuelerAI(k,dt){let tg=null;
-  if(FW()){if(k.stack.length){const d=dest('metall');tg=d&&d!==ST.brew?d.zin:null;}else if(ST.brew.on()&&ST.brew.out>0)tg=ST.brew.zout;
-    if(!tg)tg={x:560+spuelers.indexOf(k)*18,y:600};if(k.stack.length===0&&tg===ST.brew.zout&&inZ(k,tg)&&k.atkT<0)k.atkT=0;walk(k,tg,dt);tickActor(k,dt);return;}
+  if(FW()){// Schmied 1 → Amboss, Schmied 2 → Schildwerkbank, Schmied 3 → Rüstungsschmiede
+    const idx=spuelers.indexOf(k),T=[ST.soup,ST.schild,ST.ruest][idx]||ST.soup,home={x:[560,560,600][idx]||580,y:[600,736,836][idx]||600};
+    if(T.on()){if(k.stack.length){tg=T.zin;if(k.type==='metall'&&stk(T,'metall')>=T.inMax)tg=home;if(k.type==='cooked'&&T.st.cooked>=T.inMax)tg=home;}
+      else{const needM=stk(T,'metall')<T.inMax&&ST.brew.out>0,needK=T===ST.ruest&&T.st.cooked<T.inMax&&ST.grill.out>0;
+        if(k.job==='kl'&&!needK||k.job==='met'&&!needM)k.job=null;
+        if(!k.job){if(needK&&(!needM||T.st.cooked<=T.st.metall))k.job='kl';else if(needM)k.job='met';}
+        tg=k.job==='kl'?ST.grill.zout:k.job==='met'?ST.brew.zout:null;}}
+    if(k.stack.length)k.job=null;
+    if(!tg)tg=home;if(!k.stack.length&&tg===ST.brew.zout&&inZ(k,tg)&&k.atkT<0)k.atkT=0;walk(k,tg,dt);tickActor(k,dt);return;}
   if(k.mode==='idle'){if(k.stack.length)k.mode='wash';else{let b=null,bd=1e9;for(const t of tables)if(t.unlocked&&t.dirty>0){const d=dist(k,t);if(d<bd){bd=d;b=t;}}if(b){k.mode='clear';k.tt=b;}}}
   if(k.mode==='clear'){const t=k.tt;if(t.dirty===0||k.stack.length>=k.cap){if(k.stack.length<k.cap&&tables.some(x=>x.unlocked&&x.dirty>0))k.mode='idle';else k.mode=k.stack.length?'wash':'idle';}else tg=approach(t);}
   if(k.mode==='wash'){if(!k.stack.length)k.mode='idle';else tg=nearestZ(k,sinks());}
@@ -680,7 +687,7 @@ function updArrows(dt){for(let i=arrows.length-1;i>=0;i--){const a=arrows[i],p=a
   if(!p.alive){arrows.splice(i,1);p.marked=false;continue;}if(d<s+3){p.marked=false;hitPrey(p,a.dmg||1);arrows.splice(i,1);}else{a.x+=dx/d*s;a.y+=dy/d*s;}}}
 
 /* ================= Interaktionen ================= */
-const CAN={player:{raw:1,herb:1,mush:1,cooked:1,beer:1,soup:1,dirty:1,hunt:1,metall:1,schwert:1,schild:1,ruest:1},kellner:{cooked:1,beer:1,soup:1,dirty:1,schwert:1,schild:1,ruest:1},jaeger:{raw:1},spueler:{dirty:1,metall:1},gaertner:{herb:1,mush:1}};
+const CAN={player:{raw:1,herb:1,mush:1,cooked:1,beer:1,soup:1,dirty:1,hunt:1,metall:1,schwert:1,schild:1,ruest:1},kellner:{cooked:1,beer:1,soup:1,dirty:1,schwert:1,schild:1,ruest:1},jaeger:{raw:1},spueler:{dirty:1,metall:1,cooked:1},gaertner:{herb:1,mush:1}};
 function interact(c,dt){const can=CAN[c.role];
   if(can.hunt&&!c.dead){c.atk-=dt;if(c.atk<=0){const A=H().atk;let tg=null,bd=A.range;for(const p of prey)if(p.alive&&!p.marked){const d=dist(c,p);if(d<bd){bd=d;tg=p;}}
     if(tg){c.atk=A.cd;c.atkT=0;c.face=tg.x>c.x?1:-1;
@@ -891,7 +898,7 @@ const SLOTS=[
  {x:240,y:1000,tab:6,q:[I('tisch7','','','tafel',800,()=>L('tisch6'),()=>unlockTable(6))]},
  {x:330,y:1000,tab:7,q:[I('tisch8','','','tafel',1000,()=>L('tisch7'),()=>unlockTable(7))]},
  // Rüstungsschmiede (nur in der Schmiede-Welt)
- {x:494,y:890,big:1,q:[I('ruestm','','','shield',900,()=>FW()&&ROOM.pilze,()=>{if(!ST.ruest.col)ST.ruest.col=addCol(446,884,536,914);if(!loading)toast('🛡️ Rüstungsschmiede offen!','Metall, Fell und Holz hinbringen – daraus wird Rüstung.');})]},
+ {x:494,y:890,big:1,q:[I('ruestm','','','shield',900,()=>FW()&&ROOM.pilze,()=>{if(!ST.ruest.col)ST.ruest.col=addCol(446,884,536,914);if(!loading)toast('🛡️ Rüstungsschmiede offen!','Metall, Kleidung und Holz hinbringen – daraus wird Rüstung.');})]},
  // Türsteher (innen neben der Tür links)
  {x:66,y:906,name:'Türsteher',q:[I('tuersteher','','','su1',120,()=>L('tisch2'),spawnBouncer),I('st_tuersteher','','','su1',150,()=>!!bouncer,star('tuersteher')),I('st_tuersteher','','','su1',300,null,star('tuersteher')),I('st_tuersteher','','','su1',600,null,star('tuersteher')),I('st_tuersteher','','','su1',900,null,star('tuersteher'))]},
  // Heldentafel (kein Kauf: öffnet die Heldenwahl)
@@ -911,7 +918,7 @@ const ALL=SLOTS.flatMap(s=>s.q);
 const famMax=f=>ALL.filter(i=>i.fam===f).length;
 const NAMES={tisch2:['Tisch','+2 Sitzplätze'],tisch3:['Tisch','+2 Sitzplätze'],tisch4:['Tisch','+2 Sitzplätze'],
  tragen:['Größere Tasche','+2 Tragplätze'],sack:['Zutatensack','+2 Zutaten'],tempo:['Lederstiefel','schneller laufen'],
- u_stiefel:['Siebenmeilenstiefel','ganzes Team schneller'],u_tablett:['Großes Tablett','Schankmaiden tragen +3'],ruestm:['Rüstungsschmiede','Metall + Fell + Holz → Rüstung'],u_schild:['Stammgäste','Kunden bestellen mehr'],u_kamin:['Kaminfeuer','Gäste warten länger'],
+ u_stiefel:['Siebenmeilenstiefel','ganzes Team schneller'],u_tablett:['Großes Tablett','Schankmaiden tragen +3'],ruestm:['Rüstungsschmiede','Metall + Kleidung + Holz → Rüstung'],u_schild:['Stammgäste','Kunden bestellen mehr'],u_kamin:['Kaminfeuer','Gäste warten länger'],
  u_preis:['Speisekarte','alle Preise +15 %'],u_trink:['Trinkgeldkrug','Chance auf doppeltes Gold'],u_kasse:['Goldkiste','sammelt ein, wenn ein Tisch voll bezahlt hat'],
  u_bank:['Vorratskammer','mehr Platz für Zutaten'],grill:['Grillrost','+1 Grillplatz'],u_gewuerz:['Gewürzregal','Braten +2 Gold'],u_theke:['Lange Theke','+4 Ablageplätze'],
  u_falle:['Monsterköder','Monster kommen schneller'],u_metzger:['Fleischermesser','Chance auf Extra-Keule'],u_netz:['Fangnetz','Jäger tragen +2'],u_revier:['Tiefere Höhle','stärkere Monster, mehr Fleisch'],u_wams:['Lederwams','Jäger +8 Leben'],u_bolzen:['Eisenbolzen','Jäger treffen härter'],
@@ -928,7 +935,8 @@ for(const it of ALL){const f=it.fam,m=famMax(f);
   if(HIRE[f]){it.t=(it.n>1?it.n+'. ':'')+HIRE[f][0];it.sub=HIRE[f][1];}
   else if(f.startsWith('st_')){const k=f.slice(3);it.t=HIRE[k][0]+' '+'★'.repeat(it.n+1);it.sub=STARSUB[k];}
   else if(f==='u_tafel'){if(FW()){it.t=['','Größere Theken','Polsterhocker','Auslage'][it.n];it.sub=['','+1 Kundenplatz je Theke','Kunden warten länger','alle Waren +10 % Gold'][it.n];}else{it.t=['','Lange Tafeln','Lange Tafeln II','Rittersaal'][it.n];it.sub=(2*(1+it.n+(EXP?1:0)))+' Plätze je Tafel';}}
-  else if(NAMES[f]){it.t=NAMES[f][0]+(m>1?' '+ROM[it.n]:'');it.sub=NAMES[f][1];if(f==='u_kasse'&&it.n>1)it.sub='sammelt schon nach 2 Gästen';}}
+  else if(NAMES[f]){it.t=NAMES[f][0]+(m>1?' '+ROM[it.n]:'');it.sub=NAMES[f][1];if(f==='u_kasse'&&it.n>1)it.sub='sammelt schon nach 2 Gästen';}
+  if(FW()&&f==='spueler')it.sub=['','versorgt den Amboss','versorgt die Schildwerkbank','versorgt die Rüstungsschmiede'][it.n]||it.sub;}
 // Türsteher: Tempo direkt am Feld anzeigen (Sekunden pro Gast je Stufe)
 for(const it of ALL){const fm=t=>t.toFixed(1).replace('.',',')+' s pro Gast';if(it.fam==='tuersteher')it.sub='lässt Gäste rein · '+fm(2.4);if(it.fam==='st_tuersteher')it.sub='lässt schneller rein · '+fm(TBT[Math.min(4,it.n)]);}
 }

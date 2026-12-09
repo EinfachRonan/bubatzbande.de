@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v7.0</title>
+<title>Kräuterschenke · v7.1</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v7.0</div>
+  <div id="ver">Kräuterschenke v7.1</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -427,7 +427,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v7.0';document.title=TH[W].n+' · v7.0';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v7.1';document.title=TH[W].n+' · v7.1';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -657,7 +657,8 @@ function kellnerAI(k,dt){let tg=null;
         for(const t of tables)if(t.unlocked&&t.dirty>0&&!taken.has(t)){const d=dist(k,t);if(d<bd){bd=d;bt=t;}}if(bt){k.mode='clear';k.tt=bt;}}}}
   if(k.mode==='fetch'){const s=OUT2ST[k.ft];tg=s.zout;if(inZ(k,s.zout)&&(k.stack.length>=k.goal||s.out===0)){
       // noch Platz? dann gleich die nächste gebrauchte Ware mitnehmen (gemischt tragen)
-      let nb=null,nn=0;if(k.stack.length<k.cap)for(const t of SERVE){if(t===k.ft)continue;const s2=OUT2ST[t];if(!s2||!s2.on()||s2.out<=0)continue;const n=openNeed(t,k)-cnt(k,t);if(n>nn){nn=n;nb=t;}}
+      let nb=null,nn=0;const has=k.stack.length&&tableNeeding(k,[...new Set(k.stack.map(i=>i.t))]);// hat sie schon was für einen Kunden: erst abgeben
+      if(!has&&k.stack.length<k.cap)for(const t of SERVE){if(t===k.ft)continue;const s2=OUT2ST[t];if(!s2||!s2.on()||s2.out<=0)continue;const n=openNeed(t,k)-cnt(k,t);if(n>nn){nn=n;nb=t;}}
       if(nb){k.ft=nb;k.goal=k.cap;}else k.mode=k.stack.length?'deliver':'idle';}}
   if(k.mode==='deliver'){if(!k.stack.length)k.mode='idle';else{const t=tableNeeding(k,[...new Set(k.stack.map(i=>i.t))]);if(t)tg=approach(t);else{// keiner braucht das Getragene gerade: behalten (bis es abgegeben ist), mit freiem Platz andere Ware holen
       let nb=null;if(k.stack.length<k.cap)for(const c of customers.filter(c=>c.state==='waiting').sort((a,b)=>(b.pat||0)-(a.pat||0))){nb=SERVE.find(ty=>need(c,ty)>0&&OUT2ST[ty]&&OUT2ST[ty].on()&&OUT2ST[ty].out>0&&openNeed(ty,k)>0);if(nb)break;}
@@ -674,8 +675,8 @@ function spuelerAI(k,dt){let tg=null;
     // eigene Werkbank zuerst; nur wenn die voll ist, bei den anderen helfen
     const ML=S=>(S.metGot||0)+spuelers.reduce((n,o)=>n+(o.tgt===S?cnt(o,'metall'):0),0),BEN=[ST.soup,ST.schild,ST.ruest].filter(S=>S.on()&&!full(S));{const mx=Math.max(0,...BEN.map(S=>S.metGot||0));for(const S of BEN)S.metGot=Math.max(S.metGot||0,mx-10);}
     const FAIR=S=>!BEN.length||ML(S)<=Math.min(...BEN.map(ML))+3;
-    // eigene Werkbank zuerst; ist die voll oder hat schon mehr Metall bekommen als die anderen, beim Bedürftigsten helfen
-    if(!k.tgt||!k.tgt.on()||(!k.stack.length&&!k.job)){const own=OWN.on()&&!full(OWN);k.tgt=own&&(FAIR(OWN)||OWN===ST.ruest&&OWN.st.cooked<OWN.inMax)?OWN:BEN.slice().sort((a,b)=>ML(a)-ML(b))[0]||OWN;}
+    // eigene Werkbank zuerst ganz voll machen; erst dann bei der leersten anderen helfen
+    if(!k.tgt||!k.tgt.on()||(!k.stack.length&&!k.job)){const own=OWN.on()&&!full(OWN);k.tgt=own?OWN:BEN.slice().sort((a,b)=>stk(a,'metall')-stk(b,'metall'))[0]||OWN;}
     const T=k.tgt;
     if(T.on()){const src=k.job==='kl'?ST.grill:k.job==='met'?ST.brew:null;
       if(k.stack.length&&src&&k.stack.length<smRoom(k)&&src.out>0&&inZ(k,src.zout))tg=src.zout;
@@ -683,7 +684,7 @@ function spuelerAI(k,dt){let tg=null;
         if(fm||fk){const alt=[ST.soup,ST.schild,ST.ruest].find(S=>S.on()&&(k.type==='metall'?stk(S,'metall')<MC(S):S===ST.ruest&&S.st.cooked<S.inMax));if(alt){k.tgt=alt;tg=alt.zin;}else{// nirgends Platz: Ware zurücklegen statt ewig rumzustehen
           const R=fk?ST.grill:ST.brew;tg=R.zout;if(inZ(k,R.zout)){while(hasT(k,k.type))popT(k,k.type),R.out++;}}}}
       else{const fair=FAIR(T);
-        const needM=stk(T,'metall')<MC(T)&&ST.brew.out>0&&fair,needK=T===ST.ruest&&T.st.cooked<T.inMax&&ST.grill.out>0;
+        const needM=stk(T,'metall')<MC(T)&&ST.brew.out>0,needK=T===ST.ruest&&T.st.cooked<T.inMax&&ST.grill.out>0;
         if(k.job==='kl'&&!needK||k.job==='met'&&!needM)k.job=null;
         if(!k.job){if(needK&&(!needM||T.st.cooked<=T.st.metall))k.job='kl';else if(needM)k.job='met';}
         tg=k.job==='kl'?ST.grill.zout:k.job==='met'?ST.brew.zout:null;}}

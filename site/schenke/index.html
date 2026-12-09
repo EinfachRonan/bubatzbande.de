@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v6.7</title>
+<title>Kräuterschenke · v6.8</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v6.7</div>
+  <div id="ver">Kräuterschenke v6.8</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -366,9 +366,11 @@ ST.schild={ins:{mush:1,metall:1},inT:'',outT:'schild',st:{mush:0,metall:0},stock
 ST.ruest={ins:{metall:1,cooked:1,mush:1},inT:'',outT:'ruest',st:{metall:0,cooked:0,mush:0},stock:0,inMax:12,out:0,outMax:6,slots:1,time:5,cook:[],zin:{x:464,y:866,w:44,h:24},zout:{x:520,y:866,w:44,h:24},on:()=>FW()&&!!L('ruestm'),n:'Die Rüstungsschmiede'};
 const OUT2ST={cooked:ST.grill,beer:ST.brew,soup:ST.soup},IN2ST={raw:ST.grill,herb:ST.brew,mush:ST.soup};
 const stk=(s,t)=>s.ins?s.st[t]:s.stock;
+// Schmiede-Welt: jede Werkbank hält höchstens 10 Metall, damit es sich gleichmäßig verteilt
+const MC=s=>FW()?Math.min(10,s.inMax):s.inMax;
 let metRR=0;
 function dest(t){if(!FW())return IN2ST[t];const c=Object.values(ST).filter(s=>s.on()&&(s.ins?(t in s.ins):s.inT===t));if(!c.length)return IN2ST[t];
-  if(t==='metall'){const ok=c.filter(s=>stk(s,t)<s.inMax);if(ok.length)return ok[metRR%ok.length];}return c.reduce((a,b)=>stk(a,t)<=stk(b,t)?a:b);}
+  if(t==='metall'){const ok=c.filter(s=>stk(s,t)<(t==='metall'?MC(s):s.inMax));if(ok.length)return ok[metRR%ok.length];}return c.reduce((a,b)=>stk(a,t)<=stk(b,t)?a:b);}
 addCol(34,478,92,506);addCol(114,474,230,506);addCol(332,480,390,506);
 // Küchenzeile steht direkt an der Wand: dahinter kann man nicht mehr durchlaufen
 addCol(16,446,GATE.x1,480);addCol(GATE.x2,446,404,482);
@@ -425,7 +427,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v6.7';document.title=TH[W].n+' · v6.7';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v6.8';document.title=TH[W].n+' · v6.8';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -520,7 +522,7 @@ const genUsed=c=>c.stack.length-Math.min(ingrN(c),c.sack||0);
 function canTake(c,t){if(c.role==='kellner'&&SERVE.includes(t))return c.stack.length<c.cap&&!c.stack.some(i=>i.t==='dirty');if(c.role==='player'){const gf=c.cap-genUsed(c);return INGR.includes(t)?(gf>0||ingrN(c)<c.sack):gf>0;}return (c.type===null||c.type===t)&&c.stack.length<c.cap;}
 const hasT=(c,t)=>cnt(c,t)>0;
 // Schmiede: Metall geht immer an den, dessen Werkbank (inkl. Getragenem) am wenigsten hat
-function smRoom(c){const T=c.tgt;if(!T||!T.st)return c.cap;return Math.min(c.cap,Math.max(0,T.inMax-(c.job==='kl'?T.st.cooked:T.st.metall)));}
+function smRoom(c){const T=c.tgt;if(!T||!T.st)return c.cap;return Math.min(c.cap,Math.max(0,(c.job==='kl'?T.inMax-T.st.cooked:MC(T)-T.st.metall)));}
 function metTurn(c,s){const m=o=>(o.tgt?stk(o.tgt,'metall'):0)+cnt(o,'metall');const w=spuelers.filter(o=>inZ(o,s.zout)&&canTake(o,'metall')&&o.tgt&&o.tgt.on());return !w.length||w.reduce((a,b)=>m(b)<m(a)?b:a)===c;}
 function popT(c,t){for(let i=c.stack.length-1;i>=0;i--)if(c.stack[i].t===t){c.stack.splice(i,1);break;}c.type=c.stack.length?c.stack[c.stack.length-1].t:null;}
 
@@ -668,17 +670,20 @@ function nearestZ(a,list){let b=list[0],bd=1e9;for(const z of list){const d=dist
 function spuelerAI(k,dt){let tg=null;
   if(FW()){// Schmied 1 → Amboss, Schmied 2 → Schildwerkbank, Schmied 3 → Rüstungsschmiede
     const idx=spuelers.indexOf(k),OWN=[ST.soup,ST.schild,ST.ruest][idx]||ST.soup,home={x:[560,560,600][idx]||580,y:[600,736,836][idx]||600};
-    const full=S=>stk(S,'metall')>=S.inMax&&(S!==ST.ruest||S.st.cooked>=S.inMax);
+    const full=S=>stk(S,'metall')>=MC(S)&&(S!==ST.ruest||S.st.cooked>=S.inMax);
     // eigene Werkbank zuerst; nur wenn die voll ist, bei den anderen helfen
-    if(!k.tgt||!k.tgt.on()||(!k.stack.length&&!k.job)){k.tgt=OWN.on()&&!full(OWN)?OWN:[ST.soup,ST.schild,ST.ruest].filter(S=>S.on()&&!full(S)).sort((a,b)=>stk(a,'metall')-stk(b,'metall'))[0]||OWN;}
+    const ML=S=>(S.metGot||0)+spuelers.reduce((n,o)=>n+(o.tgt===S?cnt(o,'metall'):0),0),BEN=[ST.soup,ST.schild,ST.ruest].filter(S=>S.on()&&!full(S));{const mx=Math.max(0,...BEN.map(S=>S.metGot||0));for(const S of BEN)S.metGot=Math.max(S.metGot||0,mx-10);}
+    const FAIR=S=>!BEN.length||ML(S)<=Math.min(...BEN.map(ML))+3;
+    // eigene Werkbank zuerst; ist die voll oder hat schon mehr Metall bekommen als die anderen, beim Bedürftigsten helfen
+    if(!k.tgt||!k.tgt.on()||(!k.stack.length&&!k.job)){const own=OWN.on()&&!full(OWN);k.tgt=own&&(FAIR(OWN)||OWN===ST.ruest&&OWN.st.cooked<OWN.inMax)?OWN:BEN.slice().sort((a,b)=>ML(a)-ML(b))[0]||OWN;}
     const T=k.tgt;
     if(T.on()){const src=k.job==='kl'?ST.grill:k.job==='met'?ST.brew:null;
       if(k.stack.length&&src&&k.stack.length<smRoom(k)&&src.out>0&&inZ(k,src.zout))tg=src.zout;
-      else if(k.stack.length){k.job=null;tg=T.zin;const fm=k.type==='metall'&&stk(T,'metall')>=T.inMax,fk=k.type==='cooked'&&T.st.cooked>=T.inMax;
-        if(fm||fk){const alt=[ST.soup,ST.schild,ST.ruest].find(S=>S.on()&&(k.type==='metall'?stk(S,'metall')<S.inMax:S===ST.ruest&&S.st.cooked<S.inMax));if(alt){k.tgt=alt;tg=alt.zin;}else{// nirgends Platz: Ware zurücklegen statt ewig rumzustehen
+      else if(k.stack.length){k.job=null;tg=T.zin;const fm=k.type==='metall'&&stk(T,'metall')>=MC(T),fk=k.type==='cooked'&&T.st.cooked>=T.inMax;
+        if(fm||fk){const alt=[ST.soup,ST.schild,ST.ruest].find(S=>S.on()&&(k.type==='metall'?stk(S,'metall')<MC(S):S===ST.ruest&&S.st.cooked<S.inMax));if(alt){k.tgt=alt;tg=alt.zin;}else{// nirgends Platz: Ware zurücklegen statt ewig rumzustehen
           const R=fk?ST.grill:ST.brew;tg=R.zout;if(inZ(k,R.zout)){while(hasT(k,k.type))popT(k,k.type),R.out++;}}}}
-      else{const ML=S=>stk(S,'metall')+spuelers.reduce((n,o)=>n+(o.tgt===S?cnt(o,'metall'):0),0),BEN=[ST.soup,ST.schild,ST.ruest].filter(S=>S.on()&&!full(S)),fair=!BEN.length||ML(T)<=Math.min(...BEN.map(ML))+2;
-        const needM=stk(T,'metall')<T.inMax&&ST.brew.out>0&&fair,needK=T===ST.ruest&&T.st.cooked<T.inMax&&ST.grill.out>0;
+      else{const fair=FAIR(T);
+        const needM=stk(T,'metall')<MC(T)&&ST.brew.out>0&&fair,needK=T===ST.ruest&&T.st.cooked<T.inMax&&ST.grill.out>0;
         if(k.job==='kl'&&!needK||k.job==='met'&&!needM)k.job=null;
         if(!k.job){if(needK&&(!needM||T.st.cooked<=T.st.metall))k.job='kl';else if(needM)k.job='met';}
         tg=k.job==='kl'?ST.grill.zout:k.job==='met'?ST.brew.zout:null;}}
@@ -721,8 +726,8 @@ function interact(c,dt){const can=CAN[c.role];
     p.grow=0;if(isMine(p)||(MW()&&p.type==='mush'))scatter(p);pushItem(c,p.type);if(p.type==='mush'&&Math.random()<.25*L('u_trueffel')&&canTake(c,'mush')){pushItem(c,'mush');floatText(p.x,p.y-20,MW()?'Doppelfang!':'Trüffelschwein!','#8dff3a');}if(c.role==='player'&&H().herb2&&canTake(c,p.type))pushItem(c,p.type);if(c.role==='gaertner'&&Math.random()<.2*L('u_sichel')&&canTake(c,p.type)){pushItem(c,p.type);floatText(p.x,p.y-20,'x2','#8dff3a');}burst(p.x,p.y-6,p.type==='herb'?['#8dff3a','#3c7a10']:['#c0392b','#fff3e0'],6,30);sfx('pluck');}
   c.xferT-=dt;if(c.xferT>0)return;const X=.12;
   for(const s of Object.values(ST)){if(!s.on())continue;
-    if(s.ins){if(inZ(c,s.zin))for(const t in s.ins)if(hasT(c,t)&&s.st[t]<s.inMax){popT(c,t);s.st[t]++;if(t==='metall'&&!hasT(c,'metall'))metRR++;c.xferT=X;sfx('drop');return;}}
-    else if(hasT(c,s.inT)&&inZ(c,s.zin)&&s.stock<s.inMax){popT(c,s.inT);s.stock++;if(s.inT==='metall'&&!hasT(c,'metall'))metRR++;c.xferT=X;sfx('drop');return;}
+    if(s.ins){if(inZ(c,s.zin))for(const t in s.ins)if(hasT(c,t)&&s.st[t]<(t==='metall'?MC(s):s.inMax)){popT(c,t);s.st[t]++;if(t==='metall'){s.metGot=(s.metGot||0)+1;if(!hasT(c,'metall'))metRR++;}c.xferT=X;sfx('drop');return;}}
+    else if(hasT(c,s.inT)&&inZ(c,s.zin)&&s.stock<(s.inT==='metall'?MC(s):s.inMax)){popT(c,s.inT);s.stock++;if(s.inT==='metall'){s.metGot=(s.metGot||0)+1;if(!hasT(c,'metall'))metRR++;}c.xferT=X;sfx('drop');return;}
     if(can[s.outT]&&canTake(c,s.outT)&&s.out>0&&inZ(c,s.zout)&&(c.role!=='kellner'||(c.mode==='fetch'&&c.ft===s.outT&&c.stack.length<c.goal))&&(c.role!=='spueler'||!FW()||(c.job==='met'&&s.outT==='metall'&&metTurn(c,s)&&c.stack.length<smRoom(c))||(c.job==='kl'&&s.outT==='cooked'&&c.stack.length<smRoom(c)))){s.out--;pushItem(c,s.outT);c.xferT=X;sfx('pop');return;}}
   for(const t of tables){if(!t.unlocked||tdist(c,t)>(t.len?24:40))continue;
     for(const ty of SERVE){if(!hasT(c,ty))continue;const s=t.seats.find(s=>s.cust&&need(s.cust,ty)>0);if(s){popT(c,ty);const cu=s.cust;cu.got[ty]++;if(needAny(cu)<=0){cu.mood=moodOf(cu);cu.state='eating';cu.eatT=2.6;}c.xferT=X;sfx('serve');return;}}

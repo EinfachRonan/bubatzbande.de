@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v5.7</title>
+<title>Kräuterschenke · v5.8</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v5.7</div>
+  <div id="ver">Kräuterschenke v5.8</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -366,7 +366,9 @@ ST.schild={ins:{mush:1,metall:1},inT:'',outT:'schild',st:{mush:0,metall:0},stock
 ST.ruest={ins:{metall:1,raw:1,mush:1},inT:'',outT:'ruest',st:{metall:0,raw:0,mush:0},stock:0,inMax:8,out:0,outMax:6,slots:1,time:5,cook:[],zin:{x:464,y:866,w:44,h:24},zout:{x:520,y:866,w:44,h:24},on:()=>FW()&&!!L('ruestm'),n:'Die Rüstungsschmiede'};
 const OUT2ST={cooked:ST.grill,beer:ST.brew,soup:ST.soup},IN2ST={raw:ST.grill,herb:ST.brew,mush:ST.soup};
 const stk=(s,t)=>s.ins?s.st[t]:s.stock;
-function dest(t){if(!FW())return IN2ST[t];const c=Object.values(ST).filter(s=>s.on()&&(s.ins?(t in s.ins):s.inT===t));if(!c.length)return IN2ST[t];return c.reduce((a,b)=>stk(a,t)<=stk(b,t)?a:b);}
+let metRR=0;
+function dest(t){if(!FW())return IN2ST[t];const c=Object.values(ST).filter(s=>s.on()&&(s.ins?(t in s.ins):s.inT===t));if(!c.length)return IN2ST[t];
+  if(t==='metall'){const ok=c.filter(s=>stk(s,t)<s.inMax);if(ok.length)return ok[metRR%ok.length];}return c.reduce((a,b)=>stk(a,t)<=stk(b,t)?a:b);}
 addCol(34,478,92,506);addCol(114,474,230,506);addCol(332,480,390,506);
 // Küchenzeile steht direkt an der Wand: dahinter kann man nicht mehr durchlaufen
 addCol(16,446,GATE.x1,480);addCol(GATE.x2,446,404,482);
@@ -423,7 +425,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v5.7';document.title=TH[W].n+' · v5.7';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v5.8';document.title=TH[W].n+' · v5.8';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -689,8 +691,8 @@ function interact(c,dt){const can=CAN[c.role];
     p.grow=0;if(isMine(p)||(MW()&&p.type==='mush'))scatter(p);pushItem(c,p.type);if(p.type==='mush'&&Math.random()<.25*L('u_trueffel')&&canTake(c,'mush')){pushItem(c,'mush');floatText(p.x,p.y-20,MW()?'Doppelfang!':'Trüffelschwein!','#8dff3a');}if(c.role==='player'&&H().herb2&&canTake(c,p.type))pushItem(c,p.type);if(c.role==='gaertner'&&Math.random()<.2*L('u_sichel')&&canTake(c,p.type)){pushItem(c,p.type);floatText(p.x,p.y-20,'x2','#8dff3a');}burst(p.x,p.y-6,p.type==='herb'?['#8dff3a','#3c7a10']:['#c0392b','#fff3e0'],6,30);sfx('pluck');}
   c.xferT-=dt;if(c.xferT>0)return;const X=.12;
   for(const s of Object.values(ST)){if(!s.on())continue;
-    if(s.ins){if(inZ(c,s.zin))for(const t in s.ins)if(hasT(c,t)&&s.st[t]<s.inMax){popT(c,t);s.st[t]++;c.xferT=X;sfx('drop');return;}}
-    else if(hasT(c,s.inT)&&inZ(c,s.zin)&&s.stock<s.inMax){popT(c,s.inT);s.stock++;c.xferT=X;sfx('drop');return;}
+    if(s.ins){if(inZ(c,s.zin))for(const t in s.ins)if(hasT(c,t)&&s.st[t]<s.inMax){popT(c,t);s.st[t]++;if(t==='metall'&&!hasT(c,'metall'))metRR++;c.xferT=X;sfx('drop');return;}}
+    else if(hasT(c,s.inT)&&inZ(c,s.zin)&&s.stock<s.inMax){popT(c,s.inT);s.stock++;if(s.inT==='metall'&&!hasT(c,'metall'))metRR++;c.xferT=X;sfx('drop');return;}
     if(can[s.outT]&&canTake(c,s.outT)&&s.out>0&&inZ(c,s.zout)&&(c.role!=='kellner'||(c.mode==='fetch'&&c.ft===s.outT&&c.stack.length<c.goal))){s.out--;pushItem(c,s.outT);c.xferT=X;sfx('pop');return;}}
   for(const t of tables){if(!t.unlocked||tdist(c,t)>(t.len?24:40))continue;
     for(const ty of SERVE){if(!hasT(c,ty))continue;const s=t.seats.find(s=>s.cust&&need(s.cust,ty)>0);if(s){popT(c,ty);const cu=s.cust;cu.got[ty]++;if(needAny(cu)<=0){cu.mood=moodOf(cu);cu.state='eating';cu.eatT=2.6;}c.xferT=X;sfx('serve');return;}}

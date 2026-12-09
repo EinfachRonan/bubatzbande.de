@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v6.5</title>
+<title>Kräuterschenke · v6.6</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v6.5</div>
+  <div id="ver">Kräuterschenke v6.6</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -379,7 +379,7 @@ const inZ=(p,z)=>Math.abs(p.x-z.x)<z.w/2&&Math.abs(p.y-z.y)<z.h/2;
 let sinkBoost=0,sinkBoost2=0;
 let kochBonus=()=>1;
 const stSlots=s=>s.slots+(s===ST.grill&&koch?1:0);
-const stTime=s=>s.time*(s===ST.grill?kochBonus():1)*(s===ST.brew&&L('u_hopfen')?Math.pow(.8,L('u_hopfen')):1);
+const stTime=s=>s.time*(s===ST.schild?Math.pow(.75,L('u_swt')):1)*(s===ST.ruest?Math.pow(.75,L('u_rst')):1)*(s===ST.grill?kochBonus():1)*(s===ST.brew&&L('u_hopfen')?Math.pow(.8,L('u_hopfen')):1);
 function updStations(dt){for(const s of Object.values(ST)){if(!s.on())continue;
   const inOven=s===ST.grill&&!koch;
   if(s.ins){while(s.cook.length<stSlots(s)&&Object.entries(s.ins).every(([t,q])=>s.st[t]>=q)&&s.out+s.cook.length<s.outMax){for(const [t,q] of Object.entries(s.ins))s.st[t]-=q;s.cook.push(0);}}
@@ -425,7 +425,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v6.5';document.title=TH[W].n+' · v6.5';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v6.6';document.title=TH[W].n+' · v6.6';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -515,7 +515,7 @@ function tickActor(a,dt){if(a.flash>0)a.flash=Math.max(0,a.flash-dt*4);if(a.movi
 const cnt=(c,t)=>{let n=0;for(const i of c.stack)if(i.t===t)n++;return n;};
 const ingrN=c=>{let n=0;for(const i of c.stack)if(INGR.includes(i.t))n++;return n;};
 const genUsed=c=>c.stack.length-Math.min(ingrN(c),c.sack||0);
-function canTake(c,t){if(c.role==='player'){const gf=c.cap-genUsed(c);return INGR.includes(t)?(gf>0||ingrN(c)<c.sack):gf>0;}return (c.type===null||c.type===t)&&c.stack.length<c.cap;}
+function canTake(c,t){if(c.role==='kellner'&&SERVE.includes(t))return c.stack.length<c.cap&&!c.stack.some(i=>i.t==='dirty');if(c.role==='player'){const gf=c.cap-genUsed(c);return INGR.includes(t)?(gf>0||ingrN(c)<c.sack):gf>0;}return (c.type===null||c.type===t)&&c.stack.length<c.cap;}
 const hasT=(c,t)=>cnt(c,t)>0;
 function popT(c,t){for(let i=c.stack.length-1;i>=0;i--)if(c.stack[i].t===t){c.stack.splice(i,1);break;}c.type=c.stack.length?c.stack[c.stack.length-1].t:null;}
 
@@ -563,7 +563,7 @@ function floatText(x,y,t,c){floats.push({x,y,t,c:c||'#ffd24a',life:1});}
 let GUESTS=['f1','fu1','k2b','k3a','ku2','m2a','m2b','s1','s2b','bu1','r1','ku1'];
 const PRICE={cooked:6,beer:9,soup:13,schwert:16,schild:22,ruest:34};
 const priceMul=()=>(1+.15*L('u_preis')+(barde?.1:0)+(FW()&&L('u_tafel')>=3?.1:0))*EM();
-const priceOf=ty=>PRICE[ty]+(ty==='cooked'?2*L('u_gewuerz'):(ty==='beer'||ty==='schwert')?3*L('u_fass'):(ty==='soup'||ty==='schild')?3*L('u_kraut'):0);
+const priceOf=ty=>PRICE[ty]+(ty==='cooked'?2*L('u_gewuerz'):(ty==='beer'||ty==='schwert')?3*L('u_fass'):(ty==='soup'||ty==='schild')?3*L('u_kraut'):0)+(ty==='schild'?4*L('u_swg'):ty==='ruest'?6*L('u_rsg'):0);
 const customers=[];let spawnT=1.2;
 function freeSeats(){const r=[];for(const t of tables)if(t.unlocked)t.seats.forEach(s=>{if(!s.cust&&!s.dirty)r.push([t,s]);});return r;}
 function seatPath(t,s){const D0={x:24,y:LDOOR.y};if(t.len){const sx=s.x+s.side*12;return [D0,{x:sx,y:LDOOR.y},{x:sx,y:s.y},{x:s.x,y:s.y-1}];}
@@ -645,8 +645,11 @@ function kellnerAI(k,dt){let tg=null;
       else if(!spuelers.length){// nichts zu servieren und keine Spülmagd: Kellner räumen ab
         const taken=new Set([...kellners,...spuelers].filter(o=>o!==k&&o.mode==='clear').map(o=>o.tt));let bt=null,bd=1e9;
         for(const t of tables)if(t.unlocked&&t.dirty>0&&!taken.has(t)){const d=dist(k,t);if(d<bd){bd=d;bt=t;}}if(bt){k.mode='clear';k.tt=bt;}}}}
-  if(k.mode==='fetch'){const s=OUT2ST[k.ft];tg=s.zout;if(inZ(k,s.zout)&&(k.stack.length>=k.goal||s.out===0))k.mode=k.stack.length?'deliver':'idle';}
-  if(k.mode==='deliver'){if(!k.stack.length)k.mode='idle';else{const t=tableNeeding(k,[k.type]);tg=t?approach(t):{x:210,y:585};}}
+  if(k.mode==='fetch'){const s=OUT2ST[k.ft];tg=s.zout;if(inZ(k,s.zout)&&(k.stack.length>=k.goal||s.out===0)){
+      // noch Platz? dann gleich die nächste gebrauchte Ware mitnehmen (gemischt tragen)
+      let nb=null,nn=0;if(k.stack.length<k.cap)for(const t of SERVE){if(t===k.ft)continue;const s2=OUT2ST[t];if(!s2||!s2.on()||s2.out<=0)continue;const n=totalNeed(t)-cnt(k,t);if(n>nn){nn=n;nb=t;}}
+      if(nb){k.ft=nb;k.goal=k.stack.length+Math.min(k.cap-k.stack.length,nn);}else k.mode=k.stack.length?'deliver':'idle';}}
+  if(k.mode==='deliver'){if(!k.stack.length)k.mode='idle';else{const t=tableNeeding(k,[...new Set(k.stack.map(i=>i.t))]);tg=t?approach(t):{x:210,y:585};}}
   if(k.mode==='clear'){const t=k.tt;if(t.dirty===0||k.stack.length>=k.cap)k.mode=k.stack.length?'wash':'idle';else tg=approach(t);}
   if(k.mode==='wash'){if(!k.stack.length)k.mode='idle';else tg=nearestZ(k,sinks());}
   if(!tg)tg={x:240+kellners.indexOf(k)*22,y:585};
@@ -903,6 +906,22 @@ const SLOTS=[
  {x:150,y:1000,tab:5,q:[I('tisch6','','','tafel',600,()=>L('tisch5'),()=>unlockTable(5))]},
  {x:240,y:1000,tab:6,q:[I('tisch7','','','tafel',800,()=>L('tisch6'),()=>unlockTable(6))]},
  {x:330,y:1000,tab:7,q:[I('tisch8','','','tafel',1000,()=>L('tisch7'),()=>unlockTable(7))]},
+ // Schildwerkbank-Upgrades (nur Schmiede-Welt)
+ {x:612,y:800,name:'Schildwerkbank',q:[
+  I('swbank','','','shield',260,()=>FW()&&ROOM.pilze,()=>{ST.schild.slots++;}),
+  I('u_swt','','','fire',320,null),
+  I('u_swg','','','barrel',380,null),
+  I('swbank','','','shield',520,null,()=>{ST.schild.slots++;}),
+  I('u_swt','','','fire',650,null),
+  I('u_swg','','','barrel',800,null)]},
+ // Rüstungsschmiede-Upgrades
+ {x:612,y:900,name:'Rüstungsschmiede',q:[
+  I('rsbank','','','shield',450,()=>FW()&&!!L('ruestm'),()=>{ST.ruest.slots++;}),
+  I('u_rst','','','fire',550,null),
+  I('u_rsg','','','barrel',650,null),
+  I('rsbank','','','shield',900,null,()=>{ST.ruest.slots++;}),
+  I('u_rst','','','fire',1100,null),
+  I('u_rsg','','','barrel',1300,null)]},
  // Rüstungsschmiede (nur in der Schmiede-Welt)
  {x:494,y:890,big:1,q:[I('ruestm','','','shield',900,()=>FW()&&ROOM.pilze,()=>{if(!ST.ruest.col)ST.ruest.col=addCol(446,884,536,914);if(!loading)toast('🛡️ Rüstungsschmiede offen!','Metall, Kleidung und Holz hinbringen – daraus wird Rüstung.');})]},
  // Türsteher (innen neben der Tür links)
@@ -924,7 +943,7 @@ const ALL=SLOTS.flatMap(s=>s.q);
 const famMax=f=>ALL.filter(i=>i.fam===f).length;
 const NAMES={tisch2:['Tisch','+2 Sitzplätze'],tisch3:['Tisch','+2 Sitzplätze'],tisch4:['Tisch','+2 Sitzplätze'],
  tragen:['Größere Tasche','+2 Tragplätze'],sack:['Zutatensack','+2 Zutaten'],tempo:['Lederstiefel','schneller laufen'],
- u_stiefel:['Siebenmeilenstiefel','ganzes Team schneller'],u_tablett:['Großes Tablett','Schankmaiden tragen +3'],ruestm:['Rüstungsschmiede','Metall + Kleidung + Holz → Rüstung'],u_schild:['Stammgäste','Kunden bestellen mehr'],u_kamin:['Kaminfeuer','Gäste warten länger'],
+ u_stiefel:['Siebenmeilenstiefel','ganzes Team schneller'],u_tablett:['Großes Tablett','Schankmaiden tragen +3'],swbank:['Zweite Werkbank','+1 Schild gleichzeitig'],u_swt:['Schraubstock','Schilde schneller'],u_swg:['Wappenschmuck','Schild +4 Gold'],rsbank:['Zweiter Amboss','+1 Rüstung gleichzeitig'],u_rst:['Nietzange','Rüstung schneller'],u_rsg:['Gravur','Rüstung +6 Gold'],ruestm:['Rüstungsschmiede','Metall + Kleidung + Holz → Rüstung'],u_schild:['Stammgäste','Kunden bestellen mehr'],u_kamin:['Kaminfeuer','Gäste warten länger'],
  u_preis:['Speisekarte','alle Preise +15 %'],u_trink:['Trinkgeldkrug','Chance auf doppeltes Gold'],u_kasse:['Goldkiste','sammelt ein, wenn ein Tisch voll bezahlt hat'],
  u_bank:['Vorratskammer','mehr Platz für Zutaten'],grill:['Grillrost','+1 Grillplatz'],u_gewuerz:['Gewürzregal','Braten +2 Gold'],u_theke:['Lange Theke','+4 Ablageplätze'],
  u_falle:['Monsterköder','Monster kommen schneller'],u_metzger:['Fleischermesser','Chance auf Extra-Keule'],u_netz:['Fangnetz','Jäger tragen +2'],u_revier:['Tiefere Höhle','stärkere Monster, mehr Fleisch'],u_wams:['Lederwams','Jäger +8 Leben'],u_bolzen:['Eisenbolzen','Jäger treffen härter'],

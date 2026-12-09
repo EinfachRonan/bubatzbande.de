@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v5.9</title>
+<title>Kräuterschenke · v6.0</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v5.9</div>
+  <div id="ver">Kräuterschenke v6.0</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -362,8 +362,8 @@ const ST={
   grill:{n0:'Fleischbank',inT:'raw',outT:'cooked',stock:0,inMax:12,out:0,outMax:10,slots:3,time:2.6,cook:[],zin:{x:63,y:526,w:48,h:24},zout:{x:172,y:526,w:110,h:24},on:()=>true,n:'Die Fleischbank'},
   brew:{inT:'herb',outT:'beer',stock:0,inMax:10,out:0,outMax:10,slots:1,time:3,cook:[],zin:{x:464,y:528,w:50,h:24},zout:{x:534,y:528,w:72,h:24},on:()=>ROOM.brau,n:'Der Braukessel'},
   soup:{inT:'mush',outT:'soup',stock:0,inMax:10,out:0,outMax:8,slots:1,time:3.6,cook:[],zin:{x:464,y:632,w:50,h:24},zout:{x:534,y:632,w:72,h:24},on:()=>ROOM.pilze,n:'Der Suppenkessel'}};
-ST.schild={ins:{mush:1,metall:1},inT:'',outT:'schild',st:{mush:0,metall:0},stock:0,inMax:8,out:0,outMax:8,slots:1,time:3.6,cook:[],zin:{x:464,y:766,w:44,h:24},zout:{x:520,y:766,w:44,h:24},on:()=>FW()&&ROOM.pilze,n:'Die Schildwerkbank'};
-ST.ruest={ins:{metall:1,raw:1,mush:1},inT:'',outT:'ruest',st:{metall:0,raw:0,mush:0},stock:0,inMax:8,out:0,outMax:6,slots:1,time:5,cook:[],zin:{x:464,y:866,w:44,h:24},zout:{x:520,y:866,w:44,h:24},on:()=>FW()&&!!L('ruestm'),n:'Die Rüstungsschmiede'};
+ST.schild={ins:{mush:1,metall:1},inT:'',outT:'schild',st:{mush:0,metall:0},stock:0,inMax:12,out:0,outMax:8,slots:1,time:3.6,cook:[],zin:{x:464,y:766,w:44,h:24},zout:{x:520,y:766,w:44,h:24},on:()=>FW()&&ROOM.pilze,n:'Die Schildwerkbank'};
+ST.ruest={ins:{metall:1,raw:1,mush:1},inT:'',outT:'ruest',st:{metall:0,raw:0,mush:0},stock:0,inMax:12,out:0,outMax:6,slots:1,time:5,cook:[],zin:{x:464,y:866,w:44,h:24},zout:{x:520,y:866,w:44,h:24},on:()=>FW()&&!!L('ruestm'),n:'Die Rüstungsschmiede'};
 const OUT2ST={cooked:ST.grill,beer:ST.brew,soup:ST.soup},IN2ST={raw:ST.grill,herb:ST.brew,mush:ST.soup};
 const stk=(s,t)=>s.ins?s.st[t]:s.stock;
 let metRR=0;
@@ -425,7 +425,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v5.9';document.title=TH[W].n+' · v5.9';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v6.0';document.title=TH[W].n+' · v6.0';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -672,7 +672,7 @@ function gaertnerAI(k,dt){let tg=null;
   if(k.mode==='idle'){if(k.stack.length)k.mode='ret';else k.mode='pick';}
   if(k.mode==='pick'){if(k.stack.length>=k.cap)k.mode='ret';else{let b=null,bd=1e9;for(const p of plants)if(ripe(p)&&(!k.only||k.only===p.type)&&(k.type===null||k.type===p.type)&&IN2ST[p.type].on()){const s=IN2ST[p.type];const d=dist(k,p)+(s.stock>=s.inMax?400:0);if(d<bd){bd=d;b=p;}}
       if(b)tg=b;else if(k.stack.length)k.mode='ret';}}
-  if(k.mode==='ret'){if(!k.stack.length)k.mode='pick';else{const s=dest(k.type);tg=s.stock>=s.inMax?{x:s.zin.x,y:s.zin.y+30}:s.zin;}}
+  if(k.mode==='ret'){if(!k.stack.length)k.mode='pick';else{const s=dest(k.type);tg=stk(s,k.type)>=s.inMax?(FW()?null:{x:s.zin.x,y:s.zin.y+30}):s.zin;}}
   if(!tg)tg=k.only==='mush'?{x:650+pilzers.indexOf(k)*20,y:292}:{x:500+gaertners.indexOf(k)*20,y:292};
   walk(k,tg,dt);tickActor(k,dt);}
 function shoot(j,p,kind,keep,dmg){if(!keep)j.atk=j.rof||1.3;j.atkT=0;j.face=p.x>j.x?1:-1;p.marked=true;arrows.push({x:j.x+j.face*8,y:j.y-22,t:p,k:kind||'arrow',sp:kind==='orb'?200:280,dmg:dmg||j.dmg||1});sfx('arrow');}

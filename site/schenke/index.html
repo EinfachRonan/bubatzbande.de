@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v6.4</title>
+<title>Kräuterschenke · v6.5</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v6.4</div>
+  <div id="ver">Kräuterschenke v6.5</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -425,7 +425,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v6.4';document.title=TH[W].n+' · v6.4';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v6.5';document.title=TH[W].n+' · v6.5';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -654,10 +654,15 @@ function kellnerAI(k,dt){let tg=null;
 function nearestZ(a,list){let b=list[0],bd=1e9;for(const z of list){const d=dist(a,z)+(region(a)!==region(z)?300:0);if(d<bd){bd=d;b=z;}}return b;}
 function spuelerAI(k,dt){let tg=null;
   if(FW()){// Schmied 1 → Amboss, Schmied 2 → Schildwerkbank, Schmied 3 → Rüstungsschmiede
-    const idx=spuelers.indexOf(k),T=[ST.soup,ST.schild,ST.ruest][idx]||ST.soup,home={x:[560,560,600][idx]||580,y:[600,736,836][idx]||600};
+    const idx=spuelers.indexOf(k),OWN=[ST.soup,ST.schild,ST.ruest][idx]||ST.soup,home={x:[560,560,600][idx]||580,y:[600,736,836][idx]||600};
+    const full=S=>stk(S,'metall')>=S.inMax&&(S!==ST.ruest||S.st.cooked>=S.inMax);
+    // eigene Werkbank zuerst; nur wenn die voll ist, bei den anderen helfen
+    if(!k.tgt||!k.tgt.on()||(!k.stack.length&&!k.job)){k.tgt=OWN.on()&&!full(OWN)?OWN:[ST.soup,ST.schild,ST.ruest].filter(S=>S.on()&&!full(S)).sort((a,b)=>stk(a,'metall')-stk(b,'metall'))[0]||OWN;}
+    const T=k.tgt;
     if(T.on()){const src=k.job==='kl'?ST.grill:k.job==='met'?ST.brew:null;
       if(k.stack.length&&src&&k.stack.length<k.cap&&src.out>0&&inZ(k,src.zout))tg=src.zout;
-      else if(k.stack.length){k.job=null;tg=T.zin;if(k.type==='metall'&&stk(T,'metall')>=T.inMax)tg=home;if(k.type==='cooked'&&T.st.cooked>=T.inMax)tg=home;}
+      else if(k.stack.length){k.job=null;tg=T.zin;const fm=k.type==='metall'&&stk(T,'metall')>=T.inMax,fk=k.type==='cooked'&&T.st.cooked>=T.inMax;
+        if(fm||fk){const alt=[ST.soup,ST.schild,ST.ruest].find(S=>S.on()&&(k.type==='metall'?stk(S,'metall')<S.inMax:S===ST.ruest&&S.st.cooked<S.inMax));if(alt){k.tgt=alt;tg=alt.zin;}else tg=home;}}
       else{const needM=stk(T,'metall')<T.inMax&&ST.brew.out>0,needK=T===ST.ruest&&T.st.cooked<T.inMax&&ST.grill.out>0;
         if(k.job==='kl'&&!needK||k.job==='met'&&!needM)k.job=null;
         if(!k.job){if(needK&&(!needM||T.st.cooked<=T.st.metall))k.job='kl';else if(needM)k.job='met';}

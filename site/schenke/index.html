@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v6.8</title>
+<title>Kräuterschenke · v6.9</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v6.8</div>
+  <div id="ver">Kräuterschenke v6.9</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -427,7 +427,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v6.8';document.title=TH[W].n+' · v6.8';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v6.9';document.title=TH[W].n+' · v6.9';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -659,9 +659,9 @@ function kellnerAI(k,dt){let tg=null;
       // noch Platz? dann gleich die nächste gebrauchte Ware mitnehmen (gemischt tragen)
       let nb=null,nn=0;if(k.stack.length<k.cap)for(const t of SERVE){if(t===k.ft)continue;const s2=OUT2ST[t];if(!s2||!s2.on()||s2.out<=0)continue;const n=openNeed(t,k)-cnt(k,t);if(n>nn){nn=n;nb=t;}}
       if(nb){k.ft=nb;k.goal=k.cap;}else k.mode=k.stack.length?'deliver':'idle';}}
-  if(k.mode==='deliver'){if(!k.stack.length)k.mode='idle';else{const t=tableNeeding(k,[...new Set(k.stack.map(i=>i.t))]);if(t)tg=approach(t);else k.mode='back';}}
-  if(k.mode==='back'){// niemand braucht das Getragene mehr: zurück an die Ausgabe legen
-    const it=k.stack[k.stack.length-1];const s=it&&OUT2ST[it.t];if(!it||!s){k.mode='idle';}else if(tableNeeding(k,[...new Set(k.stack.map(i=>i.t))]))k.mode='deliver';else{tg=s.zout;if(inZ(k,s.zout)){for(let i=k.stack.length-1;i>=0;i--)if(k.stack[i].t===it.t){k.stack.splice(i,1);s.out++;}if(k.stack.length)k.type=k.stack[k.stack.length-1].t;k.mode=k.stack.length?'back':'idle';}}}
+  if(k.mode==='deliver'){if(!k.stack.length)k.mode='idle';else{const t=tableNeeding(k,[...new Set(k.stack.map(i=>i.t))]);if(t)tg=approach(t);else{// keiner braucht das Getragene gerade: behalten (bis es abgegeben ist), mit freiem Platz andere Ware holen
+      let nb=null;if(k.stack.length<k.cap)for(const c of customers.filter(c=>c.state==='waiting').sort((a,b)=>(b.pat||0)-(a.pat||0))){nb=SERVE.find(ty=>need(c,ty)>0&&OUT2ST[ty]&&OUT2ST[ty].on()&&OUT2ST[ty].out>0&&openNeed(ty,k)>0);if(nb)break;}
+      if(nb){k.mode='fetch';k.ft=nb;k.goal=k.cap;}}}}
   if(k.mode==='clear'){const t=k.tt;if(t.dirty===0||k.stack.length>=k.cap)k.mode=k.stack.length?'wash':'idle';else tg=approach(t);}
   if(k.mode==='wash'){if(!k.stack.length)k.mode='idle';else tg=nearestZ(k,sinks());}
   if(!tg)tg={x:240+kellners.indexOf(k)*22,y:585};

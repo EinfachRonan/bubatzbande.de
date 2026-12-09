@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v5.8</title>
+<title>Kräuterschenke · v5.9</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v5.8</div>
+  <div id="ver">Kräuterschenke v5.9</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -425,7 +425,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v5.8';document.title=TH[W].n+' · v5.8';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v5.9';document.title=TH[W].n+' · v5.9';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -494,7 +494,9 @@ const ADJ={C:['G','T'],G:['C','B'],T:['C','B'],B:['T','G']};
 LINK['G>B']=[{x:608,y:410},{x:608,y:540}];LINK['B>G']=[{x:608,y:540},{x:608,y:410}];
 function segD(p,a,b){const vx=b.x-a.x,vy=b.y-a.y,l=vx*vx+vy*vy,t=clamp(((p.x-a.x)*vx+(p.y-a.y)*vy)/l,0,1);return Math.hypot(p.x-a.x-vx*t,p.y-a.y-vy*t);}
 function nav(f,t){const a=region(f),b=region(t);
-  if(FW()&&a==='B'&&f.x<660){const tb=b==='B'?t.y:0;if((tb>700)!==(f.y>700)&&(tb>700||f.y>700)){if(Math.abs(f.x-632)>6)return {x:632,y:f.y};return {x:632,y:tb>700?Math.max(t.y,720):600};}}
+  if(FW()&&a==='B'&&f.x<660){const tb=b==='B'?t.y:0;
+    if(f.y<515&&tb>=515){if(Math.abs(f.x-596)>6)return {x:596,y:f.y};return {x:596,y:545};}
+    if(f.y>=515&&(tb>700)!==(f.y>700)&&(tb>700||f.y>700)){if(Math.abs(f.x-632)>6)return {x:632,y:Math.max(545,f.y)};return {x:632,y:tb>700?Math.max(t.y,720):600};}}
   // Schenke: unter der Küchenzeile auf einer sauberen Bahn (y=540) laufen statt an Theke/Grill entlangzuschrammen
   const lane=(gx,gy)=>{if(Math.abs(f.x-gx)<=30&&!(f.y<534&&gy<534&&Math.abs(f.x-gx)>4&&f.y>gy+20))return null;if(f.y<534&&Math.abs(f.x-gx)>4)return {x:f.x,y:540};if(Math.abs(f.x-gx)>4)return {x:gx,y:540};return null;};
   if(a==='T'&&f.y<560&&f.x<404){if(b==='T'&&t.y<534){const l=lane(t.x,t.y);if(l)return l;}else if(b==='C'){const l=lane(281,500);if(l)return l;}}
@@ -664,7 +666,7 @@ function jaegerAI(j,dt){let tg=null;
   if(j.mode==='hunt'){if(j.stack.length>=j.cap)j.mode='ret';else{let b=null,bd=1e9;for(const d of drops)if(d.landed){const dd=dist(j,d);if(dd<bd){bd=dd;b=d;}}
       if(!b||bd>140){for(const p of prey)if(p.alive&&!p.marked){const dd=dist(j,p);if(dd<bd){bd=dd;b=p;}}}
       if(b){tg=b;if(b.alive!==undefined&&bd<95&&region(j)==='C'){tg=null;j.moving=false;j.face=b.x>j.x?1:-1;if(j.atk<=0)shoot(j,b);}}else if(j.stack.length)j.mode='ret';}}
-  if(j.mode==='ret'){if(!j.stack.length)j.mode='hunt';else tg=ST.grill.stock>=ST.grill.inMax?{x:110,y:560}:ST.grill.zin;}
+  if(j.mode==='ret'){if(!j.stack.length)j.mode='hunt';else{const d=FW()?dest('raw'):ST.grill;tg=stk(d,'raw')>=d.inMax?{x:110,y:560}:d.zin;}}
   j.atk-=dt;if(tg)walk(j,tg,dt);else j.moving=false;tickActor(j,dt);}
 function gaertnerAI(k,dt){let tg=null;
   if(k.mode==='idle'){if(k.stack.length)k.mode='ret';else k.mode='pick';}
@@ -941,7 +943,7 @@ function buyItem(it){lv[it.id]=1;FAMC[it.fam]=(FAMC[it.fam]||0)+1;it.a();}
 function avail(it){if(it.tier2&&!EXP)return false;if(!it.req())return false;const sl=it.slot;if(it!==sl.q[0]&&!lv[sl.q[0].id]&&!sl.q[0].hero)return false;
   if(it.n>1){const prev=ALL.find(x=>x.fam===it.fam&&x.n===it.n-1);if(prev&&!lv[prev.id])return false;}return true;}
 function nextOf(sl){for(const it of sl.q)if(!lv[it.id]&&!it.hero&&avail(it))return it;return sl.q[0].hero?sl.q[0]:null;}
-function slotPos(sl){if(sl.name==='Türsteher'&&EXP&&!FW())return {x:sl.x,y:870};if(FW()&&sl.name==='Spüle')return {x:540,y:586};if(sl.tab!=null){const t=tables[sl.tab];if(t&&t.len)return {x:t.x,y:t.y};}return {x:sl.x,y:sl.y+(sl.moveExp&&EXP?(FW()?54:240):0)};}
+function slotPos(sl){if(sl.name==='Türsteher'&&EXP&&!FW())return {x:sl.x,y:870};if(FW()&&sl.name==='Spüle')return {x:540,y:586};if(sl.tab!=null){const t=tables[sl.tab];if(t&&(t.len||FW()))return {x:t.x,y:t.y};}return {x:sl.x,y:sl.y+(sl.moveExp&&EXP?(FW()?54:240):0)};}
 function refreshPads(){for(const sl of SLOTS){const sp=slotPos(sl),yy=sp.y;const it=nextOf(sl);let p=pads.find(p=>p.slot===sl);
   if(it&&(!p||p.it!==it)){if(p)pads.splice(pads.indexOf(p),1);pads.push({slot:sl,it,x:sp.x,y:yy,title:it.t,cost:Math.round(it.c*CM()),paid:paidSave[it.id]||0,s:0,big:sl.big});}
   else if(!it&&p)pads.splice(pads.indexOf(p),1);if(p&&it&&p.it===it){p.x=sp.x;p.y=yy;}}}

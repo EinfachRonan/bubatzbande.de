@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v6.9</title>
+<title>Kräuterschenke · v7.0</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v6.9</div>
+  <div id="ver">Kräuterschenke v7.0</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -427,7 +427,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v6.9';document.title=TH[W].n+' · v6.9';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v7.0';document.title=TH[W].n+' · v7.0';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -1049,6 +1049,9 @@ function drawGrill(){const s=ST.grill;if(FW()){const gx=118,gy=452;R('#2a1a0e',g
   counter(186,478,42);for(let i=0;i<Math.min(s.out,14);i++){const col=i%2,r=i>>1;drawCooked(186+11+col*20,478+8-r*4);}}
 function drawSpuele(x,y,w,b){if(aok('tub')){g.drawImage(AS.tub,x,y-26);for(let i=0;i<5;i++){const ph=(time*(.6+b*2)+i*.37)%1;R(`rgba(255,255,255,${.9*(1-ph)})`,x+14+i*6+Math.sin(i*5+time)*2,y-12-ph*(8+b*8),2,2);}return;}R('#2a1a0e',x-1,y-1,w+2,28);R('#7a4a26',x,y,w,26);R('#3a3a3a',x,y+6,w,2);R('#3a3a3a',x,y+18,w,2);R('#4aa8ff',x+3,y+2,w-6,8);R('#8ad0ff',x+5,y+3,10,1);
   for(let i=0;i<Math.floor(w/8);i++){const ph=(time*(.6+b*2)+i*.37)%1;R(`rgba(255,255,255,${.9*(1-ph)})`,x+6+i*6+Math.sin(i*5+time)*2,y+6-ph*(8+b*8),2,2);}}
+// Fortschrittsbalken: wie lange es noch dauert, bis ein Stück fertig ist (einer pro Platz)
+function cookBars(s,cx,y){const n=stSlots(s),gap=3,w=n>1?Math.max(10,Math.round((46-gap*(n-1))/n)):34,tw=n*w+(n-1)*gap;for(let i=0;i<n;i++){const x=Math.round(cx-tw/2+i*(w+gap)),k=i<s.cook.length?clamp(s.cook[i]/stTime(s),0,1):0;
+  R('#120c1c',x-1,y-1,w+2,7);R('#3a2a40',x,y,w,5);if(k>0){R(k>.85?'#8dff3a':'#ffd24a',x,y,Math.max(1,Math.round(w*k)),5);R('rgba(255,255,255,.4)',x,y,Math.round(w*k),1);}}}
 function kesselFx(s,x,y,glow){const on=s.cook.length>0;for(let i=0;i<4;i++){const ph=(time*(on?1.4:.4)+i*.27)%1;R(glow,x-8+i*6,y-ph*12,2,2);}if(s.stock)txt(String(s.stock),x,y-16,9,'#8dff3a');}
 function drawKessel(x,y,s,liq,glow){R('#1a1a1a',x+4,y+22,48,6);R('#2a2a2a',x+6,y+24,4,6);R('#2a2a2a',x+46,y+24,4,6);
   g.fillStyle='#3a2a1a';g.beginPath();g.ellipse(x+28,y+16,26,14,0,0,7);g.fill();g.fillStyle=s===ST.brew?'#b87333':'#4a4a4a';g.beginPath();g.ellipse(x+28,y+15,24,12,0,0,7);g.fill();
@@ -1056,7 +1059,7 @@ function drawKessel(x,y,s,liq,glow){R('#1a1a1a',x+4,y+22,48,6);R('#2a2a2a',x+6,y
   for(let i=0;i<5;i++){const ph=(time*(on?1.4:.4)+i*.23)%1;R(glow,x+16+i*6,y+8-ph*10,2,2);}
   for(let i=0;i<5;i++){const fh=(Math.sin(time*12+i*1.7)*.5+.5)*(on?5:2)+1;R(i%2?'#ff6a2a':'#ffb74d',x+12+i*8,y+28-fh,3,fh);}
   if(s.stock)txt(String(s.stock),x+28,y-4,9,'#8dff3a');}
-function drawWork(s,x,y,icon,label){sign(label,x+45,y-14);if(aok('counter_l'))g.drawImage(AS.counter_l,x,y,90,30);else counter(x,y,90);g.drawImage(icon,x+40,y-6);
+function drawWork(s,x,y,icon,label){sign(label,x+45,y-14);cookBars(s,x+45,y+47);if(aok('counter_l'))g.drawImage(AS.counter_l,x,y,90,30);else counter(x,y,90);g.drawImage(icon,x+40,y-6);
   const on=s.cook.length>0;for(let i=0;i<3;i++){const ph=(time*(on?1.6:.4)+i*.33)%1;R('#ffd24a',x+30+i*12,y-6-ph*10,1,1);}
   let ox=x+4;for(const t in s.ins){for(let i=0;i<Math.min(4,s.st[t]);i++)g.drawImage(ITEM[t].im,ox+i*5,y+2);ox+=26;}
   for(let i=0;i<Math.min(s.out,6);i++)g.drawImage(ITEM[s.outT].im,x+60+(i%3)*9,y+4-(i/3|0)*6);}
@@ -1067,7 +1070,7 @@ function drawBrau(){const s=ST.brew;if(FW()){if(aok('furnace'))g.drawImage(AS.fu
   // Zapfhahn
   R('#3a3a3a',588,462,4,18);R('#b87333',584,462,10,4);
 }
-function drawSoup(){const s=ST.soup;if(FW()){drawAnvil(440,640);for(const _ of s.cook)if(Math.random()<.2)burst(462,648,['#ffd24a','#ff6a2a'],2,50);kesselFx(s,462,640,'#ffd24a');if(aok('counter_l'))g.drawImage(AS.counter_l,495,656);for(let i=0;i<Math.min(s.out,12);i++){const c=i%6,r=i/6|0;g.drawImage(SCHWERTI,500+c*12,660-r*6);}return;}
+function drawSoup(){const s=ST.soup;if(FW()){drawAnvil(440,640);cookBars(s,462,680);for(const _ of s.cook)if(Math.random()<.2)burst(462,648,['#ffd24a','#ff6a2a'],2,50);kesselFx(s,462,640,'#ffd24a');if(aok('counter_l'))g.drawImage(AS.counter_l,495,656);for(let i=0;i<Math.min(s.out,12);i++){const c=i%6,r=i/6|0;g.drawImage(SCHWERTI,500+c*12,660-r*6);}return;}
   if(MW()&&aok('grill')&&aok('counter_l')){g.drawImage(AS.grill,438,624,44,60);s.cook.forEach((t,i)=>{g.drawImage(BUGI,444+i*10,664);});kesselFx(s,460,640,'#ffd24a');g.drawImage(AS.counter_l,495,656);for(let i=0;i<Math.min(s.out,12);i++){const c=i%6,r=i/6|0;g.drawImage(SOUPI,500+c*12,660-r*6);}return;}
   if(aok('cauldron')&&aok('counter_l')){g.drawImage(AS.cauldron,436,619);kesselFx(s,461,636,'#e8ffd0');g.drawImage(AS.counter_l,495,656);for(let i=0;i<Math.min(s.out,12);i++){const c=i%6,r=i/6|0;g.drawImage(SOUPI,500+c*12,660-r*6);}return;}drawKessel(436,652,s,'#c8a060','#e8ffd0');counter(496,656,76);for(let i=0;i<Math.min(s.out,12);i++){const c=i%6,r=i/6|0;g.drawImage(SOUPI,500+c*12,660-r*6);}}
 function drawLong(t){const {x,y,len}=t,y0=Math.round(y-len/2);

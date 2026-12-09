@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v6.6</title>
+<title>Kräuterschenke · v6.7</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v6.6</div>
+  <div id="ver">Kräuterschenke v6.7</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -425,7 +425,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v6.6';document.title=TH[W].n+' · v6.6';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v6.7';document.title=TH[W].n+' · v6.7';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -496,7 +496,9 @@ function segD(p,a,b){const vx=b.x-a.x,vy=b.y-a.y,l=vx*vx+vy*vy,t=clamp(((p.x-a.x
 function nav(f,t){const a=region(f),b=region(t);
   if(FW()&&a==='B'&&f.x<660){const tb=b==='B'?t.y:0;
     if(f.y<515&&tb>=515){if(Math.abs(f.x-596)>6)return {x:596,y:f.y};return {x:596,y:545};}
-    if(f.y>=515&&(tb>700)!==(f.y>700)&&(tb>700||f.y>700)){if(Math.abs(f.x-632)>6)return {x:632,y:Math.max(545,f.y)};return {x:632,y:tb>700?Math.max(t.y,720):600};}}
+    if(f.y>=515&&(tb>700)!==(f.y>700)&&(tb>700||f.y>700)){if(Math.abs(f.x-632)>6)return {x:632,y:Math.max(545,f.y)};return {x:632,y:tb>700?Math.max(t.y,720):600};}
+    // zwischen Schildwerkbank und Rüstungsschmiede: rechts an der Werkbank vorbei
+    if(f.y>700&&tb>700&&(f.y<799)!==(tb<799)&&(f.x<552||t.x<552)){if(Math.abs(f.x-560)>6&&!(f.x>=552&&t.x>=552))return {x:560,y:f.y};if(Math.abs(f.y-tb)>6)return {x:560,y:tb};}}
   // Schenke: unter der Küchenzeile auf einer sauberen Bahn (y=540) laufen statt an Theke/Grill entlangzuschrammen
   const lane=(gx,gy)=>{if(Math.abs(f.x-gx)<=30&&!(f.y<534&&gy<534&&Math.abs(f.x-gx)>4&&f.y>gy+20))return null;if(f.y<534&&Math.abs(f.x-gx)>4)return {x:f.x,y:540};if(Math.abs(f.x-gx)>4)return {x:gx,y:540};return null;};
   if(a==='T'&&f.y<560&&f.x<404){if(b==='T'&&t.y<534){const l=lane(t.x,t.y);if(l)return l;}else if(b==='C'){const l=lane(281,500);if(l)return l;}}
@@ -517,6 +519,9 @@ const ingrN=c=>{let n=0;for(const i of c.stack)if(INGR.includes(i.t))n++;return 
 const genUsed=c=>c.stack.length-Math.min(ingrN(c),c.sack||0);
 function canTake(c,t){if(c.role==='kellner'&&SERVE.includes(t))return c.stack.length<c.cap&&!c.stack.some(i=>i.t==='dirty');if(c.role==='player'){const gf=c.cap-genUsed(c);return INGR.includes(t)?(gf>0||ingrN(c)<c.sack):gf>0;}return (c.type===null||c.type===t)&&c.stack.length<c.cap;}
 const hasT=(c,t)=>cnt(c,t)>0;
+// Schmiede: Metall geht immer an den, dessen Werkbank (inkl. Getragenem) am wenigsten hat
+function smRoom(c){const T=c.tgt;if(!T||!T.st)return c.cap;return Math.min(c.cap,Math.max(0,T.inMax-(c.job==='kl'?T.st.cooked:T.st.metall)));}
+function metTurn(c,s){const m=o=>(o.tgt?stk(o.tgt,'metall'):0)+cnt(o,'metall');const w=spuelers.filter(o=>inZ(o,s.zout)&&canTake(o,'metall')&&o.tgt&&o.tgt.on());return !w.length||w.reduce((a,b)=>m(b)<m(a)?b:a)===c;}
 function popT(c,t){for(let i=c.stack.length-1;i>=0;i--)if(c.stack[i].t===t){c.stack.splice(i,1);break;}c.type=c.stack.length?c.stack[c.stack.length-1].t:null;}
 
 /* ================= Beute (Höhle) ================= */
@@ -604,6 +609,7 @@ function leave(c,angry){c.sitY=0;c.state='leaving';const t=c.table;let full=0,go
 const need=(c,t)=>c.state==='waiting'?(c.want[t]||0)-(c.got[t]||0):0;
 const needAny=c=>SERVE.reduce((s,t)=>s+need(c,t),0);
 const totalNeed=t=>customers.reduce((s,c)=>s+need(c,t),0);
+const openNeed=(t,me)=>totalNeed(t)-kellners.reduce((a,o)=>a+(o!==me?cnt(o,t):0),0);
 function tableNeeding(from,types){let lb=null,lp=-1;for(const t of tables){if(!t.unlocked)continue;for(const s of t.seats){const c=s.cust;if(c&&c.state==='waiting'&&types.some(ty=>need(c,ty)>0)&&(c.pat||0)>lp){lp=c.pat||0;lb=t;}}}if(lb)return lb;let b=null,bd=1e9;for(const t of tables){if(!t.unlocked)continue;if(t.seats.some(s=>s.cust&&types.some(ty=>need(s.cust,ty)>0))){const d=from?dist(from,t)+(region(from)!==(t.room==='b'?'B':'T')?200:0):0;if(d<bd){bd=d;b=t;}}}return b;}
 function updCustomers(dt){spawnT-=dt;if(spawnT<=0){spawnT=rnd(1.1,2)/(1+.025*tables.reduce((n,t)=>n+(t.unlocked?t.seats.length:0),0))/(ROOM.brau?1.25:1);spawnCustomer();}
   const Q=queue();Q.forEach((c,i)=>{c.qi=i;});
@@ -640,16 +646,20 @@ const approach=t=>t.len?{x:t.x,y:t.y-t.len/2-12}:{x:t.x-26,y:t.y-26};
 function walk(a,tg,dt){const n=nav(a,tg);stepTo(a,n.x,n.y,dt,2);}
 function kellnerAI(k,dt){let tg=null;
   if(k.mode==='idle'){if(k.stack.length&&k.type==='dirty')k.mode='wash';else if(k.stack.length&&SERVE.includes(k.type))k.mode='deliver';
-    else{let best=null,bn=0;for(const t of SERVE){const s=OUT2ST[t];if(!s.on())continue;const n=totalNeed(t);if(n>0&&s.out>0&&n>bn){bn=n;best=t;}}
-      if(best){k.mode='fetch';k.ft=best;k.goal=Math.min(k.cap,bn);}
+    else{let best=null,bn=0;// zuerst das, was der am längsten Wartende braucht
+      const ok=t=>{const s=OUT2ST[t];return s&&s.on()&&s.out>0&&openNeed(t,k)>0;};
+      for(const c of customers.filter(c=>c.state==='waiting').sort((a,b)=>(b.pat||0)-(a.pat||0))){const t=SERVE.find(t=>need(c,t)>0&&ok(t));if(t){best=t;bn=1;break;}}
+      if(best){k.mode='fetch';k.ft=best;k.goal=k.cap;}
       else if(!spuelers.length){// nichts zu servieren und keine Spülmagd: Kellner räumen ab
         const taken=new Set([...kellners,...spuelers].filter(o=>o!==k&&o.mode==='clear').map(o=>o.tt));let bt=null,bd=1e9;
         for(const t of tables)if(t.unlocked&&t.dirty>0&&!taken.has(t)){const d=dist(k,t);if(d<bd){bd=d;bt=t;}}if(bt){k.mode='clear';k.tt=bt;}}}}
   if(k.mode==='fetch'){const s=OUT2ST[k.ft];tg=s.zout;if(inZ(k,s.zout)&&(k.stack.length>=k.goal||s.out===0)){
       // noch Platz? dann gleich die nächste gebrauchte Ware mitnehmen (gemischt tragen)
-      let nb=null,nn=0;if(k.stack.length<k.cap)for(const t of SERVE){if(t===k.ft)continue;const s2=OUT2ST[t];if(!s2||!s2.on()||s2.out<=0)continue;const n=totalNeed(t)-cnt(k,t);if(n>nn){nn=n;nb=t;}}
-      if(nb){k.ft=nb;k.goal=k.stack.length+Math.min(k.cap-k.stack.length,nn);}else k.mode=k.stack.length?'deliver':'idle';}}
-  if(k.mode==='deliver'){if(!k.stack.length)k.mode='idle';else{const t=tableNeeding(k,[...new Set(k.stack.map(i=>i.t))]);tg=t?approach(t):{x:210,y:585};}}
+      let nb=null,nn=0;if(k.stack.length<k.cap)for(const t of SERVE){if(t===k.ft)continue;const s2=OUT2ST[t];if(!s2||!s2.on()||s2.out<=0)continue;const n=openNeed(t,k)-cnt(k,t);if(n>nn){nn=n;nb=t;}}
+      if(nb){k.ft=nb;k.goal=k.cap;}else k.mode=k.stack.length?'deliver':'idle';}}
+  if(k.mode==='deliver'){if(!k.stack.length)k.mode='idle';else{const t=tableNeeding(k,[...new Set(k.stack.map(i=>i.t))]);if(t)tg=approach(t);else k.mode='back';}}
+  if(k.mode==='back'){// niemand braucht das Getragene mehr: zurück an die Ausgabe legen
+    const it=k.stack[k.stack.length-1];const s=it&&OUT2ST[it.t];if(!it||!s){k.mode='idle';}else if(tableNeeding(k,[...new Set(k.stack.map(i=>i.t))]))k.mode='deliver';else{tg=s.zout;if(inZ(k,s.zout)){for(let i=k.stack.length-1;i>=0;i--)if(k.stack[i].t===it.t){k.stack.splice(i,1);s.out++;}if(k.stack.length)k.type=k.stack[k.stack.length-1].t;k.mode=k.stack.length?'back':'idle';}}}
   if(k.mode==='clear'){const t=k.tt;if(t.dirty===0||k.stack.length>=k.cap)k.mode=k.stack.length?'wash':'idle';else tg=approach(t);}
   if(k.mode==='wash'){if(!k.stack.length)k.mode='idle';else tg=nearestZ(k,sinks());}
   if(!tg)tg={x:240+kellners.indexOf(k)*22,y:585};
@@ -663,10 +673,12 @@ function spuelerAI(k,dt){let tg=null;
     if(!k.tgt||!k.tgt.on()||(!k.stack.length&&!k.job)){k.tgt=OWN.on()&&!full(OWN)?OWN:[ST.soup,ST.schild,ST.ruest].filter(S=>S.on()&&!full(S)).sort((a,b)=>stk(a,'metall')-stk(b,'metall'))[0]||OWN;}
     const T=k.tgt;
     if(T.on()){const src=k.job==='kl'?ST.grill:k.job==='met'?ST.brew:null;
-      if(k.stack.length&&src&&k.stack.length<k.cap&&src.out>0&&inZ(k,src.zout))tg=src.zout;
+      if(k.stack.length&&src&&k.stack.length<smRoom(k)&&src.out>0&&inZ(k,src.zout))tg=src.zout;
       else if(k.stack.length){k.job=null;tg=T.zin;const fm=k.type==='metall'&&stk(T,'metall')>=T.inMax,fk=k.type==='cooked'&&T.st.cooked>=T.inMax;
-        if(fm||fk){const alt=[ST.soup,ST.schild,ST.ruest].find(S=>S.on()&&(k.type==='metall'?stk(S,'metall')<S.inMax:S===ST.ruest&&S.st.cooked<S.inMax));if(alt){k.tgt=alt;tg=alt.zin;}else tg=home;}}
-      else{const needM=stk(T,'metall')<T.inMax&&ST.brew.out>0,needK=T===ST.ruest&&T.st.cooked<T.inMax&&ST.grill.out>0;
+        if(fm||fk){const alt=[ST.soup,ST.schild,ST.ruest].find(S=>S.on()&&(k.type==='metall'?stk(S,'metall')<S.inMax:S===ST.ruest&&S.st.cooked<S.inMax));if(alt){k.tgt=alt;tg=alt.zin;}else{// nirgends Platz: Ware zurücklegen statt ewig rumzustehen
+          const R=fk?ST.grill:ST.brew;tg=R.zout;if(inZ(k,R.zout)){while(hasT(k,k.type))popT(k,k.type),R.out++;}}}}
+      else{const ML=S=>stk(S,'metall')+spuelers.reduce((n,o)=>n+(o.tgt===S?cnt(o,'metall'):0),0),BEN=[ST.soup,ST.schild,ST.ruest].filter(S=>S.on()&&!full(S)),fair=!BEN.length||ML(T)<=Math.min(...BEN.map(ML))+2;
+        const needM=stk(T,'metall')<T.inMax&&ST.brew.out>0&&fair,needK=T===ST.ruest&&T.st.cooked<T.inMax&&ST.grill.out>0;
         if(k.job==='kl'&&!needK||k.job==='met'&&!needM)k.job=null;
         if(!k.job){if(needK&&(!needM||T.st.cooked<=T.st.metall))k.job='kl';else if(needM)k.job='met';}
         tg=k.job==='kl'?ST.grill.zout:k.job==='met'?ST.brew.zout:null;}}
@@ -711,7 +723,7 @@ function interact(c,dt){const can=CAN[c.role];
   for(const s of Object.values(ST)){if(!s.on())continue;
     if(s.ins){if(inZ(c,s.zin))for(const t in s.ins)if(hasT(c,t)&&s.st[t]<s.inMax){popT(c,t);s.st[t]++;if(t==='metall'&&!hasT(c,'metall'))metRR++;c.xferT=X;sfx('drop');return;}}
     else if(hasT(c,s.inT)&&inZ(c,s.zin)&&s.stock<s.inMax){popT(c,s.inT);s.stock++;if(s.inT==='metall'&&!hasT(c,'metall'))metRR++;c.xferT=X;sfx('drop');return;}
-    if(can[s.outT]&&canTake(c,s.outT)&&s.out>0&&inZ(c,s.zout)&&(c.role!=='kellner'||(c.mode==='fetch'&&c.ft===s.outT&&c.stack.length<c.goal))){s.out--;pushItem(c,s.outT);c.xferT=X;sfx('pop');return;}}
+    if(can[s.outT]&&canTake(c,s.outT)&&s.out>0&&inZ(c,s.zout)&&(c.role!=='kellner'||(c.mode==='fetch'&&c.ft===s.outT&&c.stack.length<c.goal))&&(c.role!=='spueler'||!FW()||(c.job==='met'&&s.outT==='metall'&&metTurn(c,s)&&c.stack.length<smRoom(c))||(c.job==='kl'&&s.outT==='cooked'&&c.stack.length<smRoom(c)))){s.out--;pushItem(c,s.outT);c.xferT=X;sfx('pop');return;}}
   for(const t of tables){if(!t.unlocked||tdist(c,t)>(t.len?24:40))continue;
     for(const ty of SERVE){if(!hasT(c,ty))continue;const s=t.seats.find(s=>s.cust&&need(s.cust,ty)>0);if(s){popT(c,ty);const cu=s.cust;cu.got[ty]++;if(needAny(cu)<=0){cu.mood=moodOf(cu);cu.state='eating';cu.eatT=2.6;}c.xferT=X;sfx('serve');return;}}
     if(can.dirty&&canTake(c,'dirty')&&t.dirty>0&&((c.role==='player'&&!spuelers.length)||c.mode==='clear')){t.dirty--;const ds=t.seats.find(q=>q.dirty);if(ds)ds.dirty=0;if(!t.dirty)t.seats.forEach(q=>q.dirty=0);pushItem(c,'dirty');c.xferT=X;sfx('pop');return;}}

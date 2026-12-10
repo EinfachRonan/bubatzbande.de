@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v0.4</title>
+<title>Kräuterschenke · v0.5</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v0.4</div>
+  <div id="ver">Kräuterschenke v0.5</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -427,7 +427,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v0.4';document.title=TH[W].n+' · v0.4';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v0.5';document.title=TH[W].n+' · v0.5';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -504,7 +504,8 @@ function pierClamp(a){// im Hafenbecken kann man nur über die Stege laufen
   if(W!==4||a.y>=446||a.x<418)return;const inH=Math.abs(a.y-PIER.y)<=10,inV=Math.abs(a.x-PIER.x)<=10&&a.y>=PIER.y-10;if(inH||inV)return;
   const dH=Math.abs(a.y-PIER.y),dV=a.y>PIER.y?Math.abs(a.x-PIER.x):1e9;if(dH<=dV)a.y=PIER.y+Math.sign(a.y-PIER.y)*10;else a.x=PIER.x+Math.sign(a.x-PIER.x)*10;}
 function aimPlant(a){// Spieler: in Blickrichtung das nächste reife Feld anvisieren
-  const dx=a.dx!=null?a.dx:a.face,dy=a.dy||0;let b=null,bd=230;for(const p of plants){if(!ripe(p)||!IN2ST[p.type].on())continue;const vx=p.x-a.x,vy=p.y-a.y,d=Math.hypot(vx,vy);if(d>bd||d<1)continue;if((vx*dx+vy*dy)/d<.55)continue;bd=d;b=p;}return b;}
+  const dx=a.dx!=null?a.dx:a.face,dy=a.dy||0;let b=null,bd=230;const onH=Math.abs(a.y-PIER.y)<=11;for(const p of plants){if(!ripe(p)||!IN2ST[p.type].on())continue;if(p.type==='herb'&&!onH)continue;// Korallen nur vom oberen Längssteg
+    const vx=p.x-a.x,vy=p.y-a.y,d=Math.hypot(vx,vy);if(d>bd||d<1)continue;if((vx*dx+vy*dy)/d<.55)continue;bd=d;b=p;}return b;}
 function pierWalk(a,sp){// über die Stege laufen: Ecke bei (608,250) nutzen
   if(a.y<446&&a.x>=410){const onH=Math.abs(a.y-PIER.y)<6,onV=Math.abs(a.x-PIER.x)<6&&a.y>PIER.y-6,tH=sp.y===PIER.y,tV=sp.x===PIER.x&&sp.y>PIER.y;
     if(onV&&tH&&Math.abs(a.y-PIER.y)>3)return {x:PIER.x,y:PIER.y};if(onH&&tV&&Math.abs(a.x-PIER.x)>3)return {x:PIER.x,y:PIER.y};

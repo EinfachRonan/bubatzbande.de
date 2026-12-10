@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v0.8</title>
+<title>Kräuterschenke · v0.9</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v0.8</div>
+  <div id="ver">Kräuterschenke v0.9</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -141,7 +141,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
 <p>Bau deine Schenke Stück für Stück aus: Kräutergarten, Braustube, Pilzsuppe, eigenes Team und lange Tafeln. Gekauft wird auf den Feldern am Boden.</p>
 <div id="acct"></div><button id="go" disabled>Lädt…</button></div></div>
 <script>
-const SPR={"b_wyrm":{"i":1,"a":1,"w":0,"L":0},"b1":{"i":1,"a":1,"w":0,"L":0},"b2b":{"i":1,"a":1,"w":0,"L":0},"bl":{"i":1,"a":1,"w":0,"L":0},"bu1":{"i":1,"a":1,"w":0,"L":0},"e_eater":{"i":0,"a":1,"w":1,"L":1},"e_goblin":{"i":0,"a":1,"w":1,"L":1},"e_wolf":{"i":0,"a":1,"w":1,"L":1},"f1":{"i":1,"a":1,"w":0,"L":0},"f2b":{"i":1,"a":1,"w":0,"L":0},"f3a":{"i":1,"a":1,"w":0,"L":0},"fu1":{"i":1,"a":1,"w":0,"L":0},"k1":{"i":1,"a":1,"w":0,"L":0},"k2a":{"i":1,"a":1,"w":0,"L":0},"k2b":{"i":1,"a":1,"w":0,"L":0},"k3a":{"i":1,"a":1,"w":0,"L":0},"kl":{"i":1,"a":1,"w":0,"L":0},"ku1":{"i":1,"a":1,"w":0,"L":0},"ku2":{"i":1,"a":1,"w":0,"L":0},"m1":{"i":1,"a":1,"w":0,"L":0},"m2a":{"i":1,"a":1,"w":0,"L":0},"m2b":{"i":1,"a":1,"w":0,"L":0},"mu3":{"i":1,"a":1,"w":0,"L":0},"r1":{"i":1,"a":1,"w":0,"L":0},"r2a":{"i":1,"a":1,"w":0,"L":0},"s1":{"i":1,"a":1,"w":0,"L":0},"s2b":{"i":1,"a":1,"w":0,"L":0},"su1":{"i":1,"a":1,"w":0,"L":0},"w1":{"i":1,"a":1,"w":0,"L":0},"wu1":{"i":1,"a":1,"w":0,"L":0},"e_golem":{"i":0,"a":1,"w":1,"L":1},"e_imp":{"i":0,"a":1,"w":1,"L":1},"e_hound":{"i":0,"a":1,"w":1,"L":1},"e_spider":{"i":0,"a":1,"w":1,"L":1},"e_wisp":{"i":0,"a":1,"w":1,"L":1},"e_bat":{"i":0,"a":1,"w":1,"L":1},"w3a":{"i":1,"a":1,"w":0,"L":0},"w2a":{"i":1,"a":1,"w":0,"L":0},"fl":{"i":1,"a":1,"w":0,"L":0},"mu1":{"i":1,"a":1,"w":0,"L":0},"mu2":{"i":1,"a":1,"w":0,"L":0},"bu2":{"i":1,"a":1,"w":0,"L":0},"ku3":{"i":1,"a":1,"w":0,"L":0},"sl":{"i":1,"a":1,"w":0,"L":0},"ru1":{"i":1,"a":1,"w":0,"L":0},"s3a":{"i":1,"a":1,"w":0,"L":0},"fu2":{"i":1,"a":1,"w":0,"L":0},"fu3":{"i":1,"a":1,"w":0,"L":0},"m3a":{"i":1,"a":1,"w":0,"L":0},"k3b":{"i":1,"a":1,"w":0,"L":0},"w3b":{"i":1,"a":1,"w":0,"L":0},"wu2":{"i":1,"a":1,"w":0,"L":0},"r3b":{"i":1,"a":1,"w":0,"L":0},"f2a":{"i":1,"a":1,"w":0,"L":0},"s3b":{"i":1,"a":1,"w":0,"L":0},"su3":{"i":1,"a":1,"w":0,"L":0},"w2b":{"i":1,"a":1,"w":0,"L":0},"f3b":{"i":1,"a":1,"w":0,"L":0},"m3b":{"i":1,"a":1,"w":0,"L":0},"ml":{"i":1,"a":1,"w":0,"L":0},"bu3":{"i":1,"a":1,"w":0,"L":0},"e_shaman":{"i":0,"a":1,"w":1,"L":1},"e_prism":{"i":0,"a":1,"w":1,"L":1},"e_colossus":{"i":0,"a":1,"w":1,"L":1},"e_knight":{"i":0,"a":1,"w":1,"L":1},"e_abyss":{"i":0,"a":1,"w":1,"L":1},"e_prophet":{"i":0,"a":1,"w":1,"L":1},"su2":{"i":1,"a":1,"w":0,"L":0},"b3a":{"i":1,"a":1,"w":0,"L":0},"r2b":{"i":1,"a":1,"w":0,"L":0},"ru2":{"i":1,"a":1,"w":0,"L":0},"npc":{"i":1,"a":1,"w":0,"L":0},"r3a":{"i":1,"a":1,"w":0,"L":0},"ru3":{"i":1,"a":1,"w":0,"L":0},"rl":{"i":1,"a":1,"w":0,"L":0},"s2a":{"i":1,"a":1,"w":0,"L":0},"b3b":{"i":1,"a":1,"w":0,"L":0}};
+const SPR={"b2a":{"i":1,"a":1,"w":0,"L":0},"b_wyrm":{"i":1,"a":1,"w":0,"L":0},"b1":{"i":1,"a":1,"w":0,"L":0},"b2b":{"i":1,"a":1,"w":0,"L":0},"bl":{"i":1,"a":1,"w":0,"L":0},"bu1":{"i":1,"a":1,"w":0,"L":0},"e_eater":{"i":0,"a":1,"w":1,"L":1},"e_goblin":{"i":0,"a":1,"w":1,"L":1},"e_wolf":{"i":0,"a":1,"w":1,"L":1},"f1":{"i":1,"a":1,"w":0,"L":0},"f2b":{"i":1,"a":1,"w":0,"L":0},"f3a":{"i":1,"a":1,"w":0,"L":0},"fu1":{"i":1,"a":1,"w":0,"L":0},"k1":{"i":1,"a":1,"w":0,"L":0},"k2a":{"i":1,"a":1,"w":0,"L":0},"k2b":{"i":1,"a":1,"w":0,"L":0},"k3a":{"i":1,"a":1,"w":0,"L":0},"kl":{"i":1,"a":1,"w":0,"L":0},"ku1":{"i":1,"a":1,"w":0,"L":0},"ku2":{"i":1,"a":1,"w":0,"L":0},"m1":{"i":1,"a":1,"w":0,"L":0},"m2a":{"i":1,"a":1,"w":0,"L":0},"m2b":{"i":1,"a":1,"w":0,"L":0},"mu3":{"i":1,"a":1,"w":0,"L":0},"r1":{"i":1,"a":1,"w":0,"L":0},"r2a":{"i":1,"a":1,"w":0,"L":0},"s1":{"i":1,"a":1,"w":0,"L":0},"s2b":{"i":1,"a":1,"w":0,"L":0},"su1":{"i":1,"a":1,"w":0,"L":0},"w1":{"i":1,"a":1,"w":0,"L":0},"wu1":{"i":1,"a":1,"w":0,"L":0},"e_golem":{"i":0,"a":1,"w":1,"L":1},"e_imp":{"i":0,"a":1,"w":1,"L":1},"e_hound":{"i":0,"a":1,"w":1,"L":1},"e_spider":{"i":0,"a":1,"w":1,"L":1},"e_wisp":{"i":0,"a":1,"w":1,"L":1},"e_bat":{"i":0,"a":1,"w":1,"L":1},"w3a":{"i":1,"a":1,"w":0,"L":0},"w2a":{"i":1,"a":1,"w":0,"L":0},"fl":{"i":1,"a":1,"w":0,"L":0},"mu1":{"i":1,"a":1,"w":0,"L":0},"mu2":{"i":1,"a":1,"w":0,"L":0},"bu2":{"i":1,"a":1,"w":0,"L":0},"ku3":{"i":1,"a":1,"w":0,"L":0},"sl":{"i":1,"a":1,"w":0,"L":0},"ru1":{"i":1,"a":1,"w":0,"L":0},"s3a":{"i":1,"a":1,"w":0,"L":0},"fu2":{"i":1,"a":1,"w":0,"L":0},"fu3":{"i":1,"a":1,"w":0,"L":0},"m3a":{"i":1,"a":1,"w":0,"L":0},"k3b":{"i":1,"a":1,"w":0,"L":0},"w3b":{"i":1,"a":1,"w":0,"L":0},"wu2":{"i":1,"a":1,"w":0,"L":0},"r3b":{"i":1,"a":1,"w":0,"L":0},"f2a":{"i":1,"a":1,"w":0,"L":0},"s3b":{"i":1,"a":1,"w":0,"L":0},"su3":{"i":1,"a":1,"w":0,"L":0},"w2b":{"i":1,"a":1,"w":0,"L":0},"f3b":{"i":1,"a":1,"w":0,"L":0},"m3b":{"i":1,"a":1,"w":0,"L":0},"ml":{"i":1,"a":1,"w":0,"L":0},"bu3":{"i":1,"a":1,"w":0,"L":0},"e_shaman":{"i":0,"a":1,"w":1,"L":1},"e_prism":{"i":0,"a":1,"w":1,"L":1},"e_colossus":{"i":0,"a":1,"w":1,"L":1},"e_knight":{"i":0,"a":1,"w":1,"L":1},"e_abyss":{"i":0,"a":1,"w":1,"L":1},"e_prophet":{"i":0,"a":1,"w":1,"L":1},"su2":{"i":1,"a":1,"w":0,"L":0},"b3a":{"i":1,"a":1,"w":0,"L":0},"r2b":{"i":1,"a":1,"w":0,"L":0},"ru2":{"i":1,"a":1,"w":0,"L":0},"npc":{"i":1,"a":1,"w":0,"L":0},"r3a":{"i":1,"a":1,"w":0,"L":0},"ru3":{"i":1,"a":1,"w":0,"L":0},"rl":{"i":1,"a":1,"w":0,"L":0},"s2a":{"i":1,"a":1,"w":0,"L":0},"b3b":{"i":1,"a":1,"w":0,"L":0}};
 (function(){
 'use strict';
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,pick=a=>a[Math.random()*a.length|0];
@@ -390,7 +390,7 @@ const inZ=(p,z)=>Math.abs(p.x-z.x)<z.w/2&&Math.abs(p.y-z.y)<z.h/2;
 let sinkBoost=0,sinkBoost2=0;
 let kochBonus=()=>1;
 const stSlots=s=>s.slots+(s===ST.grill&&koch?1:0);
-const stTime=s=>s.time*(s===ST.soup?Math.pow(.78,L('u_sudtempo'))*(FW()?1:.75):1)*(s===ST.schild?Math.pow(.75,L('u_swt')):1)*(s===ST.ruest?Math.pow(.75,L('u_rst')):1)*(s===ST.grill?kochBonus():1)*(s===ST.brew&&L('u_hopfen')?Math.pow(.8,L('u_hopfen')):1);
+const stTime=s=>s.time*(H().aura&&dist(player,s.zin)<110?1-H().aura*.7:1)*(s===ST.soup?Math.pow(.78,L('u_sudtempo'))*(FW()?1:.75):1)*(s===ST.schild?Math.pow(.75,L('u_swt')):1)*(s===ST.ruest?Math.pow(.75,L('u_rst')):1)*(s===ST.grill?kochBonus():1)*(s===ST.brew&&L('u_hopfen')?Math.pow(.8,L('u_hopfen')):1);
 function updStations(dt){for(const s of Object.values(ST)){if(!s.on())continue;
   const inOven=s===ST.grill&&!koch;
   if(s.ins){while(s.cook.length<stSlots(s)&&Object.entries(s.ins).every(([t,q])=>s.st[t]>=q)&&s.out+s.cook.length<s.outMax){for(const [t,q] of Object.entries(s.ins))s.st[t]-=q;s.cook.push(0);}}
@@ -438,7 +438,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v0.8';document.title=TH[W].n+' · v0.8';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v0.9';document.title=TH[W].n+' · v0.9';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=GW()?GEXTRA[W].slice():[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -486,13 +486,18 @@ const ripe=p=>p.active&&p.grow>=1;
 
 /* ================= Akteure ================= */
 function actor(key,x,y,o){return Object.assign({key,x,y,face:1,sc:1,stack:[],type:null,cap:3,role:'',xferT:0,atk:0,atkT:-1,phase:0,moving:false,speed:60,mode:'idle',goal:0},o||{});}
+// Heldentafel (neu): jeder Held hat eine echte Spezialfähigkeit; die letzten zwei erst ab Welt 6
 const HEROES={
   kobold:{n:'Knappe',skin:'k1',cost:0,cap:0,spd:0,sc:1,atk:{kind:'melee',range:26,cd:.4,dmg:1.6},d:'Allrounder mit dem Schwert. Solide in allem.',tag:'Start-Held'},
-  geist:{n:'Sensenmann',skin:'r2a',cost:150,cap:0,spd:0,sc:1,atk:{kind:'sweep',range:42,cd:.6,dmg:1.2},d:'Sensenwirbel: erwischt alle Monster um ihn herum auf einmal.',tag:'Flächenschaden'},
-  lg3:{n:'Kräutermagier',skin:'m1',cost:350,cap:1,spd:0,sc:1,atk:{kind:'shot',range:95,cd:.55,shot:'orb',dmg:1.6},d:'Schießt Kräuterkugeln und erntet Beete im Vorbeigehen doppelt.',tag:'Fernkampf · Tragen +1 · Doppelernte',herb2:1},
-  marwin:{n:'Waldläufer',skin:'b1',cost:700,cap:0,spd:16,sc:1,atk:{kind:'shot',range:125,cd:.35,shot:'arrow',dmg:1.2},d:'Schnelle Pfeile auf große Distanz und flinke Beine.',tag:'Fernkampf · Tempo +'},
-  foku:{n:'Eiskönigin',skin:'mu3',cost:1200,cap:3,spd:8,sc:1,atk:{kind:'melee',range:34,cd:.45,frost:1,dmg:2},d:'Trägt 3 mehr. Ihre Eisaura friert Monster ein, sie können kaum fliehen.',tag:'Tragen +3 · Eisaura'}};
-const HORDER=['kobold','geist','lg3','marwin','foku'];
+  h_schnitter:{n:'Grauer Schnitter',skin:'r2a',cost:2500,cap:1,spd:0,sc:1,harv:2,atk:{kind:'sweep',range:44,cd:.55,dmg:1.4},d:'Mäht Felder, Adern und Fänge doppelt so schnell. Sein Sensenwirbel trifft alle Monster um ihn herum.',tag:'Ernte ×2 · Flächenschaden · Tragen +1'},
+  h_jaeger:{n:'Waldläuferin',skin:'b2a',cost:8000,cap:1,spd:22,sc:1,atk:{kind:'shot',range:135,cd:.3,shot:'arrow',dmg:1.4},d:'Sehr schnell auf den Beinen und trifft Monster aus großer Distanz.',tag:'Tempo ++ · Fernkampf · Tragen +1'},
+  h_feuer:{n:'Feuermagier',skin:'m2a',cost:20000,cap:1,spd:6,sc:1,aura:.6,atk:{kind:'shot',range:110,cd:.45,shot:'orb',dmg:2},d:'Feuer-Aura: Alle Stationen in seiner Nähe arbeiten fast doppelt so schnell. Stell dich neben Grill oder Kessel!',tag:'Stationen in der Nähe ×1,7 · Feuerkugeln'},
+  h_golem:{n:'Golemritter',skin:'su2',cost:45000,cap:7,spd:-6,sc:1,atk:{kind:'melee',range:30,cd:.5,dmg:3},d:'Trägt 7 Sachen mehr. Ideal, um Grill, Kessel und Gäste in einem Rutsch zu beliefern.',tag:'Tragen +7 · Schwerer Schlag'},
+  h_moench:{n:'Kampfmönch',skin:'f2a',cost:90000,cap:2,spd:10,sc:1,pat:.4,atk:{kind:'melee',range:28,cd:.25,dmg:1.4},d:'Seine Ruhe überträgt sich: Alle Gäste warten 40 % länger, bevor sie sauer gehen.',tag:'Geduld der Gäste +40 % · Schnelle Fäuste'},
+  h_eis:{n:'Eiskönigin',skin:'mu3',cost:180000,cap:3,spd:8,sc:1,gold:.15,atk:{kind:'melee',range:34,cd:.45,frost:1,dmg:2.4},d:'Ihre Eisaura friert Monster ein. Gäste zahlen bei ihr 15 % mehr.',tag:'Gold +15 % · Eisaura · Tragen +3'},
+  h_drache:{n:'Drachenreiterin',skin:'wu2',cost:600000,cap:5,spd:40,sc:1,minW:5,harv:1.5,atk:{kind:'shot',range:150,cd:.3,shot:'orb',dmg:3},d:'Fliegt auf ihrem Drachen blitzschnell durch alle Räume und brennt Monster aus der Ferne weg.',tag:'Nur ab Welt 6 · Tempo +++ · Tragen +5 · Ernte ×1,5'},
+  h_aurelion:{n:'Aurelion, Klinge der Morgenröte',skin:'kl',cost:2000000,cap:6,spd:20,sc:1.05,minW:5,harv:2,aura:.4,pat:.3,gold:.25,atk:{kind:'sweep',range:50,cd:.4,dmg:4},d:'Der Legendäre. Kann alles: Ernte ×2, Stationen-Aura, Gäste warten länger und zahlen 25 % mehr.',tag:'Nur ab Welt 6 · Legendär · alles in einem'}};
+const HORDER=['kobold','h_schnitter','h_jaeger','h_feuer','h_golem','h_moench','h_eis','h_drache','h_aurelion'];
 let heroKey='kobold',owned=['kobold'];
 const player=actor('k1',281,470,{role:'player',cap:3,sack:3,speed:96});
 const H=()=>HEROES[heroKey];
@@ -609,7 +614,7 @@ function floatText(x,y,t,c){floats.push({x,y,t,c:c||'#ffd24a',life:1});}
 // Gäste: nur Figuren, die weder Held noch Personal sind
 let GUESTS=['f1','fu1','k2b','k3a','ku2','m2a','m2b','s1','s2b','bu1','r1','ku1'];
 const PRICE={cooked:6,beer:9,soup:13,schwert:16,schild:22,ruest:34};
-const priceMul=()=>(1+.15*L('u_preis')+(barde?.1:0)+(FW()&&L('u_tafel')>=3?.1:0))*EM();
+const priceMul=()=>(1+(H().gold||0)+.15*L('u_preis')+(barde?.1:0)+(FW()&&L('u_tafel')>=3?.1:0))*EM();
 const priceOf=ty=>PRICE[ty]+(ty==='cooked'?2*L('u_gewuerz'):(ty==='beer'||ty==='schwert')?3*L('u_fass'):(ty==='soup'||ty==='schild')?3*L('u_kraut'):0)+(ty==='schild'?4*L('u_swg'):ty==='ruest'?6*L('u_rsg'):0);
 const customers=[];let spawnT=1.2;
 function freeSeats(){const r=[];for(const t of tables)if(t.unlocked)t.seats.forEach(s=>{if(!s.cust&&!s.dirty)r.push([t,s]);});return r;}
@@ -643,7 +648,7 @@ function checkGuest(c,by){if(c.armed){c.state='kicked';c.kv=by&&by.x<c.x?1:(Math
   else{c.checked=true;floatText(c.x,c.y-46,'✓','#8dff3a');sfx('pop');}}
 function spawnBouncer(){bouncer=actor(SK('tuersteher','su1'),-6,LDOOR.y-30,{role:'bouncer',sc:1,cd:1});if(!loading)toast('🛡️ Der Türsteher ist da!','Er lässt die Gäste rein, wenn ein Platz frei ist. Selber geht es schneller.');}
 function bouncerAI(dt){const b=bouncer;b.x=-6;b.y=LDOOR.y-30;b.face=-1;tickActor(b,dt);}
-const PATIENCE=()=>45*(1+.15*L('u_kamin')+(barde?.1:0)+(FW()&&L('u_tafel')>=2?.25:0));
+const PATIENCE=()=>45*(1+(H().pat||0)+.15*L('u_kamin')+(barde?.1:0)+(FW()&&L('u_tafel')>=2?.25:0));
 const DAY={st:{sold:{cooked:0,beer:0,soup:0},served:0,angry:0,mood:0,earned:0,lost:0,tips:0}};
 function moodOf(c){const P=PATIENCE(),w=c.pat||0;return 1-.5*clamp((w-.3*P)/(.7*P),0,1);}
 function leave(c,angry){c.sitY=0;c.state='leaving';const t=c.table;let full=0,got=0;for(const ty of SERVE){full+=c.got[ty]*priceOf(ty);got+=c.got[ty];DAY.st.sold[ty]+=c.got[ty];}full=Math.round(full*priceMul()*(c.vip&&!angry?2:1));
@@ -792,7 +797,7 @@ function interact(c,dt){const can=CAN[c.role];
   if(can.raw&&canTake(c,'raw'))for(let i=drops.length-1;i>=0;i--){const d=drops[i];if(d.landed&&dist(c,d)<16){drops.splice(i,1);pushItem(c,'raw');sfx('pop');if(!canTake(c,'raw'))break;}}
   for(const p of plants){if(!ripe(p)||!can[p.type]||!(FW()?ROOM.garden&&(p.type==='herb'||ROOM.pilze):IN2ST[p.type].on())||dist(c,p)>((c.role==='gaertner'||c===player)&&W===4?(c.fish===p&&onPier(c)&&!c.moving?230:0):15)||!canTake(c,p.type))continue;if(c.role==='gaertner'&&(c.mode!=='pick'||(c.only&&c.only!==p.type)))continue;
     if((c.role==='gaertner'||c===player)&&W===4)c.fishT=.25;
-    if((MW()&&p.type==='herb')||FW()||(W===4&&(c.role==='gaertner'||c===player))||(GW()&&p.type==='herb')){if(c.atkT<0)c.atkT=0;c.face=p.x>c.x?1:-1;p.mine=(p.mine||0)+dt*2.4;if(Math.random()<.25)burst(p.x+rnd(-6,6),p.y-10,['#ffd24a','#ff6a2a'],2,40);if(p.mine<(c.role==='player'?1.6:1.3))continue;p.mine=0;}
+    if((MW()&&p.type==='herb')||FW()||(W===4&&(c.role==='gaertner'||c===player))||(GW()&&p.type==='herb')){if(c.atkT<0)c.atkT=0;c.face=p.x>c.x?1:-1;p.mine=(p.mine||0)+dt*2.4;if(Math.random()<.25)burst(p.x+rnd(-6,6),p.y-10,['#ffd24a','#ff6a2a'],2,40);if(p.mine<(c.role==='player'?1.6/(H().harv||1):1.3))continue;p.mine=0;}
     p.grow=0;if(isMine(p)||(MW()&&p.type==='mush'))scatter(p);pushItem(c,p.type);if(FW()&&c.role==='gaertner'&&canTake(c,p.type))pushItem(c,p.type);if(p.type==='mush'&&Math.random()<.25*L('u_trueffel')&&canTake(c,'mush')){pushItem(c,'mush');floatText(p.x,p.y-20,GW()?'Doppelte Wabe!':MW()?'Doppelfang!':'Trüffelschwein!','#8dff3a');}if(c.role==='player'&&H().herb2&&canTake(c,p.type))pushItem(c,p.type);if(c.role==='gaertner'&&Math.random()<.2*L('u_sichel')&&canTake(c,p.type)){pushItem(c,p.type);floatText(p.x,p.y-20,'x2','#8dff3a');}burst(p.x,p.y-6,p.type==='herb'?['#8dff3a','#3c7a10']:['#c0392b','#fff3e0'],6,30);sfx('pluck');}
   c.xferT-=dt;if(c.xferT>0)return;const X=.12;
   for(const s of Object.values(ST)){if(!s.on())continue;
@@ -1302,7 +1307,7 @@ function goal(){const p=player,empty=!p.stack.length,free=!SERVE.some(t=>hasT(p,
   if(!bouncer){const F=queue()[0];if(F&&F.qi===0&&freeSeats().length)return [{x:10,y:LDOOR.y},'Gäste reinlassen'];}
   const carryI=INGR.filter(t=>hasT(p,t));
   for(const t of tables)if(t.unlocked&&t.money>0&&(!carryI.length||region(p)===(t.room==='b'?'B':'T')))return [moneyPos(t),'Gold einsammeln'];
-  hintNew='';if(empty&&!pads.some(pd=>!pd.it.hero&&gold>=pd.cost-pd.paid-.5)){const nh=HORDER.find(k=>!owned.includes(k));if(nh&&gold>=HEROES[nh].cost)hintNew=HEROES[nh].n;}
+  hintNew='';if(empty&&!pads.some(pd=>!pd.it.hero&&gold>=pd.cost-pd.paid-.5)){const nh=HORDER.find(k=>!owned.includes(k)&&!(HEROES[k].minW&&W<HEROES[k].minW));if(nh&&gold>=HEROES[nh].cost)hintNew=HEROES[nh].n;}
   const carryS=SERVE.filter(t=>hasT(p,t));
   if(carryS.length){const t=tableNeeding(p,carryS);if(t)return [t,'Gäste bedienen'];}
   if(carryI.length){if(carryI.includes('raw')&&canTake(p,'raw')&&region(p)==='C'){const d=nearest(drops,d=>d.landed?d:null);if(d&&dist(p,d)<120)return [d,'Fleisch aufheben'];}
@@ -1369,9 +1374,9 @@ async function init(){let loc=null;try{loc=JSON.parse(localStorage.getItem(KEY)|
 function modal(id,draw){const m=document.getElementById(id);m.querySelector('.mclose').onclick=()=>m.classList.remove('on');m.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target===m)m.classList.remove('on');});return ()=>{draw();m.classList.add('on');};}
 const hl=document.getElementById('hlist');
 function drawHeroes(){hl.innerHTML=HORDER.map(k=>{const h=HEROES[k],own=owned.includes(k),act=k===heroKey,img='img/'+h.skin+'.png';
-  const btn=act?'<button class="on" disabled>Aktiv</button>':own?`<button data-k="${k}">Wählen</button>`:`<button class="buy" data-k="${k}" ${gold>=h.cost?'':'disabled'}>🪙 ${h.cost}</button>`;
+  const lock=h.minW&&W<h.minW;const btn=act?'<button class="on" disabled>Aktiv</button>':own?`<button data-k="${k}">Wählen</button>`:lock?'<button class="buy" disabled>🔒 Welt 6</button>':`<button class="buy" data-k="${k}" ${gold>=h.cost?'':'disabled'}>🪙 ${h.cost.toLocaleString('de-DE')}</button>`;
   return `<div class="hr ${act?'act':''}"><div class="pic"><img src="${img}"></div><div class="tx"><b>${h.n}</b><small>${h.d}</small><span class="tg">${h.tag}</span></div>${btn}</div>`;}).join('');
-  hl.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,h=HEROES[k];if(!owned.includes(k)){if(gold<h.cost)return;gold-=h.cost;owned.push(k);toast(h.n+' freigeschaltet!');}setHero(k);save();drawHeroes();});}
+  hl.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,h=HEROES[k];if(!owned.includes(k)){if(gold<h.cost||(h.minW&&W<h.minW))return;gold-=h.cost;owned.push(k);toast(h.n+' freigeschaltet!');}setHero(k);save();drawHeroes();});}
 const openHeroes=modal('heroes',drawHeroes);
 const homeB=document.getElementById('home');if(homeB)homeB.onclick=()=>{save(true);location.href='../';};
 let resetArm=0;const rb=document.getElementById('reset');

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Münz-Mühle · v2.1</title>
+<title>Münz-Mühle · v2.2</title>
 <script src="../bb.js?v=20261203f"></script>
 <script src="bande.js?v=1"></script>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -127,7 +127,8 @@ const HELP = [
 const f1 = n => (Math.round(n * 10) / 10).toString().replace('.', ',');
 const kobT = l => Math.max(1.5, 8 - (l - 1) * 0.7), lgT = l => Math.max(6, 40 - (l - 1) * 3.6), rushT = l => 4 + (l - 1) * 1.5;
 const hCost = (H, l) => Math.round(H.cost * Math.pow(3.2, l));
-const hOpen = H => S.level >= H.st;
+const prog = () => ((S.world || 1) - 1) * 50 + S.level; // Gesamtfortschritt über alle Welten
+const hOpen = H => prog() >= H.st; // einmal freigeschaltet = bleibt frei, auch in neuen Welten
 // Pad-Upgrades
 const PAD_ST = 10; // Pad-Upgrades erst ab Stufe 10
 const padOpen = () => false; // Pad-Upgrades erst, wenn alle 7 Pads gekauft sind
@@ -205,7 +206,7 @@ let HT = { kobold: 0, lg3: 0, foku: 0, spawn: 0 }, rushEnd = 0, kobEnd = 0, hAni
 const KOB_ON = 60; // Kobold: 60 s doppelter Gewinn
 const kobCD = l => 300 - (Math.max(1, l) - 1) * 12; // Abklingzeit 5:00, pro Upgrade 12 s weniger (Stufe 10: 3:12)
 const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-const hl = k => { const H = HELP.find(x => x.k === k); return H && S.level >= H.st ? (S.h && S.h[k]) | 0 : 0; };
+const hl = k => { const H = HELP.find(x => x.k === k); return H && prog() >= H.st ? (S.h && S.h[k]) | 0 : 0; };
 let coins = [], floats = [], rings = [], parts = [], time = 0;
 const mult = () => Math.pow(MG, S.level - 1) * wMult() * padMult();
 const goal = () => goalAt(S.level);
@@ -249,7 +250,7 @@ function apply(d) {
   S.coins = S.coins.slice(0, MAXC).map(t => Math.max(0, Math.min(MAXT, t | 0)));
   S.pads = 1; S.pl = Math.max(0, S.pl | 0); S.world = Math.max(1, S.world | 0);
   if (!S.h || typeof S.h !== 'object') S.h = {};
-  if (!S.pu || typeof S.pu !== 'object') S.pu = {}; delete S.pl;
+  if (!S.pu || typeof S.pu !== 'object') S.pu = {}; // (Pad-Level S.pl bleibt erhalten)
   if (oldPU) { S.pu = {}; S.puSeen = 0; S.puv = 3; } // Pad-Upgrades einmal für alle zurückgesetzt (v1.3)
   S.top = Math.max(S.top | 0, ...S.coins); S.best = Math.max(S.best | 0, S.level);
   coins = S.coins.map(t => mkCoin(t, false));
@@ -610,8 +611,8 @@ function nextWorld() {
   const w = (S.world || 1) + 1, snd = S.snd, h = S.h;
   blip(523, 0.2, 'triangle', 0.07); setTimeout(() => blip(784, 0.2, 'triangle', 0.07), 150); setTimeout(() => blip(1046, 0.35, 'triangle', 0.07), 300);
   const W2 = WORLDS[(w - 1) % WORLDS.length];
-  showBox(`<h2>WELT ${w - 1} GESCHAFFT!</h2><p>Stufe ${MAXL} erreicht – du startest neu in<br><span style="color:#ffc62b;font-size:12px">WELT ${w} · ${W2.n}</span><br><br>Alle Einnahmen dort dauerhaft x${fmt(Math.pow(3, w - 1))}.<br>Geld, Münzen, Pad und Bande fangen wieder bei null an.</p><button class="btn px" id="bNext">AB IN WELT ${w}</button>`);
-  $('bNext').onclick = () => { const best = Math.max(S.best | 0, MAXL), top = S.top | 0, tot = S.total; S = newS(); S.snd = snd; S.world = w; S.best = 1; S.top = top; S.total = tot; S.wbest = ((w - 1) * MAXL); coins = [mkCoin(0, true)]; floats = []; rings = []; hideBox(); applyWorld(); save(true); };
+  showBox(`<h2>WELT ${w - 1} GESCHAFFT!</h2><p>Stufe ${MAXL} erreicht – du startest neu in<br><span style="color:#ffc62b;font-size:12px">WELT ${w} · ${W2.n}</span><br><br>Alle Einnahmen dort dauerhaft x${fmt(Math.pow(3, w - 1))}.<br>Geld, Münzen und Pad fangen wieder bei null an – die Bande bleibt bei dir.</p><button class="btn px" id="bNext">AB IN WELT ${w}</button>`);
+  $('bNext').onclick = () => { const best = Math.max(S.best | 0, MAXL), top = S.top | 0, tot = S.total; S = newS(); S.snd = snd; S.world = w; S.h = h || {}; S.best = 1; S.top = top; S.total = tot; S.wbest = ((w - 1) * MAXL); coins = [mkCoin(0, true)]; floats = []; rings = []; hideBox(); applyWorld(); save(true); };
 }
 function applyWorld() {
   const W1 = world(); $('app').style.background = `radial-gradient(ellipse 90% 60% at 50% 35%,${W1.bg[0]} 0%,${W1.bg[1]} 45%,${W1.bg[2]} 100%)`;

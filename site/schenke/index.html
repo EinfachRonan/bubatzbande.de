@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v2.1</title>
+<title>Kräuterschenke · v2.2</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -73,7 +73,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
 #intro button:disabled{background:#4a4536;color:#8a826c;box-shadow:none}
 #acct{font-size:13px;color:#8dff3a;margin-top:8px}
 
-/* ===== v2.1: Pixel-Fantasy-Look (wie Kräuter-Kapitalist) ===== */
+/* ===== v2.2: Pixel-Fantasy-Look (wie Kräuter-Kapitalist) ===== */
 @font-face{font-family:Pix;src:url(../fonts/pixelify-400.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Pix;src:url(../fonts/pixelify-700.woff2) format('woff2');font-weight:700;font-display:swap}
 :root{--gold:#f3c246;--gold2:#ffe08a;--golddk:#a8741c;--edge:#4a3a72;--herb:#8fd14f;--ink:#f4ead2;--mu:#ab9dcc;
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v2.1</div>
+  <div id="ver">Kräuterschenke v2.2</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -438,7 +438,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v2.1';document.title=TH[W].n+' · v2.1';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v2.2';document.title=TH[W].n+' · v2.2';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=GW()?GEXTRA[W].slice():[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -1433,8 +1433,9 @@ function passUpdate(dt){pInit();
     if(k.fetch&&(PGR.out<=0||k.stack.length>=k.goal))k.fetch=0;
     if(k.fetch){tg={x:PGR.x+34,y:PGR.y+18};}
     else if(hasT(k,'cooked')){let bt=null,bp=-1;for(const t of PTAB)if(pTabOn(t))for(const s of t.seats)if(s.cust&&s.cust.state==='wait'&&s.cust.got<s.cust.want&&s.cust.pat>bp){bp=s.cust.pat;bt=t;}
-      tg=bt?{x:bt.x,y:bt.y-24}:(PGR.out<PGR.outMax?{x:PGR.x+34,y:PGR.y+18}:null);if(!bt&&tg&&dist(k,tg)<14){while(hasT(k,'cooked')&&PGR.out<PGR.outMax){popT(k,'cooked');PGR.out++;}}}
-    else if(need>0&&PGR.out>0){k.goal=Math.min(k.cap,need,PGR.out);k.fetch=1;tg={x:PGR.x+34,y:PGR.y+18};}
+      tg=bt?{x:bt.x,y:bt.y-24}:null;// Braten behalten, bis ein Gast sie braucht
+      if(!bt&&k.stack.length<k.cap&&PGR.out>0&&need<=0){}}
+    else if(need>0&&PGR.out>0){k.goal=k.cap;k.fetch=1;tg={x:PGR.x+34,y:PGR.y+18};}
     if(!tg)tg={x:262+pkell.indexOf(k)*18,y:690};stepTo(k,tg.x,tg.y,dt,false);doInteract(k);tickActor(k,dt);}
   if(pguard){pguard.face=1;tickActor(pguard,dt);}
   // Gold an den Tischen: selbst einsammeln oder Goldkasse

@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#15142a">
+<title>Spieleschmiede · v0.1</title>
+<script src="../bb.js?v=20261203f"></script>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#0c0b18;font-family:'Pixelify Sans',system-ui,sans-serif;color:#f1ecff}
+:root{--bg:#15142a;--pan:#211f3d;--pan2:#2c2950;--line:#3d3a6b;--dim:#9a94c4;--mint:#5ef0b0;--org:#ffb347;--red:#ff6b7a;--blue:#6fc3ff;--pink:#ff8ad8;--yel:#ffe066}
+button{font-family:inherit;color:inherit}
+#app{position:relative;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg)}
+#top{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:#1a1833;border-bottom:3px solid #0c0b18}
+.ib{width:36px;height:36px;border:0;border-radius:8px;background:var(--pan2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;font-size:18px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35)}
+.ib svg{width:20px;height:20px}
+#hud{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;min-width:0;font-size:14px;line-height:1.15}
+#hud b{font-weight:600}
+#hud .d{color:var(--yel)}#hud .m{color:var(--mint)}#hud .f{color:var(--pink)}#hud .i{color:var(--org)}
+#hud span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view{position:relative;flex:1 1 auto;min-height:200px;overflow:hidden;background:#0c0b18}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bub{position:absolute;transform:translate(-50%,0);font-size:13px;font-weight:700;padding:1px 5px;border-radius:6px;background:rgba(12,11,24,.82);border:2px solid currentColor;white-space:nowrap;animation:up 1.5s ease-out forwards}
+@keyframes up{0%{opacity:0;transform:translate(-50%,6px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}25%{transform:translate(-50%,-4px) scale(1)}100%{opacity:0;transform:translate(-50%,-34px)}}
+#devp{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(21,20,42,.92);border:2px solid var(--line);border-radius:10px;padding:7px 9px;display:none;z-index:2}
+#devp .tt{display:flex;justify-content:space-between;gap:6px;font-size:14px;margin-bottom:4px}
+#devp .tt b{color:var(--yel);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#devp .ph{color:var(--dim);flex:0 0 auto}
+.bar{height:9px;background:#0c0b18;border-radius:3px;overflow:hidden;border:1px solid #3d3a6b}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),#9dffd6);width:0;transition:width .4s}
+.bar.dbg i{background:linear-gradient(90deg,var(--red),#ffb0b8)}
+#devp .st{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px;font-size:13px;text-align:center}
+#devp .st div{background:#0c0b18;border-radius:5px;padding:2px 0}
+#devp .st small{display:block;font-size:10px;color:var(--dim)}
+#devp .acts{display:flex;gap:6px;margin-top:6px}
+#devp .acts button{flex:1;height:32px;border:0;border-radius:7px;font-size:13px;cursor:pointer;background:var(--pan2);box-shadow:inset 0 -3px 0 rgba(0,0,0,.35)}
+#devp .acts button.go{background:var(--mint);color:#0c0b18;font-weight:700}
+#devp .acts button:disabled{opacity:.4}
+#tick{flex:0 0 auto;height:26px;background:#0c0b18;color:var(--yel);font-size:13px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;border-top:2px solid #2c2950;border-bottom:2px solid #2c2950}
+#tick span{display:inline-block;padding-left:100%;animation:mq 16s linear infinite}
+@keyframes mq{to{transform:translateX(-100%)}}
+#menu{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#1a1833}
+#menu button{height:52px;border:0;border-radius:10px;background:var(--pan2);font-size:15px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.35)}
+#menu button i{font-style:normal;font-size:19px;line-height:1}
+#menu button.hot{background:var(--mint);color:#0c0b18;font-weight:700}
+#menu button:active,.btn:active,.ib:active{transform:translateY(2px);box-shadow:none}
+/* Fenster */
+#ov{position:absolute;inset:0;background:rgba(6,5,14,.72);display:none;align-items:flex-end;justify-content:center;z-index:10}
+#ov.on{display:flex}
+#sheet{width:100%;max-height:88%;background:var(--pan);border-top:3px solid var(--line);border-radius:16px 16px 0 0;display:flex;flex-direction:column;animation:sh .22s ease-out}
+@keyframes sh{from{transform:translateY(40px);opacity:0}}
+#sheet h2{flex:0 0 auto;font-size:20px;font-weight:700;padding:12px 14px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--yel)}
+#sheet h2 button{width:32px;height:32px;border:0;border-radius:8px;background:var(--pan2);font-size:16px;cursor:pointer}
+#sb{flex:1;overflow:auto;padding:0 12px calc(14px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text}
+.row{display:flex;align-items:center;gap:10px;background:var(--pan2);border-radius:10px;padding:9px 10px;margin-bottom:7px;border:2px solid transparent;cursor:pointer}
+.row.sel{border-color:var(--mint)}
+.row.off{opacity:.45;cursor:default}
+.row .ic{font-size:24px;width:32px;text-align:center;flex:0 0 auto}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;font-size:16px}
+.row .tx small{display:block;font-size:12.5px;color:var(--dim);line-height:1.25}
+.row .rt{text-align:right;font-size:13px;flex:0 0 auto}
+.btn{border:0;border-radius:9px;background:var(--pan2);padding:0 12px;height:40px;font-size:15px;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35)}
+.btn.go{background:var(--mint);color:#0c0b18;font-weight:700}
+.btn.warn{background:var(--red);color:#1a0b10;font-weight:700}
+.btn.sm{height:32px;font-size:13px;padding:0 9px}
+.btn:disabled{opacity:.4}
+.btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.btns .btn{flex:1}
+.btns .btn[data-fi]{flex:0 0 46px}
+.lbl{font-size:13px;color:var(--dim);margin:10px 2px 6px;text-transform:uppercase;letter-spacing:.6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--line);background:var(--pan2);border-radius:8px;padding:7px 10px;font-size:14.5px;cursor:pointer}
+.chip.sel{border-color:var(--mint);background:#1f4a3d}
+.chip.lock{opacity:.4}
+.chip small{color:var(--org);font-size:11px}
+.inp{width:100%;height:42px;border-radius:9px;border:2px solid var(--line);background:#0c0b18;color:#fff;font-family:inherit;font-size:17px;padding:0 10px;user-select:text;-webkit-user-select:text}
+.sum{background:#0c0b18;border-radius:10px;padding:9px 11px;font-size:14px;line-height:1.5;margin-top:10px}
+.sum b{color:var(--yel)}
+.stats{display:grid;grid-template-columns:auto 1fr auto;gap:3px 8px;align-items:center;font-size:12.5px;margin-top:5px}
+.stats .bar{height:7px}
+.p{color:var(--blue)}.s{color:var(--org)}.g{color:var(--pink)}.t{color:var(--mint)}
+.bar.p i{background:var(--blue)}.bar.s i{background:var(--org)}.bar.g i{background:var(--pink)}.bar.t i{background:var(--mint)}.bar.e i{background:var(--yel)}
+.staff{background:var(--pan2);border-radius:10px;padding:9px 10px;margin-bottom:8px}
+.staff .hd{display:flex;align-items:center;gap:9px}
+.staff .hd canvas{width:36px;height:36px;image-rendering:pixelated;background:#0c0b18;border-radius:7px;flex:0 0 auto}
+.staff .hd .tx{flex:1;min-width:0}
+.staff .hd b{font-size:16px}
+.staff .hd small{display:block;color:var(--dim);font-size:12.5px}
+.rev{display:grid;grid-template-columns:1fr auto;gap:6px;margin:6px 0}
+.rev div{background:var(--pan2);border-radius:9px;padding:8px 10px;font-size:15px;opacity:0;transform:scale(.9);transition:.25s}
+.rev div.on{opacity:1;transform:none}
+.rev .sc{font-size:22px;font-weight:700;color:var(--yel);min-width:52px;text-align:center}
+.big{text-align:center;font-size:40px;font-weight:700;color:var(--yel);margin:6px 0 2px;opacity:0;transition:.3s}
+.big.on{opacity:1}
+.verd{text-align:center;font-size:16px;color:var(--mint);min-height:22px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.tbl td:last-child{text-align:right}
+.note{font-size:13px;color:var(--dim);line-height:1.4;margin:6px 2px}
+.toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:var(--yel);color:#1a1300;font-weight:700;padding:8px 14px;border-radius:10px;font-size:15px;z-index:20;box-shadow:0 4px 0 #8a7300;animation:ts 2.6s forwards;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+@keyframes ts{0%{opacity:0;transform:translate(-50%,-10px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <button class="ib" id="back" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="hud">
+      <span class="d" id="hDate">Jahr 1 · Jan · W1</span><span class="m" id="hMoney">0 €</span>
+      <span class="f" id="hFans">♥ 0 Fans</span><span class="i" id="hIdea">💡 0 Ideen</span>
+    </div>
+    <button class="ib" id="spd" aria-label="Tempo" style="width:46px;font-size:14px">▶</button>
+  </div>
+  <div id="view">
+    <canvas id="cv"></canvas>
+    <div id="fx"></div>
+    <div id="devp">
+      <div class="tt"><b id="dName"></b><span class="ph" id="dPh"></span></div>
+      <div class="bar" id="dBarW"><i id="dBar"></i></div>
+      <div class="st">
+        <div class="p"><small>Spaß</small><span id="dF">0</span></div>
+        <div class="s"><small>Kreativ</small><span id="dC">0</span></div>
+        <div class="g"><small>Grafik</small><span id="dG">0</span></div>
+        <div class="t"><small>Sound</small><span id="dS">0</span></div>
+        <div style="color:var(--red)"><small>Bugs</small><span id="dB">0</span></div>
+      </div>
+      <div class="acts"><button id="dBoost">⚡ Ideen-Schub (3💡)</button><button id="dRel" class="go" disabled>Veröffentlichen</button></div>
+    </div>
+  </div>
+  <div id="tick"><span id="tickT">Willkommen in deiner Spieleschmiede!</span></div>
+  <div id="menu">
+    <button data-m="dev" class="hot"><i>🎮</i>Entwickeln</button>
+    <button data-m="team"><i>👥</i>Team</button>
+    <button data-m="plat"><i>🕹️</i>Plattformen</button>
+    <button data-m="ads"><i>📣</i>Werbung</button>
+    <button data-m="job"><i>💼</i>Aufträge</button>
+    <button data-m="studio"><i>🏢</i>Studio</button>
+  </div>
+  <div id="ov"><div id="sheet"><h2><span id="sT"></span><button id="sX" aria-label="Schließen">✕</button></h2><div id="sb"></div></div></div>
+</div>
+<script>
+'use strict';
+// ================= Spieleschmiede v0.1 – Studio-Sim nach dem Vorbild von Game Dev Story =================
+const VER = '0.1', KEY = 'st_save', CLOUD = 'st';
+const $ = id => document.getElementById(id);
+const R = (a, b) => a + Math.random() * (b - a);
+const RI = (a, b) => Math.floor(R(a, b + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eur = n => { const a = Math.abs(n), s = n < 0 ? '-' : ''; return s + (a >= 1e9 ? (a / 1e9).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' Mrd. €' : a >= 1e6 ? (a / 1e6).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' Mio. €' : Math.round(a).toLocaleString('de-DE') + ' €'); };
+const num = n => n >= 1e6 ? (n / 1e6).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' Mio.' : Math.round(n).toLocaleString('de-DE');
+const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+
+// ---------- Inhalte ----------
+const GENRES = [
+  ['Action', 0], ['Puzzle', 0], ['Abenteuer', 0], ['Rennspiel', 0],
+  ['Jump\'n\'Run', 8], ['Sport', 8], ['Rollenspiel', 12], ['Simulation', 12], ['Shooter', 15], ['Strategie', 15], ['Horror', 20], ['Musik', 18], ['Kampfspiel', 14], ['Open World', 40]
+];
+const THEMES = [
+  ['Ninja', 0], ['Weltraum', 0], ['Piraten', 0], ['Kräuter', 0],
+  ['Zombies', 6], ['Mittelalter', 6], ['Detektiv', 8], ['Kochen', 6], ['Roboter', 8], ['Dinosaurier', 8], ['Schule', 6], ['Liebe', 10], ['Mafia', 12], ['Fußball', 8], ['Pferde', 6], ['Magie', 12], ['Döner', 10], ['Aliens', 14], ['Wikinger', 12], ['Hacker', 16]
+];
+// Super-Kombis (3) und gute (2); der Rest wird gemischt
+const COMBO = {
+  'Action|Ninja': 3, 'Shooter|Zombies': 3, 'Horror|Zombies': 3, 'Shooter|Weltraum': 3, 'Abenteuer|Piraten': 3, 'Simulation|Kochen': 3, 'Rollenspiel|Magie': 3,
+  'Strategie|Mittelalter': 3, 'Jump\'n\'Run|Dinosaurier': 3, 'Puzzle|Detektiv': 3, 'Sport|Fußball': 3, 'Simulation|Pferde': 3, 'Simulation|Kräuter': 3, 'Kampfspiel|Ninja': 3,
+  'Musik|Liebe': 3, 'Open World|Mafia': 3, 'Rennspiel|Weltraum': 2, 'Abenteuer|Detektiv': 2, 'Action|Roboter': 2, 'Rollenspiel|Wikinger': 2, 'Strategie|Aliens': 3,
+  'Simulation|Döner': 3, 'Puzzle|Hacker': 2, 'Action|Hacker': 3, 'Horror|Schule': 2, 'Abenteuer|Liebe': 2, 'Jump\'n\'Run|Kräuter': 2, 'Open World|Wikinger': 2,
+  'Rennspiel|Mafia': 2, 'Kampfspiel|Roboter': 2, 'Rollenspiel|Mittelalter': 2, 'Sport|Pferde': 2, 'Horror|Aliens': 2, 'Shooter|Aliens': 2,
+  'Sport|Zombies': 0, 'Horror|Liebe': 0, 'Musik|Zombies': 0, 'Kochen|Shooter': 0, 'Puzzle|Fußball': 0, 'Rennspiel|Kochen': 0
+};
+const hashS = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+function compat(g, t) {
+  const k = g + '|' + t; if (k in COMBO) return COMBO[k];
+  const h = hashS(k) % 10; return h < 2 ? 0 : h < 7 ? 1 : h < 9 ? 2 : 3;
+}
+const CMULT = [0.78, 1, 1.14, 1.32], CNAME = ['Passt gar nicht', 'Geht so', 'Gute Kombi', 'Super-Kombi!'];
+// Plattformen (ausgedacht): Jahr von/bis, Peak-Jahr, Peak-Nutzer (Tsd.), Lizenz, Lieblingsgenres
+const PLATS = [
+  { id: 'pc', n: 'Heim-PC', ic: '🖥️', a: 1, b: 99, pk: 99, u: 300, gr: 70, fee: 5000, likes: ['Strategie', 'Simulation', 'Shooter', 'Rollenspiel'] },
+  { id: 'k8', n: 'Kasten 8', ic: '📺', a: 1, b: 9, pk: 4, u: 700, fee: 15000, likes: ['Action', 'Jump\'n\'Run', 'Sport'] },
+  { id: 'tm', n: 'Taschenmeister', ic: '🎲', a: 3, b: 12, pk: 7, u: 950, fee: 25000, likes: ['Puzzle', 'Rollenspiel', 'Jump\'n\'Run'] },
+  { id: 'mk', n: 'MegaKiste 16', ic: '🕹️', a: 5, b: 13, pk: 8, u: 1300, fee: 45000, likes: ['Action', 'Kampfspiel', 'Rennspiel', 'Sport'] },
+  { id: 'w32', n: 'Würfel 32', ic: '🧊', a: 9, b: 17, pk: 12, u: 2100, fee: 90000, likes: ['Rollenspiel', 'Rennspiel', 'Horror', 'Abenteuer'] },
+  { id: 'tmf', n: 'Taschenmeister Farbe', ic: '🌈', a: 10, b: 18, pk: 13, u: 1600, fee: 70000, likes: ['Puzzle', 'Rollenspiel', 'Musik'] },
+  { id: 'wf', n: 'Wischfon', ic: '📱', a: 13, b: 99, pk: 99, u: 900, gr: 260, fee: 40000, likes: ['Puzzle', 'Simulation', 'Musik', 'Sport'] },
+  { id: 'ks', n: 'Klotzstation', ic: '⬛', a: 12, b: 24, pk: 17, u: 3200, fee: 160000, likes: ['Shooter', 'Action', 'Sport', 'Open World'] },
+  { id: 'bx', n: 'Bubatz-Box', ic: '🟩', a: 15, b: 99, pk: 21, u: 3800, fee: 220000, likes: ['Open World', 'Shooter', 'Horror', 'Rennspiel'] }
+];
+const SIZES = [
+  { n: 'Klein', w: 10, cost: 4000, y: 1, d: 'Schnell fertig, kleiner Preis' },
+  { n: 'Mittel', w: 16, cost: 25000, y: 4, d: 'Ab Jahr 4 · mehr Punkte, mehr Umsatz' },
+  { n: 'Groß', w: 24, cost: 120000, y: 9, d: 'Ab Jahr 9 · Blockbuster-Potenzial' }
+];
+const FOCUS = [['Spaß', 'fun', 'p'], ['Kreativität', 'crea', 's'], ['Grafik', 'gfx', 'g'], ['Sound', 'snd', 't']];
+const JOBS = {
+  Programmierer: { ic: '💻', w: { p: 1.6, s: .6, g: .6, t: .5 } },
+  Autor: { ic: '✍️', w: { p: .5, s: 1.6, g: .6, t: .6 } },
+  Grafiker: { ic: '🎨', w: { p: .5, s: .7, g: 1.6, t: .5 } },
+  Musiker: { ic: '🎵', w: { p: .5, s: .7, g: .5, t: 1.6 } },
+  Allrounder: { ic: '⭐', w: { p: 1, s: 1, g: 1, t: 1 } }
+};
+const VNAMES = ['Lena', 'Kalle', 'Mia', 'Jonas', 'Elif', 'Paul', 'Ayşe', 'Finn', 'Sara', 'Luca', 'Nora', 'Emil', 'Zoe', 'Ben', 'Lara', 'Tim', 'Ida', 'Mehmet', 'Jule', 'Noah', 'Pia', 'Tarik', 'Hanna', 'Leon', 'Merle', 'Ole', 'Selin', 'Max', 'Anni', 'Rico', 'Fiete', 'Lotte', 'Can', 'Greta', 'Milo', 'Yara'];
+const NNAMES = ['Pixel', 'Bit', 'Knopf', 'Hebel', 'Schrauber', 'Klick', 'Lötkolben', 'Kabel', 'Joystick', 'Taste', 'Cursor', 'Chip', 'Bildschirm', 'Diskette'];
+const REVS = [['Pixel-Paule', 'fun'], ['Daddel-Dana', 'crea'], ['Konsolen-Kalle', 'gfx'], ['Zocker-Zoe', 'snd']];
+const ADS = [
+  { n: 'Flyer verteilen', ic: '📄', c: 2000, f: 60, h: 6 },
+  { n: 'Radiowerbung', ic: '📻', c: 15000, f: 450, h: 14, y: 1 },
+  { n: 'Zeitschriften-Anzeige', ic: '📰', c: 40000, f: 1300, h: 22, y: 3 },
+  { n: 'TV-Spot', ic: '📺', c: 120000, f: 4500, h: 32, y: 6 },
+  { n: 'Streamer-Kampagne', ic: '🎥', c: 400000, f: 16000, h: 45, y: 12 }
+];
+const HIRE = [
+  { n: 'Aushang am Kiosk', ic: '📌', c: 1000, t: 0 },
+  { n: 'Zeitungsanzeige', ic: '📰', c: 12000, t: 1 },
+  { n: 'Jobbörse', ic: '🖥️', c: 45000, t: 2 },
+  { n: 'Headhunter', ic: '🕵️', c: 180000, t: 3 }
+];
+const OFFICES = [{ n: 'Garage', desks: 4, c: 0 }, { n: 'Kleines Büro', desks: 6, c: 250000 }, { n: 'Studio-Loft', desks: 8, c: 1500000 }];
+const JOBTPL = ['Kassensystem für eine Dönerbude', 'Webseite für den Kräuterladen', 'Lernspiel für die Volkshochschule', 'Werbespiel für eine Limo-Marke', 'Banking-App testen', 'Fahrschul-Simulator', 'Speisekarten-App', 'Messestand-Animation', 'Bugfixing für ein fremdes Studio', 'Handy-Klingeltöne komponieren', 'Logo-Animation für die Stadtwerke', 'Kiosk-Bestellsystem'];
+const RIVALS = ['Laser-Larry', 'Turbo-Toni', 'Ritter Rost', 'Weltraum-Willi', 'Mega Moped', 'Kommissar Kuller', 'Pixel-Party', 'Super Schnecke', 'Panzer-Paul', 'Drachenfeuer', 'Blechbüchsen-Bande', 'Rakete Rudi'];
+
+// ---------- Spielstand ----------
+let S = null;
+function newStaff(tier, y, job) {
+  job = job || pick(['Programmierer', 'Autor', 'Grafiker', 'Musiker', 'Programmierer', 'Grafiker']);
+  const base = 9 + tier * 13 + (y - 1) * 4.5, W = JOBS[job].w, st = k => Math.round(base * W[k] * R(.75, 1.25) + R(0, 5));
+  const s = { id: Date.now().toString(36) + RI(100, 999), n: pick(VNAMES) + ' ' + pick(NNAMES), job, lv: 1 + tier, p: st('p'), s: st('s'), g: st('g'), t: st('t'), e: 100, me: 100 + tier * 10, look: { sk: RI(0, 4), hr: RI(0, 7), hs: RI(0, 4), sh: RI(0, 7) } };
+  s.sal = Math.round((s.p + s.s + s.g + s.t) * 9 + 600);
+  return s;
+}
+function fresh() {
+  const st = [newStaff(0, 1, 'Programmierer'), newStaff(0, 1, 'Grafiker'), newStaff(0, 1, 'Autor')];
+  st[0].n = 'Du (Chef)'; st[0].boss = 1; st[0].sal = 0; st[0].p += 6; st[0].s += 4; st[0].look = { sk: 1, hr: 1, hs: 3, sh: 2 };
+  return {
+    v: 1, y: 1, mo: 0, wk: 0, money: 60000, fans: 0, ideas: 3, hype: 0, studio: 'Spieleschmiede', office: 0,
+    staff: st, lic: { pc: 1 }, gU: ['Action', 'Puzzle', 'Abenteuer', 'Rennspiel'], tU: ['Ninja', 'Weltraum', 'Piraten', 'Kräuter'],
+    known: {}, games: [], dev: null, job: null, trend: { g: 'Puzzle', t: 'Weltraum' }, awards: [], debt: 0, lastCombo: '', news: [], done20: 0, speed: 1, t: Date.now()
+  };
+}
+function save(now) {
+  if (!S) return; S.t = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  try { if (cloudReady && window.BB && BB.loggedIn && BB.cloud) BB.cloud.put(CLOUD, S, now); } catch (e) {}
+}
+function load() { try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.v === 1) return j; } catch (e) {} return null; }
+let cloudReady = false;
+async function cloudLoad() {
+  try {
+    if (!(window.BB && BB.loggedIn && BB.cloud)) { cloudReady = true; return; }
+    const c = await Promise.race([BB.cloud.get(CLOUD), new Promise(r => setTimeout(() => r(null), 6000))]);
+    if (c && c.v === 1 && (!S || (c.t || 0) > (S.t || 0))) { S = c; ui(); toast('☁️ Spielstand aus dem Konto geladen'); }
+  } catch (e) {}
+  cloudReady = true; save(true);
+}
+
+// ---------- Zeit & Markt ----------
+const yf = () => S.y + (S.mo + S.wk / 4) / 12; // Jahr als Kommazahl
+function users(P, y) { // Nutzer in Tausend
+  y = y == null ? yf() : y;
+  if (y < P.a || y >= P.b + 1) return 0;
+  if (P.gr) return P.u + P.gr * (y - P.a);
+  const up = Math.max(1, P.pk - P.a);
+  if (y <= P.pk) return Math.round(P.u * (0.15 + 0.85 * (y - P.a) / up));
+  return Math.round(P.u * Math.max(.12, 1 - 0.88 * (y - P.pk) / Math.max(1, P.b + 1 - P.pk)));
+}
+const onMarket = P => users(P) > 0;
+const expect = (y, w) => 600 * Math.pow(1.14, y - 1) * w / 16; // erwartete Punktzahl
+const pw = y => 26 * Math.pow(1.12, y - 1);
+
+// ---------- Entwicklung ----------
+const PHASES = ['Konzept', 'Grafik', 'Sound', 'Feinschliff'];
+const PH_STAT = ['s', 'g', 't'];
+function staffPow(s) { const ef = s.e < 20 ? .5 : 1; return ((s.p * 1.2 + s.s * .3 + s.g * .3 + s.t * .2) / 2) * ef; }
+function startDev(o) {
+  const SZ = SIZES[o.size];
+  S.money -= SZ.cost;
+  S.dev = { n: o.name, plat: o.plat, g: o.g, t: o.t, size: o.size, focus: o.focus, w: 0, need: Math.round(SZ.w * pw(S.y) * 2.6), prog: 0, ph: 0, lead: [null, null, null], fun: 0, crea: 0, gfx: 0, snd: 0, bugs: 0, cost: SZ.cost, boosts: 0 };
+  closeSheet(); tickMsg(`Neues Projekt: „${o.name}“ (${o.g} · ${o.t}) für ${plat(o.plat).n}`);
+  askLead(0);
+  ui(); save();
+}
+const plat = id => PLATS.find(p => p.id === id);
+function askLead(ph) {
+  const d = S.dev; paused = true;
+  const st = PH_STAT[ph], nm = ['Wer leitet das Konzept?', 'Wer leitet die Grafik?', 'Wer macht den Sound?'][ph];
+  const lab = { s: 'Szenario', g: 'Grafik', t: 'Sound' }[st];
+  const list = S.staff.slice().sort((a, b) => b[st] - a[st]);
+  openSheet(nm, `<div class="note">Die Leitung arbeitet in dieser Phase doppelt so viel. Wichtig: <b>${lab}</b>.</div>` +
+    list.map(s => `<div class="row" data-lead="${s.id}"><div class="ic">${JOBS[s.job].ic}</div><div class="tx"><b>${esc(s.n)}</b><small>${s.job} · Lv ${s.lv} · Energie ${Math.round(s.e / s.me * 100)} %</small></div><div class="rt ${st}">${lab}<br><b style="font-size:18px">${s[st]}</b></div></div>`).join(''), true);
+  $('sb').onclick = e => { const r = e.target.closest('[data-lead]'); if (!r) return; d.lead[ph] = r.dataset.lead; paused = false; closeSheet(); const s = S.staff.find(x => x.id === r.dataset.lead); tickMsg(`${s.n} leitet jetzt: ${PHASES[ph]}`); ui(); };
+}
+function devWeek() {
+  const d = S.dev; if (!d) return;
+  d.w++;
+  const SZ = SIZES[d.size];
+  if (d.ph < 3) {
+    let prog = 0;
+    S.staff.forEach((s, i) => {
+      if (s.away) return;
+      const lead = d.lead[d.ph] === s.id ? 2 : 1, ef = s.e < 20 ? .5 : 1;
+      prog += staffPow(s) * (lead > 1 ? 1.3 : 1);
+      // Punkte-Blasen
+      const W = [
+        [['fun', s.p * 1 + s.s * .4], ['crea', s.s * 1.5], ['gfx', s.g * .25], ['snd', s.t * .2]],
+        [['gfx', s.g * 1.6], ['fun', s.p * .6], ['crea', s.s * .3], ['snd', s.t * .2]],
+        [['snd', s.t * 1.6], ['crea', s.s * .5], ['fun', s.p * .4], ['gfx', s.g * .3]]
+      ][d.ph];
+      const n = RI(2, 3);
+      for (let k = 0; k < n; k++) {
+        const tot = W.reduce((a, b) => a + b[1], 0); let r = Math.random() * tot, cat = W[0][0];
+        for (const [c, w] of W) { r -= w; if (r <= 0) { cat = c; break; } }
+        const stat = { fun: s.p, crea: s.s, gfx: s.g, snd: s.t }[cat];
+        let pts = Math.max(1, Math.round(stat * .13 * R(.6, 1.4) * lead * ef * (FOCUS[d.focus][1] === cat ? 1.25 : 1)));
+        d[cat] += pts;
+        bubble(i, '+' + pts, { fun: '#6fc3ff', crea: '#ffb347', gfx: '#ff8ad8', snd: '#5ef0b0' }[cat], k);
+      }
+      if (Math.random() < .1) { S.ideas++; bubble(i, '💡', '#ffe066', 3); }
+      if (Math.random() < clamp(.26 - s.p / 450, .05, .26)) { d.bugs++; bubble(i, '🐛', '#ff6b7a', 4); }
+      s.e = Math.max(0, s.e - R(1.5, 3.2) * (lead > 1 ? 1.25 : 1));
+    });
+    d.prog += prog;
+    const pct = d.prog / d.need;
+    const nph = pct >= 1 ? 3 : pct >= .66 ? 2 : pct >= .33 ? 1 : 0;
+    if (nph !== d.ph) {
+      d.ph = nph;
+      if (nph < 3) setTimeout(() => askLead(nph), 300);
+      else { tickMsg(`„${d.n}“ ist fertig entwickelt – jetzt Bugs jagen oder direkt veröffentlichen!`); toast('🎉 Entwicklung fertig!'); }
+    }
+  } else {
+    // Feinschliff: Bugs werden entfernt
+    let fix = 0; S.staff.forEach((s, i) => { if (s.away) return; const f = Math.max(.7, s.p / 14) * (s.e < 20 ? .5 : 1); fix += f; s.e = Math.max(0, s.e - R(1, 2.5)); if (Math.random() < .5 && d.bugs > 0) bubble(i, '✔', '#5ef0b0', 0); });
+    d.bugs = Math.max(0, Math.round(d.bugs - fix));
+    if (d.bugs === 0 && !d.clean) { d.clean = 1; tickMsg(`„${d.n}“ ist bugfrei! Zeit zu veröffentlichen.`); toast('✨ Keine Bugs mehr!'); }
+  }
+}
+function boost() {
+  const d = S.dev; if (!d || d.ph > 2 || S.ideas < 3) return;
+  S.ideas -= 3; d.boosts++;
+  const cat = FOCUS[d.focus][1], best = S.staff.slice().sort((a, b) => (b.p + b.s + b.g + b.t) - (a.p + a.s + a.g + a.t))[0];
+  const amt = Math.round(expect(S.y, SIZES[d.size].w) * R(.05, .08));
+  ['fun', 'crea', 'gfx', 'snd'].forEach((c, k) => { const v = Math.round(amt * (c === cat ? .4 : .2)); d[c] += v; bubble(S.staff.indexOf(best), '⚡+' + v, '#ffe066', k); });
+  ui(); save();
+}
+
+// ---------- Veröffentlichen ----------
+function release() {
+  const d = S.dev; if (!d || d.ph < 3) return;
+  const P = plat(d.plat), SZ = SIZES[d.size], c = compat(d.g, d.t), ck = d.g + '|' + d.t;
+  const firstKnow = !(ck in S.known); S.known[ck] = c;
+  let mult = CMULT[c];
+  if (P.likes.includes(d.g)) mult *= 1.1;
+  if (S.trend.g === d.g) mult *= 1.12;
+  if (S.trend.t === d.t) mult *= 1.12;
+  if (S.lastCombo === ck) mult *= .88;
+  const bugM = Math.max(.55, 1 - d.bugs * .025);
+  const E = expect(S.y, SZ.w), Q = { fun: d.fun, crea: d.crea, gfx: d.gfx, snd: d.snd };
+  const scores = REVS.map(([nm, fav]) => {
+    const q = (Q.fun + Q.crea + Q.gfx + Q.snd) * .6 + Q[fav] * 4 * .4; // Kritiker achten mehr auf ihr Lieblingsthema
+    const r = q * mult * bugM / E;
+    return clamp(Math.round(10 * (1 - Math.exp(-1.25 * r)) + R(-.9, .9)), 1, 10);
+  });
+  const tot = scores.reduce((a, b) => a + b, 0), q = tot / 40;
+  const sf = Math.pow(q, 3) * 3.2 * (1 + S.hype / 120) * (SZ.w / 16);
+  const u0 = Math.round((400 + users(P) * 3.5 + S.fans * .3) * sf);
+  const g = { n: d.n, plat: d.plat, g: d.g, t: d.t, size: d.size, sc: scores, tot, y: S.y, mo: S.mo, u0, dec: .8 + .13 * q, wk: 0, sold: 0, rev: 0, cost: d.cost, on: 1, best: 99 };
+  S.games.unshift(g); if (S.games.length > 120) S.games.length = 120;
+  S.lastCombo = ck;
+  S.dev = null; S.hype = 0;
+  const id = Math.round(tot / 4); S.ideas += id;
+  S.staff.forEach(s => { s.xp = (s.xp || 0) + 1; });
+  paused = true;
+  const verd = tot >= 36 ? '🏆 Meisterwerk! Ab in die Ruhmeshalle!' : tot >= 32 ? '🏆 Ruhmeshalle! Die Kritiker feiern euch.' : tot >= 26 ? '👍 Solides Spiel!' : tot >= 18 ? '😐 Mittelmaß …' : '💀 Ein Reinfall.';
+  if (tot >= 32) { S.fans += Math.round(500 * S.y + tot * 40); }
+  openSheet('Kritiken: ' + esc(g.n), `<div class="note">${P.ic} ${P.n} · ${g.g} · ${g.t} · ${SZ.n}${firstKnow ? `<br>Neue Kombi entdeckt: <b style="color:var(--yel)">${CNAME[c]}</b>` : ''}${d.bugs ? `<br>🐛 ${d.bugs} Bugs übrig – das kostet Punkte.` : ''}</div>
+    <div class="rev">${REVS.map(([n], i) => `<div data-r="${i}">${n}</div><div class="sc" data-r="${i}">${scores[i]}</div>`).join('')}</div>
+    <div class="big" id="rTot">${tot} / 40</div><div class="verd" id="rV"></div>
+    <div class="note" style="text-align:center">💡 +${id} Ideen</div>
+    <div class="btns"><button class="btn go" id="rOk">Weiter</button></div>`, true);
+  REVS.forEach((_, i) => setTimeout(() => { document.querySelectorAll(`[data-r="${i}"]`).forEach(e => e.classList.add('on')); snd('blip'); }, 500 + i * 650));
+  setTimeout(() => { if (!$('rTot')) return; $('rTot').classList.add('on'); $('rV').textContent = verd; snd(tot >= 32 ? 'win' : 'pop'); }, 500 + 4 * 650);
+  $('rOk').onclick = () => { paused = false; closeSheet(); };
+  tickMsg(`„${g.n}“ ist erschienen – Wertung ${tot}/40`);
+  ui(); save(true);
+}
+function salesWeek() {
+  S.games.forEach(g => {
+    if (!g.on) return;
+    const u = Math.round(g.u0 * Math.pow(g.dec, g.wk));
+    g.wk++;
+    if (u < 40 || g.wk > 60) { g.on = 0; return; }
+    const price = 9 + Math.min(16, S.y * .7);
+    g.sold += u; g.rev += u * price; S.money += u * price;
+    S.fans += Math.round(u * .05 * (g.tot / 40));
+    const rank = clamp(Math.round(31 - 6.2 * Math.log10(u)), 1, 99);
+    if (rank < g.best) { g.best = rank; if (rank <= 10) tickMsg(`📈 Charts: „${g.n}“ auf Platz ${rank}!` + (rank === 1 ? ' 👑' : '')); }
+  });
+}
+
+// ---------- Wochen-Takt ----------
+let paused = false;
+function week() {
+  if (!S || paused || $('ov').classList.contains('on')) return;
+  if (S.dev) devWeek(); else if (S.job) jobWeek(); else S.staff.forEach(s => { s.e = Math.min(s.me, s.e + 9); });
+  salesWeek();
+  S.wk++;
+  if (S.wk >= 4) { S.wk = 0; S.mo++; monthly(); }
+  if (S.mo >= 12) { S.mo = 0; yearEnd(); S.y++; newYear(); }
+  ui(); if (S.wk === 0) save();
+}
+function monthly() {
+  const pay = S.staff.reduce((a, s) => a + s.sal, 0) + OFFICES[S.office].desks * 250 * (S.office + 1);
+  S.money -= pay;
+  if (S.hype > 0 && !S.dev) S.hype = Math.max(0, S.hype - 3);
+  if (S.money < 0) {
+    S.debt++;
+    if (S.debt >= 4) { gameOver(); return; }
+    toast(`⚠️ Konto im Minus! Noch ${4 - S.debt} Monate bis zur Pleite`);
+    tickMsg('⚠️ Die Bank wird nervös – bring Geld rein (Aufträge!).');
+  } else S.debt = 0;
+  if (S.mo === 7 && S.y > 1) messe();
+  PLATS.forEach(P => {
+    if (P.a === S.y && S.mo === 2) tickMsg(`📢 Neue Konsole: ${P.ic} ${P.n} ist erschienen! Lizenz unter „Plattformen“.`);
+    if (P.b === S.y && S.mo === 11) tickMsg(`📉 ${P.n} wird Ende des Jahres eingestellt.`);
+  });
+}
+function newYear() {
+  const gs = S.gU.concat(GENRES.slice(0, 8).map(g => g[0])), ts = THEMES.map(t => t[0]);
+  S.trend = { g: pick(gs), t: pick(ts) };
+  tickMsg(`🎆 Jahr ${S.y}! Trend des Jahres: ${S.trend.g} & ${S.trend.t}`);
+  if (S.y === 4) tickMsg('Neu: Mittlere Spiele können jetzt entwickelt werden.');
+  if (S.y === 9) tickMsg('Neu: Große Spiele können jetzt entwickelt werden.');
+}
+function yearEnd() {
+  const mine = S.games.filter(g => g.y === S.y);
+  const res = [];
+  if (mine.length) {
+    const best = mine.slice().sort((a, b) => b.tot - a.tot)[0];
+    const bar = 29 + R(0, 5) + Math.min(4, S.y * .25);
+    if (best.tot >= bar) { const pr = Math.round(40000 * Math.pow(1.22, S.y - 1)); S.money += pr; S.fans += 800 * S.y; res.push(`🏆 Spiel des Jahres: „${best.n}“ (+${eur(pr)})`); S.awards.push({ y: S.y, a: 'Spiel des Jahres', n: best.n }); }
+    else res.push(`Spiel des Jahres ging an „${pick(RIVALS)} ${RI(2, 5)}“ von der Konkurrenz.`);
+    const gfx = mine.slice().sort((a, b) => b.sc[2] - a.sc[2])[0];
+    if (gfx.sc[2] >= 9) { S.fans += 300 * S.y; res.push(`🎨 Beste Grafik: „${gfx.n}“`); S.awards.push({ y: S.y, a: 'Beste Grafik', n: gfx.n }); }
+    const sn = mine.slice().sort((a, b) => b.sc[3] - a.sc[3])[0];
+    if (sn.sc[3] >= 9) { S.fans += 300 * S.y; res.push(`🎵 Bester Sound: „${sn.n}“`); S.awards.push({ y: S.y, a: 'Bester Sound', n: sn.n }); }
+    const sold = S.games.filter(g => g.on || g.y === S.y).slice().sort((a, b) => b.sold - a.sold)[0];
+    if (sold && sold.sold >= 20000 * Math.pow(1.25, S.y - 1)) { S.fans += 400 * S.y; res.push(`💰 Bestseller: „${sold.n}“ (${num(sold.sold)} verkauft)`); S.awards.push({ y: S.y, a: 'Bestseller', n: sold.n }); }
+  } else res.push('Dieses Jahr habt ihr kein Spiel rausgebracht – keine Preise.');
+  paused = true;
+  const fin = S.y === 20 && !S.done20;
+  openSheet(`Spiele-Gala · Jahr ${S.y}`, `<div class="note">Die große Preisverleihung zum Jahresende:</div>` + res.map(r => `<div class="row" style="cursor:default"><div class="tx"><b style="font-size:15px">${r}</b></div></div>`).join('') + `<div class="btns"><button class="btn go" id="gOk">${fin ? 'Weiter zur Bilanz' : 'Weiter'}</button></div>`, true);
+  $('gOk').onclick = () => { paused = false; closeSheet(); if (fin) { S.done20 = 1; final(); } };
+  snd('win');
+}
+function messe() {
+  paused = true;
+  const L = [['Kein Stand', 0, 0], ['Kleiner Stand', 15000, 1], ['Mittlerer Stand', 60000, 3.5], ['Großer Stand', 200000, 10]];
+  openSheet('🎪 Spiele-Messe', `<div class="note">Die jährliche Spielemesse steht an. Ein Stand bringt Fans und Hype – je mehr gute Spiele ihr habt, desto mehr.</div>` +
+    L.map((l, i) => `<div class="row ${l[1] > S.money ? 'off' : ''}" data-ms="${i}"><div class="ic">${['🚶', '⛺', '🏕️', '🏟️'][i]}</div><div class="tx"><b>${l[0]}</b><small>${l[1] ? eur(l[1]) : 'Diesmal nicht'}</small></div></div>`).join(''), true);
+  $('sb').onclick = e => {
+    const r = e.target.closest('[data-ms]'); if (!r || r.classList.contains('off')) return;
+    const l = L[+r.dataset.ms]; paused = false; closeSheet();
+    if (!l[1]) return;
+    const rep = 1 + S.games.slice(0, 5).reduce((a, g) => a + g.tot, 0) / 120;
+    const f = Math.round(l[2] * 400 * Math.pow(1.18, S.y - 1) * rep);
+    S.money -= l[1]; S.fans += f; S.hype = Math.min(100, S.hype + l[2] * 5);
+    toast(`🎪 Messe: +${num(f)} Fans!`); ui(); save();
+  };
+}
+function gameOver() {
+  paused = true;
+  openSheet('💸 Pleite!', `<div class="note">Die Bank hat den Stecker gezogen. Die ${esc(S.studio)} ist nach ${S.y} Jahren und ${S.games.length} Spielen am Ende.</div><div class="btns"><button class="btn go" id="goR">Neu gründen</button></div>`, true);
+  $('goR').onclick = () => { S = fresh(); paused = false; closeSheet(); ui(); save(true); };
+}
+function final() {
+  const best = S.games.slice().sort((a, b) => b.tot - a.tot)[0], hof = S.games.filter(g => g.tot >= 32).length, sold = S.games.reduce((a, g) => a + g.sold, 0);
+  openSheet('🎬 20 Jahre Studio', `<div class="sum">Spiele: <b>${S.games.length}</b><br>Ruhmeshalle: <b>${hof}</b><br>Verkauft: <b>${num(sold)}</b><br>Preise: <b>${S.awards.length}</b><br>Fans: <b>${num(S.fans)}</b><br>Konto: <b>${eur(S.money)}</b>${best ? `<br>Bestes Spiel: <b>„${esc(best.n)}“ (${best.tot}/40)</b>` : ''}</div><div class="note">Ihr könnt einfach weiterspielen – die Branche schläft nie.</div><div class="btns"><button class="btn go" onclick="closeSheet()">Weiterspielen</button></div>`);
+}
+
+// ---------- Aufträge ----------
+function jobWeek() {
+  const j = S.job; j.left--;
+  S.staff.forEach((s, i) => { s.e = Math.max(0, s.e - R(1, 3)); if (Math.random() < .35) bubble(i, '⚙', '#9a94c4', 0); if (Math.random() < .04) { S.ideas++; bubble(i, '💡', '#ffe066', 2); } });
+  if (j.left <= 0) {
+    const team = S.staff.reduce((a, s) => a + s[j.st], 0), ok = team >= j.need;
+    const pay = ok ? j.pay : Math.round(j.pay * .4);
+    S.money += pay; S.job = null; S.ideas += ok ? 1 : 0;
+    toast(ok ? `💼 Auftrag erledigt: +${eur(pay)}` : `💼 Auftrag mäßig erledigt: +${eur(pay)}`);
+    tickMsg(`Auftrag „${j.n}“ abgeschlossen.`);
+  }
+}
+function jobOffers() {
+  if (!S.jobOff || S.jobOff.y !== S.y || S.jobOff.mo !== S.mo) {
+    const L = [];
+    for (let i = 0; i < 3; i++) { const st = pick(['p', 's', 'g', 't']), w = RI(2, 6), lvl = Math.pow(1.17, S.y - 1); L.push({ n: pick(JOBTPL), st, w, need: Math.round(R(35, 70) * lvl * S.staff.length / 3 * (1 + i * .3)), pay: Math.round(w * R(5000, 7000) * Math.pow(1.2, S.y - 1) * (1 + i * .35)) }); }
+    S.jobOff = { y: S.y, mo: S.mo, L };
+  }
+  return S.jobOff.L;
+}
+
+// ---------- Fenster ----------
+function openSheet(t, html, lock) { $('sT').textContent = t; $('sb').innerHTML = html; $('sb').onclick = null; $('sb').scrollTop = 0; $('ov').classList.add('on'); $('sX').style.display = lock ? 'none' : ''; }
+function closeSheet() { $('ov').classList.remove('on'); }
+$('sX').onclick = closeSheet;
+$('ov').addEventListener('click', e => { if (e.target === $('ov') && $('sX').style.display !== 'none') closeSheet(); });
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; $('app').appendChild(d); setTimeout(() => d.remove(), 2700); }
+function tickMsg(t) { S.news.unshift(t); S.news.length = Math.min(S.news.length, 30); const sp = $('tickT'); sp.textContent = t; sp.style.animation = 'none'; void sp.offsetWidth; sp.style.animation = ''; }
+
+const MENUS = {
+  dev() {
+    if (S.dev) { toast('Ihr arbeitet schon an einem Spiel'); return; }
+    if (S.job) { toast(`Erst den Auftrag fertig machen (noch ${S.job.left} Wochen)`); return; }
+    const st = { plat: S.lastPlat && onMarket(plat(S.lastPlat)) && S.lic[S.lastPlat] ? S.lastPlat : 'pc', g: null, t: null, size: 0, focus: 0, name: '' };
+    const draw = () => {
+      const avail = PLATS.filter(P => S.lic[P.id] && onMarket(P));
+      const SZ = SIZES[st.size], cost = SZ.cost;
+      const k = st.g && st.t ? st.g + '|' + st.t : null;
+      $('sb').innerHTML = `
+        <div class="lbl">Plattform</div><div class="chips">${avail.map(P => `<div class="chip ${st.plat === P.id ? 'sel' : ''}" data-pl="${P.id}">${P.ic} ${P.n}</div>`).join('')}</div>
+        <div class="note">Mehr Plattformen gibt's unter „Plattformen“ (Lizenz kaufen).</div>
+        <div class="lbl">Genre</div><div class="chips">${S.gU.map(g => `<div class="chip ${st.g === g ? 'sel' : ''}" data-g="${esc(g)}">${esc(g)}${S.trend.g === g ? ' 🔥' : ''}${plat(st.plat).likes.includes(g) ? ' <small>♥</small>' : ''}</div>`).join('')}</div>
+        <div class="lbl">Thema</div><div class="chips">${S.tU.map(t => { const kk = st.g ? st.g + '|' + t : null, kn = kk && kk in S.known; return `<div class="chip ${st.t === t ? 'sel' : ''}" data-t="${esc(t)}">${esc(t)}${S.trend.t === t ? ' 🔥' : ''}${kn ? ' <small>' + '★'.repeat(S.known[kk]) + '☆'.repeat(3 - S.known[kk]) + '</small>' : ''}</div>`; }).join('')}</div>
+        <div class="lbl">Größe</div><div class="chips">${SIZES.map((z, i) => `<div class="chip ${st.size === i ? 'sel' : ''} ${S.y < z.y ? 'lock' : ''}" data-sz="${i}">${z.n} <small>${z.w} Wo · ${eur(z.cost)}</small></div>`).join('')}</div>
+        <div class="lbl">Schwerpunkt</div><div class="chips">${FOCUS.map((f, i) => `<div class="chip ${st.focus === i ? 'sel' : ''}" data-fo="${i}"><span class="${f[2]}">${f[0]}</span></div>`).join('')}</div>
+        <div class="lbl">Name</div><input class="inp" id="gName" maxlength="28" placeholder="Spielname" value="${esc(st.name)}">
+        <div class="sum">${k ? (k in S.known ? `Kombi: <b>${CNAME[S.known[k]]}</b><br>` : 'Kombi: <b>noch unbekannt</b><br>') : ''}Trend des Jahres: <b>${S.trend.g} & ${S.trend.t}</b> 🔥<br>Startkosten: <b>${eur(cost)}</b> · Konto: <b>${eur(S.money)}</b></div>
+        <div class="btns"><button class="btn go" id="gGo" ${!(st.g && st.t) || S.money < cost ? 'disabled' : ''}>Los geht's!</button></div>`;
+      $('gName').oninput = e => { st.name = e.target.value; };
+    };
+    openSheet('Neues Spiel', ''); draw();
+    $('sb').onclick = e => {
+      const c = e.target.closest('[data-pl],[data-g],[data-t],[data-sz],[data-fo]');
+      if (e.target.id === 'gGo') {
+        const name = (st.name || '').trim() || autoName(st.g, st.t);
+        S.lastPlat = st.plat; startDev({ ...st, name }); return;
+      }
+      if (!c) return;
+      if (c.dataset.pl) st.plat = c.dataset.pl;
+      if (c.dataset.g) { st.g = c.dataset.g; if (!st.nameT) st.name = ''; }
+      if (c.dataset.t) st.t = c.dataset.t;
+      if (c.dataset.sz) { const i = +c.dataset.sz; if (S.y < SIZES[i].y) { toast(`Erst ab Jahr ${SIZES[i].y}`); return; } st.size = i; }
+      if (c.dataset.fo) st.focus = +c.dataset.fo;
+      if (st.g && st.t && !st.name) st.name = autoName(st.g, st.t);
+      draw();
+    };
+  },
+  team() {
+    const draw = () => {
+      $('sb').innerHTML = `<div class="note">Plätze: ${S.staff.length}/${OFFICES[S.office].desks} · Gehälter: ${eur(S.staff.reduce((a, s) => a + s.sal, 0))}/Monat</div>` +
+        S.staff.map(s => `<div class="staff"><div class="hd"><canvas width="12" height="12" data-face="${s.id}"></canvas><div class="tx"><b>${esc(s.n)}</b><small>${JOBS[s.job].ic} ${s.job} · Lv ${s.lv}${s.boss ? '' : ' · ' + eur(s.sal) + '/Mon.'}</small></div></div>
+          <div class="stats"><span class="p">Programm</span><div class="bar p"><i style="width:${Math.min(100, s.p / 4)}%"></i></div><b>${s.p}</b>
+          <span class="s">Szenario</span><div class="bar s"><i style="width:${Math.min(100, s.s / 4)}%"></i></div><b>${s.s}</b>
+          <span class="g">Grafik</span><div class="bar g"><i style="width:${Math.min(100, s.g / 4)}%"></i></div><b>${s.g}</b>
+          <span class="t">Sound</span><div class="bar t"><i style="width:${Math.min(100, s.t / 4)}%"></i></div><b>${s.t}</b>
+          <span style="color:var(--yel)">Energie</span><div class="bar e"><i style="width:${s.e / s.me * 100}%"></i></div><b>${Math.round(s.e / s.me * 100)}%</b></div>
+          <div class="btns"><button class="btn sm" data-tr="${s.id}">🏋️ Training ${eur(trainCost(s))}</button><button class="btn sm" data-lv="${s.id}" ${S.ideas < lvCost(s) ? 'disabled' : ''}>⬆️ Level (${lvCost(s)}💡)</button>${s.boss ? '' : `<button class="btn sm" data-fi="${s.id}">✕</button>`}</div></div>`).join('') +
+        `<div class="btns"><button class="btn go" id="tHire" ${S.staff.length >= OFFICES[S.office].desks ? 'disabled' : ''}>+ Leute einstellen</button><button class="btn" id="tFeast">🍕 Teamessen ${eur(feastCost())}</button></div>
+        <div class="note">Training verbessert den stärksten Wert der Person, kostet aber Energie. Level-Aufstieg kostet Ideen und hebt alle Werte. Teamessen füllt die Energie aller auf.</div>`;
+      document.querySelectorAll('[data-face]').forEach(c => face(c, S.staff.find(s => s.id === c.dataset.face)));
+    };
+    openSheet('Team', ''); draw();
+    $('sb').onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.tr) { const s = S.staff.find(x => x.id === b.dataset.tr), c = trainCost(s); if (S.money < c) { toast('Zu wenig Geld'); return; } if (s.e < 25) { toast(`${s.n} ist zu müde`); return; } S.money -= c; s.e -= 25; const k = mainStat(s); const v = RI(3, 6) + Math.floor(s.lv / 2); s[k] += v; toast(`${s.n}: +${v} ${statName(k)}`); }
+      if (b.dataset.lv) { const s = S.staff.find(x => x.id === b.dataset.lv), c = lvCost(s); if (S.ideas < c) return; S.ideas -= c; s.lv++; const W = JOBS[s.job].w; ['p', 's', 'g', 't'].forEach(k => { s[k] += Math.round(R(3, 6) * W[k]); }); s.me += 5; s.e = s.me; if (!s.boss) s.sal = Math.round(s.sal * 1.08); toast(`⬆️ ${s.n} ist jetzt Level ${s.lv}!`); snd('lv'); }
+      if (b.dataset.fi) { const s = S.staff.find(x => x.id === b.dataset.fi); if (S.dev && S.dev.lead.includes(s.id)) { toast('Leitung kann nicht gekündigt werden'); return; } if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Kündigen?'; b.classList.add('warn'); return; } S.staff = S.staff.filter(x => x !== s); toast(`${s.n} hat das Studio verlassen`); }
+      if (b.id === 'tFeast') { const c = feastCost(); if (S.money < c) { toast('Zu wenig Geld'); return; } S.money -= c; S.staff.forEach(s => s.e = s.me); toast('🍕 Alle sind wieder fit!'); }
+      if (b.id === 'tHire') { hireMenu(); return; }
+      ui(); save(); draw();
+    };
+  },
+  plat() {
+    const draw = () => {
+      const L = PLATS.filter(P => S.y >= P.a - 0);
+      $('sb').innerHTML = `<div class="note">Eine Lizenz brauchst du einmal pro Plattform. Mehr Nutzer = mehr Verkäufe. ♥ = Lieblingsgenres der Spieler dort.</div>` +
+        L.map(P => { const u = users(P), own = S.lic[P.id], dead = !u; return `<div class="row ${dead ? 'off' : ''}" ${!own && !dead ? `data-buy="${P.id}"` : ''}><div class="ic">${P.ic}</div><div class="tx"><b>${P.n}</b><small>${dead ? 'Vom Markt' : num(u * 1000) + ' Spieler'} · ♥ ${P.likes.join(', ')}</small></div><div class="rt">${own ? '<span style="color:var(--mint)">✔ Lizenz</span>' : dead ? '' : `<b style="color:var(--yel)">${eur(P.fee)}</b><br><small style="color:var(--dim)">kaufen</small>`}</div></div>`; }).join('') +
+        `<div class="note">Neue Konsolen erscheinen im Lauf der Jahre – achte auf den Ticker.</div>`;
+    };
+    openSheet('Plattformen', ''); draw();
+    $('sb').onclick = e => { const r = e.target.closest('[data-buy]'); if (!r) return; const P = plat(r.dataset.buy); if (S.money < P.fee) { toast('Zu wenig Geld'); return; } S.money -= P.fee; S.lic[P.id] = 1; toast(`${P.ic} Lizenz für ${P.n} gekauft!`); snd('lv'); ui(); save(); draw(); };
+  },
+  ads() {
+    const draw = () => {
+      $('sb').innerHTML = `<div class="sum">Fans: <b>${num(S.fans)}</b> · Hype: <b>${Math.round(S.hype)} %</b><br><span style="color:var(--dim);font-size:13px">Hype steigert die Verkäufe deines nächsten Spiels und sinkt nach dem Release auf 0.</span></div><div class="lbl">Kampagnen</div>` +
+        ADS.map((a, i) => { const lk = a.y && S.y < a.y, c = adCost(a); return `<div class="row ${lk ? 'off' : ''}" data-ad="${i}"><div class="ic">${a.ic}</div><div class="tx"><b>${a.n}</b><small>${lk ? 'Ab Jahr ' + a.y : `+${num(adFans(a))} Fans · +${a.h} % Hype`}</small></div><div class="rt"><b style="color:var(--yel)">${eur(c)}</b></div></div>`; }).join('');
+    };
+    openSheet('Werbung', ''); draw();
+    $('sb').onclick = e => { const r = e.target.closest('[data-ad]'); if (!r || r.classList.contains('off')) return; const a = ADS[+r.dataset.ad], c = adCost(a); if (S.money < c) { toast('Zu wenig Geld'); return; } S.money -= c; const f = adFans(a); S.fans += f; S.hype = Math.min(100, S.hype + a.h); toast(`📣 +${num(f)} Fans`); ui(); save(); draw(); };
+  },
+  job() {
+    if (S.dev) { toast('Während der Entwicklung keine Aufträge'); return; }
+    if (S.job) { toast(`Auftrag läuft noch ${S.job.left} Wochen`); return; }
+    const L = jobOffers(), SN = { p: 'Programm', s: 'Szenario', g: 'Grafik', t: 'Sound' };
+    openSheet('Aufträge', `<div class="note">Auftragsarbeiten bringen schnelles Geld, wenn's knapp wird. Das Team braucht genug Punkte im verlangten Bereich – sonst gibt's nur einen Teil.</div>` +
+      L.map((j, i) => { const team = S.staff.reduce((a, s) => a + s[j.st], 0); return `<div class="row" data-jb="${i}"><div class="ic">💼</div><div class="tx"><b>${j.n}</b><small><span class="${j.st}">${SN[j.st]} ${j.need}</span> (ihr: ${team}${team >= j.need ? ' ✔' : ' ✕'}) · ${j.w} Wochen</small></div><div class="rt"><b style="color:var(--mint)">${eur(j.pay)}</b></div></div>`; }).join('') +
+      `<div class="note">Neue Angebote gibt's jeden Monat.</div>`);
+    $('sb').onclick = e => { const r = e.target.closest('[data-jb]'); if (!r) return; const j = L[+r.dataset.jb]; S.job = { ...j, left: j.w }; S.jobOff = null; closeSheet(); tickMsg(`Auftrag angenommen: ${j.n}`); ui(); save(); };
+  },
+  studio() {
+    const hof = S.games.filter(g => g.tot >= 32).length;
+    const nO = OFFICES[S.office + 1];
+    openSheet(S.studio, `<div class="sum">Jahr <b>${S.y}</b> · Spiele: <b>${S.games.length}</b> · Ruhmeshalle: <b>${hof}</b> · Preise: <b>${S.awards.length}</b><br>Büro: <b>${OFFICES[S.office].n}</b> (${OFFICES[S.office].desks} Plätze)<br>Trend: <b>${S.trend.g} & ${S.trend.t}</b> 🔥</div>
+      <div class="lbl">Studio</div>
+      <div class="row" data-s="res"><div class="ic">🔬</div><div class="tx"><b>Forschung</b><small>Neue Genres & Themen mit 💡 freischalten</small></div></div>
+      <div class="row" data-s="arch"><div class="ic">📚</div><div class="tx"><b>Spielarchiv</b><small>Alle eure Spiele, Wertungen & Verkäufe</small></div></div>
+      <div class="row" data-s="combo"><div class="ic">🧪</div><div class="tx"><b>Kombi-Buch</b><small>${Object.keys(S.known).length} entdeckte Kombis</small></div></div>
+      <div class="row" data-s="aw"><div class="ic">🏆</div><div class="tx"><b>Trophäen</b><small>${S.awards.length} Preise gewonnen</small></div></div>
+      ${nO ? `<div class="row ${S.money < nO.c ? 'off' : ''}" data-s="off"><div class="ic">🏢</div><div class="tx"><b>Umziehen: ${nO.n}</b><small>${nO.desks} Arbeitsplätze</small></div><div class="rt"><b style="color:var(--yel)">${eur(nO.c)}</b></div></div>` : ''}
+      <div class="row" data-s="name"><div class="ic">✏️</div><div class="tx"><b>Studio umbenennen</b></div></div>
+      <div class="row" data-s="news"><div class="ic">📰</div><div class="tx"><b>Nachrichten</b><small>Die letzten Meldungen</small></div></div>
+      <div class="row" data-s="help"><div class="ic">❓</div><div class="tx"><b>So geht's</b></div></div>
+      <div class="row" data-s="reset"><div class="ic">♻️</div><div class="tx"><b>Neu anfangen</b><small>Löscht deinen Spielstand</small></div></div>
+      <div class="note" style="text-align:center">Spieleschmiede v${VER}</div>`);
+    $('sb').onclick = e => {
+      const r = e.target.closest('[data-s]'); if (!r || r.classList.contains('off')) return;
+      const a = r.dataset.s;
+      if (a === 'res') research();
+      if (a === 'arch') archive();
+      if (a === 'combo') combos();
+      if (a === 'aw') openSheet('Trophäen', S.awards.length ? S.awards.slice().reverse().map(w => `<div class="row" style="cursor:default"><div class="ic">🏆</div><div class="tx"><b>${w.a}</b><small>Jahr ${w.y} · „${esc(w.n)}“</small></div></div>`).join('') : '<div class="note">Noch keine. Bringt ein richtig gutes Spiel raus – am Jahresende ist Spiele-Gala!</div>');
+      if (a === 'off') { S.money -= nO.c; S.office++; closeSheet(); toast(`🏢 Willkommen im ${nO.n}!`); snd('win'); ui(); save(); }
+      if (a === 'name') { openSheet('Studio-Name', `<input class="inp" id="sN" maxlength="24" value="${esc(S.studio)}"><div class="btns"><button class="btn go" id="sNo">Speichern</button></div>`); $('sNo').onclick = () => { S.studio = $('sN').value.trim() || 'Spieleschmiede'; closeSheet(); save(); }; }
+      if (a === 'news') openSheet('Nachrichten', S.news.map(n => `<div class="row" style="cursor:default"><div class="tx"><small style="color:#f1ecff;font-size:14px">${esc(n)}</small></div></div>`).join('') || '<div class="note">Noch nichts los.</div>');
+      if (a === 'help') help();
+      if (a === 'reset') { openSheet('Wirklich neu anfangen?', `<div class="note">Dein komplettes Studio wird gelöscht.</div><div class="btns"><button class="btn" onclick="closeSheet()">Abbrechen</button><button class="btn warn" id="rsY">Ja, löschen</button></div>`); $('rsY').onclick = () => { S = fresh(); closeSheet(); ui(); save(true); toast('Neues Studio gegründet!'); }; }
+    };
+  }
+};
+function hireMenu() {
+  openSheet('Leute einstellen', `<div class="note">Wo suchst du? Bessere Wege kosten mehr, bringen aber stärkere Bewerber.</div>` +
+    HIRE.map((h, i) => `<div class="row" data-hi="${i}"><div class="ic">${h.ic}</div><div class="tx"><b>${h.n}</b></div><div class="rt"><b style="color:var(--yel)">${eur(hireCost(h))}</b></div></div>`).join(''));
+  $('sb').onclick = e => {
+    const r = e.target.closest('[data-hi]'); if (!r) return;
+    const h = HIRE[+r.dataset.hi], c = hireCost(h); if (S.money < c) { toast('Zu wenig Geld'); return; }
+    S.money -= c; ui();
+    const C = [0, 1, 2].map(() => newStaff(Math.max(0, h.t + (Math.random() < .2 ? 1 : 0) - (Math.random() < .2 ? 1 : 0)), S.y));
+    openSheet('Bewerber', C.map((s, i) => `<div class="staff"><div class="hd"><canvas width="12" height="12" data-cf="${i}"></canvas><div class="tx"><b>${esc(s.n)}</b><small>${JOBS[s.job].ic} ${s.job} · Lv ${s.lv} · ${eur(s.sal)}/Mon.</small></div><button class="btn sm go" data-pk="${i}">Einstellen</button></div>
+      <div class="stats"><span class="p">Programm</span><div class="bar p"><i style="width:${Math.min(100, s.p / 4)}%"></i></div><b>${s.p}</b><span class="s">Szenario</span><div class="bar s"><i style="width:${Math.min(100, s.s / 4)}%"></i></div><b>${s.s}</b><span class="g">Grafik</span><div class="bar g"><i style="width:${Math.min(100, s.g / 4)}%"></i></div><b>${s.g}</b><span class="t">Sound</span><div class="bar t"><i style="width:${Math.min(100, s.t / 4)}%"></i></div><b>${s.t}</b></div></div>`).join('') + `<div class="btns"><button class="btn" onclick="closeSheet()">Keiner passt</button></div>`);
+    document.querySelectorAll('[data-cf]').forEach(cv => face(cv, C[+cv.dataset.cf]));
+    $('sb').onclick = e2 => { const b = e2.target.closest('[data-pk]'); if (!b) return; const s = C[+b.dataset.pk]; S.staff.push(s); closeSheet(); toast(`👋 ${s.n} ist jetzt im Team!`); snd('lv'); ui(); save(); };
+  };
+}
+function research() {
+  const draw = () => {
+    $('sb').innerHTML = `<div class="sum">Ideen: <b>${S.ideas} 💡</b><br><span style="color:var(--dim);font-size:13px">Ideen gibt's beim Entwickeln (💡-Blasen), bei jedem Release und bei Aufträgen.</span></div>
+      <div class="lbl">Genres</div><div class="chips">${GENRES.map(([g, c]) => S.gU.includes(g) ? `<div class="chip sel">${esc(g)}</div>` : `<div class="chip ${S.ideas < c ? 'lock' : ''}" data-rg="${esc(g)}">${esc(g)} <small>${c}💡</small></div>`).join('')}</div>
+      <div class="lbl">Themen</div><div class="chips">${THEMES.map(([t, c]) => S.tU.includes(t) ? `<div class="chip sel">${esc(t)}</div>` : `<div class="chip ${S.ideas < c ? 'lock' : ''}" data-rt="${esc(t)}">${esc(t)} <small>${c}💡</small></div>`).join('')}</div>`;
+  };
+  openSheet('Forschung', ''); draw();
+  $('sb').onclick = e => {
+    const c = e.target.closest('[data-rg],[data-rt]'); if (!c) return;
+    if (c.dataset.rg) { const g = GENRES.find(x => x[0] === c.dataset.rg); if (S.ideas < g[1]) { toast('Zu wenig Ideen'); return; } S.ideas -= g[1]; S.gU.push(g[0]); toast(`🔬 Genre freigeschaltet: ${g[0]}`); }
+    if (c.dataset.rt) { const t = THEMES.find(x => x[0] === c.dataset.rt); if (S.ideas < t[1]) { toast('Zu wenig Ideen'); return; } S.ideas -= t[1]; S.tU.push(t[0]); toast(`🔬 Thema freigeschaltet: ${t[0]}`); }
+    snd('lv'); ui(); save(); draw();
+  };
+}
+function archive() {
+  openSheet('Spielarchiv', S.games.length ? `<table class="tbl">${S.games.map(g => `<tr><td><b>${esc(g.n)}</b>${g.tot >= 32 ? ' 🏆' : ''}${g.on ? ' <span style="color:var(--mint)">● im Handel</span>' : ''}<br><small style="color:var(--dim)">J${g.y} · ${plat(g.plat).ic} ${g.g} · ${g.t} · ${num(g.sold)} verkauft · beste Chartplatz ${g.best < 99 ? g.best : '–'}</small></td><td><b style="color:var(--yel);font-size:17px">${g.tot}</b><br><small style="color:var(--dim)">${g.sc.join('·')}</small></td></tr>`).join('')}</table>` : '<div class="note">Noch keine Spiele veröffentlicht.</div>');
+}
+function combos() {
+  const k = Object.keys(S.known);
+  openSheet('Kombi-Buch', k.length ? k.sort((a, b) => S.known[b] - S.known[a]).map(x => { const [g, t] = x.split('|'); return `<div class="row" style="cursor:default"><div class="tx"><b>${esc(g)} + ${esc(t)}</b><small>${CNAME[S.known[x]]}</small></div><div class="rt" style="color:var(--yel);font-size:16px">${'★'.repeat(S.known[x])}${'☆'.repeat(3 - S.known[x])}</div></div>`; }).join('') : '<div class="note">Noch leer. Jede neue Genre-Thema-Kombi, die ihr veröffentlicht, landet hier.</div>');
+}
+function help() {
+  openSheet('So geht\'s', `<div class="note" style="color:#f1ecff;font-size:14px;line-height:1.55">
+  <b>1. Entwickeln:</b> Plattform, Genre, Thema, Größe und Schwerpunkt wählen. Passt die Kombi (z. B. Ninja + Action), gibt's Bonus.<br>
+  <b>2. Phasen:</b> Konzept → Grafik → Sound. Für jede Phase wählst du eine Leitung, die doppelt arbeitet.<br>
+  <b>3. Bugs:</b> Nach der Entwicklung im Feinschliff Bugs wegmachen – Bugs drücken die Wertung.<br>
+  <b>4. Kritiken:</b> 4 Tester geben je bis 10 Punkte. Ab 32/40 kommt das Spiel in die Ruhmeshalle.<br>
+  <b>5. Team:</b> Leute einstellen, trainieren, mit 💡 aufleveln. Energie leer = halbe Leistung → Teamessen.<br>
+  <b>6. Geld:</b> Gehälter gehen jeden Monat ab. Wird's knapp: Aufträge annehmen. 4 Monate im Minus = Pleite.<br>
+  <b>7. Wachsen:</b> Fans & Hype über Werbung und Messe, neue Konsolen-Lizenzen, größeres Büro, Trends 🔥 nutzen.<br>
+  <b>8. Jahresende:</b> Spiele-Gala mit Preisen. Schafft ihr 20 Jahre?</div>`);
+}
+const trainCost = s => Math.round(1500 * Math.pow(1.2, S.y - 1) * (1 + s.lv * .3));
+const lvCost = s => 2 + s.lv * 2;
+const feastCost = () => Math.round(S.staff.length * 600 * Math.pow(1.15, S.y - 1));
+const hireCost = h => Math.round(h.c * Math.pow(1.1, S.y - 1));
+const adCost = a => Math.round(a.c * Math.pow(1.12, S.y - 1));
+const adFans = a => Math.round(a.f * Math.pow(1.15, S.y - 1));
+const mainStat = s => ['p', 's', 'g', 't'].sort((a, b) => s[b] - s[a])[0];
+const statName = k => ({ p: 'Programm', s: 'Szenario', g: 'Grafik', t: 'Sound' })[k];
+function autoName(g, t) {
+  const A = { Ninja: 'Ninja', Weltraum: 'Galaxie', Piraten: 'Piraten', Kräuter: 'Kräuter', Zombies: 'Zombie', Mittelalter: 'Ritter', Detektiv: 'Detektiv', Kochen: 'Koch', Roboter: 'Robo', Dinosaurier: 'Dino', Schule: 'Pausenhof', Liebe: 'Herzklopf', Mafia: 'Paten', Fußball: 'Kicker', Pferde: 'Pony', Magie: 'Zauber', Döner: 'Döner', Aliens: 'Alien', Wikinger: 'Wikinger', Hacker: 'Code' };
+  const B = { Action: ['Krawall', 'Fäuste', 'Chaos'], Puzzle: ['Rätsel', 'Knobel', 'Klötzchen'], Abenteuer: ['Abenteuer', 'Reise', 'Geheimnis'], Rennspiel: ['Rennen', 'Raser', 'Turbo'], 'Jump\'n\'Run': ['Hüpfer', 'Sprung', 'Lauf'], Sport: ['Liga', 'Pokal', 'Meister'], Rollenspiel: ['Saga', 'Legenden', 'Chroniken'], Simulation: ['Manager', 'Tycoon', 'Simulator'], Shooter: ['Feuer', 'Strike', 'Kommando'], Strategie: ['Imperium', 'Taktik', 'Eroberer'], Horror: ['Albtraum', 'Schrecken', 'Nacht'], Musik: ['Beat', 'Disco', 'Rhythmus'], Kampfspiel: ['Duell', 'Arena', 'Kampf'], 'Open World': ['Stadt', 'Welt', 'Freiheit'] };
+  let n = (A[t] || t) + '-' + pick(B[g] || ['Spiel']);
+  const same = S.games.filter(x => x.n.replace(/ \d+$/, '') === n).length;
+  return same ? n + ' ' + (same + 1) : n;
+}
+
+// ---------- Sound (klein, selbst erzeugt) ----------
+let AC = null;
+const sfxVol = () => { try { if (window.BB && BB.vol) { const v = BB.vol(); return typeof v === 'object' ? v.s : v; } } catch (e) {} return .5; };
+function snd(k) {
+  try {
+    const v = sfxVol(); if (!v) return;
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const N = { pop: [[660, .06]], lv: [[523, .07], [784, .1]], win: [[523, .09], [659, .09], [784, .09], [1047, .18]], blip: [[880, .03]] }[k] || [[440, .05]];
+    let t = AC.currentTime;
+    N.forEach(([f, d]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(.06 * v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .01); t += d * .9; });
+  } catch (e) {}
+}
+
+// ---------- Pixel-Büro ----------
+const cv = $('cv'), cx = cv.getContext('2d');
+let W = 160, H = 120, SC = 1;
+const SKIN = ['#f5d0b0', '#e8b48f', '#c98d63', '#9a6440', '#6b4428'];
+const HAIR = ['#2b1d14', '#5a3a22', '#c9a24a', '#e8603c', '#1c1c24', '#8a8aa0', '#d46ab0', '#4ab0d4'];
+const SHIRT = ['#5ef0b0', '#ff8ad8', '#6fc3ff', '#ffb347', '#ff6b7a', '#b08aff', '#ffe066', '#e8e8f0'];
+function resize() {
+  const r = $('view').getBoundingClientRect();
+  W = 160; H = clamp(Math.round(160 * r.height / Math.max(1, r.width)), 96, 260);
+  cv.width = W; cv.height = H; SC = r.width / W;
+}
+let PANEL = 0; // Höhe des Entwicklungs-Panels in Pixel-Einheiten
+function floorBot() { return H - PANEL - 4; }
+function desks() { // Positionen der Arbeitsplätze: mittig im freien Boden
+  const n = OFFICES[S.office].desks, rows = n > 4 ? 2 : 1, per = Math.ceil(n / rows);
+  const top = 45 + 20, bot = Math.max(top + 20, floorBot() - 12), out = [];
+  const span = bot - top, gapY = rows > 1 ? Math.min(42, Math.max(30, span / 2)) : 0, y0 = top + Math.max(0, (span - gapY * (rows - 1)) / 2) - 4;
+  for (let i = 0; i < n; i++) {
+    const r = Math.floor(i / per), c = i % per, cols = Math.min(per, n - r * per);
+    const sp = 150 / cols;
+    out.push({ x: Math.round(5 + sp * c + sp / 2 - 14), y: Math.round(y0 + r * gapY) });
+  }
+  return out;
+}
+function rect(c, x, y, w, h) { cx.fillStyle = c; cx.fillRect(x | 0, y | 0, w | 0, h | 0); }
+let frame = 0;
+function drawOffice() {
+  frame++;
+  const o = S.office;
+  // Wand
+  const wall = ['#3a2f55', '#2f3a5c', '#3d3150'][o], wall2 = ['#33294c', '#2a3452', '#362b47'][o];
+  rect(wall, 0, 0, W, 44);
+  for (let x = 0; x < W; x += 8) rect(wall2, x, 0, 4, 44);
+  rect('#1d1830', 0, 42, W, 3);
+  // Boden
+  const f1 = ['#6b4a3a', '#5b5e7a', '#7a5a44'][o], f2 = ['#5e4033', '#50536d', '#6b4d3a'][o];
+  for (let y = 45; y < H; y += 6) for (let x = 0; x < W; x += 16) rect(((y / 6 + x / 16) | 0) % 2 ? f1 : f2, x + ((y / 6) % 2 ? 8 : 0) - 8, y, 16, 6);
+  // Fenster mit Jahreszeit
+  const m = S.mo, sky = m < 2 || m === 11 ? '#2a3a6a' : m < 5 ? '#4a8ad4' : m < 8 ? '#5aa8f0' : '#d4884a';
+  rect('#1d1830', 7, 7, 34, 26); rect(sky, 9, 9, 30, 22);
+  if (m < 2 || m === 11) { for (let i = 0; i < 6; i++) rect('#fff', 10 + (i * 7 + frame / 8 | 0) % 28, 9 + ((i * 5 + frame / 3) | 0) % 21, 1, 1); }
+  else { rect('#ffffff', 12 + (frame / 40 | 0) % 30, 13, 8, 3); rect('#ffffff', 14 + (frame / 40 | 0) % 30, 11, 4, 2); }
+  rect('#2a2440', 9, 26, 30, 5); rect('#3a3355', 12, 22, 6, 4); rect('#3a3355', 26, 20, 8, 6); // Dächer
+  rect('#1d1830', 23, 9, 2, 22); rect('#1d1830', 9, 19, 30, 2);
+  // Poster
+  rect('#1d1830', 50, 8, 18, 24); rect('#ff6b7a', 51, 9, 16, 22); rect('#ffe066', 54, 13, 10, 6); rect('#1d1830', 56, 15, 2, 2); rect('#1d1830', 60, 15, 2, 2); rect('#fff', 53, 23, 12, 1); rect('#fff', 55, 26, 8, 1);
+  // Whiteboard mit Fortschritt
+  rect('#1d1830', 76, 7, 40, 26); rect('#e8e8f0', 77, 8, 38, 24);
+  const d = S.dev;
+  if (d) {
+    const pct = Math.min(1, d.prog / d.need);
+    rect('#ccc', 80, 11, 32, 3); rect('#5ef0b0', 80, 11, 32 * pct, 3);
+    const mx = Math.max(1, d.fun, d.crea, d.gfx, d.snd);
+    [['#6fc3ff', d.fun], ['#ffb347', d.crea], ['#ff8ad8', d.gfx], ['#5ef0b0', d.snd]].forEach(([c, v], i) => { const h = Math.round(12 * v / mx); rect(c, 82 + i * 8, 29 - h, 5, h); });
+  } else if (S.job) { rect('#9a94c4', 80, 12, 30, 2); rect('#9a94c4', 80, 17, 22, 2); rect('#9a94c4', 80, 22, 26, 2); }
+  else { rect('#ff6b7a', 82, 14, 2, 10); rect('#ff6b7a', 82, 14, 8, 2); rect('#6fc3ff', 95, 18, 12, 2); rect('#ffb347', 95, 23, 8, 2); }
+  // Regal mit Trophäen
+  rect('#4a3520', 124, 14, 30, 3); rect('#4a3520', 124, 30, 30, 3);
+  const aw = Math.min(10, S.awards.length);
+  for (let i = 0; i < aw; i++) { const x = 126 + (i % 5) * 6, y = i < 5 ? 7 : 23; rect('#ffd23a', x, y, 4, 4); rect('#ffd23a', x + 1, y + 4, 2, 2); rect('#c99a10', x, y + 6, 4, 1); }
+  if (!aw) { rect('#8a5a3a', 127, 8, 5, 6); rect('#5a8a6a', 134, 9, 4, 5); rect('#6a5a9a', 139, 7, 3, 7); }
+  // Teppich, Pflanze, Automat & Sofa
+  const fb = floorBot(), D0 = desks(), mid = Math.round((45 + fb) / 2);
+  rect('rgba(94,240,176,.10)', 14, mid - 22, 132, 44); rect('rgba(94,240,176,.18)', 14, mid - 22, 132, 1); rect('rgba(94,240,176,.18)', 14, mid + 21, 132, 1);
+  rect('#8a4a2a', 3, 47, 7, 7); rect('#3aa860', 1, 40, 11, 8); rect('#4ac870', 4, 36, 5, 5);
+  // Spielautomat
+  rect('#1d1830', 148, 34, 11, 22); rect('#b08aff', 149, 35, 9, 20); rect('#0c0b18', 150, 37, 7, 6); rect(frame % 24 < 12 ? '#5ef0b0' : '#ff8ad8', 151, 38, 5, 4); rect('#ff6b7a', 151, 46, 2, 2); rect('#ffe066', 154, 46, 2, 2);
+  // Wasserspender
+  rect('#cfe8ff', 136, 36, 7, 8); rect('#6fc3ff', 137, 37, 5, 5); rect('#e8e8f0', 136, 44, 7, 11);
+  if (fb - 45 > 70) { // genug Platz: Sofa unten
+    const sy = fb - 12; rect('#5a3a7a', 52, sy, 56, 10); rect('#6e4a94', 54, sy - 4, 52, 6); rect('#5a3a7a', 50, sy - 4, 4, 12); rect('#5a3a7a', 106, sy - 4, 4, 12);
+    rect('#ffb347', 60, sy - 2, 6, 4); rect('#6fc3ff', 94, sy - 2, 6, 4);
+  }
+  // Tische & Leute
+  const D = desks();
+  D.forEach((p, i) => {
+    const s = S.staff[i];
+    // Stuhl
+    rect('#2a2440', p.x + 9, p.y - 6, 12, 10);
+    if (s) drawPerson(s, p.x + 10, p.y - 15, i);
+    // Tisch
+    rect('#8a6040', p.x, p.y, 30, 4); rect('#6a4830', p.x, p.y + 4, 30, 2); rect('#5a3a28', p.x + 2, p.y + 6, 2, 8); rect('#5a3a28', p.x + 26, p.y + 6, 2, 8);
+    // Monitor (Rückseite) + Leuchten
+    rect('#22203a', p.x + 1, p.y - 9, 10, 9); rect('#3a3758', p.x + 2, p.y - 8, 8, 7); rect('#22203a', p.x + 5, p.y - 1, 2, 1);
+    const busy = s && (S.dev || S.job) && !paused;
+    if (busy) rect(frame % 20 < 10 ? '#5ef0b0' : '#4ad8a0', p.x + 1, p.y - 10, 10, 1);
+    // Tasse
+    rect('#e8e8f0', p.x + 23, p.y - 3, 4, 3);
+    if (s && busy && frame % 30 < 15) rect('#cfcfe0', p.x + 24, p.y - 6, 1, 2);
+  });
+}
+function drawPerson(s, x, y, i) {
+  const L = s.look, sk = SKIN[L.sk], hr = HAIR[L.hr], sh = SHIRT[L.sh];
+  const busy = (S.dev || S.job) && !paused && speed > 0, tired = s.e < 20;
+  const bob = busy && !tired ? ((frame + i * 7) % 16 < 8 ? 0 : 1) : 0;
+  y += bob + (tired ? 2 : 0);
+  // Körper
+  rect(sh, x, y + 8, 10, 8); rect('rgba(0,0,0,.18)', x, y + 14, 10, 2);
+  // Kopf
+  rect(sk, x + 2, y, 7, 7);
+  // Haare
+  if (L.hs === 0) { rect(hr, x + 2, y - 1, 7, 3); }
+  else if (L.hs === 1) { rect(hr, x + 1, y - 1, 9, 3); rect(hr, x + 1, y + 2, 2, 6); rect(hr, x + 8, y + 2, 2, 6); }
+  else if (L.hs === 2) { rect(hr, x + 1, y - 1, 9, 2); rect(hr, x + 7, y + 1, 4, 1); }
+  else if (L.hs === 3) { rect(hr, x + 4, y - 3, 3, 4); rect(hr, x + 2, y - 1, 7, 1); }
+  else { rect(hr, x + 2, y - 1, 7, 2); rect(hr, x + 1, y, 2, 3); rect(hr, x + 8, y, 2, 3); }
+  // Gesicht
+  if (tired) { rect('#1d1830', x + 3, y + 3, 2, 1); rect('#1d1830', x + 6, y + 3, 2, 1); }
+  else { rect('#1d1830', x + 4, y + 3, 1, 1); rect('#1d1830', x + 7, y + 3, 1, 1); }
+  // Hände tippen
+  const hy = y + 13 - (busy && !tired && (frame + i * 5) % 8 < 4 ? 1 : 0);
+  rect(sk, x - 1, hy, 2, 2); rect(sk, x + 9, busy && !tired && (frame + i * 5) % 8 >= 4 ? hy - 1 : hy, 2, 2);
+  if (tired && frame % 40 < 30) { cx.fillStyle = '#cfe8ff'; cx.font = '6px monospace'; cx.fillText('z', x + 11, y - 2 - (frame % 40) / 10); }
+  if (s.boss) { rect('#ffd23a', x + 3, y - 4 + (L.hs === 3 ? -2 : 0), 5, 2); rect('#ffd23a', x + 3, y - 5 + (L.hs === 3 ? -2 : 0), 1, 1); rect('#ffd23a', x + 7, y - 5 + (L.hs === 3 ? -2 : 0), 1, 1); }
+}
+function face(c, s) {
+  const g = c.getContext('2d'), L = s.look; g.clearRect(0, 0, 12, 12);
+  const r = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  r(SHIRT[L.sh], 1, 9, 10, 3); r(SKIN[L.sk], 3, 2, 7, 7);
+  const hr = HAIR[L.hr];
+  if (L.hs === 1) { r(hr, 2, 1, 9, 3); r(hr, 2, 3, 2, 6); r(hr, 9, 3, 2, 6); } else if (L.hs === 3) { r(hr, 5, 0, 3, 3); r(hr, 3, 2, 7, 1); } else r(hr, 3, 1, 7, 3);
+  r('#1d1830', 5, 5, 1, 1); r('#1d1830', 8, 5, 1, 1);
+}
+function bubble(i, txt, col, k) {
+  const D = desks(); const p = D[i]; if (!p) return;
+  const delay = (k || 0) * (WEEK_MS() / 4) + R(0, 200);
+  setTimeout(() => {
+    if (document.hidden) return;
+    const b = document.createElement('div'); b.className = 'bub'; b.textContent = txt; b.style.color = col;
+    b.style.left = ((p.x + 15) * SC) + 'px'; b.style.top = ((p.y - 30) * SC) + 'px';
+    $('fx').appendChild(b); setTimeout(() => b.remove(), 1550);
+  }, delay);
+}
+
+// ---------- Anzeige ----------
+function ui() {
+  if (!S) return;
+  $('hDate').textContent = `Jahr ${S.y} · ${MON[S.mo]} · W${S.wk + 1}`;
+  $('hMoney').textContent = eur(S.money); $('hMoney').style.color = S.money < 0 ? 'var(--red)' : '';
+  $('hFans').textContent = '♥ ' + num(S.fans) + ' Fans';
+  $('hIdea').textContent = '💡 ' + S.ideas + ' Ideen';
+  const d = S.dev;
+  $('devp').style.display = d || S.job ? 'block' : 'none';
+  if (d) {
+    const pct = Math.min(1, d.prog / d.need);
+    $('dName').textContent = d.n;
+    $('dPh').textContent = d.ph < 3 ? `${PHASES[d.ph]} · ${Math.round(pct * 100)} %` : (d.bugs ? 'Feinschliff · Bugs jagen' : 'Fertig ✔');
+    $('dBarW').classList.toggle('dbg', d.ph === 3);
+    $('dBar').style.width = (d.ph < 3 ? pct * 100 : (d.bugs0 ? (1 - d.bugs / d.bugs0) * 100 : 100)) + '%';
+    if (d.ph === 3 && d.bugs0 == null) d.bugs0 = Math.max(1, d.bugs);
+    $('dF').textContent = d.fun; $('dC').textContent = d.crea; $('dG').textContent = d.gfx; $('dS').textContent = d.snd; $('dB').textContent = d.bugs;
+    $('dRel').disabled = d.ph < 3; $('dBoost').disabled = d.ph > 2 || S.ideas < 3;
+    $('dBoost').style.display = ''; $('dRel').style.display = '';
+    document.querySelector('#devp .st').style.display = '';
+  } else if (S.job) {
+    $('dName').textContent = '💼 ' + S.job.n; $('dPh').textContent = `noch ${S.job.left} Wo.`;
+    $('dBarW').classList.remove('dbg'); $('dBar').style.width = (1 - S.job.left / S.job.w) * 100 + '%';
+    document.querySelector('#devp .st').style.display = 'none'; $('dBoost').style.display = 'none'; $('dRel').style.display = 'none';
+  }
+  document.querySelector('[data-m="dev"]').classList.toggle('hot', !d && !S.job);
+  PANEL = $('devp').style.display === 'none' ? 0 : Math.ceil(($('devp').offsetHeight + 8) / SC);
+}
+$('dBoost').onclick = boost;
+$('dRel').onclick = () => {
+  const d = S.dev; if (!d || d.ph < 3) return;
+  if (d.bugs > 0 && !$('dRel').dataset.sure) { $('dRel').dataset.sure = 1; $('dRel').textContent = `Mit ${d.bugs} Bugs raus?`; setTimeout(() => { delete $('dRel').dataset.sure; $('dRel').textContent = 'Veröffentlichen'; }, 2500); return; }
+  delete $('dRel').dataset.sure; $('dRel').textContent = 'Veröffentlichen';
+  release();
+};
+document.querySelectorAll('#menu button').forEach(b => b.onclick = () => { snd('blip'); MENUS[b.dataset.m](); });
+let speed = 1;
+const WEEK_MS = () => 2600 / Math.max(1, speed);
+const SPD = [[1, '▶'], [3, '▶▶'], [0, '❚❚']];
+function spdUi() { const c = SPD.find(x => x[0] === speed) || SPD[0]; $('spd').textContent = c[1]; $('spd').style.background = speed === 0 ? 'var(--red)' : speed > 1 ? 'var(--mint)' : ''; $('spd').style.color = speed !== 1 ? '#0c0b18' : ''; }
+$('spd').onclick = () => { const i = SPD.findIndex(x => x[0] === speed); speed = SPD[(i + 1) % SPD.length][0]; S.speed = speed; spdUi(); restartClock(); if (!speed) toast('⏸ Pause'); };
+let clock = null;
+function restartClock() { clearInterval(clock); if (speed > 0) clock = setInterval(week, WEEK_MS()); }
+$('back').onclick = () => { save(true); try { BB.cloud && BB.cloud.flush(); } catch (e) {} location.href = '../'; };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { save(true); try { BB.cloud && BB.cloud.flush(); } catch (e) {} } });
+window.addEventListener('resize', () => { resize(); ui(); });
+function loop() { if (S) drawOffice(); requestAnimationFrame(loop); }
+
+// ---------- Start ----------
+S = load();
+const first = !S;
+if (!S) S = fresh();
+speed = S.speed == null ? 1 : S.speed;
+spdUi();
+resize(); ui(); loop(); restartClock();
+tickMsg(first ? 'Willkommen in deiner Spieleschmiede! Tipp auf „Entwickeln“ und bau dein erstes Spiel.' : `Willkommen zurück, Chef! Jahr ${S.y}, ${MON[S.mo]}.`);
+if (first) setTimeout(help, 400);
+if (!new URLSearchParams(location.search).has('shot')) cloudLoad();
+</script>
+</body>
+</html>

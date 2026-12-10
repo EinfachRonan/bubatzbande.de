@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v0.5</title>
+<title>Kräuterschenke · v0.6</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v0.5</div>
+  <div id="ver">Kräuterschenke v0.6</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -427,7 +427,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v0.5';document.title=TH[W].n+' · v0.5';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v0.6';document.title=TH[W].n+' · v0.6';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -607,7 +607,9 @@ function seatPath(t,s){const D0={x:24,y:LDOOR.y};if(t.len){const sx=s.x+s.side*1
   const pre=t.room==='b'?[D0,{x:210,y:900},{x:390,y:900},{x:440,y:885},{x:640,y:885}]:[D0,{x:210,y:LDOOR.y}];return [...pre,{x:ax,y:ya},{x:s.x,y:ya},{x:s.x,y:s.y-1}];}
 const leavePath=(t,s)=>[...seatPath(t,s).slice(0,-1).reverse(),{x:QX+12,y:LDOOR.y+6},{x:QX+12,y:BOTY()-12}];
 function staffKeys(){const k=[];if(spuelers.length)k.push('dino');if(koch)k.push('krieger');if(gaertners.length)k.push('lg3');return k;}
-function makeOrder(room,vip){if(FW()){const w={cooked:0,schwert:0,schild:0,ruest:0};const av=['cooked',...(ST.soup.on()?['schwert']:[]),...(ST.schild.on()?['schild']:[]),...(ST.ruest.on()?['ruest']:[])];
+// spätere Welten: größere Tafeln → jeder Gast bestellt mehr (Welt 3/4: +1, Welt 5/6: +2)
+function makeOrder(room,vip){const w=makeOrder0(room,vip),ex=Math.floor(W/2);if(ex>0){const av=FW()?['cooked',...(ST.soup.on()?['schwert']:[]),...(ST.schild.on()?['schild']:[]),...(ST.ruest.on()?['ruest']:[])]:['cooked',...(ROOM.brau?['beer']:[]),...(ROOM.pilze?['soup']:[])];for(let i=0;i<ex;i++)w[pick(av)]++;}return w;}
+function makeOrder0(room,vip){if(FW()){const w={cooked:0,schwert:0,schild:0,ruest:0};const av=['cooked',...(ST.soup.on()?['schwert']:[]),...(ST.schild.on()?['schild']:[]),...(ST.ruest.on()?['ruest']:[])];
     const n=1+(Math.random()<.45?1:0)+(vip?1:0)+(()=>{let e=0;for(let i=0;i<L('u_schild');i++)if(Math.random()<.6)e++;return e;})();for(let i=0;i<n;i++)w[pick(av)]++;return w;}
   const w={cooked:0,beer:0,soup:0};
   if(vip){w.cooked=2;if(ROOM.brau)w.beer=1;if(ROOM.pilze)w.soup=1;if(!ROOM.brau&&!ROOM.pilze)w.cooked=4;return w;}
@@ -661,8 +663,9 @@ function updCustomers(dt){spawnT-=dt;if(spawnT<=0){spawnT=rnd(1.1,2)/(1+.025*tab
 const kellners=[],jaegers=[],spuelers=[],gaertners=[],pilzers=[];let koch=null;
 const STL={tuersteher:1,kellner:1,jaeger:1,spueler:1,koch:1,gaertner:1,pilzer:1},SMAX=5,SCOST=[0,60,140,300,600];
 function staffStats(){const f=k=>1+.15*(STL[k]-1),c=k=>STL[k]-1;
-  kellners.forEach(a=>{a.speed=62*f('kellner');a.cap=3+2*c('kellner')+3*L('u_tablett');});jaegers.forEach(a=>{a.speed=58*f('jaeger');a.cap=3+2*c('jaeger');a.rof=1.3/(1+.2*c('jaeger'));});
-  spuelers.forEach(a=>{a.speed=60*f('spueler');a.cap=4+2*c('spueler');});gaertners.forEach(a=>{a.speed=55*f('gaertner');a.cap=3+2*c('gaertner')+2*L('u_korb');});pilzers.forEach(a=>{a.speed=55*f('pilzer');a.cap=3+2*c('pilzer');});
+  const WB=0;
+  kellners.forEach(a=>{a.speed=62*f('kellner');a.cap=3+2*c('kellner')+3*L('u_tablett')+WB;});jaegers.forEach(a=>{a.speed=58*f('jaeger');a.cap=3+2*c('jaeger')+Math.ceil(WB/2);a.rof=1.3/(1+.2*c('jaeger'));});
+  spuelers.forEach(a=>{a.speed=60*f('spueler');a.cap=4+2*c('spueler')+WB;});gaertners.forEach(a=>{a.speed=55*f('gaertner');a.cap=3+2*c('gaertner')+2*L('u_korb')+WB;});pilzers.forEach(a=>{a.speed=55*f('pilzer');a.cap=3+2*c('pilzer')+WB;});
   const boot=1+.1*L('u_stiefel');for(const a of [...kellners,...jaegers,...spuelers,...gaertners,...pilzers])a.speed*=boot;jaegers.forEach(a=>{a.cap+=2*L('u_netz');a.rof/=1+.25*L('u_netz');const m=10+3*c('jaeger')+8*L('u_wams'),r=a.mhp?a.hp/a.mhp:1;a.mhp=m;a.hp=m*r;a.dmg=1+.4*c('jaeger')+.8*L('u_bolzen');});}
 kochBonus=()=>koch?Math.max(.4,.78-.08*(STL.koch-1)):1;
 function spawnSpueler(){spuelers.push(actor(SK('spueler','f2b'),378,700,{role:'spueler',cap:4,speed:60}));staffStats();}
@@ -1384,6 +1387,8 @@ function render(){g.setTransform(1,0,0,1,0,0);g.fillStyle='#050505';g.fillRect(0
   for(const d of drops){g.fillStyle='rgba(0,0,0,.3)';g.fillRect(Math.round(d.x-4),Math.round(d.y),8,2);g.drawImage(RAWI,Math.round(d.x-5),Math.round(d.y-6-d.z));}
   const Ls=[{y:440,f:drawSigns},{y:504,f:drawAblage},{y:504,f:drawGrill},{y:504,f:()=>drawSpuele(334,480,54,sinkBoost)}];
   if(ROOM.brau){Ls.push({y:504,f:drawBrau});Ls.push({y:447,f:drawGate});}if(FW()?ROOM.brau:ROOM.pilze)Ls.push({y:684,f:drawSoup});
+  // Fortschrittsbalken an allen Stationen
+  Ls.push({y:530,f:()=>cookBars(ST.grill,150,512)});if(ROOM.brau)Ls.push({y:530,f:()=>cookBars(ST.brew,466,512)});if(!FW()&&ROOM.pilze)Ls.push({y:700,f:()=>cookBars(ST.soup,461,672)});
   if(FW()){if(ST.schild.on())Ls.push({y:812,f:()=>drawWork(ST.schild,446,786,SCHILDI,'Schildwerkbank')});if(ST.ruest.on())Ls.push({y:912,f:()=>drawWork(ST.ruest,446,886,RUESTI,'Rüstungsschmiede')});}
   for(const t of tables)if(t.unlocked)Ls.push({y:t.len?t.y-t.len/2-2:t.y,f:()=>drawTable(t)});
   for(const p of prey)if(p.alive||p.alpha>0)Ls.push({y:p.y,f:()=>{drawActor(p);if(p.alive&&p.lv)hpBar(p.x,p.y-Math.round(34*p.sc),p.hp/p.mhp,LVC[p.lv],p.lv);if(p.frozen&&p.alive){g.globalAlpha=.55;R('#a8f0ff',p.x-6,p.y-3,12,2);R('#d8f8ff',p.x-3,p.y-36,2,2);g.globalAlpha=1;}}});

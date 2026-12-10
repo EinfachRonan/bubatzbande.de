@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Münz-Mühle · v2.0</title>
+<title>Münz-Mühle · v2.1</title>
 <script src="../bb.js?v=20261203f"></script>
 <script src="bande.js?v=1"></script>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -118,7 +118,7 @@ const GG = 2.75, MG = 1.75; // Ziel wächst x2,75 pro Stufe, Einnahmen-Bonus x1,
 const goalAt = n => Math.round(5000 * Math.pow(GG, Math.min(n, 20) - 1) * Math.pow(2.3, Math.max(0, n - 20))); // ab Stufe 20 wächst das Ziel langsamer (x2,3)
 // Bande-Helfer (Marios Pixel-Figuren)
 const HELP = [
-  { k: 'kobold', n: 'Kobold', cost: goalAt(10) * 0.5, st: 10, max: 10, d: l => `Schubst alle ${f1(kobT(l))} s die langsamste Münze hoch` },
+  { k: 'kobold', n: 'Kobold', cost: goalAt(10) * 0.5, st: 10, max: 10, d: l => `1 Minute lang doppelter Gewinn, Abklingzeit ${mmss(kobCD(l))}` },
   { k: 'geist', n: 'Grauer Geist', cost: goalAt(20) * 0.5, st: 20, max: 10, d: l => `+${l * 15} % auf alle Einnahmen` },
   { k: 'lg3', n: 'LG3', cost: goalAt(30) * 0.5, st: 30, max: 10, d: l => `Fusioniert alle ${f1(lgT(l))} s gratis zwei gleiche Münzen` },
   { k: 'marwin', n: 'Marwin', cost: goalAt(40) * 0.5, st: 40, max: 10, d: l => `${l * 4} % Chance auf Krit-Treffer (x5)` },
@@ -201,7 +201,10 @@ const BELT_Y = 30, BELT_END = 77;
 const SV = 4; // Spielstand-Version: hochzählen = Reset für alle
 const newS = () => ({ v: SV, world: 1, pl: 0, money: 0, earned: 0, total: 0, level: 1, pads: 1, cb: 0, mb: 0, coins: [0], best: 1, top: 0, snd: 1, t: 0, h: {}, pu: {}, puv: 3 });
 let S = newS();
-let HT = { kobold: 0, lg3: 0, foku: 0, spawn: 0 }, rushEnd = 0, hAnim = {};
+let HT = { kobold: 0, lg3: 0, foku: 0, spawn: 0 }, rushEnd = 0, kobEnd = 0, hAnim = {};
+const KOB_ON = 60; // Kobold: 60 s doppelter Gewinn
+const kobCD = l => 300 - (Math.max(1, l) - 1) * 12; // Abklingzeit 5:00, pro Upgrade 12 s weniger (Stufe 10: 3:12)
+const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 const hl = k => { const H = HELP.find(x => x.k === k); return H && S.level >= H.st ? (S.h && S.h[k]) | 0 : 0; };
 let coins = [], floats = [], rings = [], parts = [], time = 0;
 const mult = () => Math.pow(MG, S.level - 1) * wMult() * padMult();
@@ -281,7 +284,7 @@ function blip(f, d = 0.07, type = 'square', v = 0.05) {
 // ================= Physik =================
 function earn(c, seg) {
   const dbl = pu('doppel') && Math.random() < pu('doppel') * 0.06, crit = hl('marwin') && Math.random() < hl('marwin') * 0.04, rush = time < rushEnd;
-  const amt = Math.max(1, Math.round(VAL(c.t) * mult() * (1 + pu('geld') * 0.5) * (1 + hl('geist') * 0.15) * (dbl ? 2 : 1) * (rush ? 3 : 1) * (crit ? 5 : 1)));
+  const amt = Math.max(1, Math.round(VAL(c.t) * mult() * (1 + pu('geld') * 0.5) * (1 + hl('geist') * 0.15) * (dbl ? 2 : 1) * (rush ? 3 : 1) * (time < kobEnd ? 2 : 1) * (crit ? 5 : 1)));
   if (dbl && !crit) floats.push({ x: c.x, y: c.y - c.r - 10, txt: 'DOPPELT!', life: 0.8, col: '#7cd8ff' });
   if (crit) { floats.push({ x: c.x, y: c.y - c.r - 10, txt: 'KRIT!', life: 0.8, col: '#ff5a6a' }); hAnim.marwin = 1; }
   S.money += amt; S.earned += amt; S.total += amt;
@@ -290,7 +293,7 @@ function earn(c, seg) {
   blip(260 + c.t * 70 + Math.random() * 30, 0.05, 'square', 0.025);
 }
 function earnWall(c) {
-  const amt = Math.max(1, Math.round(VAL(c.t) * mult() * pu('rand') * 0.15 * (1 + hl('geist') * 0.15) * (time < rushEnd ? 3 : 1)));
+  const amt = Math.max(1, Math.round(VAL(c.t) * mult() * pu('rand') * 0.15 * (1 + hl('geist') * 0.15) * (time < rushEnd ? 3 : 1) * (time < kobEnd ? 2 : 1)));
   S.money += amt; S.earned += amt; S.total += amt;
   floats.push({ x: c.x, y: c.y - c.r - 2, txt: '+$' + fmt(amt), life: 0.7, col: '#b8c6d2' });
 }
@@ -515,6 +518,7 @@ function drawHelpers() {
     const y = 31 - h - Math.sin(a * Math.PI) * 6 + Math.sin(time * 2 + HPOS[H.k]) * 0.4;
     ctx.drawImage(im, Math.round(HPOS[H.k] - w / 2), Math.round(y), Math.round(w), Math.round(h));
   }
+  if (hl('kobold')) { const on = time < kobEnd; txt(on ? 'x2 · ' + Math.ceil(kobEnd - time) + 's' : 'x2 in ' + mmss(Math.max(0, kobCD(hl('kobold')) - HT.kobold)), HPOS.kobold, 6, 5, on ? '#7cf05a' : '#9fb4e8'); if (on) { ctx.fillStyle = `rgba(124,240,90,${0.05 + 0.03 * Math.sin(time * 6)})`; ctx.fillRect(0, 0, W, H); } }
   if (time < rushEnd) { ctx.fillStyle = `rgba(255,200,40,${0.08 + 0.05 * Math.sin(time * 10)})`; ctx.fillRect(0, 0, W, H); txt('GOLDRAUSCH ' + Math.ceil(rushEnd - time) + 's', CX, CY - R + 8, 6, '#ffd84a'); }
 }
 function draw() { drawBG(); drawMachine(); drawHelpers(); drawWalls(); drawCoins(); drawPads(); drawFx(); }
@@ -562,10 +566,8 @@ function startMerge(p) {
 }
 function helpers(dt) {
   for (const k in hAnim) hAnim[k] = Math.max(0, hAnim[k] - dt * 2.5);
-  if (hl('kobold')) { HT.kobold += dt; if (HT.kobold >= kobT(hl('kobold'))) {
-    HT.kobold = 0; let lo = null;
-    for (const c of coins) if (c.st === 'free' && (!lo || Math.hypot(c.vx, c.vy) + (CY + R - c.y) * 2 < Math.hypot(lo.vx, lo.vy) + (CY + R - lo.y) * 2)) lo = c;
-    if (lo) { lo.vy = -200; lo.vx = (CX - lo.x) * 0.8 + rnd(-30, 30); hAnim.kobold = 1; }
+  if (hl('kobold')) { HT.kobold += dt; if (HT.kobold >= kobCD(hl('kobold'))) { // Abklingzeit vorbei → 1 Minute x2
+    HT.kobold = 0; kobEnd = time + KOB_ON; hAnim.kobold = 1; floatsMsg('KOBOLD: x2 FÜR 1 MINUTE!'); blip(587, 0.25, 'triangle', 0.06);
   } }
   if (hl('lg3')) { HT.lg3 += dt; if (HT.lg3 >= lgT(hl('lg3')) && !coins.some(c => c.st === 'merge')) {
     const p = mergePair(); if (p) { HT.lg3 = 0; startMerge(p); hAnim.lg3 = 1; floats.push({ x: 150, y: 26, txt: 'AUTO-FUSION', life: 1.2, col: '#7bea4f' }); }
@@ -678,7 +680,7 @@ function openPanel(w) { panel = w; panelKey = ''; $('ov').classList.add('show');
 function buyHelper(k) {
   const H = HELP.find(x => x.k === k), l = hl(k), c = hCost(H, l);
   if (!hOpen(H) || l >= H.max || S.money < c) return no();
-  S.money -= c; S.h[k] = l + 1; hAnim[k] = 1; HT[k] = 0; blip(392, 0.12, 'triangle', 0.06); setTimeout(() => blip(523, 0.14, 'triangle', 0.06), 90);
+  S.money -= c; S.h[k] = l + 1; hAnim[k] = 1; HT[k] = 0; if (k === 'kobold') { kobEnd = time + KOB_ON; floatsMsg('KOBOLD: x2 FÜR 1 MINUTE!'); } blip(392, 0.12, 'triangle', 0.06); setTimeout(() => blip(523, 0.14, 'triangle', 0.06), 90);
   save(); renderPanel();
 }
 function buyPU(k) {

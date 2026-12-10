@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v1.9</title>
+<title>Kräuterschenke · v2.0</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -73,7 +73,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
 #intro button:disabled{background:#4a4536;color:#8a826c;box-shadow:none}
 #acct{font-size:13px;color:#8dff3a;margin-top:8px}
 
-/* ===== v1.9: Pixel-Fantasy-Look (wie Kräuter-Kapitalist) ===== */
+/* ===== v2.0: Pixel-Fantasy-Look (wie Kräuter-Kapitalist) ===== */
 @font-face{font-family:Pix;src:url(../fonts/pixelify-400.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Pix;src:url(../fonts/pixelify-700.woff2) format('woff2');font-weight:700;font-display:swap}
 :root{--gold:#f3c246;--gold2:#ffe08a;--golddk:#a8741c;--edge:#4a3a72;--herb:#8fd14f;--ink:#f4ead2;--mu:#ab9dcc;
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v1.9</div>
+  <div id="ver">Kräuterschenke v2.0</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -438,7 +438,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v1.9';document.title=TH[W].n+' · v1.9';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v2.0';document.title=TH[W].n+' · v2.0';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=GW()?GEXTRA[W].slice():[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -1357,17 +1357,17 @@ const PWALD={x1:18,x2:205,y1:230,y2:480};
 const pwolves=[],pdrops=[],pcust=[],pjaeger=[],pkell=[];let pguard=null,pSpawnT=2,pHint='';
 // Upgrade-Felder (wie überall: draufstellen, Gold zahlt sich ein)
 const PSLOTS=[
- {x:36,y:702,q:[['grill_rost','Grillrost','+1 Braten gleichzeitig','fire',30],['grill_feuer','Drachenfeuer','grillt schneller','fire',60],['grill_rost','Grillrost II','+1 Braten gleichzeitig','fire',140],['grill_feuer','Drachenfeuer II','grillt schneller','fire',260],['grill_gold','Wildkräuter','Braten +30 % Gold','fire',400],['grill_rost','Grillrost III','+1 Braten gleichzeitig','fire',600]]},
+ {x:56,y:646,q:[['grill_rost','Grillrost','+1 Braten gleichzeitig','fire',30],['grill_feuer','Drachenfeuer','grillt schneller','fire',60],['grill_rost','Grillrost II','+1 Braten gleichzeitig','fire',140],['grill_feuer','Drachenfeuer II','grillt schneller','fire',260],['grill_gold','Wildkräuter','Braten +30 % Gold','fire',400],['grill_rost','Grillrost III','+1 Braten gleichzeitig','fire',600]]},
  {x:410,y:722,tab:'t2',q:[['t2','Lagerfeuer','+4 Plätze','table',35]]},
  {x:412,y:650,tab:'t3',q:[['t3','Lagerfeuer','+4 Plätze','table',120]],req:()=>PU('t2')},
  {x:424,y:580,tab:'t4',q:[['t4','Lagerfeuer','+4 Plätze','table',300]],req:()=>PU('t3')},
- {x:205,y:420,q:[['jaeger','Jäger','jagt Wölfe im Wald','b1',45],['jaeger','2. Jäger','noch mehr Wildbret','b1',150],['jaeger_bogen','Langbogen','Jäger treffen härter & weiter','b1',280],['jaeger','3. Jäger','noch mehr Wildbret','b1',450],['jaeger_bogen','Elfenbogen','Jäger treffen härter & weiter','b1',700],['j_star','Jäger ★2','schneller, trägt +2','b1',300],['j_star','Jäger ★3','schneller, trägt +2','b1',650],['j_star','Jäger ★4','schneller, trägt +2','b1',1100]]},
+ {x:205,y:420,q:[['jaeger','Jäger','jagt Wölfe im Wald','b1',45],['jaeger','2. Jäger','noch mehr Wildbret','b1',150],['jaeger_bogen','Langbogen','Jäger stärker','b1',280],['jaeger','3. Jäger','noch mehr Wildbret','b1',450],['jaeger_bogen','Elfenbogen','Jäger stärker','b1',700],['j_star','Jäger ★2','schneller, trägt +2','b1',300],['j_star','Jäger ★3','schneller, trägt +2','b1',650],['j_star','Jäger ★4','schneller, trägt +2','b1',1100]]},
  {x:120,y:300,q:[['wald_rudel','Größeres Rudel','+2 Wölfe im Wald','e_wolf',80],['wald_rudel','Wolfshöhle','+2 Wölfe im Wald','e_wolf',300]],req:()=>PU('jaeger')},
- {x:500,y:700,q:[['kellner','Lehrling','serviert die Braten','m1',70],['kellner','2. Lehrling','noch mehr Service','m1',220],['kell_tab','Schwebetablett','Lehrlinge tragen +3','m1',380],['kell_tempo','Eilzauber','Lehrlinge laufen schneller','m1',550],['k_star','Lehrling ★2','schneller, trägt +2','m1',300],['k_star','Lehrling ★3','schneller, trägt +2','m1',650],['k_star','Lehrling ★4','schneller, trägt +2','m1',1100]],req:()=>PU('t2')},
- {x:100,y:752,q:[['wache','Wachmann','lässt Gäste am Tor rein','s1',50],['wache_t','Wachmann II','lässt schneller rein','s1',120],['wache_t','Wachmann III','lässt schneller rein','s1',260],['wache_t','Wachmann IV','lässt schneller rein','s1',480]],req:()=>PU('t2')},
- {x:40,y:620,q:[['tasche','Größere Tasche','+2 Plätze (Braten & Geschirr)','bag',25],['sack','Zutatensack','+2 Wildbret tragen','meat',20],['stiefel','Lederstiefel','schneller laufen','boot',40],['klinge','Scharfe Klinge','mehr Schaden gegen Wölfe','meat',60],['haken','Fleischhaken','hebt Wildbret von weiter weg auf','meat',90],['tasche','Größere Tasche II','+2 Plätze (Braten & Geschirr)','bag',150],['sack','Zutatensack II','+2 Wildbret tragen','meat',110],['stiefel','Siebenmeilenstiefel','schneller laufen','boot',220],['klinge','Runenklinge','mehr Schaden gegen Wölfe','meat',320],['tasche','Größere Tasche III','+2 Plätze (Braten & Geschirr)','bag',450],['sack','Zutatensack III','+2 Wildbret tragen','meat',380],['stiefel','Windstiefel','schneller laufen','boot',600],['haken','Wolfsnetz','hebt Wildbret von weiter weg auf','meat',750]]},
- {x:560,y:650,req:()=>PU('t2'),q:[['kasse','Goldkasse','sammelt ein, wenn alle 4 bezahlt haben','coin',90],['geduld','Lagerfeuer-Lieder','Gäste warten länger','fire',60],['trink','Trinkgeld-Glocke','Chance auf doppeltes Trinkgeld','coin',150],['kasse','Goldkasse II','sammelt ab 2 Zahlungen ein','coin',350],['mehr','Wirtshausschild','Gäste bestellen mehr','sign',250],['preis','Gute Küche','+15 % Gold','coin',400],['geduld','Barde am Feuer','Gäste warten länger','fire',700],['kasse','Goldkasse III','sammelt jede Zahlung sofort ein','coin',900],['trink','Goldene Glocke','mehr Trinkgeld','coin',900],['mehr','Großes Schild','Gäste bestellen mehr','sign',1100],['preis','Berühmte Küche','+15 % Gold','coin',1500]]},
- {x:330,y:560,q:[['spuel','Golemritter','räumt ab & wäscht','su2',60],['spuel_cap','Großer Korb','trägt +3 Teller, schneller','su2',200],['spuel','2. Golemritter','räumt noch schneller ab','su2',500],['spuel_cap','Riesenkorb','trägt +3 Teller, schneller','su2',900],['s_star','Golemritter ★2','schneller, trägt +2','su2',400],['s_star','Golemritter ★3','schneller, trägt +2','su2',800]],req:()=>PU('t2')},
+ {x:500,y:700,q:[['kellner','Lehrling','serviert die Braten','m1',70],['kellner','2. Lehrling','noch mehr Service','m1',220],['kell_tab','Schwebetablett','Lehrlinge tragen +3','m1',380],['kell_tempo','Eilzauber','Lehrlinge schneller','m1',550],['k_star','Lehrling ★2','schneller, trägt +2','m1',300],['k_star','Lehrling ★3','schneller, trägt +2','m1',650],['k_star','Lehrling ★4','schneller, trägt +2','m1',1100]],req:()=>PU('t2')},
+ {x:100,y:752,q:[['wache','Wachmann','lässt Gäste rein','s1',50],['wache_t','Wachmann II','lässt schneller rein','s1',120],['wache_t','Wachmann III','lässt schneller rein','s1',260],['wache_t','Wachmann IV','lässt schneller rein','s1',480]],req:()=>PU('t2')},
+ {x:56,y:536,q:[['tasche','Größere Tasche','+2 Plätze','bag',25],['sack','Zutatensack','+2 Wildbret tragen','meat',20],['stiefel','Lederstiefel','schneller laufen','boot',40],['klinge','Scharfe Klinge','mehr Schaden','meat',60],['haken','Fleischhaken','größerer Sammelradius','meat',90],['tasche','Größere Tasche II','+2 Plätze','bag',150],['sack','Zutatensack II','+2 Wildbret tragen','meat',110],['stiefel','Siebenmeilenstiefel','schneller laufen','boot',220],['klinge','Runenklinge','mehr Schaden','meat',320],['tasche','Größere Tasche III','+2 Plätze','bag',450],['sack','Zutatensack III','+2 Wildbret tragen','meat',380],['stiefel','Windstiefel','schneller laufen','boot',600],['haken','Wolfsnetz','größerer Sammelradius','meat',750]]},
+ {x:560,y:650,req:()=>PU('t2'),q:[['kasse','Goldkasse','Gold, wenn alle 4 zahlten','coin',90],['geduld','Lagerfeuer-Lieder','Gäste warten länger','fire',60],['trink','Trinkgeld-Glocke','Chance auf Trinkgeld','coin',150],['kasse','Goldkasse II','ab 2 Zahlungen','coin',350],['mehr','Wirtshausschild','Gäste bestellen mehr','sign',250],['preis','Gute Küche','+15 % Gold','coin',400],['geduld','Barde am Feuer','Gäste warten länger','fire',700],['kasse','Goldkasse III','sammelt sofort','coin',900],['trink','Goldene Glocke','mehr Trinkgeld','coin',900],['mehr','Großes Schild','Gäste bestellen mehr','sign',1100],['preis','Berühmte Küche','+15 % Gold','coin',1500]]},
+ {x:330,y:560,q:[['spuel','Golemritter','räumt ab & wäscht','su2',60],['spuel_cap','Großer Korb','+3 Teller, schneller','su2',200],['spuel','2. Golemritter','räumt noch schneller ab','su2',500],['spuel_cap','Riesenkorb','+3 Teller, schneller','su2',900],['s_star','Golemritter ★2','schneller, trägt +2','su2',400],['s_star','Golemritter ★3','schneller, trägt +2','su2',800]],req:()=>PU('t2')},
  {x:240,y:520,q:[['etappe2','Kornterrassen','nächste Etappe – kommt bald','fire',99999]],req:()=>PU('t4'),soon:1}];
 const pSlotItem=sl=>{const cnt={};for(const it of sl.q){const k=it[0];cnt[k]=(cnt[k]||0)+1;if(PU(k)<cnt[k])return {id:k,n:cnt[k],t:it[1],sub:it[2],ic:it[3],c:it[4]};}return null;};
 const pPads=()=>PSLOTS.filter(sl=>!sl.req||sl.req()).map(sl=>{const it=pSlotItem(sl);if(!it)return null;const key=it.id+'#'+it.n;if(SPR[it.ic]&&!IMG[it.ic])loadSpr(it.ic);return {sl,x:sl.x,y:sl.y,key,cost:Math.round(it.c*CM()),paid:PS.paid[key]||0,s:1,soon:sl.soon,it:{t:it.t,sub:it.sub,ic:it.ic,fam:'p_'+it.id,n:it.n}};}).filter(Boolean);
@@ -1491,13 +1491,15 @@ function pBG(){const c=document.createElement('canvas');c.width=PW;c.height=PH;c
   // Passtor
   r('#3e2614',204,744,10,52);r('#3e2614',266,744,10,52);r('#6b4428',198,738,84,10);r('#8a5a32',198,738,84,3);
   if(aok('banner')){x.drawImage(AS.banner,206,748);x.drawImage(AS.banner,268,748);}if(aok('torch')){x.drawImage(AS.torch,190,752);x.drawImage(AS.torch,284,752);}
-  if(aok('barrel')){x.drawImage(AS.barrel,332,742);x.drawImage(AS.barrel,348,744);}if(aok('crates'))x.drawImage(AS.crates,150,766);if(aok('cart'))x.drawImage(AS.cart,14,560);
+  if(aok('barrel')){x.drawImage(AS.barrel,332,742);x.drawImage(AS.barrel,348,744);}if(aok('crates'))x.drawImage(AS.crates,150,766);if(aok('cart'))x.drawImage(AS.cart,470,540);
   return c;}
 let PBGC=null;
 function pSign(s,x,y){const w=s.length*5.4+10;R('#3a2410',x-w/2,y-9,w,13);R('#6b4428',x-w/2+1,y-8,w-2,11);txt(s,x,y+1,8,'#ffe6a8');}
 function passRender(){if(!PBGC||!PBGC.full&&aok('t_grass')&&aok('fence')&&aok('grill'))PBGC=pBG();const cx=Math.round(camX),cy=Math.round(camY);CX=cx;CY=cy;g.setTransform(1,0,0,1,-cx,-cy);g.drawImage(PBGC,0,0);
   // gesperrte obere Etappe
   pSign('Wildwald',100,PWALD.y1+10);pSign('Passtor',240,758);pSign('Feuergrill',PGR.x,PGR.y-36);pSign('Waschzuber',PTUB.x,PTUB.y-66);
+  // Felder liegen flach am Boden: zuerst zeichnen, Figuren laufen darüber
+  for(const p of pPads()){if(p.soon)continue;drawPad(p);}
   const Ls=[];
   // Feuergrill-Stand
   Ls.push({y:PGR.y+4,f:()=>{const x=PGR.x,y=PGR.y;
@@ -1513,7 +1515,6 @@ function passRender(){if(!PBGC||!PBGC.full&&aok('t_grass')&&aok('fence')&&aok('g
   for(const w of pwolves)if(w.alive)Ls.push({y:w.y,f:()=>{drawActor(w);hpBar(w.x,w.y-28,w.hp/w.mhp,'#ff5a3a',1);}});
   for(const a of [player,...pjaeger,...pkell,...pspuel,...pcust,...(pguard?[pguard]:[])])Ls.push({y:a.y,f:()=>drawActor(a)});
   Ls.sort((a,b)=>a.y-b.y);for(const o of Ls)o.f();
-  for(const p of pPads()){if(p.soon)continue;drawPad(p);}
   for(const c of pcust){if(c.state==='wait'){const x=Math.round(c.x+6),y=Math.round(c.y-48);R('#2a2046',x,y,24,14);R('#2a2046',x+3,y+14,4,3);drawCooked(x+7,y+6);txt(String(c.want-c.got),x+18,y+10,9,'#fff');
       if(c.pat>30){const f=1-c.pat/(60*(1+(H().pat||0)+.2*PU('geduld')));R('#000',x,y+17,24,3);R(f>.35?'#ffd24a':'#ff5a3a',x+1,y+18,Math.max(1,Math.round(22*f)),1);}}
     if(c.state==='queue'&&c.chk>0){R('#120c1c',c.x-10,c.y-44,20,5);R('#8dff3a',c.x-9,c.y-43,Math.round(18*Math.min(1,c.chk)),3);}}

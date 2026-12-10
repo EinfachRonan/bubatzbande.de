@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v1.8</title>
+<title>Kräuterschenke · v1.9</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -73,7 +73,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
 #intro button:disabled{background:#4a4536;color:#8a826c;box-shadow:none}
 #acct{font-size:13px;color:#8dff3a;margin-top:8px}
 
-/* ===== v1.8: Pixel-Fantasy-Look (wie Kräuter-Kapitalist) ===== */
+/* ===== v1.9: Pixel-Fantasy-Look (wie Kräuter-Kapitalist) ===== */
 @font-face{font-family:Pix;src:url(../fonts/pixelify-400.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Pix;src:url(../fonts/pixelify-700.woff2) format('woff2');font-weight:700;font-display:swap}
 :root{--gold:#f3c246;--gold2:#ffe08a;--golddk:#a8741c;--edge:#4a3a72;--herb:#8fd14f;--ink:#f4ead2;--mu:#ab9dcc;
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v1.8</div>
+  <div id="ver">Kräuterschenke v1.9</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -438,7 +438,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v1.8';document.title=TH[W].n+' · v1.8';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v1.9';document.title=TH[W].n+' · v1.9';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=GW()?GEXTRA[W].slice():[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -1361,13 +1361,13 @@ const PSLOTS=[
  {x:410,y:722,tab:'t2',q:[['t2','Lagerfeuer','+4 Plätze','table',35]]},
  {x:412,y:650,tab:'t3',q:[['t3','Lagerfeuer','+4 Plätze','table',120]],req:()=>PU('t2')},
  {x:424,y:580,tab:'t4',q:[['t4','Lagerfeuer','+4 Plätze','table',300]],req:()=>PU('t3')},
- {x:205,y:420,q:[['jaeger','Jäger','jagt Wölfe im Wald','b1',45],['jaeger','2. Jäger','noch mehr Wildbret','b1',150],['jaeger_bogen','Langbogen','Jäger treffen härter & weiter','b1',280],['jaeger','3. Jäger','noch mehr Wildbret','b1',450],['jaeger_bogen','Elfenbogen','Jäger treffen härter & weiter','b1',700]]},
+ {x:205,y:420,q:[['jaeger','Jäger','jagt Wölfe im Wald','b1',45],['jaeger','2. Jäger','noch mehr Wildbret','b1',150],['jaeger_bogen','Langbogen','Jäger treffen härter & weiter','b1',280],['jaeger','3. Jäger','noch mehr Wildbret','b1',450],['jaeger_bogen','Elfenbogen','Jäger treffen härter & weiter','b1',700],['j_star','Jäger ★2','schneller, trägt +2','b1',300],['j_star','Jäger ★3','schneller, trägt +2','b1',650],['j_star','Jäger ★4','schneller, trägt +2','b1',1100]]},
  {x:120,y:300,q:[['wald_rudel','Größeres Rudel','+2 Wölfe im Wald','e_wolf',80],['wald_rudel','Wolfshöhle','+2 Wölfe im Wald','e_wolf',300]],req:()=>PU('jaeger')},
- {x:500,y:700,q:[['kellner','Lehrling','serviert die Braten','m1',70],['kellner','2. Lehrling','noch mehr Service','m1',220],['kell_tab','Schwebetablett','Lehrlinge tragen +3','m1',380],['kell_tempo','Eilzauber','Lehrlinge laufen schneller','m1',550]],req:()=>PU('t2')},
+ {x:500,y:700,q:[['kellner','Lehrling','serviert die Braten','m1',70],['kellner','2. Lehrling','noch mehr Service','m1',220],['kell_tab','Schwebetablett','Lehrlinge tragen +3','m1',380],['kell_tempo','Eilzauber','Lehrlinge laufen schneller','m1',550],['k_star','Lehrling ★2','schneller, trägt +2','m1',300],['k_star','Lehrling ★3','schneller, trägt +2','m1',650],['k_star','Lehrling ★4','schneller, trägt +2','m1',1100]],req:()=>PU('t2')},
  {x:100,y:752,q:[['wache','Wachmann','lässt Gäste am Tor rein','s1',50],['wache_t','Wachmann II','lässt schneller rein','s1',120],['wache_t','Wachmann III','lässt schneller rein','s1',260],['wache_t','Wachmann IV','lässt schneller rein','s1',480]],req:()=>PU('t2')},
  {x:40,y:620,q:[['tasche','Größere Tasche','+2 Plätze (Braten & Geschirr)','bag',25],['sack','Zutatensack','+2 Wildbret tragen','meat',20],['stiefel','Lederstiefel','schneller laufen','boot',40],['klinge','Scharfe Klinge','mehr Schaden gegen Wölfe','meat',60],['haken','Fleischhaken','hebt Wildbret von weiter weg auf','meat',90],['tasche','Größere Tasche II','+2 Plätze (Braten & Geschirr)','bag',150],['sack','Zutatensack II','+2 Wildbret tragen','meat',110],['stiefel','Siebenmeilenstiefel','schneller laufen','boot',220],['klinge','Runenklinge','mehr Schaden gegen Wölfe','meat',320],['tasche','Größere Tasche III','+2 Plätze (Braten & Geschirr)','bag',450],['sack','Zutatensack III','+2 Wildbret tragen','meat',380],['stiefel','Windstiefel','schneller laufen','boot',600],['haken','Wolfsnetz','hebt Wildbret von weiter weg auf','meat',750]]},
  {x:560,y:650,req:()=>PU('t2'),q:[['kasse','Goldkasse','sammelt ein, wenn alle 4 bezahlt haben','coin',90],['geduld','Lagerfeuer-Lieder','Gäste warten länger','fire',60],['trink','Trinkgeld-Glocke','Chance auf doppeltes Trinkgeld','coin',150],['kasse','Goldkasse II','sammelt ab 2 Zahlungen ein','coin',350],['mehr','Wirtshausschild','Gäste bestellen mehr','sign',250],['preis','Gute Küche','+15 % Gold','coin',400],['geduld','Barde am Feuer','Gäste warten länger','fire',700],['kasse','Goldkasse III','sammelt jede Zahlung sofort ein','coin',900],['trink','Goldene Glocke','mehr Trinkgeld','coin',900],['mehr','Großes Schild','Gäste bestellen mehr','sign',1100],['preis','Berühmte Küche','+15 % Gold','coin',1500]]},
- {x:330,y:560,q:[['spuel','Golemritter','räumt ab & wäscht','su2',60],['spuel_cap','Großer Korb','trägt +3 Teller, schneller','su2',200],['spuel','2. Golemritter','räumt noch schneller ab','su2',500],['spuel_cap','Riesenkorb','trägt +3 Teller, schneller','su2',900]],req:()=>PU('t2')},
+ {x:330,y:560,q:[['spuel','Golemritter','räumt ab & wäscht','su2',60],['spuel_cap','Großer Korb','trägt +3 Teller, schneller','su2',200],['spuel','2. Golemritter','räumt noch schneller ab','su2',500],['spuel_cap','Riesenkorb','trägt +3 Teller, schneller','su2',900],['s_star','Golemritter ★2','schneller, trägt +2','su2',400],['s_star','Golemritter ★3','schneller, trägt +2','su2',800]],req:()=>PU('t2')},
  {x:240,y:520,q:[['etappe2','Kornterrassen','nächste Etappe – kommt bald','fire',99999]],req:()=>PU('t4'),soon:1}];
 const pSlotItem=sl=>{const cnt={};for(const it of sl.q){const k=it[0];cnt[k]=(cnt[k]||0)+1;if(PU(k)<cnt[k])return {id:k,n:cnt[k],t:it[1],sub:it[2],ic:it[3],c:it[4]};}return null;};
 const pPads=()=>PSLOTS.filter(sl=>!sl.req||sl.req()).map(sl=>{const it=pSlotItem(sl);if(!it)return null;const key=it.id+'#'+it.n;if(SPR[it.ic]&&!IMG[it.ic])loadSpr(it.ic);return {sl,x:sl.x,y:sl.y,key,cost:Math.round(it.c*CM()),paid:PS.paid[key]||0,s:1,soon:sl.soon,it:{t:it.t,sub:it.sub,ic:it.ic,fam:'p_'+it.id,n:it.n}};}).filter(Boolean);
@@ -1378,7 +1378,7 @@ function pBuy(id){PS.u[id]=(PS.u[id]||0)+1;
   if(id==='wache'&&!pguard)pguard=actor('s1',214,786,{role:'pg'});
   if(id==='wald_rudel')for(let i=0;i<2;i++)pwolves.push(pNewWolf());
   pStats();}
-function pStats(){pjaeger.forEach(j=>{j.cap=3+2*PU('jaeger_bogen');j.dmg=1+PU('jaeger_bogen');j.range=90+30*PU('jaeger_bogen');});pspuel.forEach(k=>{k.cap=4+3*PU('spuel_cap');k.speed=56*(1+.2*PU('spuel_cap'));});pkell.forEach(k=>{k.cap=3+3*PU('kell_tab');k.speed=64*(1+.3*PU('kell_tempo'));});}
+function pStats(){pjaeger.forEach(j=>{j.cap=3+2*PU('jaeger_bogen')+2*PU('j_star');j.speed=62*(1+.15*PU('j_star'));j.dmg=1+PU('jaeger_bogen');j.range=90+30*PU('jaeger_bogen');});pspuel.forEach(k=>{k.cap=4+3*PU('spuel_cap')+2*PU('s_star');k.speed=56*(1+.2*PU('spuel_cap')+.15*PU('s_star'));});pkell.forEach(k=>{k.cap=3+3*PU('kell_tab')+2*PU('k_star');k.speed=64*(1+.3*PU('kell_tempo')+.15*PU('k_star'));});}
 function pNewWolf(){const w=actor('e_wolf',rnd(PWALD.x1+20,PWALD.x2-30),rnd(PWALD.y1+20,PWALD.y2-20),{sc:.9});w.mhp=4;w.hp=4;w.alive=true;w.tx=w.x;w.ty=w.y;w.wait=0;w.rt=0;return w;}
 function pInit(){if(pwolves.length)return;for(let i=0;i<3;i++)pwolves.push(pNewWolf());
   const u={...PS.u};PS.u={};pjaeger.length=0;pkell.length=0;pspuel.length=0;pguard=null;for(const [k,n] of Object.entries(u))for(let i=0;i<n;i++)pBuy(k);

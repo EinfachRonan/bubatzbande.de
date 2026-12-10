@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v2.4</title>
+<title>Kräuterschenke · v2.5</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -73,7 +73,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
 #intro button:disabled{background:#4a4536;color:#8a826c;box-shadow:none}
 #acct{font-size:13px;color:#8dff3a;margin-top:8px}
 
-/* ===== v2.4: Pixel-Fantasy-Look (wie Kräuter-Kapitalist) ===== */
+/* ===== v2.5: Pixel-Fantasy-Look (wie Kräuter-Kapitalist) ===== */
 @font-face{font-family:Pix;src:url(../fonts/pixelify-400.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Pix;src:url(../fonts/pixelify-700.woff2) format('woff2');font-weight:700;font-display:swap}
 :root{--gold:#f3c246;--gold2:#ffe08a;--golddk:#a8741c;--edge:#4a3a72;--herb:#8fd14f;--ink:#f4ead2;--mu:#ab9dcc;
@@ -131,7 +131,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v2.4</div>
+  <div id="ver">Kräuterschenke v2.5</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
@@ -438,7 +438,7 @@ function forgeSetup(){ST.grill.inQ=3;ST.grill.time=3.8;BR.y2=950;brCols.forEach(
 }
 const recol=(im,map)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const [r,g2,b]=map(d.data[i],d.data[i+1],d.data[i+2]);d.data[i]=r;d.data[i+1]=g2;d.data[i+2]=b;}x.putImageData(d,0,0);return c;};
 function setWorld(w){W=Math.max(0,Math.min(TH.length-1,w|0));if(W>0&&!EXP){const l=loading;loading=true;expand();loading=l;}drawBG();tintMonsters();
-  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v2.4';document.title=TH[W].n+' · v2.4';
+  const v=document.getElementById('ver');if(v)v.textContent=TH[W].n+' v2.5';document.title=TH[W].n+' · v2.5';
   if(STAFFW[W])for(const it of ALL){const f=it.fam.replace(/^st_/,'');if(STAFFW[W][f])it.ic=STAFFW[W][f];}
   if(!GBASE)GBASE=GUESTS.slice();GUESTS=GW()?GEXTRA[W].slice():[...GBASE,...GEXTRA[W]];prey.forEach(p=>{p.key=PKEY(p.def);});
   scatterAll();shadowBeds();const C=WCFG();if(C){Object.assign(NAMES,C.names);Object.assign(HIRE,C.hire);STARSUB.gaertner='schneller, trägt +2';
@@ -1371,6 +1371,7 @@ const PSLOTS=[
  {x:560,y:650,req:()=>PU('t2'),q:[['plaetze','Mehr Platz am Feuer','4 Plätze pro Feuer','table',70],['kasse','Goldkasse','Gold, wenn alle zahlten','coin',90],['geduld','Lagerfeuer-Lieder','Gäste warten länger','fire',60],['trink','Trinkgeld-Glocke','Chance auf Trinkgeld','coin',150],['kasse','Goldkasse II','ab 2 Zahlungen','coin',350],['plaetze','Großes Feuer','6 Plätze pro Feuer','table',500],['mehr','Wirtshausschild','Gäste bestellen mehr','sign',250],['preis','Gute Küche','+15 % Gold','coin',400],['geduld','Barde am Feuer','Gäste warten länger','fire',700],['kasse','Goldkasse III','sammelt sofort','coin',900],['trink','Goldene Glocke','mehr Trinkgeld','coin',900],['mehr','Großes Schild','Gäste bestellen mehr','sign',1100],['preis','Berühmte Küche','+15 % Gold','coin',1500]]},
  {x:330,y:560,q:[['spuel','Golemritter','räumt ab & wäscht','su2',60],['spuel_cap','Großer Korb','+3 Teller, schneller','su2',200],['spuel','2. Golemritter','räumt noch schneller ab','su2',500],['spuel_cap','Riesenkorb','+3 Teller, schneller','su2',900],['s_star','Golemritter ★2','schneller, trägt +2','su2',400],['s_star','Golemritter ★3','schneller, trägt +2','su2',800]],req:()=>PU('t2')},
  {x:240,y:520,q:[['etappe2','Kornterrassen','nächste Etappe – kommt bald','fire',99999]],req:()=>PU('t4'),soon:1}];
+const PHERO={x:420,y:470,s:1,cost:0,paid:0,it:{t:'Heldentafel',sub:'',ic:'crown',hero:1,fam:'p_hero',n:1}};
 const pSlotItem=sl=>{const cnt={};for(const it of sl.q){const k=it[0];cnt[k]=(cnt[k]||0)+1;if(PU(k)<cnt[k])return {id:k,n:cnt[k],t:it[1],sub:it[2],ic:it[3],c:it[4]};}return null;};
 const pPads=()=>PSLOTS.filter(sl=>!sl.req||sl.req()).map(sl=>{const it=pSlotItem(sl);if(!it)return null;const key=it.id+'#'+it.n;if(SPR[it.ic]&&!IMG[it.ic])loadSpr(it.ic);return {sl,x:sl.x,y:sl.y,key,cost:Math.round(it.c*CM()),paid:PS.paid[key]||0,s:1,soon:sl.soon,it:{t:it.t,sub:it.sub,ic:it.ic,fam:'p_'+it.id,n:it.n}};}).filter(Boolean);
 function pBuy(id){PS.u[id]=(PS.u[id]||0)+1;
@@ -1455,6 +1456,9 @@ function passUpdate(dt){pInit();
     if(k.stack.length>=k.cap||(k.stack.length&&!PTAB.some(t=>pTabOn(t)&&t.seats.some(s=>s.dirty))))k.wash=1;if(!k.stack.length)k.wash=0;if(k.wash)tg=PTUB;
     else{let bt=null,bd=1e9;for(const t of PTAB)if(pTabOn(t)&&t.seats.some(s=>s.dirty)){const d=dist(k,t);if(d<bd){bd=d;bt=t;}}if(bt){tg={x:bt.x,y:bt.y-26};if(dist(k,tg)<14){k.cT=(k.cT||0)-dt;if(k.cT<=0&&clearAt(k,bt))k.cT=.15;}}}
     if(!tg)tg={x:270+pspuel.indexOf(k)*18,y:628};stepTo(k,tg.x,tg.y,dt,false);pCollide(k,tg);tickActor(k,dt);}
+  // Heldentafel
+  {const on=dist(player,PHERO)<18;if(on&&!heroLatch){heroLatch=true;openHeroes();}else if(!on&&dist(player,PHERO)>28)heroLatch=false;}
+  music();
   // Felder kaufen
   for(const p of pPads()){if(p.soon)continue;if(dist(player,p)<18&&gold>.01){const rate=Math.max(25,p.cost/1.4),pay=Math.min(gold,rate*dt,p.cost-p.paid);gold-=pay;PS.paid[p.key]=(PS.paid[p.key]||0)+pay;
     if(p.cost-PS.paid[p.key]<.5){gold=Math.max(0,gold-(p.cost-PS.paid[p.key]));delete PS.paid[p.key];pBuy(p.it.fam.slice(2));burst(p.x,p.y,['#ffd24a','#8dff3a','#fff3c4'],22,90);sfx('buy');floatText(p.x,p.y-30,p.it.t+'!','#8dff3a');save();}}}
@@ -1508,7 +1512,7 @@ function passRender(){if(!PBGC||!PBGC.full&&aok('t_grass')&&aok('fence')&&aok('g
   // gesperrte obere Etappe
   pSign('Wildwald',100,PWALD.y1+10);pSign('Passtor',240,758);pSign('Feuergrill',PGR.x,PGR.y-36);pSign('Waschzuber',PTUB.x,PTUB.y-66);
   // Felder liegen flach am Boden: zuerst zeichnen, Figuren laufen darüber
-  for(const p of pPads()){if(p.soon)continue;drawPad(p);}
+  drawPad(PHERO);for(const p of pPads()){if(p.soon)continue;drawPad(p);}
   const Ls=[];
   // Feuergrill-Stand
   Ls.push({y:PGR.y+4,f:()=>{const x=PGR.x,y=PGR.y;
@@ -1583,7 +1587,7 @@ rb.onclick=async()=>{if(Date.now()-resetArm<2500){ready=false;try{localStorage.r
 const invEl=document.getElementById('inv');let invKey='';
 const ICON={};for(const k of Object.keys(ITEM)){const c=document.createElement('canvas');c.width=12;c.height=10;const x=c.getContext('2d');if(k==='cooked'){x.drawImage(PLATEI,0,6);x.drawImage(COOKI,1,0);}else{const im=ITEM[k].im;x.drawImage(im,Math.round((12-im.width)/2),Math.round((10-im.height)/2));}ICON[k]=c.toDataURL();}
 const WI=()=>ALL.filter(it=>!it.hero&&it.fam!=='ausbau'&&(W>0||(!it.tier2&&!/EXP/.test(it.req.toString()))));
-function worldPct(){const l=WI();return l.length?Math.round(100*l.filter(it=>lv[it.id]).length/l.length):0;}
+function worldPct(){if(GW()){let a=0,b=0;for(const sl of PSLOTS){if(sl.soon)continue;const c={};for(const it of sl.q){b++;c[it[0]]=(c[it[0]]||0)+1;if(PU(it[0])>=c[it[0]])a++;}}return Math.round(100*a/b);}const l=WI();return l.length?Math.round(100*l.filter(it=>lv[it.id]).length/l.length):0;}
 function updInv(){const p=player,cs={};for(const k of Object.keys(ITEM))cs[k]=cnt(p,k);const iN=ingrN(p),inS=Math.min(iN,p.sack),gu=genUsed(p),wp=worldPct(),key=JSON.stringify(cs)+p.cap+p.sack+'|'+W+'|'+wp;if(key===invKey)return;invKey=key;
   const bar=(n,m,c)=>`<div class="bar ${c||''}">${Array.from({length:Math.min(m,14)},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</div>`;
   const row=(t,n)=>n?`<div class="row"><img src="${ICON[t]}">${n}× ${ITEM[t].n}</div>`:'';

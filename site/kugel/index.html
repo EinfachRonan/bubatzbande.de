@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f2a1a">
-<title>Kugel-Kracher · v0.2</title>
+<title>Kugel-Kracher · v0.3</title>
 <script src="../bb.js?v=20261203f"></script>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
 <style>
@@ -16,10 +16,10 @@ body{display:flex;align-items:center;justify-content:center}
 #wrap{position:relative;width:100vw;height:100vh}
 canvas{position:absolute;display:block;touch-action:none;cursor:crosshair}
 .ol{-webkit-text-stroke:2px #101010;paint-order:stroke fill;text-shadow:0 3px 0 #101010}
-#hud{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50px;right:50px;display:flex;justify-content:center;gap:10px;pointer-events:none}
+#hud{position:absolute;top:var(--hy,56px);left:58px;right:58px;display:flex;justify-content:center;gap:10px;pointer-events:none}
 .pill{white-space:nowrap;background:rgba(20,32,22,.78);border:2px solid #d8b24c;border-radius:20px;padding:4px 14px;font-size:clamp(13px,2.6vw,19px);letter-spacing:.5px}
 .pill b{color:#ffd54f;font-weight:400}
-#back{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;width:42px;height:42px;border:0;border-radius:13px;background:rgba(20,30,20,.6);color:#fff;font-size:19px;cursor:pointer}
+#back{position:absolute;top:var(--hy,56px);left:10px;width:42px;height:42px;border:0;border-radius:13px;background:rgba(20,30,20,.6);color:#fff;font-size:19px;cursor:pointer}
 #ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(6,16,10,.76);text-align:center;padding:18px}
 #ov h1{font-weight:400;font-size:clamp(30px,7vw,54px);color:#ffd54f}
 #ov p{max-width:30em;font-family:system-ui,sans-serif;font-size:clamp(13px,2.4vw,16px);line-height:1.4;opacity:.92}
@@ -44,7 +44,7 @@ const FX = PORT ? 1 : 1.3, FY = PORT ? (H / 2 - 88) / 262 : 1;
 const $ = id => document.getElementById(id);
 const cv = $('c'), g = cv.getContext('2d');
 cv.width = W; cv.height = H;
-function fit() { const s = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; cv.style.left = (innerWidth - W * s) / 2 + 'px'; cv.style.top = (innerHeight - H * s) / 2 + 'px'; }
+function fit() { document.documentElement.style.setProperty('--hy', Math.max(58, (innerHeight - H * Math.min(innerWidth / W, innerHeight / H)) / 2 + 12) + 'px'); const s = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; cv.style.left = (innerWidth - W * s) / 2 + 'px'; cv.style.top = (innerHeight - H * s) / 2 + 'px'; }
 fit(); addEventListener('resize', () => { if ((innerHeight > innerWidth * 1.05) !== PORT) location.reload(); else fit(); });
 /* Bande-Figuren als Kugeln (Profilbilder der Seite) */
 const CH = [

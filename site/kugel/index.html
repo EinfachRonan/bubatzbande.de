@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f2a1a">
+<title>Kugel-Kracher · v0.1</title>
+<script src="../bb.js?v=20261203f"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;touch-action:none;font-family:'Lilita One',system-ui,sans-serif;color:#fff;background:#0b1a11}
+body{display:flex;align-items:center;justify-content:center}
+#wrap{position:relative;width:min(100vw,calc(100vh*4/3));aspect-ratio:4/3;max-height:100vh}
+@media (max-aspect-ratio:3/4){#wrap{width:100vw}}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.ol{-webkit-text-stroke:2px #101010;paint-order:stroke fill;text-shadow:0 3px 0 #101010}
+#hud{position:absolute;top:calc(8px + env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center;gap:10px;pointer-events:none}
+.pill{background:rgba(20,32,22,.78);border:2px solid #d8b24c;border-radius:20px;padding:4px 14px;font-size:clamp(13px,2.6vw,19px);letter-spacing:.5px}
+.pill b{color:#ffd54f;font-weight:400}
+#back{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;width:42px;height:42px;border:0;border-radius:13px;background:rgba(20,30,20,.6);color:#fff;font-size:19px;cursor:pointer}
+#ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(6,16,10,.76);text-align:center;padding:18px}
+#ov h1{font-weight:400;font-size:clamp(30px,7vw,54px);color:#ffd54f}
+#ov p{max-width:30em;font-family:system-ui,sans-serif;font-size:clamp(13px,2.4vw,16px);line-height:1.4;opacity:.92}
+#ov .cr{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#ov .cr img{width:clamp(34px,8vw,54px);height:clamp(34px,8vw,54px);border-radius:50%;border:3px solid;object-fit:cover}
+#ov button{font:400 clamp(17px,3.4vw,22px) 'Lilita One',system-ui;padding:10px 32px;border:0;border-radius:999px;background:linear-gradient(#ffd54f,#f9a825);color:#3b2400;cursor:pointer;box-shadow:0 4px 0 #8a5a00}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="800" height="600"></canvas>
+  <div id="hud" class="ol"><span class="pill">Punkte <b id="s">0</b></span><span class="pill">Level <b id="l">1</b></span><span class="pill">Best <b id="b">0</b></span></div>
+  <button id="back" title="Zur Startseite">🏠</button>
+  <div id="ov"></div>
+</div>
+<script>
+'use strict';
+const W = 800, H = 600, D = 36, R = D / 2, $ = id => document.getElementById(id);
+const cv = $('c'), g = cv.getContext('2d');
+/* Bande-Figuren als Kugeln (Profilbilder der Seite) */
+const CH = [
+  ['der-gruene-kobold', 'Kobold', '#43a047'],
+  ['donpatron', 'DonPatron', '#fdd835'],
+  ['lg3', 'LG3', '#1e88e5'],
+  ['fokuhilamann', 'Fokuhilamann', '#e53935'],
+  ['marwin-der-pionier', 'Marwin', '#fb8c00'],
+  ['mr-mollymann', 'Mollymann', '#8e24aa']
+];
+const IM = CH.map(c => { const i = new Image(); i.src = '../bande/img/' + c[0] + '.jpg'; return i; });
+/* Spiralpfad: Einlauf rechts unten, dann nach innen */
+const pts = []; for (let x = 880; x >= 400; x -= 4) pts.push([x, 562]);
+{ const turns = 2.25, n = Math.floor(turns * 120); for (let i = 1; i <= n; i++) { const t = i / n, th = Math.PI / 2 + t * turns * 2 * Math.PI, r = 262 - 167 * t; pts.push([400 + r * 1.3 * Math.cos(th), 300 + r * Math.sin(th)]); } }
+const P = []; { const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const T = cum[cum.length - 1]; let j = 1; for (let s = 0; s <= T; s++) { while (cum[j] < s) j++; const a = pts[j - 1], b = pts[j], u = (s - cum[j - 1]) / ((cum[j] - cum[j - 1]) || 1); P.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); } }
+const L = P.length - 1;
+function at(d) { d = Math.max(0, Math.min(L - 1.001, d)); const i = d | 0, u = d - i, a = P[i], b = P[i + 1]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
+/* Hintergrund einmalig */
+const bgc = document.createElement('canvas'); bgc.width = W; bgc.height = H;
+{ const q = bgc.getContext('2d'); let gr = q.createRadialGradient(400, 300, 40, 400, 300, 520); gr.addColorStop(0, '#2f6b45'); gr.addColorStop(1, '#0f2a1a'); q.fillStyle = gr; q.fillRect(0, 0, W, H);
+  let sd = 7; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 60; i++) { q.fillStyle = 'rgba(255,255,255,' + (.02 + rnd() * .04) + ')'; q.beginPath(); q.arc(rnd() * W, rnd() * H, 10 + rnd() * 40, 0, 7); q.fill(); }
+  const tr = (w, c) => { q.strokeStyle = c; q.lineWidth = w; q.lineCap = q.lineJoin = 'round'; q.beginPath(); P.forEach((p, i) => i % 3 == 0 && (i ? q.lineTo(p[0], p[1]) : q.moveTo(p[0], p[1]))); q.stroke(); };
+  tr(D + 14, '#6b4a2b'); tr(D + 6, '#3b2814'); tr(D - 2, '#2a1c0e');
+  const h = P[L]; gr = q.createRadialGradient(h[0], h[1], 4, h[0], h[1], 30); gr.addColorStop(0, '#000'); gr.addColorStop(1, '#1a0f06'); q.fillStyle = gr; q.beginPath(); q.arc(h[0], h[1], 28, 0, 7); q.fill(); q.strokeStyle = '#c9a24b'; q.lineWidth = 4; q.stroke(); }
+/* Zustand */
+let st = 'menu', level = 1, score = 0, best = 0, b = [], proj = null, cur = 0, nxt = 0, colorsN = 4, speed = 30, entering = true, chain = 0, mx = 400, my = 100, ang = -Math.PI / 2, parts = [], pops = [], first = true;
+try { best = +localStorage.getItem('kg_best') || 0; } catch (e) {}
+const rc = n => (Math.random() * n) | 0;
+function hud() { $('s').textContent = score; $('l').textContent = level; $('b').textContent = Math.max(best, score); }
+function pick() { if (!b.length) return rc(colorsN); const s = [...new Set(b.filter(x => x.d > 0).map(x => x.c))]; return s.length ? s[rc(s.length)] : rc(colorsN); }
+function startLevel() {
+  colorsN = Math.min(4 + ((level - 1) >> 1), 6); const N = Math.min(28 + level * 7, 78); speed = 26 + level * 4; b = []; entering = true; proj = null; chain = 0;
+  for (let i = 0; i < N; i++) { let c = rc(colorsN); while (i >= 2 && b[i - 1].c === c && b[i - 2].c === c) c = rc(colorsN); b.push({ c, d: -i * D, rd: -i * D }); }
+  cur = pick(); nxt = pick(); st = 'play'; $('ov').style.display = 'none'; hud();
+}
+function overlay(t, p, btn, fn, showCh) {
+  $('ov').innerHTML = '<h1 class="ol">' + t + '</h1>' + (showCh ? '<div class="cr">' + CH.map(c => '<img src="../bande/img/' + c[0] + '.jpg" style="border-color:' + c[2] + '" alt="">').join('') + '</div>' : '') + '<p>' + p + '</p><button id="go">' + btn + '</button>';
+  $('ov').style.display = 'flex'; $('go').onclick = fn;
+}
+function newGame() { level = 1; score = 0; startLevel(); }
+function saveBest(l) {
+  best = Math.max(best, score);
+  try { localStorage.setItem('kg_best', best); } catch (e) {}
+  try { if (window.BB && BB.record) BB.record('kg', score, { l: l }); } catch (e) {}
+}
+/* Logik */
+function burst(x) { const [px, py] = at(x.rd); for (let i = 0; i < 9; i++) { const a = Math.random() * 6.28, v = 60 + Math.random() * 160; parts.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: .6, c: CH[x.c][2] }); } }
+function check(k, ch) {
+  const c = b[k].c; let l = k, r = k;
+  while (l > 0 && b[l - 1].c === c && b[l - 1].d - b[l].d <= D + 1) l--;
+  while (r < b.length - 1 && b[r + 1].c === c && b[r].d - b[r + 1].d <= D + 1) r++;
+  const n = r - l + 1; if (n < 3) return false;
+  const pos = at(b[k].rd); for (let i = l; i <= r; i++) burst(b[i]); b.splice(l, n);
+  const pts2 = n * 10 * (1 + ch) + (n > 3 ? (n - 3) * 10 : 0); score += pts2;
+  pops.push({ x: pos[0], y: pos[1], t: 1, s: '+' + pts2 + (ch ? ' ×' + (ch + 1) : '') }); hud(); return true;
+}
+function insertBall(i, p) {
+  const h = b[i], [hx, hy] = at(h.rd), [ax, ay] = at(h.rd + 2), [bx, by] = at(h.rd - 2);
+  const dot = (p.x - hx) * (ax - bx) + (p.y - hy) * (ay - by); let k, nd;
+  if (dot > 0) { k = i; nd = h.d + D; } else { k = i + 1; nd = h.d; }
+  b.splice(k, 0, { c: p.c, d: nd, rd: nd }); for (let j = k - 1; j >= 0; j--) { if (b[j].d < b[j + 1].d + D) b[j].d = b[j + 1].d + D; else break; }
+  chain = 0; check(k, 0);
+}
+function shoot() { if (st !== 'play' || proj) return; const tx = 400 + Math.cos(ang) * 42, ty = 300 + Math.sin(ang) * 42; proj = { x: tx, y: ty, vx: Math.cos(ang) * 900, vy: Math.sin(ang) * 900, c: cur }; cur = nxt; nxt = pick(); }
+function swap() { if (st === 'play') { [cur, nxt] = [nxt, cur]; } }
+function update(dt) {
+  ang = Math.atan2(my - 300, mx - 400);
+  if (st === 'play') {
+    if (entering && b.length && b[b.length - 1].d >= 0) entering = false;
+    let gaps = false; for (let i = 1; i < b.length; i++) if (b[i - 1].d - b[i].d - D > .5) { gaps = true; break; }
+    const closed = [];
+    for (let i = 0; i < b.length; i++) {
+      if (i === 0) { if (!gaps) b[0].d += (entering ? 230 : speed) * dt; continue; }
+      const g0 = b[i - 1].d - b[i].d - D;
+      if (g0 > .5) { b[i].d += Math.min(g0, 340 * dt); if (b[i - 1].d - b[i].d - D <= .5) { b[i].d = b[i - 1].d - D; closed.push(b[i]); } }
+      else b[i].d = b[i - 1].d - D;
+    }
+    for (const o of closed) { const ix = b.indexOf(o); if (ix > 0 && b[ix - 1].c === o.c) { check(ix, ++chain); } }
+    for (const o of b) o.rd += (o.d - o.rd) * Math.min(1, dt * 20);
+    if (proj) {
+      for (let s = 0; s < 3; s++) {
+        proj.x += proj.vx * dt / 3; proj.y += proj.vy * dt / 3; let hit = -1, bd = D * .92;
+        for (let i = 0; i < b.length; i++) { if (b[i].rd < 40) continue; const [x, y] = at(b[i].rd); const q = Math.hypot(x - proj.x, y - proj.y); if (q < bd) { bd = q; hit = i; } }
+        if (hit >= 0) { insertBall(hit, proj); proj = null; break; }
+        if (proj.x < -30 || proj.x > W + 30 || proj.y < -30 || proj.y > H + 30) { proj = null; break; }
+      }
+    }
+    if (b.length && b[0].d >= L - D * .6) { st = 'over'; saveBest(level); hud(); overlay('Game Over', 'Die Kette hat das Loch erreicht. Punkte: ' + score, 'Nochmal', newGame); }
+    else if (!b.length) { st = 'win'; score += level * 100; saveBest(level); hud(); overlay('Level ' + level + ' geschafft!', 'Bonus +' + level * 100 + ' Punkte. Weiter geht’s mit mehr Kugeln und mehr Tempo.', 'Nächstes Level', () => { level++; startLevel(); }); }
+  }
+  parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.l -= dt; }); parts = parts.filter(p => p.l > 0);
+  pops.forEach(p => { p.y -= 30 * dt; p.t -= dt; }); pops = pops.filter(p => p.t > 0);
+}
+/* Zeichnen: jede Kugel = Profilbild der Bande mit farbigem Ring */
+function ball(x, y, ci, r) {
+  g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = CH[ci][2]; g.fill(); g.clip();
+  const im = IM[ci]; if (im.complete && im.naturalWidth) g.drawImage(im, x - r, y - r, r * 2, r * 2);
+  const gr = g.createRadialGradient(x - r * .4, y - r * .45, r * .05, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(.35, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.35)');
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore();
+  g.beginPath(); g.arc(x, y, r - 1.5, 0, 7); g.strokeStyle = CH[ci][2]; g.lineWidth = 3.5; g.stroke();
+  g.beginPath(); g.arc(x, y, r, 0, 7); g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 1.2; g.stroke();
+}
+function draw() {
+  g.drawImage(bgc, 0, 0);
+  for (let i = b.length - 1; i >= 0; i--) { const [x, y] = at(b[i].rd); if (x < -R || x > W + R) continue; ball(x, y, b[i].c, R); }
+  if (st === 'play') { g.save(); g.setLineDash([3, 9]); g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 3; g.beginPath(); g.moveTo(400 + Math.cos(ang) * 60, 300 + Math.sin(ang) * 60); g.lineTo(400 + Math.cos(ang) * 260, 300 + Math.sin(ang) * 260); g.stroke(); g.restore(); }
+  g.save(); g.translate(400, 300); g.rotate(ang);
+  let gr = g.createLinearGradient(0, -12, 0, 12); gr.addColorStop(0, '#cfd8dc'); gr.addColorStop(.5, '#78909c'); gr.addColorStop(1, '#37474f'); g.fillStyle = gr; g.fillRect(8, -12, 44, 24); g.strokeStyle = '#263238'; g.lineWidth = 2; g.strokeRect(8, -12, 44, 24);
+  g.restore();
+  gr = g.createRadialGradient(392, 292, 4, 400, 300, 34); gr.addColorStop(0, '#b0bec5'); gr.addColorStop(1, '#37474f'); g.fillStyle = gr; g.beginPath(); g.arc(400, 300, 32, 0, 7); g.fill(); g.strokeStyle = '#1c262b'; g.lineWidth = 3; g.stroke();
+  if (st === 'play' || st === 'menu') { ball(400 - Math.cos(ang) * 14, 300 - Math.sin(ang) * 14, nxt, 11); if (!proj) ball(400 + Math.cos(ang) * 42, 300 + Math.sin(ang) * 42, cur, R - 2); }
+  if (proj) ball(proj.x, proj.y, proj.c, R - 2);
+  for (const p of parts) { g.globalAlpha = Math.max(0, p.l / .6); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, 4, 0, 7); g.fill(); } g.globalAlpha = 1;
+  g.font = '24px "Lilita One",system-ui'; g.textAlign = 'center';
+  for (const p of pops) { g.globalAlpha = Math.min(1, p.t * 2); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 4; g.strokeText(p.s, p.x, p.y); g.fillText(p.s, p.x, p.y); } g.globalAlpha = 1;
+}
+let last = performance.now();
+function loop(t) { const dt = Math.min(.05, (t - last) / 1000); last = t; update(dt); draw(); requestAnimationFrame(loop); }
+/* Eingabe */
+function pt(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
+cv.addEventListener('pointermove', e => { [mx, my] = pt(e); });
+cv.addEventListener('pointerdown', e => { [mx, my] = pt(e); ang = Math.atan2(my - 300, mx - 400); if (Math.hypot(mx - 400, my - 300) < 30) swap(); else shoot(); });
+cv.addEventListener('contextmenu', e => { e.preventDefault(); swap(); });
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); swap(); } });
+$('back').onclick = () => { try { BB.cloud && BB.cloud.flush(); } catch (e) {} location.href = '../'; };
+if (new URLSearchParams(location.search).get('shot')) { newGame(); b.forEach((o, i) => { o.d = 60 + (b.length - i) * D * 0; }); }
+hud();
+overlay('Kugel-Kracher', 'Zielen mit Maus oder Finger, tippen zum Schießen. Auf die Kanone tippen, Leertaste oder Rechtsklick = Kugeln tauschen. Drei gleiche Bandenmitglieder platzen – stopp die Kette, bevor sie ins Loch rollt.', 'Los geht’s', newGame, true);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

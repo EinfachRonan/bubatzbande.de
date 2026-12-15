@@ -5,7 +5,7 @@ const IMG = k => 'krieg/img/' + k + '.jpg';
 // Aktive Spiele (Erntezeit seit 20.11.2026 wieder für alle). Archiv (vorerst raus, Code bleibt): Bandenkrieg, Kräuter-Match, Bandenhof, Kneipen-Duell, Bubatz-Quiz
 // rel: Tag der Veröffentlichung → das Spiel steht 7 Tage als „Neu“ ganz oben (neuestes zuerst)
 const GAMES = [
-  { k: 'bw', url: 'bollwerk/', name: 'Bubatz-Bollwerk', img: 'bollwerk/key.jpg', pos: '50% 50%', text: 'Merge-Puzzle-Kampf: Kacheln aufs Feld, Pfad bauen, Waffen und Multiplikatoren sammeln, Kisten knacken – stürm Level für Level den Goblin-Turm.', tag: 'Merge-Kampf · v0.2', neu: 1, rel: '2026-12-15', cls: 'xl' },
+  { k: 'bw', url: 'bollwerk/', name: 'Bubatz-Bollwerk', img: 'bollwerk/key.jpg', pos: '50% 50%', text: 'Merge-Puzzle-Kampf: Kacheln aufs Feld, Pfad bauen, Waffen und Multiplikatoren sammeln, Kisten knacken – stürm Level für Level den Goblin-Turm.', tag: 'Merge-Kampf · v0.3', neu: 1, rel: '2026-12-15', cls: 'xl' },
   { k: 'kk', url: 'kapital/', name: 'Kräuter-Kapitalist', img: 'covers/kapital.jpg?v=2', pos: '50% 35%', text: 'Idle-Tycoon wie AdVenture Capitalist: vom Kräutergarten zum Königreich – die Bande führt deine Geschäfte.', tag: 'Idle · v0.8', rel: '2026-12-03', cls: 'xl' },
   { k: 'mm', url: 'muenzen/', name: 'Münz-Mühle', img: 'muenzen/key.jpg', pos: '50% 50%', text: 'Münzen springen auf Pads und bringen Kohle – fusionier sie bis zur Bubatz-Münze.', tag: 'Idle · v2.2', neu: 1, rel: '2026-12-02', cls: 'xl' },
   { k: 'drill', url: 'drill/', name: 'Galaxie-Bohrer', img: 'drill/key.jpg', vid: 'drill/preview.mp4', pos: '50% 40%', text: 'Dein Schiff bohrt Planeten, auch offline.', tag: 'Idle', neu: 1, cls: 'big' },

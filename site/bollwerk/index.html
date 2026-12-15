@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2f6b2a">
-<title>Bubatz-Bollwerk · v0.2</title>
+<title>Bubatz-Bollwerk · v0.3</title>
 <script src="../bb.js?v=20261203f"></script>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
 <style>
@@ -34,6 +34,7 @@ canvas{position:absolute;display:block;touch-action:none}
 .ups{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(440px,94vw)}
 .up{background:#3b2f1c;border:3px solid #1f170b;border-radius:14px;padding:8px;font-size:15px;cursor:pointer}
 .up small{display:block;font-family:system-ui;font-size:12px;opacity:.85;margin:2px 0 5px}
+.up .v{opacity:1;color:#c8f7a8;margin-top:0}.up .v b{color:#fff;font-weight:600}
 .up .c{display:inline-block;background:#ffd54f;color:#3b2400;border-radius:9px;padding:2px 10px}
 .up.no .c{background:#777;color:#222}
 #chest{font-size:96px;line-height:1;transition:transform .2s}
@@ -51,7 +52,7 @@ canvas{position:absolute;display:block;touch-action:none}
 </div>
 <script>
 'use strict';
-const VER = '0.2', KEY = 'bw_save', CLOUD = 'bw';
+const VER = '0.3', KEY = 'bw_save', CLOUD = 'bw';
 const iw = innerWidth, ih = innerHeight, PORT = ih > iw * 1.05;
 const W = 600, H = PORT ? Math.round(Math.max(960, Math.min(1320, 600 * ih / iw))) : 1000;
 const $ = id => document.getElementById(id);
@@ -86,12 +87,22 @@ const RER = { x: 392, y: PY + 26, w: 192, h: 62 };
 const UPS = [
   ['house', '🏠', 'Haus-Stärke', '+15 % Kraft für jede Einheit'],
   ['wall', '🧱', 'Turm-Mauer', '+20 % Leben für deinen Turm'],
-  ['ham', '🔨', 'Hammer-Tempo', '+10 % Hämmer pro Sekunde'],
+  ['ham', '🔨', 'Hammer-Tempo', '+10 % Hämmer pro Sekunde (Grundwert)'],
   ['start', '💰', 'Start-Hämmer', '+10 Hämmer zu Beginn'],
   ['can', '💣', 'Kanone', '+25 % Kanonen-Schaden'],
-  ['luck', '🍀', 'Kistenglück', 'Kisten billiger und besser']
+  ['luck', '🍀', 'Kistenglück', 'Kisten 8 % billiger, 4 % mehr Chance auf bessere Beute']
 ];
 let S = { lv: 1, best: 0, kr: 0, up: { house: 0, wall: 0, ham: 0, start: 0, can: 0, luck: 0 }, wins: 0, t: 0, tut: 0 };
+const hamRate = l => 5 / 2.4 * (1 + .1 * l);
+const n1 = v => v.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const UPV = {
+  house: l => '+' + Math.round(15 * l) + ' % Kraft',
+  wall: l => '+' + Math.round(20 * l) + ' % Turm-Leben',
+  ham: l => n1(hamRate(l)) + ' 🔨/Sek.',
+  start: l => (30 + 10 * l) + ' 🔨 Start',
+  can: l => '+' + Math.round(25 * l) + ' % Schaden',
+  luck: l => '−' + Math.round((1 - Math.pow(.92, l)) * 100) + ' % Preis, +' + 4 * l + ' % Glück'
+};
 const upCost = k => Math.round(30 * Math.pow(1.6, S.up[k]));
 function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.lv) S = Object.assign(S, j, { up: Object.assign(S.up, j.up || {}) }); } catch (e) {} }
 let cloudReady = false;
@@ -568,7 +579,7 @@ function draw() {
   g.fillStyle = '#4caf50'; rr(RER.x + 6, RER.y + 86, 56 * Math.min(1, hamT / 2.4), 34, 9); g.fill();
   g.strokeStyle = '#2e7d32'; g.lineWidth = 2; rr(RER.x + 6, RER.y + 86, 56, 34, 9); g.stroke();
   icon('ham', RER.x + 92, RER.y + 103, .8); txt(Math.floor(ham), RER.x + 140, RER.y + 104, 26, '#fff', 'center', 4);
-  txt('+5', RER.x + RER.w / 2, RER.y + 140, 17, '#ddd', 'center', 3);
+  txt('+' + hamRate(S.up.ham).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' pro Sek.', RER.x + RER.w / 2, RER.y + 140, 17, '#ddd', 'center', 3);
   // Floating
   for (const n of nums) { g.globalAlpha = Math.min(1, n.a * 1.6); txt(n.s, n.x, n.y, n.big ? 30 : 17, n.col, 'center', 3); g.globalAlpha = 1; }
   // Gezogene Kachel
@@ -657,8 +668,8 @@ function menu() {
   <button class="btn" id="go">▶ Level ${S.lv} starten</button>
   <div class="cur-k ol" style="margin-top:8px">👑 ${S.kr} Kronen</div>
   <h2 class="ol">Werkstatt</h2>
-  <div class="ups">${UPS.map(([k, i, n, d]) => `<div class="up ${S.kr < upCost(k) ? 'no' : ''}" data-k="${k}">${i} ${n} · St. ${S.up[k]}<small>${d}</small><span class="c">👑 ${upCost(k)}</span></div>`).join('')}</div>
-  <p style="opacity:.6;font-size:12px">v${VER} · Testphase</p>`);
+  <div class="ups">${UPS.map(([k, i, n, d]) => `<div class="up ${S.kr < upCost(k) ? 'no' : ''}" data-k="${k}">${i} ${n} · St. ${S.up[k]}<small>${d}</small><small class="v">Jetzt: <b>${UPV[k](S.up[k])}</b><br>Nächste: <b>${UPV[k](S.up[k] + 1)}</b></small><span class="c">👑 ${upCost(k)}</span></div>`).join('')}</div>
+  <p style="opacity:.6;font-size:12px">v${VER}</p>`);
   $('go').onclick = () => startLevel(S.lv);
   ov.querySelectorAll('.up').forEach(el => el.onclick = () => { const k = el.dataset.k, c = upCost(k); if (S.kr < c) return; S.kr -= c; S.up[k]++; save(); menu(); });
 }

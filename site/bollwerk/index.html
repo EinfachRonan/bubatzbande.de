@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2f6b2a">
-<title>Bubatz-Bollwerk · v0.1</title>
+<title>Bubatz-Bollwerk · v0.2</title>
 <script src="../bb.js?v=20261203f"></script>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
 <style>
@@ -51,7 +51,7 @@ canvas{position:absolute;display:block;touch-action:none}
 </div>
 <script>
 'use strict';
-const VER = '0.1', KEY = 'bw_save', CLOUD = 'bw';
+const VER = '0.2', KEY = 'bw_save', CLOUD = 'bw';
 const iw = innerWidth, ih = innerHeight, PORT = ih > iw * 1.05;
 const W = 600, H = PORT ? Math.round(Math.max(960, Math.min(1320, 600 * ih / iw))) : 1000;
 const $ = id => document.getElementById(id);
@@ -92,7 +92,7 @@ const UPS = [
   ['luck', '🍀', 'Kistenglück', 'Kisten billiger und besser']
 ];
 let S = { lv: 1, best: 0, kr: 0, up: { house: 0, wall: 0, ham: 0, start: 0, can: 0, luck: 0 }, wins: 0, t: 0, tut: 0 };
-const upCost = k => Math.round(25 * Math.pow(1.55, S.up[k]));
+const upCost = k => Math.round(30 * Math.pow(1.6, S.up[k]));
 function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.lv) S = Object.assign(S, j, { up: Object.assign(S.up, j.up || {}) }); } catch (e) {} }
 let cloudReady = false;
 function save() {
@@ -160,7 +160,7 @@ function rndCard() {
   return T(pick[0], lv, pick[1]);
 }
 const BASE = { mul: 14, wep: 22, house: 55 };
-const cardCost = k => Math.round(BASE[k.t] * (k.lv === 2 ? 2.1 : 1) * (1 + .07 * buys));
+const cardCost = k => Math.round(BASE[k.t] * (k.lv === 2 ? 2.1 : 1) * (1 + .09 * buys));
 const rerollCost = () => 2 + rerolls;
 const crateCost = k => Math.round({ holz: 8, eisen: 20, gold: 42 }[k.w] * Math.pow(.92, S.up.luck));
 
@@ -179,9 +179,9 @@ function startLevel(l) {
   buys = 0; rerolls = 0; ham = 30 + 10 * S.up.start; hamT = 0;
   shop = [rndCard(), T('wep', 1, 'sword'), T('mul')];
   units = []; foes = []; shots = []; fx = []; nums = []; walkers = []; houseT = {};
-  maxA = Math.round(600 * Math.pow(1.17, L - 1) * (1 + .2 * S.up.wall)); towerA = maxA;
-  maxB = Math.round(380 * Math.pow(1.32, L - 1) * (L % 5 === 0 ? 1.3 : 1)); towerB = maxB;
-  eT = 6; bossT = 20; canA = 1; canB = 1.5; t0 = 0; pathCache = null;
+  maxA = Math.round(550 * Math.pow(1.16, L - 1) * (1 + .2 * S.up.wall)); towerA = maxA;
+  maxB = Math.round(440 * Math.pow(1.35, L - 1) * (L % 5 === 0 ? 1.15 : 1)); towerB = maxB;
+  eT = 6; bossT = 30; canA = 1; canB = 1.5; t0 = 0; pathCache = null;
   $('lvl').textContent = 'Level ' + L + (L % 5 === 0 ? ' · Boss' : '');
   hideOv();
   if (!S.tut) tutorial();
@@ -261,7 +261,7 @@ function toLane(w) {
   fx.push({ t: 'ring', x: TL + 26, y: LANE - 16, a: .5 });
 }
 function spawnFoe(type) {
-  const c = ECL[type], P = 17 * Math.pow(1.23, L - 1) * (1 + t0 / 55) * (type === 'boss' ? 1.4 : 1);
+  const c = ECL[type], P = 19 * Math.pow(1.26, L - 1) * (1 + t0 / 45) * (type === 'boss' ? 1.4 : 1);
   foes.push({ ...c, side: 1, cls: type, P, hp: P * c.hp, max: P * c.hp, x: TR - 26, y: LANE - 4 - Math.random() * 26, cd: .5, ph: Math.random() * 6, hit: 0 });
 }
 function num(x, y, s, col, big) { nums.push({ x, y, s: String(s), col, a: 1.1, big }); }
@@ -293,7 +293,7 @@ function cannon(side, dt) {
   const x0 = side ? TR : TL, rng = 175;
   let tg = null, bd = 1e9; for (const o of arr) { const d = Math.abs(o.x - x0); if (d < rng && d < bd) { bd = d; tg = o; } }
   if (!tg) return false;
-  const d = 16 * Math.pow(side ? 1.23 : 1.2, L - 1) * (side ? 1 : (1 + .25 * S.up.can));
+  const d = 18 * Math.pow(side ? 1.26 : 1.2, L - 1) * (side ? 1 : (1 + .25 * S.up.can));
   shots.push({ x: x0 + (side ? -22 : 22), y: BH - 210, tx: tg.x, ty: tg.y - 14, tg, d, k: 'ball', side, a: 0, arc: 1, sx: x0 + (side ? -22 : 22), sy: BH - 210 });
   return true;
 }
@@ -323,7 +323,7 @@ function update(dt) {
   // Gegner
   eT -= dt;
   if (eT <= 0) {
-    eT = Math.max(1.5, 3.8 - L * .09) * (.8 + Math.random() * .4);
+    eT = Math.max(1.3, 3.5 - L * .1) * (.8 + Math.random() * .4);
     const r = Math.random();
     spawnFoe(L >= 5 && r < .14 ? 'brute' : L >= 3 && r < .42 ? 'arch' : 'gob');
   }

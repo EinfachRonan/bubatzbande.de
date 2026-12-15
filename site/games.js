@@ -5,6 +5,7 @@ const IMG = k => 'krieg/img/' + k + '.jpg';
 // Aktive Spiele (Erntezeit seit 20.11.2026 wieder für alle). Archiv (vorerst raus, Code bleibt): Bandenkrieg, Kräuter-Match, Bandenhof, Kneipen-Duell, Bubatz-Quiz
 // rel: Tag der Veröffentlichung → das Spiel steht 7 Tage als „Neu“ ganz oben (neuestes zuerst)
 const GAMES = [
+  { k: 'bw', url: 'bollwerk/', name: 'Bubatz-Bollwerk', img: 'bollwerk/key.jpg', pos: '50% 50%', text: 'Merge-Puzzle-Kampf: Kacheln aufs Feld, Pfad bauen, Waffen und Multiplikatoren sammeln, Kisten knacken – stürm Level für Level den Goblin-Turm.', tag: 'Merge-Kampf · v0.2', neu: 1, rel: '2026-12-15', cls: 'xl' },
   { k: 'kk', url: 'kapital/', name: 'Kräuter-Kapitalist', img: 'covers/kapital.jpg?v=2', pos: '50% 35%', text: 'Idle-Tycoon wie AdVenture Capitalist: vom Kräutergarten zum Königreich – die Bande führt deine Geschäfte.', tag: 'Idle · v0.8', rel: '2026-12-03', cls: 'xl' },
   { k: 'mm', url: 'muenzen/', name: 'Münz-Mühle', img: 'muenzen/key.jpg', pos: '50% 50%', text: 'Münzen springen auf Pads und bringen Kohle – fusionier sie bis zur Bubatz-Münze.', tag: 'Idle · v2.2', neu: 1, rel: '2026-12-02', cls: 'xl' },
   { k: 'drill', url: 'drill/', name: 'Galaxie-Bohrer', img: 'drill/key.jpg', vid: 'drill/preview.mp4', pos: '50% 40%', text: 'Dein Schiff bohrt Planeten, auch offline.', tag: 'Idle', neu: 1, cls: 'big' },
@@ -15,7 +16,6 @@ const GAMES = [
 ];
 // Geheim-Spiele: erscheinen nur, wenn per „Code eingeben“ freigeschaltet (mit Konto im Profil, sonst auf diesem Gerät)
 const SECRET = [
-  { k: 'bw', url: 'bollwerk/', name: 'Bubatz-Bollwerk', img: 'bollwerk/key.jpg', pos: '50% 50%', text: 'Merge-Puzzle-Kampf: Kacheln aufs Feld, Pfad bauen, Waffen und Multiplikatoren sammeln, Kisten knacken – stürm Level für Level den Goblin-Turm.', tag: 'Testphase · v0.2', sec: 1, cls: 'xl' },
   { k: 'kg', url: 'kugel/', name: 'Kugel-Kracher', img: 'kugel/key.jpg', pos: '50% 50%', text: 'Wie Zuma: Kanone in der Mitte, die Bande als Kugeln – drei Gleiche platzen, stopp die Kette vor dem Loch.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
   { k: 'st', url: 'studio/', name: 'Spieleschmiede', img: 'studio/key.jpg?v=2', pos: '50% 50%', text: 'Wie Game Dev Story: gründe dein Studio, entwickle Spiele, sammle Kritiken, Fans und Preise – schaffst du 20 Jahre?', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
   { k: 'fb', url: 'fabrik/', name: 'Bubatz-Fabrik', img: 'fabrik/key.jpg?v=3', pos: '50% 50%', text: 'Idle-Tycoon wie Factory Idle: Fließbänder, Roboter, Qualität – Paletten füllen, LKWs liefern aus und bringen das Geld. Alles aufrüstbar.', tag: 'Testphase · v0.7', sec: 1, cls: 'xl' },

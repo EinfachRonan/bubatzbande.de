@@ -46,7 +46,7 @@ canvas{position:absolute;display:block;touch-action:none}
 <body>
 <div id="wrap">
   <canvas id="c"></canvas>
-  <div id="top" class="ol"><button id="back" title="Zur Startseite">🏠</button><div class="lv" id="lvl">Level 1</div><button id="spd" title="Tempo">1×</button><button id="pau" title="Pause">⏸</button></div>
+  <div id="top" class="ol"><button id="back" title="Zur Startseite">🏠</button><div class="lv" id="lvl">Level 1</div><button id="pau" title="Pause">⏸</button></div>
   <div id="ov"></div>
 </div>
 <script>
@@ -709,7 +709,6 @@ function lose() {
 
 /* ---------- Steuerung ---------- */
 $('back').onclick = () => { save(); try { BB.cloud && BB.cloud.flush(); } catch (e) {} location.href = '../'; };
-$('spd').onclick = () => { speed = speed === 1 ? 2 : 1; $('spd').textContent = speed + '×'; };
 $('pau').onclick = () => {
   if (mode !== 'play' || ended) return;
   paused = true;

@@ -15,7 +15,7 @@ const GAMES = [
 ];
 // Geheim-Spiele: erscheinen nur, wenn per „Code eingeben“ freigeschaltet (mit Konto im Profil, sonst auf diesem Gerät)
 const SECRET = [
-  { k: 'bw', url: 'bollwerk/', name: 'Bubatz-Bollwerk', img: 'bollwerk/key.jpg', pos: '50% 50%', text: 'Merge-Puzzle-Kampf: Kacheln aufs Feld, Pfad bauen, Waffen und Multiplikatoren sammeln, Kisten knacken – stürm Level für Level den Goblin-Turm.', tag: 'Testphase · v0.1', sec: 1, cls: 'xl' },
+  { k: 'bw', url: 'bollwerk/', name: 'Bubatz-Bollwerk', img: 'bollwerk/key.jpg', pos: '50% 50%', text: 'Merge-Puzzle-Kampf: Kacheln aufs Feld, Pfad bauen, Waffen und Multiplikatoren sammeln, Kisten knacken – stürm Level für Level den Goblin-Turm.', tag: 'Testphase · v0.2', sec: 1, cls: 'xl' },
   { k: 'kg', url: 'kugel/', name: 'Kugel-Kracher', img: 'kugel/key.jpg', pos: '50% 50%', text: 'Wie Zuma: Kanone in der Mitte, die Bande als Kugeln – drei Gleiche platzen, stopp die Kette vor dem Loch.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
   { k: 'st', url: 'studio/', name: 'Spieleschmiede', img: 'studio/key.jpg?v=2', pos: '50% 50%', text: 'Wie Game Dev Story: gründe dein Studio, entwickle Spiele, sammle Kritiken, Fans und Preise – schaffst du 20 Jahre?', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
   { k: 'fb', url: 'fabrik/', name: 'Bubatz-Fabrik', img: 'fabrik/key.jpg?v=3', pos: '50% 50%', text: 'Idle-Tycoon wie Factory Idle: Fließbänder, Roboter, Qualität – Paletten füllen, LKWs liefern aus und bringen das Geld. Alles aufrüstbar.', tag: 'Testphase · v0.7', sec: 1, cls: 'xl' },

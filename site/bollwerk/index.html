@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2f6b2a">
-<title>Bubatz-Bollwerk · v0.4</title>
+<title>Bubatz-Bollwerk · v0.5</title>
 <script src="../bb.js?v=20261203f"></script>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
 <style>
@@ -52,7 +52,7 @@ canvas{position:absolute;display:block;touch-action:none}
 </div>
 <script>
 'use strict';
-const VER = '0.4', KEY = 'bw_save', CLOUD = 'bw';
+const VER = '0.5', KEY = 'bw_save', CLOUD = 'bw';
 const iw = innerWidth, ih = innerHeight, PORT = ih > iw * 1.05;
 const W = 600, H = PORT ? Math.round(Math.max(960, Math.min(1320, 600 * ih / iw))) : 1000;
 const $ = id => document.getElementById(id);
@@ -171,8 +171,8 @@ function rndCard() {
   return T(pick[0], lv, pick[1]);
 }
 const BASE = { mul: 14, wep: 22, house: 55 };
-const cardCost = k => Math.round(BASE[k.t] * (k.lv === 2 ? 2.1 : 1) * (1 + .09 * buys));
-const rerollCost = () => 2 + rerolls;
+const cardCost = k => Math.round(BASE[k.t] * (k.lv === 2 ? 2.1 : 1) * (1 + t0 / 300));
+const rerollCost = () => 2 + Math.floor(t0 / 90);
 const crateCost = k => Math.round({ holz: 8, eisen: 20, gold: 42 }[k.w] * Math.pow(.92, S.up.luck));
 
 function startLevel(l) {

@@ -315,7 +315,7 @@ $SECRET = [
   hash('sha256', 'bbcode:7777') => ['g' => 'kg', 'name' => 'Kugel-Kracher', 'v' => '0.3', 'url' => 'kugel/'],
   hash('sha256', 'bbcode:1111') => ['g' => 'st', 'name' => 'Spieleschmiede', 'v' => '0.2', 'url' => 'studio/'],
   hash('sha256', 'bbcode:78052') => ['g' => 'bw', 'name' => 'Bubatz-Bollwerk', 'v' => '0.5', 'url' => 'bollwerk/'],
-  hash('sha256', 'bbcode:1859') => ['g' => 'ol', 'name' => 'Ölrausch', 'v' => '0.1', 'url' => 'oel/'],
+  hash('sha256', 'bbcode:1859') => ['g' => 'ol', 'name' => 'Ölrausch', 'v' => '0.2', 'url' => 'oel/'],
 ];
 // Marios eigene Beta-Spiele (site/m-*): Codes erzeugt die Mario-Schleuse, Ronans Codes gehen vor
 if (is_file(__DIR__ . '/mario_codes.php')) { $mc = @include __DIR__ . '/mario_codes.php'; if (is_array($mc)) $SECRET += $mc; }

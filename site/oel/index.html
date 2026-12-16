@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#3a2414">
-<title>Ölrausch · v0.1</title>
+<title>Ölrausch · v0.2</title>
 <script src="../bb.js?v=20261216a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -23,10 +23,10 @@ canvas{position:absolute;display:block;touch-action:none}
 #calbar i{display:block;height:100%;background:#ffb74d;width:0}
 #bot{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:0 8px calc(env(safe-area-inset-bottom) + 8px);background:linear-gradient(#3a2414,#24150a);border-top:3px solid #1a0f06}
 #hint{font-family:system-ui,sans-serif;font-size:13px;text-align:center;padding:6px 4px;min-height:30px;color:#ffe9c4}
-#tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-#tools button{border:0;border-radius:13px;padding:6px 2px 5px;background:linear-gradient(#7a4f2b,#5a3519);color:#fff;font:400 14px 'Lilita One',system-ui;box-shadow:0 4px 0 #2b1709;cursor:pointer;line-height:1.1}
+#tools{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#tools button{border:0;border-radius:13px;padding:6px 2px 5px;background:linear-gradient(#7a4f2b,#5a3519);color:#fff;font:400 13px 'Lilita One',system-ui;box-shadow:0 4px 0 #2b1709;cursor:pointer;line-height:1.1}
 #tools button b{display:block;font-size:22px;font-weight:400}
-#tools button small{display:block;font-size:12px;color:#ffd54f}
+#tools button small{display:block;font-size:11px;color:#ffd54f}
 #tools button.on{background:linear-gradient(#ffd54f,#f9a825);color:#3b2400;box-shadow:0 4px 0 #8a5a00}
 #tools button.on small{color:#5a3a00}
 #tools button.no{filter:grayscale(.7) brightness(.8)}
@@ -56,17 +56,29 @@ canvas{position:absolute;display:block;touch-action:none}
 .up.max .c{background:#4caf50;color:#fff}
 .stat{font-family:system-ui;font-size:15px;line-height:1.6}
 .stat b{font-family:'Lilita One';font-weight:400;color:#ffd54f;font-size:18px}
-#toast{position:absolute;z-index:8;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 130px);pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:center}
+#toast{position:absolute;z-index:8;left:50%;transform:translateX(-50%);top:200px;pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:center}
 #toast div{max-width:92vw;white-space:normal;text-align:center;background:rgba(26,15,6,.92);border:2px solid #ffb74d;border-radius:12px;padding:7px 14px;font-size:16px;animation:tin .25s ease-out}
 @keyframes tin{from{transform:translateY(-10px);opacity:0}}
+#auc{position:absolute;z-index:7;left:8px;right:8px;display:none;align-items:center;gap:8px;padding:7px 8px 7px 12px;border-radius:14px;background:rgba(26,15,6,.94);border:2px solid #ffb74d}
+#auc .t{flex:1;font-size:15px;line-height:1.15}
+#auc .t small{display:block;font-family:system-ui;font-size:12px;opacity:.85}
+#auc .bar{height:4px;border-radius:2px;background:#5a3519;margin-top:4px;overflow:hidden}#auc .bar i{display:block;height:100%;background:#ffb74d}
+#auc button{border:0;border-radius:11px;padding:8px 10px;font:400 16px 'Lilita One',system-ui;cursor:pointer}
+#aucJ{background:#5a3519;color:#fff}#aucB{background:linear-gradient(#ffd54f,#f9a825);color:#3b2400;box-shadow:0 3px 0 #8a5a00}
+#aucB.lead{background:linear-gradient(#81c784,#388e3c);color:#fff;box-shadow:0 3px 0 #1b5e20}
+#aucB[disabled]{filter:grayscale(1) brightness(.7)}
+.rank{font-family:system-ui;font-size:15px;width:min(360px,92vw);border-collapse:collapse}
+.rank td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.12)}.rank td:last-child{text-align:right;font-family:'Lilita One';font-size:17px}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="top" class="ol"><button id="back" title="Zur Startseite">🏠</button><div id="mid"><div id="money">$ 0</div><div id="cal"><span id="mon">Januar</span><div id="calbar"><i id="calf"></i></div></div></div><button id="pau" title="Pause">⏸</button></div>
+<div id="auc" class="ol"><div class="t"><span id="aucT">Versteigerung</span><small id="aucS"></small><div class="bar"><i id="aucBar"></i></div></div><button id="aucJ" title="Hinspringen">📍</button><button id="aucB">Bieten</button></div>
 <div id="bot"><div id="hint"></div><div id="tools">
   <button data-m="rig"><b>🛢️</b>Bohrturm<small id="pRig">$300</small></button>
   <button data-m="scan"><b>📡</b>Scanner<small id="pScan">$120</small></button>
+  <button data-m="mole"><b>🦫</b>Maulwurf<small id="pMole">$90</small></button>
   <button data-m="dows"><b>🔮</b>Rute<small>gratis</small></button>
   <button data-m="wag"><b>🐴</b>Wagen<small id="pWag">$250</small></button>
 </div></div>
@@ -74,15 +86,15 @@ canvas{position:absolute;display:block;touch-action:none}
 <div id="ov"></div>
 <script>
 'use strict';
-const VER = '0.1', KEY = 'ol_save', CLOUD = 'ol';
+const VER = '0.2', KEY = 'ol_save', CLOUD = 'ol';
 const $ = id => document.getElementById(id);
 const cv = $('c'), g = cv.getContext('2d');
 const DPR = Math.min(2, devicePixelRatio || 1);
-const W = 480, PW = 80, HOME = 240, BLX = 54, BRX = 426;
-let H = 950, sc = 1, ox = 0, oy = 0;
-const SIGN = 4, BTOP = 40, ROAD = 151, GROUND = 172;
+const VW = 480, WW = 1200, PW = 80, PX0 = 120, NPL = 12, HOME = 600, BLX = 54, BRX = WW - 54;
+let H = 950, sc = 1, ox = 0, oy = 0, camX = 0;
+const BTOP = 64, ROAD = 168, GROUND = 190, CHIP = 52;
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-const MONTH_LEN = 18;
+const MONTH_LEN = 22;
 const GEB = [
   ['Kiffer-Wiese', 'Flach und ölig – perfekt zum Reinkommen.'],
   ['Hanf-Hügel', 'Ein paar Felsen, ein bisschen Gas.'],
@@ -90,15 +102,17 @@ const GEB = [
   ['Steinige Schlucht', 'Überall Felsen – scannen lohnt sich.'],
   ['Gasfeld Grünstich', 'Vorsicht, hier blubbert es überall.'],
   ['Tiefer Süden', 'Wenig, aber tiefes, fettes Öl.'],
-  ['Don Patrons Revier', 'Teures Land, harte Felsen, große Beute.'],
+  ['Don Patrons Revier', 'Teures Land, gierige Konkurrenz.'],
   ['Teufelsgrund', 'Das Endgame. Viel Glück, Chef.']
 ];
 const gebName = n => n <= GEB.length ? GEB[n - 1][0] : 'Gebiet ' + n;
 const goal = n => Math.round(1500 * Math.pow(1.55, n - 1) / 50) * 50;
 const fmt = n => (n < 0 ? '−' : '') + '$ ' + Math.round(Math.abs(n)).toLocaleString('de-DE');
+const RIV = [{ name: 'Geier & Söhne', col: '#e53935', dk: '#7f1d1d' }, { name: 'Schmier-Bros', col: '#1e88e5', dk: '#0d3c6e' }];
+const OWNCOL = ['#ffd54f', RIV[0].col, RIV[1].col];
 
 /* ---------- Spielstand (bleibt) ---------- */
-let S = { kasse: 0, total: 0, max: 1, best: {}, years: 0, up: { cap: 0, spd: 0, pump: 0, tank: 0, pipe: 0, scan: 0, rute: 0, cash: 0, loop: 0 }, t: 0, tut: 0 };
+let S = { kasse: 0, total: 0, max: 1, best: {}, years: 0, up: { cap: 0, spd: 0, pump: 0, tank: 0, pipe: 0, scan: 0, rute: 0, cash: 0, wag2: 0 }, t: 0, tut: 0 };
 const UPS = [
   ['cap', '🛢️', 'Größere Fässer', l => 'Wagen fasst ' + wagCap(l) + ' Fass', 10, 350, 1.55],
   ['spd', '🐎', 'Schnellere Gäule', l => '+' + l * 12 + ' % Tempo', 10, 300, 1.55],
@@ -108,13 +122,13 @@ const UPS = [
   ['scan', '📡', 'Bessere Scanner', l => '+' + l * 15 + ' % Reichweite', 8, 350, 1.6],
   ['rute', '🔮', 'Rudis Rute', l => '+' + l * 20 + ' % Rute, schneller', 8, 250, 1.6],
   ['cash', '💰', 'Startkapital', l => fmt(startCash(l)) + ' zum Start', 12, 500, 1.5],
-  ['loop', '🤠', 'Kutscher-Routine', l => l ? 'Volle Wagen fahren selbst zum besten Käufer und zurück' : 'Volle Wagen fahren selbst – kein Antippen mehr', 1, 2500, 1]
+  ['wag2', '🐴', 'Eigener Stall', l => (1 + l) + ' Wagen zum Start', 2, 1500, 2.5]
 ];
 const wagCap = l => 20 + 5 * l;
 const pipeMul = l => Math.max(.4, Math.pow(.92, l));
 const startCash = l => 1500 + 300 * l;
 const upCost = u => Math.round(u[5] * Math.pow(u[6], S.up[u[0]]) / 10) * 10;
-function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.max) S = Object.assign(S, j, { up: Object.assign(S.up, j.up || {}) }); } catch (e) {} }
+function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.max) { S = Object.assign(S, j, { up: Object.assign(S.up, j.up || {}) }); if (S.up.loop) { S.kasse += 2500; delete S.up.loop; } } } catch (e) {} }
 let cloudReady = false;
 function save() {
   S.t = Date.now();
@@ -128,7 +142,7 @@ async function cloudLoad() {
     if (!BB.loggedIn) { cloudReady = true; return; }
     const c = await Promise.race([BB.cloud.get(CLOUD), new Promise(r => setTimeout(() => r(null), 6000))]);
     const j = c && (typeof c === 'string' ? JSON.parse(c) : (c.d ? JSON.parse(c.d) : c));
-    if (j && j.max && ((j.total || 0) > (S.total || 0) || ((j.total || 0) === (S.total || 0) && (j.t || 0) > (S.t || 0)))) { S = Object.assign(S, j, { up: Object.assign(S.up, j.up || {}) }); if (mode === 'menu') menu(); }
+    if (j && j.max && ((j.total || 0) > (S.total || 0) || ((j.total || 0) === (S.total || 0) && (j.t || 0) > (S.t || 0)))) { S = Object.assign(S, j, { up: Object.assign(S.up, j.up || {}) }); if (S.up.loop) { S.kasse += 2500; delete S.up.loop; } if (mode === 'menu') menu(); }
   } catch (e) {}
   cloudReady = true; save();
 }
@@ -166,29 +180,32 @@ const sfx = {
   cash: () => { tone(988, .08, 'square', .08); tone(1319, .22, 'square', .08, 0, .08); },
   build: () => { tone(180, .08, 'square', .1); tone(240, .1, 'square', .1, 0, .09); },
   no: () => tone(150, .15, 'square', .08, -50),
-  scan: () => tone(300, .9, 'sine', .1, 900)
+  scan: () => tone(300, .9, 'sine', .1, 900),
+  bid: () => tone(520, .08, 'triangle', .12),
+  hammer: () => { tone(200, .1, 'square', .15); tone(160, .2, 'square', .15, 0, .12); }
 };
 
-/* ---------- Zufall mit Seed ---------- */
+/* ---------- Zufall ---------- */
 let seed = 1;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const rr = (a, b) => a + rnd() * (b - a);
+const R = (a, b) => a + Math.random() * (b - a);
 
 /* ---------- Jahres-Zustand ---------- */
 let mode = 'menu', paused = true, ended = false, tool = null;
 let G = 1, cash = 0, startC = 0, T = 0, E = 1;
-let plots = [], pockets = [], rocks = [], rigs = [], pipes = [], wagons = [], scans = [], fx = [], dowser = null;
-let buyers = [], selWag = null, drawing = null, bgCv = null, lastEvt = -1, earned = 0, spentPipe = 0;
-const P = {}; // Werte für dieses Jahr
+let plots = [], pockets = [], rocks = [], rigs = [], pipes = [], wagons = [], scans = [], moles = [], tunnels = [], fx = [], dowser = null, rivals = [];
+let buyers = [], selWag = null, drawing = null, bgCv = null, lastEvt = -1, earned = 0, auc = null, aucNext = 8;
+const P = {};
 const BOT = () => H - 4;
 
 function calcP() {
   const u = S.up;
-  P.cap = wagCap(u.cap); P.spd = 70 * (1 + .12 * u.spd); P.load = 9;
+  P.cap = wagCap(u.cap); P.spd = 75 * (1 + .12 * u.spd); P.load = 9;
   P.pump = 1.2 * (1 + .2 * u.pump); P.tank = Math.round(30 * (1 + .25 * u.tank));
   P.pipe = 1 * pipeMul(u.pipe); P.scanR = 70 * (1 + .15 * u.scan); P.scanC = Math.round(120 * Math.pow(.92, u.scan));
   P.ruteR = 85 * (1 + .2 * u.rute); P.ruteT = Math.max(1, 2.6 - .2 * u.rute); P.ruteD = 230 + 30 * u.rute;
-  P.rig = 300; P.wag = 250; P.loop = !!u.loop;
+  P.rig = 300; P.wag = 250; P.mole = 90;
 }
 
 function overlapsAny(x, y, r, list, pad) {
@@ -207,15 +224,15 @@ function genWorld(n) {
   seed = 1000 + n * 7919 + Math.floor(Math.random() * 100000);
   pockets = []; rocks = [];
   const top = GROUND + 34 + Math.min(200, 22 * (n - 1)), bot = BOT() - 24;
-  const nRock = Math.min(22, 3 + 2 * n), nGas = Math.min(10, (n === 1 ? 0 : 1) + n), nOil = Math.max(6, 11 - Math.floor(n / 2));
+  const nRock = Math.min(50, 7 + 5 * n), nGas = Math.min(24, (n === 1 ? 1 : 2) + 2 * n), nOil = Math.max(14, 26 - n);
   const span = bot - top;
   const place = (count, rMin, rMax, ext, list, kind, yBias) => {
-    for (let i = 0, tries = 0; i < count && tries < 400; tries++) {
-      const r = rr(rMin, rMax), x = rr(r + 6, W - r - 6), y = top + r + Math.pow(rnd(), yBias) * (span - 2 * r);
+    for (let i = 0, tries = 0; i < count && tries < 900; tries++) {
+      const r = rr(rMin, rMax), x = rr(r + 6, WW - r - 6), y = top + r + Math.pow(rnd(), yBias) * (span - 2 * r);
       if (overlapsAny(x, y, r * 1.6, pockets, 10) || overlapsAny(x, y, r * 1.6, rocks, 8)) continue;
       const o = { c: blob(x, y, r, ext), kind, rev: 0, hit: 0 };
       bbox(o);
-      if (o.bx < 2 || o.bx + o.bw > W - 2 || o.by < top - 10 || o.by + o.bh > bot + 10) continue;
+      if (o.bx < 2 || o.bx + o.bw > WW - 2 || o.by < top - 10 || o.by + o.bh > bot + 10) continue;
       if (kind === 'oil') { let a = 0; for (const k of o.c) a += Math.PI * k.r * k.r; o.max = o.oil = Math.round(a * .75 * .05 * rr(.8, 1.3) * (1 + .12 * (n - 1)) * (0.6 + (y - top) / span * .9)); o.rigs = new Set(); }
       list.push(o); i++;
     }
@@ -223,60 +240,55 @@ function genWorld(n) {
   place(nOil, 14, 30 + Math.min(8, n), 2 + Math.floor(rnd() * 2), pockets, 'oil', n >= 6 ? .6 : 1);
   place(nGas, 12, 24, 1 + Math.floor(rnd() * 2), pockets, 'gas', 1);
   place(nRock, 12, 30, 1 + Math.floor(rnd() * 3), rocks, 'rock', 1.2);
-  // Startgrundstück: das mit dem meisten flachen Öl darunter bekommt man geschenkt
   plots = [];
-  for (let i = 0; i < 6; i++) plots.push({ x: i * PW, own: false, price: Math.round((280 + 90 * Math.abs(i - 2.5) * 0 + rr(0, 260)) * E / 10) * 10 });
-  let best = 2, bs = -1;
-  for (let i = 1; i < 5; i++) { let s = 0; for (const p of pockets) if (p.kind === 'oil' && p.c[0].x >= i * PW - 30 && p.c[0].x < i * PW + PW + 30) s += p.max / (1 + (p.c[0].y - GROUND) / 200); s *= rr(.7, 1.3); if (s > bs) { bs = s; best = i; } }
-  plots[best].own = true;
+  for (let i = 0; i < NPL; i++) plots.push({ i, x: PX0 + i * PW, own: -1, price: Math.round((240 + rr(0, 240)) * E / 10) * 10 });
+  // Startgrundstück (mittig, mit Öl darunter)
+  let best = 5, bs = -1;
+  for (let i = 3; i <= 8; i++) { const x0 = PX0 + i * PW; let s = 0; for (const p of pockets) if (p.kind === 'oil' && p.c[0].x >= x0 - 40 && p.c[0].x < x0 + PW + 40) s += p.max / (1 + (p.c[0].y - GROUND) / 200); s *= rr(.7, 1.3); if (s > bs) { bs = s; best = i; } }
+  plots[best].own = 0;
+  const free = plots.filter(p => p.own < 0 && Math.abs(p.i - best) > 1);
+  for (let k = 1; k <= 2; k++) { const c = free.filter(p => p.own < 0 && !plots.some(q => q.own === k && Math.abs(q.i - p.i) < 2)); const p = c[Math.floor(rnd() * c.length)]; if (p) p.own = k; }
   renderBg(n);
 }
 
 function renderBg(n) {
   bgCv = document.createElement('canvas');
-  bgCv.width = W * DPR * sc; bgCv.height = H * DPR * sc;
-  const b = bgCv.getContext('2d'); b.scale(DPR * sc, DPR * sc);
-  // Erdschichten
+  const k = DPR * sc;
+  bgCv.width = Math.ceil(WW * k); bgCv.height = Math.ceil(H * k);
+  const b = bgCv.getContext('2d'); b.scale(k, k);
   const cols = n >= 5 ? ['#6b4a2e', '#5a3c24', '#4a301c', '#3c2716', '#2e1d10'] : ['#7a5434', '#674529', '#563920', '#462e19', '#372312'];
   const d = H - GROUND, nb = cols.length;
   let y = GROUND;
   for (let i = 0; i < nb; i++) {
-    const h = d / nb;
     b.fillStyle = cols[i]; b.beginPath(); b.moveTo(0, y);
-    for (let x = 0; x <= W; x += 20) b.lineTo(x, y + Math.sin(x * .021 + i * 2) * 6 + Math.sin(x * .053 + i) * 3);
-    b.lineTo(W, H); b.lineTo(0, H); b.fill();
-    y += h;
+    for (let x = 0; x <= WW; x += 20) b.lineTo(x, y + Math.sin(x * .021 + i * 2) * 6 + Math.sin(x * .053 + i) * 3);
+    b.lineTo(WW, H); b.lineTo(0, H); b.fill();
+    y += d / nb;
   }
-  // Krümel
   const s0 = seed; seed = 4242 + n;
-  for (let i = 0; i < 900; i++) { b.fillStyle = rnd() < .5 ? 'rgba(0,0,0,.13)' : 'rgba(255,230,190,.07)'; const r = rr(1, 3.2); b.beginPath(); b.ellipse(rr(0, W), rr(GROUND + 10, H), r, r * .7, 0, 0, 7); b.fill(); }
-  for (let i = 0; i < 40; i++) { b.fillStyle = 'rgba(40,24,12,.35)'; const x = rr(0, W), yy = rr(GROUND + 30, H), r = rr(3, 7); b.beginPath(); b.ellipse(x, yy, r, r * .6, rr(0, 3), 0, 7); b.fill(); }
-  seed = s0;
-  // Himmel
+  for (let i = 0; i < 2200; i++) { b.fillStyle = rnd() < .5 ? 'rgba(0,0,0,.13)' : 'rgba(255,230,190,.07)'; const r = rr(1, 3.2); b.beginPath(); b.ellipse(rr(0, WW), rr(GROUND + 10, H), r, r * .7, 0, 0, 7); b.fill(); }
+  for (let i = 0; i < 100; i++) { b.fillStyle = 'rgba(40,24,12,.35)'; const x = rr(0, WW), yy = rr(GROUND + 30, H), r = rr(3, 7); b.beginPath(); b.ellipse(x, yy, r, r * .6, rr(0, 3), 0, 7); b.fill(); }
   const sk = b.createLinearGradient(0, 0, 0, GROUND);
   sk.addColorStop(0, '#f6a85a'); sk.addColorStop(.6, '#ffd59a'); sk.addColorStop(1, '#ffe7c0');
-  b.fillStyle = sk; b.fillRect(0, 0, W, GROUND);
-  b.fillStyle = 'rgba(255,240,200,.9)'; b.beginPath(); b.arc(340, 62, 24, 0, 7); b.fill();
-  // ferne Hügel
-  b.fillStyle = '#d99a63'; b.beginPath(); b.moveTo(0, 120);
-  for (let x = 0; x <= W; x += 10) b.lineTo(x, 112 - Math.sin(x * .012 + 1) * 22 - Math.sin(x * .031) * 8);
-  b.lineTo(W, GROUND); b.lineTo(0, GROUND); b.fill();
-  b.fillStyle = '#c4834d'; b.beginPath(); b.moveTo(0, 140);
-  for (let x = 0; x <= W; x += 10) b.lineTo(x, 132 - Math.sin(x * .02 + 3) * 12);
-  b.lineTo(W, GROUND); b.lineTo(0, GROUND); b.fill();
-  // Kakteen
-  for (const x of [140, 166, 312, 340]) { b.fillStyle = '#5d8a3a'; b.fillRect(x, 118, 6, 22); b.fillRect(x - 6, 124, 4, 9); b.fillRect(x + 8, 121, 4, 8); }
+  b.fillStyle = sk; b.fillRect(0, 0, WW, GROUND);
+  b.fillStyle = 'rgba(255,240,200,.9)'; b.beginPath(); b.arc(820, 86, 26, 0, 7); b.fill();
+  b.fillStyle = '#d99a63'; b.beginPath(); b.moveTo(0, 140);
+  for (let x = 0; x <= WW; x += 10) b.lineTo(x, 132 - Math.sin(x * .012 + 1) * 22 - Math.sin(x * .031) * 8);
+  b.lineTo(WW, GROUND); b.lineTo(0, GROUND); b.fill();
+  b.fillStyle = '#c4834d'; b.beginPath(); b.moveTo(0, 158);
+  for (let x = 0; x <= WW; x += 10) b.lineTo(x, 150 - Math.sin(x * .02 + 3) * 12);
+  b.lineTo(WW, GROUND); b.lineTo(0, GROUND); b.fill();
+  for (let i = 0; i < 16; i++) { const x = rr(130, WW - 130); if (Math.abs(x - HOME) < 70) continue; b.fillStyle = '#5d8a3a'; b.fillRect(x, 136, 6, 22); b.fillRect(x - 6, 142, 4, 9); b.fillRect(x + 8, 139, 4, 8); }
+  seed = s0;
   drawBuilding(b, 'L'); drawBuilding(b, 'R'); drawStable(b);
-  // Straße
-  b.fillStyle = '#b08155'; b.fillRect(0, ROAD - 10, W, 20);
-  b.fillStyle = 'rgba(80,50,25,.35)'; for (let x = 0; x < W; x += 24) b.fillRect(x + (x * 7 % 9), ROAD - 2 + (x % 3), 10, 2);
-  b.fillStyle = '#8a6040'; b.fillRect(0, ROAD + 10, W, 3);
-  // Gras
-  b.fillStyle = '#7da23f'; b.fillRect(0, ROAD + 13, W, GROUND - ROAD - 13);
-  b.fillStyle = '#5f8530'; for (let x = 0; x < W; x += 5) b.fillRect(x, GROUND - 2 - (x * 13 % 4), 2, 4);
+  b.fillStyle = '#b08155'; b.fillRect(0, ROAD - 10, WW, 20);
+  b.fillStyle = 'rgba(80,50,25,.35)'; for (let x = 0; x < WW; x += 24) b.fillRect(x + (x * 7 % 9), ROAD - 2 + (x % 3), 10, 2);
+  b.fillStyle = '#8a6040'; b.fillRect(0, ROAD + 10, WW, 3);
+  b.fillStyle = '#7da23f'; b.fillRect(0, ROAD + 13, WW, GROUND - ROAD - 13);
+  b.fillStyle = '#5f8530'; for (let x = 0; x < WW; x += 5) b.fillRect(x, GROUND - 2 - (x * 13 % 4), 2, 4);
 }
 function drawBuilding(b, side) {
-  const L = side === 'L', x0 = L ? 4 : W - 104, w = 100;
+  const L = side === 'L', x0 = L ? 4 : WW - 104, w = 100;
   if (L) {
     b.fillStyle = '#9c6b3e'; b.fillRect(x0, BTOP + 30, w, ROAD - 10 - BTOP - 30);
     b.fillStyle = '#7a4f2b'; for (let y = BTOP + 34; y < ROAD - 10; y += 9) b.fillRect(x0, y, w, 2);
@@ -292,37 +304,43 @@ function drawBuilding(b, side) {
     b.fillStyle = '#5c5e66'; b.fillRect(x0 + 72, BTOP - 18, 14, 60); b.fillStyle = '#c62828'; b.fillRect(x0 + 72, BTOP - 10, 14, 5);
     b.fillStyle = '#a7aab2'; b.beginPath(); b.ellipse(x0 + 34, ROAD - 40, 18, 30, 0, 0, 7); b.fill();
     b.fillStyle = '#7d8088'; b.fillRect(x0 + 16, ROAD - 40, 36, 30);
-    b.fillStyle = '#3b2412'; b.font = '15px Lilita One, sans-serif'; b.textAlign = 'center';
+    b.textAlign = 'center';
     b.fillStyle = '#f5e6c8'; b.fillRect(x0 + 44, BTOP + 50, 54, 20); b.fillStyle = '#3b2412'; b.font = '13px Lilita One, sans-serif'; b.fillText('BANDE-', x0 + 71, BTOP + 65);
-    b.fillStyle = '#f5e6c8'; b.fillRect(x0 + 44, BTOP + 72, 54, 18); b.fillStyle = '#3b2412'; b.font = '9px Lilita One, sans-serif'; b.fillText('RAFFINERIE', x0 + 71, BTOP + 88);
+    b.fillStyle = '#f5e6c8'; b.fillRect(x0 + 44, BTOP + 72, 54, 18); b.fillStyle = '#3b2412'; b.font = '9px Lilita One, sans-serif'; b.fillText('RAFFINERIE', x0 + 71, BTOP + 85);
   }
 }
 function drawStable(b) {
   const x0 = HOME - 50, y0 = BTOP + 50;
   b.fillStyle = '#a63a2a'; b.fillRect(x0, y0 + 20, 100, ROAD - 10 - y0 - 20);
   b.fillStyle = '#7d2a1e'; b.beginPath(); b.moveTo(x0 - 8, y0 + 22); b.lineTo(x0 + 50, y0 - 6); b.lineTo(x0 + 108, y0 + 22); b.fill();
-  b.fillStyle = '#f2e3c6'; b.fillRect(x0 + 30, y0 + 34, 40, 27);
-  b.strokeStyle = '#f2e3c6'; b.lineWidth = 3; b.beginPath(); b.moveTo(x0 + 30, y0 + 34); b.lineTo(x0 + 70, y0 + 61); b.moveTo(x0 + 70, y0 + 34); b.lineTo(x0 + 30, y0 + 61); b.stroke();
-  b.fillStyle = '#5b2017'; b.fillRect(x0 + 36, y0 + 37, 28, 22);
+  b.fillStyle = '#f2e3c6'; b.fillRect(x0 + 30, y0 + 34, 40, ROAD - 10 - y0 - 34);
+  b.fillStyle = '#5b2017'; b.fillRect(x0 + 34, y0 + 38, 32, ROAD - 10 - y0 - 38);
   b.fillStyle = '#f2e3c6'; b.font = '11px Lilita One, sans-serif'; b.textAlign = 'center'; b.fillText('STALL', x0 + 50, y0 + 18);
 }
 
 function startYear(n) {
   G = n; E = 1 + .22 * (n - 1); calcP();
-  cash = startC = startCash(S.up.cash); T = 0; earned = 0; spentPipe = 0; lastEvt = -1;
-  rigs = []; pipes = []; scans = []; fx = []; selWag = null; drawing = null; tool = null;
-  wagons = [mkWag(HOME)];
-  dowser = { x: HOME, tx: HOME, st: 'idle', t: 0, dir: 1 };
+  cash = startC = startCash(S.up.cash); T = 0; earned = 0; lastEvt = -1;
+  rigs = []; pipes = []; scans = []; moles = []; tunnels = []; fx = []; selWag = null; drawing = null; tool = null; auc = null; aucNext = 7;
+  dowser = { x: HOME - 40, tx: HOME - 40, st: 'idle', t: 0, dir: 1 };
   buyers = [
-    { side: 'L', x: BLX, base: 10, amp: rr(1.5, 3), ph: rr(0, 6), w: 1 / rr(14, 22), mult: 1, ev: 1, evT: 0, p: 10, hist: [] },
-    { side: 'R', x: BRX, base: 10, amp: rr(1.5, 3), ph: rr(0, 6), w: 1 / rr(14, 22), mult: 1, ev: 1, evT: 0, p: 10, hist: [] }
+    { side: 'L', x: BLX, base: 10, amp: R(1.5, 3), ph: R(0, 6), w: 1 / R(14, 22), mult: 1, ev: 1, evT: 0, p: 10, hist: [] },
+    { side: 'R', x: BRX, base: 10, amp: R(1.5, 3), ph: R(0, 6), w: 1 / R(14, 22), mult: 1, ev: 1, evT: 0, p: 10, hist: [] }
   ];
   genWorld(n);
+  wagons = [];
+  for (let i = 0; i <= S.up.wag2; i++) wagons.push(mkWag(HOME + i * 8, 0));
+  rivals = RIV.map((r, i) => ({ id: i + 1, name: r.name, col: r.col, dk: r.dk, think: R(3, 6), drill: null, earned: 0, failed: new Set(), val: {} }));
+  const rw = Math.min(3, 1 + Math.floor((n - 1) / 3));
+  for (const rv of rivals) for (let i = 0; i < rw; i++) wagons.push(mkWag(HOME + (rv.id === 1 ? -30 : 30) - i * 6, rv.id));
+  const mine = plots.find(p => p.own === 0);
+  camX = clampCam(mine.x + PW / 2 - VW / 2);
   mode = 'play'; paused = false; ended = false;
   hideOv(); updTools(); setTool(null);
   if (!S.tut) toast('🔮 Tipp: Mit der Rute findet Rudi gratis Öl');
 }
-const mkWag = x => ({ x, st: 'home', tgt: null, oil: 0, rig: null, dir: 1, wh: 0, sellT: 0 });
+const mkWag = (x, owner) => ({ x, owner, st: 'home', tgt: null, oil: 0, rig: null, dir: 1, wh: 0, sellT: 0, wt: 0, idle: R(0, 1), man: false });
+const clampCam = x => Math.max(0, Math.min(WW - VW, x));
 
 /* ---------- Werkzeuge ---------- */
 function setTool(t) {
@@ -332,19 +350,19 @@ function setTool(t) {
   sfx.click();
 }
 document.querySelectorAll('#tools button').forEach(b => b.onclick = () => { if (mode === 'play' && !paused) setTool(b.dataset.m); });
+const myWags = () => wagons.filter(w => w.owner === 0);
+const wagCost = () => Math.round(P.wag * Math.pow(1.35, myWags().length - 1) / 10) * 10;
 function updTools() {
-  $('pRig').textContent = fmt(P.rig); $('pScan').textContent = fmt(P.scanC); $('pWag').textContent = wagons.length >= 6 ? 'max' : fmt(wagCost());
+  $('pRig').textContent = fmt(P.rig); $('pScan').textContent = fmt(P.scanC); $('pMole').textContent = fmt(P.mole); $('pWag').textContent = myWags().length >= 6 ? 'max' : fmt(wagCost());
   const q = document.querySelectorAll('#tools button');
-  q[0].classList.toggle('no', cash < P.rig); q[1].classList.toggle('no', cash < P.scanC); q[3].classList.toggle('no', wagons.length >= 6 || cash < wagCost());
+  q[0].classList.toggle('no', cash < P.rig); q[1].classList.toggle('no', cash < P.scanC); q[2].classList.toggle('no', cash < P.mole); q[4].classList.toggle('no', myWags().length >= 6 || cash < wagCost());
 }
-const wagCost = () => Math.round(P.wag * Math.pow(1.35, wagons.length - 1) / 10) * 10;
 function buyWagon() {
-  if (wagons.length >= 6) { toast('Mehr Wagen passen nicht in den Stall'); sfx.no(); return; }
+  if (myWags().length >= 6) { toast('Mehr Wagen passen nicht in den Stall'); sfx.no(); return; }
   const c = wagCost(); if (cash < c) { toast('Zu wenig Geld für einen Wagen'); sfx.no(); return; }
-  cash -= c; wagons.push(mkWag(HOME)); sfx.build(); toast('🐴 Neuer Wagen im Stall');
+  cash -= c; wagons.push(mkWag(HOME, 0)); sfx.build(); toast('🐴 Neuer Wagen – fährt von selbst');
 }
 
-let toastN = 0;
 function toast(t) {
   const d = document.createElement('div'); d.className = 'ol'; d.textContent = t; $('toast').appendChild(d);
   while ($('toast').children.length > 3) $('toast').firstChild.remove();
@@ -354,63 +372,73 @@ function floatTxt(x, y, t, col) { fx.push({ k: 'txt', x, y, t, col: col || '#ffd
 
 /* ---------- Eingabe ---------- */
 let ptr = null;
-function toL(e) { return { x: (e.clientX - ox) / sc, y: (e.clientY - oy) / sc }; }
+function toV(e) { return { x: (e.clientX - ox) / sc, y: (e.clientY - oy) / sc }; }
 cv.addEventListener('pointerdown', e => {
   if (mode !== 'play' || paused) return;
   try { cv.setPointerCapture(e.pointerId); } catch (er) {}
-  const p = toL(e); ptr = { sx: p.x, sy: p.y, x: p.x, y: p.y, moved: false, id: e.pointerId };
+  const p = toV(e); ptr = { sx: p.x, sy: p.y, x: p.x, y: p.y, moved: false, id: e.pointerId, cam: camX };
 });
 cv.addEventListener('pointermove', e => {
   if (!ptr || ptr.id !== e.pointerId) return;
-  const p = toL(e); ptr.x = p.x; ptr.y = p.y;
+  const p = toV(e); ptr.x = p.x; ptr.y = p.y;
   if (!ptr.moved && Math.hypot(p.x - ptr.sx, p.y - ptr.sy) > 9) {
     ptr.moved = true;
-    if (!tool) {
-      const w = hitWag(ptr.sx, ptr.sy);
+    const wx0 = ptr.sx + ptr.cam;
+    if (!tool && ptr.sy > CHIP) {
+      const w = hitWag(wx0, ptr.sy);
       if (w) { ptr.dragWag = w; selWag = w; }
-      else { const a = anchorAt(ptr.sx, ptr.sy); if (a) startPipe(a); }
-    }
+      else { const a = anchorAt(wx0, ptr.sy); if (a) startPipe(a); else ptr.pan = true; }
+    } else ptr.pan = true;
   }
-  if (drawing) extendPipe(p.x, p.y);
+  if (ptr.pan) camX = clampCam(ptr.cam - (p.x - ptr.sx));
+  if (drawing) extendPipe(p.x + camX, p.y);
 });
 const endPtr = e => {
   if (!ptr || ptr.id !== e.pointerId) return;
-  const p = toL(e);
-  if (!ptr.moved) tap(p.x, p.y);
-  else if (ptr.dragWag) { selWag = ptr.dragWag; tap(p.x, p.y, true); }
+  const p = toV(e);
+  if (!ptr.moved) tap(p.x + camX, p.y, p.x);
+  else if (ptr.dragWag) { selWag = ptr.dragWag; tap(p.x + camX, p.y, p.x, true); }
   if (drawing) { if (drawing.pipe.pts.length < 2) pipes.splice(pipes.indexOf(drawing.pipe), 1); drawing = null; }
   ptr = null;
 };
 cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
 
-const hitWag = (x, y) => { for (let i = wagons.length - 1; i >= 0; i--) { const w = wagons[i]; if (Math.abs(x - wx(w)) < 30 && Math.abs(y - (ROAD - 6)) < 24) return w; } return null; };
-const hitRig = (x, y) => rigs.find(r => Math.abs(x - r.x) < 26 && y > GROUND - 66 && y < GROUND + 16);
-const hitBuyer = (x, y) => y < ROAD - 8 && y > BTOP - 30 ? (x < 110 ? buyers[0] : x > W - 110 ? buyers[1] : null) : null;
-const plotAt = x => plots[Math.max(0, Math.min(5, Math.floor(x / PW)))];
+const hitWag = (x, y) => { for (let i = wagons.length - 1; i >= 0; i--) { const w = wagons[i]; if (w.owner === 0 && Math.abs(x - w.x) < 30 && Math.abs(y - (ROAD - 6)) < 24) return w; } return null; };
+const hitRig = (x, y) => rigs.find(r => r.owner === 0 && Math.abs(x - r.x) < 26 && y > GROUND - 66 && y < GROUND + 16);
+const hitBuyer = (x, y) => y < ROAD - 8 && y > BTOP - 30 ? (x < 110 ? buyers[0] : x > WW - 110 ? buyers[1] : null) : null;
+const plotAt = x => plots.find(p => x >= p.x && x < p.x + PW);
 function anchorAt(x, y) {
-  const r = hitRig(x, y) || rigs.find(r => Math.hypot(x - r.x, y - GROUND) < 36);
+  const r = hitRig(x, y) || rigs.find(r => r.owner === 0 && Math.hypot(x - r.x, y - GROUND) < 36);
   if (r) return { rig: r, x: r.x, y: GROUND + 2 };
   let best = null, bd = 22;
-  for (const pp of pipes) for (const q of pp.pts) { const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = { rig: pp.rig, x: q.x, y: q.y }; } }
+  for (const pp of pipes) if (pp.rig.owner === 0) for (const q of pp.pts) { const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = { rig: pp.rig, x: q.x, y: q.y }; } }
   return best;
 }
-
-function tap(x, y, fromDrag) {
+// Kopfleiste im Bild: Preis links | Minikarte | Preis rechts
+const chipAt = vx => vx < 150 ? 'L' : vx > VW - 150 ? 'R' : 'M';
+function tap(x, y, vx, fromDrag) {
+  if (y < CHIP) {
+    const c = chipAt(vx);
+    if (c === 'M') { camX = clampCam((vx - 156) / (VW - 312) * WW - VW / 2); return; }
+    const b = c === 'L' ? buyers[0] : buyers[1];
+    if (selWag) { sendWag(selWag, { t: 'buy', b }, true); selWag = null; sfx.click(); toast('🐴 Wagen fährt zum ' + (c === 'L' ? 'Kräuter-Kontor' : 'Bande-Raffinerie')); return; }
+    camX = clampCam(b.x - VW / 2); return;
+  }
   if (tool === 'rig') return placeRig(x, y);
   if (tool === 'scan') return placeScan(x, y);
-  if (tool === 'dows') { if (y < GROUND - 80) return; dowser.tx = Math.max(12, Math.min(W - 12, x)); dowser.st = 'walk'; setTool(null); sfx.click(); return; }
+  if (tool === 'mole') return placeMole(x, y);
+  if (tool === 'dows') { dowser.tx = Math.max(12, Math.min(WW - 12, x)); dowser.st = 'walk'; setTool(null); sfx.click(); return; }
   const w = hitWag(x, y);
   if (w && !fromDrag) { selWag = selWag === w ? null : w; sfx.click(); return; }
   if (selWag) {
     const b = hitBuyer(x, y), r = hitRig(x, y);
-    if (b) { sendWag(selWag, { t: 'buy', b }); selWag = null; sfx.click(); return; }
-    if (r) { sendWag(selWag, { t: 'rig', r }); selWag = null; sfx.click(); return; }
-    if (!fromDrag && y < GROUND - 20 && y > ROAD - 30 && !r) { sendWag(selWag, { t: 'home' }); selWag = null; sfx.click(); return; }
+    if (b) { sendWag(selWag, { t: 'buy', b }, true); selWag = null; sfx.click(); return; }
+    if (r) { sendWag(selWag, { t: 'rig', r }, true); selWag = null; sfx.click(); return; }
     selWag = null; return;
   }
   const r = hitRig(x, y);
   if (r) return rigPanel(r);
-  if (y > ROAD && y < GROUND + 60) { const pl = plotAt(x); if (!pl.own) return plotPanel(pl); }
+  if (y > ROAD && y < GROUND + 60) { const pl = plotAt(x); if (pl && pl.own !== 0) return plotPanel(pl); }
   const b = hitBuyer(x, y);
   if (b) toast((b.side === 'L' ? 'Kräuter-Kontor' : 'Bande-Raffinerie') + ' zahlt ' + b.p.toFixed(2).replace('.', ',') + ' $ pro Fass');
 }
@@ -418,107 +446,253 @@ function tap(x, y, fromDrag) {
 function placeRig(x, y) {
   if (y < ROAD - 20 || y > GROUND + 80) return;
   const pl = plotAt(x);
-  if (!pl.own) { toast('Das Grundstück gehört dir noch nicht'); sfx.no(); return; }
+  if (!pl || pl.own !== 0) { toast('Das Grundstück gehört dir nicht – ersteigern!'); sfx.no(); return; }
   x = Math.max(pl.x + 16, Math.min(pl.x + PW - 16, x));
   if (rigs.some(r => Math.abs(r.x - x) < 38)) { toast('Zu nah am nächsten Bohrturm'); sfx.no(); return; }
   if (cash < P.rig) { toast('Zu wenig Geld'); sfx.no(); return; }
   cash -= P.rig;
-  rigs.push({ x, tank: 0, cap: P.tank, pump: P.pump, lt: 0, lp: 0, anim: 0, rate: 0 });
+  rigs.push(mkRig(x, 0));
   sfx.build(); fx.push({ k: 'dust', x, y: GROUND, life: .6 });
   setTool(null);
 }
+const mkRig = (x, owner) => ({ x, owner, tank: 0, cap: owner ? 30 : P.tank, pump: owner ? 1.1 * (1 + .1 * (G - 1)) : P.pump, lt: 0, lp: 0, anim: 0, rate: 0 });
 function placeScan(x, y) {
   if (y < GROUND + 10) { toast('Scanner gehören unter die Erde – tipp in den Boden'); return; }
   if (cash < P.scanC) { toast('Zu wenig Geld'); sfx.no(); return; }
-  cash -= P.scanC;
-  scans.push({ x, y, r: P.scanR, t: 0 });
-  sfx.scan(); setTool(null);
+  cash -= P.scanC; scans.push({ x, y, r: P.scanR, t: 0 }); sfx.scan(); setTool(null);
 }
-function reveal(x, y, R, kinds, maxY) {
+function placeMole(x, y) {
+  if (y < GROUND + 10) { toast('Tipp in den Boden, wo der Maulwurf losbuddeln soll'); return; }
+  if (cash < P.mole) { toast('Zu wenig Geld'); sfx.no(); return; }
+  cash -= P.mole; moles.push({ x, y, a: Math.PI / 2 + R(-1, 1), t: 7, rv: 0, last: { x, y } }); sfx.build(); setTool(null);
+}
+function reveal(x, y, R_, kinds, maxY) {
   let n = 0;
   for (const o of [...pockets, ...rocks]) {
     if (o.rev || !kinds.includes(o.kind)) continue;
     if (maxY && o.by > maxY) continue;
-    if (o.c.some(k => Math.hypot(k.x - x, k.y - y) < k.r + R)) { o.rev = 1; n++; fx.push({ k: 'ring', x: o.bx + o.bw / 2, y: o.by + o.bh / 2, r: 4, life: .6, col: o.kind === 'oil' ? '#ffd54f' : o.kind === 'gas' ? '#9cff6a' : '#ccc' }); }
+    if (o.c.some(k => Math.hypot(k.x - x, k.y - y) < k.r + R_)) { o.rev = 1; n++; fx.push({ k: 'ring', x: o.bx + o.bw / 2, y: o.by + o.bh / 2, r: 4, life: .6, col: o.kind === 'oil' ? '#ffd54f' : o.kind === 'gas' ? '#9cff6a' : '#ccc' }); }
   }
   return n;
 }
 
 /* ---------- Rohre ---------- */
 const STEP = 7;
-function startPipe(a) {
-  const pipe = { rig: a.rig, pts: [{ x: a.x, y: a.y }], pocket: null };
-  pipes.push(pipe); drawing = { pipe, n: 0 };
+function startPipe(a) { const pipe = { rig: a.rig, pts: [{ x: a.x, y: a.y }], pocket: null }; pipes.push(pipe); drawing = { pipe, n: 0 }; }
+// ein Rohr-Stück Richtung (tx,ty). Rückgabe: near | money | rock | gas | oil | ok
+function stepPipe(pp, tx, ty, me) {
+  const tip = pp.pts[pp.pts.length - 1];
+  const dx = tx - tip.x, dy = ty - tip.y, dist = Math.hypot(dx, dy);
+  if (dist < STEP) return 'near';
+  let nx = tip.x + dx / dist * STEP, ny = tip.y + dy / dist * STEP;
+  if (ny < GROUND + 2) ny = GROUND + 2;
+  nx = Math.max(2, Math.min(WW - 2, nx)); ny = Math.min(BOT() - 2, ny);
+  if (Math.hypot(nx - tip.x, ny - tip.y) < 2) return 'near';
+  const cost = P.pipe * STEP;
+  if (me && cash < cost) return 'money';
+  const rock = rocks.find(o => inside(o, nx, ny));
+  if (rock) { if (me) { rock.rev = 1; rock.hit = .6; sfx.thud(); floatTxt(nx, ny - 8, 'Fels!', '#ddd'); } return 'rock'; }
+  const gas = pockets.find(o => o.kind === 'gas' && inside(o, nx, ny));
+  if (gas) {
+    gas.rev = 1; if (onScreen(nx)) sfx.boom();
+    const cut = Math.min(pp.pts.length - 1, 5); pp.pts.splice(pp.pts.length - cut, cut);
+    fx.push({ k: 'boom', x: nx, y: ny, life: .8 });
+    if (me) { const pen = Math.round(60 * E); cash -= pen; floatTxt(nx, ny - 10, 'Gas! −$' + pen, '#9cff6a'); }
+    return 'gas';
+  }
+  if (me) cash -= cost;
+  pp.pts.push({ x: nx, y: ny });
+  const oil = pockets.find(o => o.kind === 'oil' && inside(o, nx, ny));
+  if (oil) {
+    pp.pocket = oil; oil.rigs.add(pp.rig);
+    if (me) { if (!oil.rev) { oil.rev = 1; floatTxt(nx, ny - 10, 'Öl gefunden!'); } else floatTxt(nx, ny - 10, 'Angezapft!'); if (oil.oil <= 0) floatTxt(nx, ny + 12, 'leider leer', '#ccc'); sfx.oil(); S.tut = 1; }
+    else if (oil.rev && onScreen(nx)) floatTxt(nx, ny - 10, 'Konkurrenz zapft an!', OWNCOL[pp.rig.owner]);
+    return 'oil';
+  }
+  return 'ok';
 }
+const onScreen = x => x > camX - 20 && x < camX + VW + 20;
 function extendPipe(fx_, fy) {
   const d = drawing; if (!d || d.stop) return;
-  const pp = d.pipe;
-  let guard = 0;
-  while (guard++ < 40) {
-    const tip = pp.pts[pp.pts.length - 1];
-    const dx = fx_ - tip.x, dy = fy - tip.y, dist = Math.hypot(dx, dy);
-    if (dist < STEP) return;
-    let nx = tip.x + dx / dist * STEP, ny = tip.y + dy / dist * STEP;
-    if (ny < GROUND + 2) ny = GROUND + 2;
-    nx = Math.max(2, Math.min(W - 2, nx)); ny = Math.min(BOT() - 2, ny);
-    if (Math.hypot(nx - tip.x, ny - tip.y) < 2) return;
-    const cost = P.pipe * STEP;
-    if (cash < cost) { d.stop = 1; toast('Kein Geld mehr für Rohre'); sfx.no(); return; }
-    const rock = rocks.find(o => inside(o, nx, ny));
-    if (rock) { d.stop = 1; rock.rev = 1; rock.hit = .6; sfx.thud(); floatTxt(nx, ny - 8, 'Fels!', '#ddd'); return; }
-    const gas = pockets.find(o => o.kind === 'gas' && inside(o, nx, ny));
-    if (gas) {
-      d.stop = 1; gas.rev = 1; sfx.boom();
-      const cut = Math.min(pp.pts.length - 1, 5); pp.pts.splice(pp.pts.length - cut, cut);
-      fx.push({ k: 'boom', x: nx, y: ny, life: .8 });
-      const pen = Math.round(60 * E); cash -= pen; floatTxt(nx, ny - 10, 'Gas! −$' + pen, '#9cff6a');
-      return;
-    }
-    cash -= cost; spentPipe += cost;
-    pp.pts.push({ x: nx, y: ny });
+  for (let guard = 0; guard < 40; guard++) {
+    const r = stepPipe(d.pipe, fx_, fy, true);
+    if (r === 'near') return;
+    if (r === 'money') { d.stop = 1; toast('Kein Geld mehr für Rohre'); sfx.no(); return; }
+    if (r !== 'ok') { d.stop = 1; return; }
     if (++d.n % 3 === 0) sfx.drill();
-    const oil = pockets.find(o => o.kind === 'oil' && inside(o, nx, ny));
-    if (oil) {
-      d.stop = 1; pp.pocket = oil; oil.rigs.add(pp.rig);
-      if (!oil.rev) { oil.rev = 1; floatTxt(nx, ny - 10, 'Öl gefunden!'); } else floatTxt(nx, ny - 10, 'Angezapft!');
-      if (oil.oil <= 0) floatTxt(nx, ny + 12, 'leider leer', '#ccc');
-      sfx.oil(); S.tut = 1;
-      return;
-    }
   }
 }
 
-/* ---------- Wagen ---------- */
-const wx = w => w.x;
-function sendWag(w, tgt) { w.tgt = tgt; w.st = 'go'; if (tgt.t === 'rig') w.rig = tgt.r; }
+/* ---------- Wagen (fahren von selbst) ---------- */
+function sendWag(w, tgt, manual) { w.tgt = tgt; w.st = 'go'; w.wt = 0; if (tgt.t === 'rig') w.rig = tgt.r; if (manual) w.man = true; }
 const tgtX = t => t.t === 'rig' ? t.r.x : t.t === 'buy' ? t.b.x : HOME;
-function bestBuyer() { return buyers[0].p >= buyers[1].p ? buyers[0] : buyers[1]; }
+const bestBuyer = x => {
+  // bester Preis, kurze Wege zählen ein bisschen mit
+  const sc_ = b => b.p - Math.abs((x || HOME) - b.x) / 400;
+  return sc_(buyers[0]) >= sc_(buyers[1]) ? buyers[0] : buyers[1];
+};
+function pickRig(w) {
+  // Bohrturm mit dem meisten Öl, das noch kein anderer Wagen holt
+  let best = null, bs = 0;
+  for (const r of rigs) {
+    if (r.owner !== w.owner) continue;
+    const coming = wagons.filter(o => o !== w && o.owner === w.owner && o.tgt && o.tgt.t === 'rig' && o.tgt.r === r).reduce((a, o) => a + (P.cap - o.oil), 0);
+    const avail = r.tank + r.rate * 4 - coming;
+    const s = avail - Math.abs(r.x - w.x) / 60;
+    if (avail >= 6 && s > bs) { bs = s; best = r; }
+  }
+  return best;
+}
 function updWag(w, dt) {
-  w.wh += 0;
+  const cap = w.owner ? 20 : P.cap, spd = w.owner ? 65 * (1 + .05 * (G - 1)) : P.spd;
   if (w.tgt && w.tgt.t === 'rig' && !rigs.includes(w.tgt.r)) { w.tgt = { t: 'home' }; w.st = 'go'; }
-  if (w.st === 'go') {
+  if (w.st === 'home') {
+    w.idle += dt;
+    if (w.idle > .8) { w.idle = 0; const r = pickRig(w); if (r) sendWag(w, { t: 'rig', r }); else if (w.oil > 0) sendWag(w, { t: 'buy', b: bestBuyer(w.x) }); }
+  } else if (w.st === 'go') {
     const tx = tgtX(w.tgt), d = tx - w.x;
     if (Math.abs(d) > 1) w.dir = Math.sign(d);
-    const st = P.spd * dt * (w.oil > 0 ? .85 : 1);
+    const st = spd * dt * (w.oil > 0 ? .85 : 1);
     if (Math.abs(d) <= st) {
       w.x = tx;
       w.st = w.tgt.t === 'rig' ? 'load' : w.tgt.t === 'buy' ? 'sell' : 'home';
       if (w.st === 'sell') w.sellT = .8;
       if (w.st === 'home') w.tgt = null;
+      w.wt = 0; w.man = false;
     } else { w.x += Math.sign(d) * st; w.wh += st; }
   } else if (w.st === 'load') {
-    const r = w.tgt.r, a = Math.min(P.load * dt, r.tank, P.cap - w.oil);
-    r.tank -= a; w.oil += a;
-    if (w.oil >= P.cap - .01) { w.oil = P.cap; if (P.loop) sendWag(w, { t: 'buy', b: bestBuyer() }); else w.st = 'wait'; }
+    const r = w.tgt.r, a = Math.min(P.load * dt, r.tank, cap - w.oil);
+    r.tank -= a; w.oil += a; w.wt += dt;
+    const full = w.oil >= cap - .01;
+    if (full || (r.tank < 1 && r.rate <= 0 && w.wt > 1.5) || (r.tank < 1 && w.oil >= cap * .5 && w.wt > 5)) {
+      if (full) w.oil = cap;
+      if (w.oil >= 1) sendWag(w, { t: 'buy', b: bestBuyer(w.x) });
+      else { const nr = pickRig(w); if (nr && nr !== r) sendWag(w, { t: 'rig', r: nr }); else if (w.wt > 4) sendWag(w, { t: 'home' }); }
+    }
   } else if (w.st === 'sell') {
     w.sellT -= dt;
     if (w.sellT <= 0) {
       const b = w.tgt.b, amt = w.oil, val = amt * b.p;
-      if (amt > 0) { cash += val; earned += val; b.mult = Math.max(.45, b.mult - amt * .005); floatTxt(b.x, ROAD - 40, '+' + fmt(val)); sfx.cash(); }
+      if (amt > 0) {
+        b.mult = Math.max(.45, b.mult - amt * .005);
+        if (w.owner === 0) { cash += val; earned += val; floatTxt(b.x, ROAD - 40, '+' + fmt(val)); if (onScreen(b.x)) sfx.cash(); else tone(1319, .1, 'square', .04); }
+        else rivals[w.owner - 1].earned += val;
+      }
       w.oil = 0;
-      if (P.loop && w.rig && rigs.includes(w.rig)) sendWag(w, { t: 'rig', r: w.rig }); else sendWag(w, { t: 'home' });
+      const r = (w.rig && rigs.includes(w.rig) && w.rig.tank >= 4) ? w.rig : pickRig(w);
+      if (r) sendWag(w, { t: 'rig', r }); else sendWag(w, { t: 'home' });
     }
   }
+}
+
+/* ---------- Konkurrenz ---------- */
+function rivalThink(rv) {
+  const mine = plots.filter(p => p.own === rv.id), myRigs = rigs.filter(r => r.owner === rv.id);
+  // Bohrtürme bauen
+  for (const pl of mine) {
+    const on = myRigs.filter(r => r.x >= pl.x && r.x < pl.x + PW);
+    if (!on.length || (on.length < 2 && G >= 3 && Math.random() < .25)) {
+      const x = on.length ? (on[0].x < pl.x + PW / 2 ? pl.x + PW - 16 : pl.x + 16) : pl.x + PW / 2 + R(-12, 12);
+      if (!rigs.some(r => Math.abs(r.x - x) < 36)) { rigs.push(mkRig(x, rv.id)); fx.push({ k: 'dust', x, y: GROUND, life: .6 }); return; }
+    }
+  }
+  // Rohr bohren
+  if (rv.drill) return;
+  for (const r of myRigs.sort(() => Math.random() - .5)) {
+    const act = pipes.filter(p => p.rig === r && p.pocket && p.pocket.oil > 2).length;
+    if (act >= 1 + (G >= 4 ? 1 : 0)) continue;
+    const cand = pockets.map((p, i) => ({ p, i })).filter(o => o.p.kind === 'oil' && o.p.oil > 15 && !rv.failed.has(r.x + ':' + o.i))
+      .map(o => { const c = o.p.c[0]; return { ...o, d: Math.hypot(c.x - r.x, c.y - GROUND) }; }).filter(o => o.d < 420)
+      .sort((a, b) => (a.d - a.p.oil * .6) - (b.d - b.p.oil * .6)).slice(0, 3);
+    if (!cand.length) continue;
+    const t = cand[Math.floor(Math.random() * cand.length)], c = t.p.c[0];
+    const pp = { rig: r, pts: [{ x: r.x, y: GROUND + 2 }], pocket: null };
+    pipes.push(pp);
+    rv.drill = { pp, tx: c.x + R(-c.r * .3, c.r * .3), ty: c.y, key: r.x + ':' + t.i, acc: 0 };
+    return;
+  }
+}
+function updRival(rv, dt) {
+  rv.think -= dt;
+  if (rv.think <= 0) { rv.think = R(3, 6) / (1 + .08 * (G - 1)); rivalThink(rv); }
+  const d = rv.drill;
+  if (d) {
+    if (!rigs.includes(d.pp.rig)) { rv.drill = null; return; }
+    d.acc += 38 * dt;
+    while (d.acc >= STEP && rv.drill) {
+      d.acc -= STEP;
+      const r = stepPipe(d.pp, d.tx, d.ty, false);
+      if (r === 'ok') continue;
+      if (r !== 'oil') rv.failed.add(d.key);
+      if (d.pp.pts.length < 2) pipes.splice(pipes.indexOf(d.pp), 1);
+      rv.drill = null;
+    }
+  }
+}
+
+/* ---------- Versteigerung ---------- */
+const aucInc = pl => Math.max(10, Math.round(pl.price * .1 / 10) * 10);
+function startAuction(pl, byMe) {
+  auc = { pl, bid: pl.price, lead: -1, t: 14, nb: {} };
+  for (const rv of rivals) {
+    const cnt = plots.filter(p => p.own === rv.id).length;
+    rv.val[pl.i] = cnt >= 2 + Math.floor(G / 2) ? 0 : pl.price * R(1.05, 1.5 + .12 * G);
+    auc.nb[rv.id] = R(1.5, 4);
+  }
+  if (byMe) { auc.lead = 0; toast('🔨 Versteigerung gestartet – du bietest ' + fmt(auc.bid)); }
+  else toast('🔨 Grundstück ' + (pl.i + 1) + ' wird versteigert!');
+  sfx.hammer();
+}
+function bid(who) {
+  if (!auc) return false;
+  const nx = auc.lead < 0 ? auc.bid : auc.bid + aucInc(auc.pl);
+  if (who === 0 && cash < nx) { toast('Zu wenig Geld zum Bieten'); sfx.no(); return false; }
+  auc.bid = nx; auc.lead = who; auc.t = Math.max(auc.t, 4.5);
+  if (who === 0) sfx.bid(); else tone(380, .06, 'triangle', .07);
+  return true;
+}
+function updAuction(dt) {
+  if (!auc) {
+    aucNext -= dt;
+    if (aucNext <= 0) {
+      aucNext = R(20, 32);
+      const free = plots.filter(p => p.own < 0);
+      if (free.length) startAuction(free[Math.floor(Math.random() * free.length)], false);
+    }
+    return;
+  }
+  auc.t -= dt;
+  for (const rv of rivals) {
+    auc.nb[rv.id] -= dt;
+    if (auc.nb[rv.id] <= 0) {
+      auc.nb[rv.id] = R(1, 2.6);
+      const nx = auc.lead < 0 ? auc.bid : auc.bid + aucInc(auc.pl);
+      if (auc.lead !== rv.id && nx <= rv.val[auc.pl.i] && Math.random() < .75) bid(rv.id);
+    }
+  }
+  if (auc.t <= 0) {
+    const a = auc; auc = null;
+    if (a.lead === 0) {
+      if (cash >= a.bid) { cash -= a.bid; a.pl.own = 0; a.pl.paid = a.bid; sfx.cash(); toast('🏡 Gewonnen! Grundstück ' + (a.pl.i + 1) + ' für ' + fmt(a.bid)); }
+      else { toast('Nicht genug Geld – Grundstück verfällt'); sfx.no(); }
+    } else if (a.lead > 0) { a.pl.own = a.lead; toast('🔨 ' + rivals[a.lead - 1].name + ' schnappt sich Grundstück ' + (a.pl.i + 1)); }
+    else toast('Keiner wollte Grundstück ' + (a.pl.i + 1));
+  }
+}
+$('aucB').onclick = () => { if (mode === 'play' && !paused && auc && auc.lead !== 0) bid(0); };
+$('aucJ').onclick = () => { if (auc) camX = clampCam(auc.pl.x + PW / 2 - VW / 2); };
+function aucUi() {
+  const el = $('auc');
+  if (!auc || mode !== 'play') { el.style.display = 'none'; return; }
+  el.style.display = 'flex'; el.style.bottom = ($('bot').offsetHeight + 8) + 'px';
+  const ld = auc.lead === 0 ? 'Du führst' : auc.lead > 0 ? rivals[auc.lead - 1].name : 'noch kein Gebot';
+  $('aucT').textContent = '🔨 Grundstück ' + (auc.pl.i + 1) + ': ' + fmt(auc.bid);
+  $('aucS').textContent = ld + ' · noch ' + Math.ceil(Math.max(0, auc.t)) + ' s';
+  $('aucBar').style.width = Math.min(100, auc.t / 14 * 100) + '%';
+  const nx = auc.lead < 0 ? auc.bid : auc.bid + aucInc(auc.pl), b = $('aucB');
+  b.classList.toggle('lead', auc.lead === 0);
+  b.textContent = auc.lead === 0 ? '✓ Vorne' : 'Bieten ' + fmt(nx);
+  b.disabled = auc.lead !== 0 && cash < nx;
 }
 
 /* ---------- Update ---------- */
@@ -532,8 +706,8 @@ function update(dt) {
     b.mult += (1 - b.mult) * .05 * dt;
     if (b.evT > 0) { b.evT -= dt; if (b.evT <= 0) b.ev = 1; }
     b.p = Math.max(2, (b.base + b.amp * Math.sin(T * b.w + b.ph) + .6 * Math.sin(T * .9 + b.ph * 2)) * b.mult * b.ev * E);
+    b.ht = (b.ht || 0) - dt; if (b.ht <= 0) { b.ht = 1; b.hist.push(b.p); if (b.hist.length > 40) b.hist.shift(); }
   }
-  // Pumpen
   for (const r of rigs) {
     const con = pipes.filter(p => p.rig === r && p.pocket && p.pocket.oil > 0);
     r.rate = 0;
@@ -545,11 +719,12 @@ function update(dt) {
     }
   }
   for (const w of wagons) updWag(w, dt);
-  // Rudi
+  for (const rv of rivals) updRival(rv, dt);
+  updAuction(dt);
   const d = dowser;
   if (d.st === 'walk') {
     const dd = d.tx - d.x; d.dir = Math.sign(dd) || d.dir;
-    const st = 60 * (1 + .1 * S.up.rute) * dt;
+    const st = 70 * (1 + .1 * S.up.rute) * dt;
     if (Math.abs(dd) <= st) { d.x = d.tx; d.st = 'dowse'; d.t = 0; } else d.x += Math.sign(dd) * st;
   } else if (d.st === 'dowse') {
     d.t += dt;
@@ -562,8 +737,27 @@ function update(dt) {
     }
   }
   for (const s of scans) if (s.t < 1.5) { s.t += dt; if (s.t >= 1.5) { const n = reveal(s.x, s.y, s.r, ['oil', 'gas', 'rock']); floatTxt(s.x, s.y - 12, n ? n + ' Funde' : 'nichts', n ? '#8fe9ff' : '#ccc'); } }
+  for (let i = moles.length - 1; i >= 0; i--) {
+    const m = moles[i]; m.t -= dt;
+    m.a += R(-3, 3) * dt; m.a += (Math.PI / 2 - m.a) * .15 * dt;
+    let nx = m.x + Math.cos(m.a) * 46 * dt, ny = m.y + Math.sin(m.a) * 46 * dt;
+    const rk = rocks.find(o => inside(o, nx, ny));
+    if (rk) { if (!rk.rev) { rk.rev = 1; fx.push({ k: 'ring', x: nx, y: ny, r: 4, life: .6, col: '#ccc' }); } m.a += Math.PI * R(.6, 1.4); nx = m.x; ny = m.y; }
+    if (nx < 6 || nx > WW - 6) { m.a = Math.PI - m.a; nx = m.x; }
+    if (ny < GROUND + 12 || ny > BOT() - 8) { m.a = -m.a; ny = m.y; }
+    m.x = nx; m.y = ny;
+    if (Math.hypot(m.x - m.last.x, m.y - m.last.y) > 5) { tunnels.push({ x1: m.last.x, y1: m.last.y, x2: m.x, y2: m.y }); m.last = { x: m.x, y: m.y }; }
+    m.rv -= dt; if (m.rv <= 0) { m.rv = .2; reveal(m.x, m.y, 30, ['oil', 'gas', 'rock']); }
+    if (m.t <= 0) { moles.splice(i, 1); floatTxt(m.x, m.y - 10, 'Maulwurf fertig', '#d7b98a'); }
+  }
   for (const o of rocks) if (o.hit > 0) o.hit -= dt;
   for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.life -= dt; if (f.k === 'txt') f.y -= 22 * dt; if (f.life <= 0) fx.splice(i, 1); }
+  // Kamera folgt dem Finger beim Rohr-Ziehen am Rand
+  if (ptr && (drawing || ptr.dragWag)) {
+    const e = 46; let v = 0;
+    if (ptr.x < e) v = -1; else if (ptr.x > VW - e) v = 1;
+    if (v) { camX = clampCam(camX + v * 260 * dt); if (drawing) extendPipe(ptr.x + camX, ptr.y); }
+  }
 }
 function priceEvent() {
   const b = buyers[Math.random() < .5 ? 0 : 1], up = Math.random() < .55;
@@ -581,27 +775,39 @@ function txt(t, x, y, size, col, align = 'center', stroke = 4) {
 function blobPath(o) { g.beginPath(); for (const k of o.c) { g.moveTo(k.x + k.r, k.y); g.arc(k.x, k.y, k.r, 0, Math.PI * 2); } }
 function draw() {
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#1d120a'; g.fillRect(0, 0, cv.width, cv.height);
-  g.setTransform(DPR * sc, 0, 0, DPR * sc, DPR * ox, DPR * oy);
   if (!bgCv) return;
-  g.drawImage(bgCv, 0, 0, W, H);
+  const K = DPR * sc;
+  g.setTransform(K, 0, 0, K, DPR * ox, DPR * oy);
+  g.save(); g.beginPath(); g.rect(0, 0, VW, H); g.clip();
+  // Hintergrund-Ausschnitt
+  g.drawImage(bgCv, camX * K, 0, VW * K, H * K, 0, 0, VW, H);
+  g.translate(-camX, 0);
   const now = performance.now() / 1000;
-  // Rauch Raffinerie
-  for (let i = 0; i < 5; i++) { const t = (now * .4 + i / 5) % 1; g.fillStyle = `rgba(90,90,95,${.35 * (1 - t)})`; g.beginPath(); g.arc(W - 25 + t * 14, BTOP - 20 - t * 40, 6 + t * 12, 0, 7); g.fill(); }
+  for (let i = 0; i < 5; i++) { const t = (now * .4 + i / 5) % 1; g.fillStyle = `rgba(90,90,95,${.35 * (1 - t)})`; g.beginPath(); g.arc(WW - 25 + t * 14, BTOP - 20 - t * 40, 6 + t * 12, 0, 7); g.fill(); }
   // Grundstücke
   for (const pl of plots) {
     g.strokeStyle = 'rgba(60,35,15,.6)'; g.lineWidth = 2; g.setLineDash([5, 5]);
-    g.beginPath(); g.moveTo(pl.x, GROUND - 4); g.lineTo(pl.x, H); g.stroke(); g.setLineDash([]);
-    if (!pl.own) {
-      g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(pl.x, GROUND, PW, H - GROUND);
-      const cx = pl.x + PW / 2;
-      g.fillStyle = '#f5e6c8'; rr2(cx - 30, GROUND + 8, 60, 30, 5); g.fill(); g.strokeStyle = '#6b4226'; g.lineWidth = 2; g.stroke();
-      g.font = '9px Lilita One, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#a0301e'; g.fillText('LAND FREI', cx, GROUND + 19);
-      g.fillStyle = '#3b2412'; g.font = '13px Lilita One, sans-serif'; g.fillText(fmt(pl.price), cx, GROUND + 33);
-    } else { g.fillStyle = 'rgba(255,220,120,.25)'; g.fillRect(pl.x + 2, GROUND - 3, PW - 4, 3); }
+    g.beginPath(); g.moveTo(pl.x, GROUND - 4); g.lineTo(pl.x, H); g.moveTo(pl.x + PW, GROUND - 4); g.lineTo(pl.x + PW, H); g.stroke(); g.setLineDash([]);
+    const cx = pl.x + PW / 2;
+    if (pl.own < 0) {
+      g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(pl.x, GROUND, PW, H - GROUND);
+      const ac = auc && auc.pl === pl;
+      g.fillStyle = ac ? '#ffd54f' : '#f5e6c8'; rr2(cx - 30, GROUND + 8, 60, 30, 5); g.fill(); g.strokeStyle = '#6b4226'; g.lineWidth = 2; g.stroke();
+      g.font = '9px Lilita One, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#a0301e'; g.fillText(ac ? '🔨 AUKTION' : 'LAND FREI', cx, GROUND + 19);
+      g.fillStyle = '#3b2412'; g.font = '13px Lilita One, sans-serif'; g.fillText(fmt(ac ? auc.bid : pl.price), cx, GROUND + 33);
+    } else {
+      const c = OWNCOL[pl.own];
+      g.fillStyle = c; g.globalAlpha = .55; g.fillRect(pl.x + 2, GROUND - 3, PW - 4, 3); g.globalAlpha = 1;
+      if (pl.own > 0) { g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(pl.x, GROUND, PW, H - GROUND); g.fillStyle = '#5b3a1e'; g.fillRect(cx - 30, GROUND - 22, 2, 22); g.fillStyle = c; g.beginPath(); g.moveTo(cx - 28, GROUND - 22); g.lineTo(cx - 12, GROUND - 18); g.lineTo(cx - 28, GROUND - 14); g.fill(); }
+    }
+    g.font = '10px Lilita One, sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,240,210,.55)'; g.fillText(pl.i + 1, cx, H - 26);
   }
+  // Maulwurf-Gänge
+  g.strokeStyle = 'rgba(30,18,8,.45)'; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath();
+  for (const t of tunnels) { g.moveTo(t.x1, t.y1); g.lineTo(t.x2, t.y2); } g.stroke();
   // Taschen & Felsen
   for (const o of pockets) {
-    if (!o.rev) continue;
+    if (!o.rev || o.bx > camX + VW || o.bx + o.bw < camX) continue;
     if (o.kind === 'gas') {
       blobPath(o); g.fillStyle = 'rgba(120,220,90,.45)'; g.fill(); g.strokeStyle = 'rgba(160,255,120,.8)'; g.lineWidth = 2; g.stroke();
       g.save(); blobPath(o); g.clip(); for (let i = 0; i < 6; i++) { const t = (now * .3 + i / 6) % 1; g.fillStyle = 'rgba(220,255,200,.5)'; g.beginPath(); g.arc(o.bx + ((i * 37) % o.bw), o.by + o.bh * (1 - t), 2 + i % 3, 0, 7); g.fill(); } g.restore();
@@ -615,100 +821,115 @@ function draw() {
       g.fillStyle = gr; g.fillRect(o.bx - 2, ly + Math.sin(now * 2 + o.bx) * 1, o.bw + 4, o.bh);
       g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(o.bx, ly, o.bw, 2);
       g.restore();
-      blobPath(o); g.strokeStyle = o.rigs.size ? '#ffd54f' : '#1a0f06'; g.lineWidth = 2; g.stroke();
+      const mine = [...o.rigs].some(r => r.owner === 0 && rigs.includes(r)), oth = [...o.rigs].some(r => r.owner > 0 && rigs.includes(r));
+      blobPath(o); g.strokeStyle = mine && oth ? '#ff9800' : mine ? '#ffd54f' : oth ? '#ef5350' : '#1a0f06'; g.lineWidth = 2; g.stroke();
       txt(Math.ceil(o.oil) + '', o.bx + o.bw / 2, o.by + o.bh / 2 + 5, 13, '#ffd54f', 'center', 3);
     }
   }
   for (const o of rocks) {
-    if (!o.rev) continue;
+    if (!o.rev || o.bx > camX + VW || o.bx + o.bw < camX) continue;
     const sh = o.hit > 0 ? Math.sin(now * 60) * 2 : 0;
     g.save(); g.translate(sh, 0);
     blobPath(o); g.fillStyle = '#7b7f86'; g.fill(); g.strokeStyle = '#3d4046'; g.lineWidth = 3; g.stroke();
     g.save(); blobPath(o); g.clip(); g.fillStyle = 'rgba(255,255,255,.18)'; for (const k of o.c) { g.beginPath(); g.arc(k.x - k.r * .3, k.y - k.r * .35, k.r * .45, 0, 7); g.fill(); } g.restore();
     g.restore();
   }
-  // Scanner
   for (const s of scans) {
     g.fillStyle = '#4fc3f7'; g.beginPath(); g.arc(s.x, s.y, 5, 0, 7); g.fill(); g.strokeStyle = '#012'; g.lineWidth = 1.5; g.stroke();
     if (s.t < 1.5) { const k = s.t / 1.5; g.strokeStyle = `rgba(110,220,255,${1 - k})`; g.lineWidth = 3; g.beginPath(); g.arc(s.x, s.y, s.r * k, 0, 7); g.stroke(); }
   }
+  for (const m of moles) {
+    g.save(); g.translate(m.x, m.y); g.rotate(m.a);
+    g.fillStyle = '#5d4037'; g.beginPath(); g.ellipse(0, 0, 9, 6, 0, 0, 7); g.fill();
+    g.fillStyle = '#f48fb1'; g.beginPath(); g.arc(9, 0, 2.5, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.fillRect(3, -4, 2, 2); g.restore();
+  }
   // Rohre
   for (const pp of pipes) {
     if (pp.pts.length < 2) continue;
-    const act = pp.pocket && pp.pocket.oil > 0;
+    const act = pp.pocket && pp.pocket.oil > 0, own = pp.rig.owner;
     g.lineCap = 'round'; g.lineJoin = 'round';
     g.strokeStyle = '#2b2b30'; g.lineWidth = 7; g.beginPath(); pp.pts.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.stroke();
-    g.strokeStyle = act ? '#c9a24a' : '#8f8f98'; g.lineWidth = 4; g.stroke();
+    g.strokeStyle = own ? (act ? OWNCOL[own] : rivals[own - 1].dk) : act ? '#c9a24a' : '#8f8f98'; g.lineWidth = 4; g.stroke();
     if (act && pp.rig.rate > 0) { g.setLineDash([4, 10]); g.lineDashOffset = now * 30; g.strokeStyle = '#1a1a1a'; g.lineWidth = 2.5; g.stroke(); g.setLineDash([]); }
   }
   if (drawing) { const t = drawing.pipe.pts[drawing.pipe.pts.length - 1]; g.fillStyle = drawing.stop ? '#ff5252' : '#ffd54f'; g.beginPath(); g.arc(t.x, t.y, 6, 0, 7); g.fill(); }
-  // Bohrtürme
-  for (const r of rigs) drawRig(r, now);
-  // Rudi
+  for (const r of rigs) if (r.x > camX - 40 && r.x < camX + VW + 40) drawRig(r, now);
   drawDowser(now);
-  // Preisschilder
-  for (const b of buyers) {
-    const x = b.x, best = b === bestBuyer();
-    g.fillStyle = best ? '#ffd54f' : '#f5e6c8'; rr2(x - 44, SIGN, 88, 30, 8); g.fill(); g.strokeStyle = '#1a0f06'; g.lineWidth = 3; g.stroke();
-    g.fillStyle = '#3b2400'; g.font = '19px Lilita One, sans-serif'; g.textAlign = 'center'; g.fillText('$' + b.p.toFixed(2).replace('.', ','), x - 4, SIGN + 22);
-    const tr = Math.cos(T * b.w + b.ph) * b.amp * b.w + (1 - b.mult) * .05;
-    g.fillStyle = b.ev > 1 ? '#2e7d32' : b.ev < 1 ? '#c62828' : tr >= 0 ? '#2e7d32' : '#c62828';
-    g.beginPath(); const ax = x + 34, ay = SIGN + 15; if ((b.ev !== 1 ? b.ev > 1 : tr >= 0)) { g.moveTo(ax - 5, ay + 4); g.lineTo(ax + 5, ay + 4); g.lineTo(ax, ay - 5); } else { g.moveTo(ax - 5, ay - 4); g.lineTo(ax + 5, ay - 4); g.lineTo(ax, ay + 5); } g.fill();
-    if (selWag) { g.strokeStyle = `rgba(255,213,79,${.5 + .5 * Math.sin(now * 6)})`; g.lineWidth = 4; rr2((b.side === 'L' ? 2 : W - 106), BTOP - 2, 104, ROAD - BTOP - 8, 10); g.stroke(); }
-  }
-  // Wagen
-  wagons.forEach((w, i) => drawWag(w, i, now));
-  // Effekte
+  if (selWag) for (const b of buyers) { g.strokeStyle = `rgba(255,213,79,${.5 + .5 * Math.sin(now * 6)})`; g.lineWidth = 4; rr2((b.side === 'L' ? 2 : WW - 106), BTOP - 2, 104, ROAD - BTOP - 8, 10); g.stroke(); }
+  wagons.forEach((w, i) => { if (w.x > camX - 50 && w.x < camX + VW + 50) drawWag(w, i, now); });
   for (const f of fx) {
     if (f.k === 'txt') { g.globalAlpha = Math.min(1, f.life * 1.5); txt(f.t, f.x, f.y, 16, f.col); g.globalAlpha = 1; }
-    else if (f.k === 'ring') { const k = 1 - f.life / (f.R ? 1 : .6); g.strokeStyle = f.col; g.globalAlpha = f.life; g.lineWidth = 3; g.beginPath(); g.arc(f.x, f.y, f.R ? f.R * k + 5 : 4 + k * 30, 0, 7); g.stroke(); g.globalAlpha = 1; }
+    else if (f.k === 'ring') { const k = 1 - f.life / (f.R ? 1 : .6); g.strokeStyle = f.col; g.globalAlpha = Math.max(0, f.life); g.lineWidth = 3; g.beginPath(); g.arc(f.x, f.y, f.R ? f.R * k + 5 : 4 + k * 30, 0, 7); g.stroke(); g.globalAlpha = 1; }
     else if (f.k === 'boom') { const k = 1 - f.life / .8; for (let i = 0; i < 10; i++) { const a = i * .63; g.fillStyle = i % 2 ? `rgba(255,170,40,${1 - k})` : `rgba(160,255,110,${1 - k})`; g.beginPath(); g.arc(f.x + Math.cos(a) * k * 40, f.y + Math.sin(a) * k * 40, 8 * (1 - k) + 2, 0, 7); g.fill(); } }
     else if (f.k === 'dust') { const k = 1 - f.life / .6; g.fillStyle = `rgba(180,140,100,${1 - k})`; for (let i = -2; i <= 2; i++) { g.beginPath(); g.arc(f.x + i * 12 * (1 + k), f.y - 4 - k * 8, 6 + k * 6, 0, 7); g.fill(); } }
   }
-  // Werkzeug-Vorschau
-  if (tool === 'rig') for (const pl of plots) if (pl.own) { g.fillStyle = `rgba(255,213,79,${.18 + .1 * Math.sin(now * 5)})`; g.fillRect(pl.x + 2, ROAD + 12, PW - 4, GROUND - ROAD - 12); }
-  if (ptr && tool === 'scan' && ptr.y > GROUND) { g.strokeStyle = 'rgba(110,220,255,.7)'; g.setLineDash([6, 6]); g.lineWidth = 2; g.beginPath(); g.arc(ptr.x, ptr.y, P.scanR, 0, 7); g.stroke(); g.setLineDash([]); }
+  if (tool === 'rig') for (const pl of plots) if (pl.own === 0) { g.fillStyle = `rgba(255,213,79,${.18 + .1 * Math.sin(now * 5)})`; g.fillRect(pl.x + 2, ROAD + 12, PW - 4, GROUND - ROAD - 12); }
+  if (ptr && tool === 'scan' && ptr.y > GROUND && !ptr.pan) { g.strokeStyle = 'rgba(110,220,255,.7)'; g.setLineDash([6, 6]); g.lineWidth = 2; g.beginPath(); g.arc(ptr.x + camX, ptr.y, P.scanR, 0, 7); g.stroke(); g.setLineDash([]); }
+  g.restore();
+  drawChips(now);
+}
+function drawChips(now) {
+  // Preis links / rechts mit Verlauf, Minikarte in der Mitte
+  for (const b of buyers) {
+    const L = b.side === 'L', x = L ? 4 : VW - 146, w = 142, best = b === bestBuyer(camX + VW / 2);
+    g.fillStyle = 'rgba(26,15,6,.86)'; rr2(x, 4, w, CHIP - 8, 9); g.fill();
+    g.strokeStyle = selWag ? `rgba(255,213,79,${.6 + .4 * Math.sin(now * 6)})` : best ? '#ffd54f' : '#6b4226'; g.lineWidth = 2; g.stroke();
+    g.font = '10px Lilita One, sans-serif'; g.textAlign = L ? 'left' : 'right'; g.fillStyle = '#ffcc80';
+    g.fillText(L ? '◀ KRÄUTER-KONTOR' : 'RAFFINERIE ▶', L ? x + 8 : x + w - 8, 17);
+    g.font = '19px Lilita One, sans-serif'; g.fillStyle = best ? '#ffd54f' : '#fff';
+    g.fillText('$' + b.p.toFixed(2).replace('.', ','), L ? x + 8 : x + w - 8, 38);
+    const h = b.hist; if (h.length > 1) {
+      let mn = Math.min(...h), mx = Math.max(...h); if (mx - mn < .5) { mx += .25; mn -= .25; }
+      const gx = L ? x + 74 : x + 8, gw = 60, gy = 22, gh = 18;
+      g.strokeStyle = b.ev > 1 ? '#81c784' : b.ev < 1 ? '#ef5350' : '#ffb74d'; g.lineWidth = 1.5; g.beginPath();
+      h.forEach((v, i) => { const px = gx + i / (h.length - 1) * gw, py = gy + gh - (v - mn) / (mx - mn) * gh; i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke();
+    }
+  }
+  const mx0 = 156, mw = VW - 312, my = 6, mh = CHIP - 12;
+  g.fillStyle = 'rgba(26,15,6,.86)'; rr2(mx0, my - 2, mw, mh + 4, 8); g.fill();
+  const sx = x => mx0 + x / WW * mw, gy = my + 14;
+  g.fillStyle = '#5a3c24'; g.fillRect(mx0 + 2, gy, mw - 4, mh - 16);
+  for (const pl of plots) { g.fillStyle = pl.own < 0 ? '#3b2a1a' : OWNCOL[pl.own]; g.globalAlpha = pl.own < 0 ? 1 : .8; g.fillRect(sx(pl.x) + .5, gy - 3, PW / WW * mw - 1, 3); g.globalAlpha = 1; }
+  if (auc) { g.fillStyle = `rgba(255,255,255,${.5 + .5 * Math.sin(now * 8)})`; g.fillRect(sx(auc.pl.x), gy - 6, PW / WW * mw, 3); }
+  for (const r of rigs) { g.fillStyle = OWNCOL[r.owner]; g.fillRect(sx(r.x) - 1, gy - 9, 2, 6); }
+  for (const w of wagons) { g.fillStyle = w.owner ? OWNCOL[w.owner] : '#fff'; g.fillRect(sx(w.x) - 1.5, my + 1, 3, 3); }
+  g.fillStyle = '#ffcc80'; g.fillRect(sx(0), my + 2, 4, 5); g.fillRect(sx(WW) - 4, my + 2, 4, 5);
+  g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.strokeRect(sx(camX), my, VW / WW * mw, mh);
 }
 function drawRig(r, now) {
-  const x = r.x, b = GROUND;
-  g.strokeStyle = '#4a2c14'; g.lineWidth = 3; g.lineCap = 'round';
+  const x = r.x, b = GROUND, own = r.owner;
+  g.strokeStyle = own ? rivals[own - 1].dk : '#4a2c14'; g.lineWidth = 3; g.lineCap = 'round';
   g.beginPath(); g.moveTo(x - 14, b); g.lineTo(x - 3, b - 60); g.moveTo(x + 14, b); g.lineTo(x + 3, b - 60);
   for (let i = 1; i < 5; i++) { const y = b - i * 12, w = 14 - i * 2.2; g.moveTo(x - w, y); g.lineTo(x + w, y); }
   g.moveTo(x - 14, b); g.lineTo(x + 11.8, b - 12); g.moveTo(x + 14, b); g.lineTo(x - 11.8, b - 12); g.stroke();
   g.fillStyle = '#6b4226'; g.fillRect(x - 6, b - 64, 12, 6);
-  // Pumpkopf
   const a = r.rate > 0 ? Math.sin(r.anim) * .25 : 0;
-  g.save(); g.translate(x, b - 66); g.rotate(a); g.fillStyle = '#c62828'; g.fillRect(-14, -3, 28, 6); g.beginPath(); g.arc(13, 0, 5, 0, 7); g.fill(); g.restore();
-  // Tank
+  g.save(); g.translate(x, b - 66); g.rotate(a); g.fillStyle = own ? OWNCOL[own] : '#c62828'; g.fillRect(-14, -3, 28, 6); g.beginPath(); g.arc(13, 0, 5, 0, 7); g.fill(); g.restore();
   const tx = x + 18, ty = b - 34, tw = 16, th = 32, fr = r.tank / r.cap;
   g.fillStyle = '#5c5e66'; rr2(tx, ty, tw, th, 4); g.fill();
   g.fillStyle = fr >= .999 ? '#ffb300' : '#121216'; g.fillRect(tx + 2, ty + 2 + (th - 4) * (1 - fr), tw - 4, (th - 4) * fr);
   g.strokeStyle = '#1a0f06'; g.lineWidth = 2; rr2(tx, ty, tw, th, 4); g.stroke();
-  if (fr >= .999) txt('VOLL', x + 4, b - 74, 12, '#ffb300', 'center', 3);
-  if (selWag) { g.strokeStyle = `rgba(255,213,79,${.5 + .5 * Math.sin(now * 6)})`; g.lineWidth = 3; rr2(x - 20, b - 76, 58, 80, 8); g.stroke(); }
+  if (own === 0 && fr >= .999) txt('VOLL', x + 4, b - 74, 12, '#ffb300', 'center', 3);
+  if (own === 0 && selWag) { g.strokeStyle = `rgba(255,213,79,${.5 + .5 * Math.sin(now * 6)})`; g.lineWidth = 3; rr2(x - 20, b - 76, 58, 80, 8); g.stroke(); }
 }
 function drawWag(w, i, now) {
   const x = w.x + (w.st !== 'go' ? ((i % 3) - 1) * 6 : 0), y = ROAD + 4, d = w.dir;
   const bob = w.st === 'go' ? Math.sin(now * 14 + i) * 1.2 : 0;
   if (w === selWag) { g.fillStyle = `rgba(255,213,79,${.35 + .2 * Math.sin(now * 6)})`; g.beginPath(); g.ellipse(x, y - 6, 36, 20, 0, 0, 7); g.fill(); }
   g.save(); g.translate(x, y); g.scale(d, 1);
-  // Pferd
-  g.fillStyle = '#7a4a26'; g.beginPath(); g.ellipse(18, -14 + bob, 11, 6, 0, 0, 7); g.fill();
+  g.fillStyle = w.owner ? '#4e342e' : '#7a4a26'; g.beginPath(); g.ellipse(18, -14 + bob, 11, 6, 0, 0, 7); g.fill();
   g.fillRect(25, -26 + bob, 5, 12); g.beginPath(); g.ellipse(31, -26 + bob, 6, 4, .4, 0, 7); g.fill();
   g.fillStyle = '#3b2412'; g.fillRect(24, -29 + bob, 4, 4);
   const lg = w.st === 'go' ? Math.sin(now * 14 + i) * 3 : 0;
   g.fillStyle = '#5a3519'; g.fillRect(10 + lg, -9, 3, 9); g.fillRect(24 - lg, -9, 3, 9);
-  // Wagen
-  g.fillStyle = '#8d5a2b'; g.fillRect(-26, -22, 34, 12); g.fillStyle = '#5a3519'; g.fillRect(-26, -12, 34, 3);
+  g.fillStyle = w.owner ? OWNCOL[w.owner] : '#8d5a2b'; g.fillRect(-26, -22, 34, 12); g.fillStyle = '#5a3519'; g.fillRect(-26, -12, 34, 3);
   g.strokeStyle = '#3b2412'; g.lineWidth = 2; g.beginPath(); g.moveTo(8, -14); g.lineTo(12, -14); g.stroke();
-  // Fässer
-  const fr = w.oil / P.cap;
+  const cap = w.owner ? 20 : P.cap, fr = w.oil / cap;
   for (let k = 0; k < 3; k++) { g.fillStyle = fr > k / 3 ? '#2a2a2a' : '#a07a4a'; g.fillRect(-23 + k * 10, -32, 8, 11); g.fillStyle = '#c9a24a'; g.fillRect(-23 + k * 10, -29, 8, 2); }
-  // Räder
   for (const rx of [-19, 2]) { g.fillStyle = '#3b2412'; g.beginPath(); g.arc(rx, -6, 6, 0, 7); g.fill(); g.strokeStyle = '#c9a24a'; g.lineWidth = 1.5; g.beginPath(); const a = w.wh * .15 * d; g.moveTo(rx + Math.cos(a) * 5, -6 + Math.sin(a) * 5); g.lineTo(rx - Math.cos(a) * 5, -6 - Math.sin(a) * 5); g.stroke(); }
   g.restore();
-  if (w.oil > 0 || w.st === 'load') { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x - 16, y - 44, 32, 5); g.fillStyle = '#ffd54f'; g.fillRect(x - 16, y - 44, 32 * fr, 5); }
-  if (w.st === 'wait') txt('!', x, y - 48 + Math.sin(now * 8) * 2, 20, '#ffd54f', 'center', 4);
+  if (w.owner === 0 && (w.oil > 0 || w.st === 'load')) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x - 16, y - 44, 32, 5); g.fillStyle = '#ffd54f'; g.fillRect(x - 16, y - 44, 32 * fr, 5); }
 }
 function drawDowser(now) {
   const d = dowser, x = d.x, y = GROUND;
@@ -721,12 +942,13 @@ function drawDowser(now) {
   const sh = d.st === 'dowse' ? Math.sin(now * 30) * 2 : 0;
   g.strokeStyle = '#8a5a2b'; g.lineWidth = 2; g.beginPath(); g.moveTo(4, -24); g.lineTo(13, -22 + sh); g.lineTo(18, -28 + sh); g.moveTo(13, -22 + sh); g.lineTo(19, -18 + sh); g.stroke();
   g.restore();
-  if (d.st === 'dowse') { const k = (d.t / P.ruteT); g.strokeStyle = `rgba(200,144,255,${.8 - k * .5})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y + 10, 10 + 30 * ((now * 1.5) % 1), 0, Math.PI); g.stroke(); }
+  if (d.st === 'dowse') { g.strokeStyle = 'rgba(200,144,255,.7)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y + 10, 10 + 30 * ((now * 1.5) % 1), 0, Math.PI); g.stroke(); }
   if (tool === 'dows') txt('RUDI', x, y - 52, 13, '#e1c4ff', 'center', 3);
 }
 
 /* ---------- HUD / Tipps ---------- */
 function hud() {
+  aucUi();
   if (mode !== 'play') return;
   $('money').textContent = fmt(cash);
   const m = Math.min(11, Math.floor(T / MONTH_LEN));
@@ -734,15 +956,14 @@ function hud() {
   $('calf').style.width = (T / (MONTH_LEN * 12) * 100) + '%';
   updTools();
   let h = '';
-  if (tool === 'rig') h = 'Tippe auf dein Grundstück, um den Bohrturm hinzustellen.';
+  if (tool === 'rig') h = 'Tippe auf dein Grundstück (gelb), um den Bohrturm hinzustellen.';
   else if (tool === 'scan') h = 'Tippe in den Boden – der Scanner zeigt Öl, Gas und Felsen im Kreis.';
+  else if (tool === 'mole') h = 'Tippe in den Boden – der Maulwurf buddelt los und deckt alles um sich auf.';
   else if (tool === 'dows') h = 'Tippe irgendwo hin – Rudi läuft hin und sucht flaches Öl.';
-  else if (selWag) h = 'Jetzt einen Bohrturm (laden) oder einen Käufer oben (verkaufen) antippen.';
-  else if (!rigs.length) h = 'Such Öl mit 🔮 Rudi oder 📡 Scanner – dann einen 🛢️ Bohrturm bauen.';
-  else if (!pipes.some(p => p.pocket)) h = 'Zieh vom Bohrturm mit dem Finger ein Rohr nach unten ins Öl.';
-  else if (wagons.some(w => w.st === 'wait')) h = 'Wagen voll! Antippen, dann den Käufer mit dem besseren Preis.';
-  else if (rigs.some(r => r.tank > 5) && wagons.every(w => w.st === 'home')) h = 'Tipp einen Wagen an und dann den Bohrturm zum Abholen.';
-  else h = 'Gewinnziel: ' + fmt(goal(G)) + ' · Bisher: ' + fmt(cash - startC);
+  else if (selWag) h = 'Wagen schicken: Bohrturm, Käufer oder Preis-Schild oben antippen.';
+  else if (!rigs.some(r => r.owner === 0)) h = 'Such Öl mit 🔮 Rudi, dann 🛢️ Bohrturm bauen. Wischen = Karte schieben.';
+  else if (!pipes.some(p => p.rig.owner === 0 && p.pocket)) h = 'Zieh vom Bohrturm mit dem Finger ein Rohr nach unten ins Öl.';
+  else h = 'Wagen fahren von selbst · Freies Land antippen = Versteigerung · Ziel ' + fmt(goal(G)) + ' · Bisher ' + fmt(cash - startC);
   $('hint').textContent = h;
 }
 
@@ -751,9 +972,12 @@ function showOv(h) { const o = $('ov'); o.innerHTML = h; o.style.display = 'flex
 function hideOv() { $('ov').style.display = 'none'; }
 function panel(h, after) { paused = true; showOv(h + '<button class="btn b2" id="cl">Zurück</button>'); $('cl').onclick = () => { hideOv(); paused = false; }; if (after) after(); }
 function plotPanel(pl) {
-  panel(`<h2 class="ol">Grundstück kaufen?</h2><p>Nur auf eigenem Land darfst du Bohrtürme bauen. Rohre dürfen aber überall unter der Erde langlaufen.</p>
-    <button class="btn" id="buy" ${cash < pl.price ? 'disabled' : ''}>Kaufen für ${fmt(pl.price)}</button>`, () => {
-    $('buy').onclick = () => { if (cash < pl.price) return; cash -= pl.price; pl.own = true; sfx.build(); hideOv(); paused = false; toast('🏡 Grundstück gehört jetzt dir'); };
+  if (pl.own > 0) { toast('Gehört ' + rivals[pl.own - 1].name); return; }
+  if (auc && auc.pl === pl) { if (auc.lead !== 0) bid(0); return; }
+  if (auc) { toast('Es läuft schon eine Versteigerung'); return; }
+  panel(`<h2 class="ol">Grundstück ${pl.i + 1} ersteigern?</h2><p>Nur auf eigenem Land darfst du Bohrtürme bauen. Die Konkurrenz bietet mit – unten in der Leiste kannst du nachlegen. Rohre dürfen überall unter der Erde langlaufen.</p>
+    <button class="btn" id="buy" ${cash < pl.price ? 'disabled' : ''}>🔨 Versteigerung starten (${fmt(pl.price)})</button>`, () => {
+    $('buy').onclick = () => { if (cash < pl.price) return; hideOv(); paused = false; startAuction(pl, true); };
   });
 }
 function rigPanel(r) {
@@ -778,10 +1002,13 @@ function rigPanel(r) {
 
 /* ---------- Jahresende ---------- */
 function endYear() {
-  if (ended) return; ended = true; paused = true; mode = 'end';
-  let rest = 0; for (const w of wagons) rest += w.oil; for (const r of rigs) rest += r.tank;
+  if (ended) return; ended = true; paused = true; mode = 'end'; auc = null; aucUi(); $('toast').innerHTML = '';
+  let rest = 0; for (const w of wagons) if (w.owner === 0) rest += w.oil; for (const r of rigs) if (r.owner === 0) rest += r.tank;
   const avg = (buyers[0].p + buyers[1].p) / 2, restVal = Math.round(rest * avg * .5);
   cash += restVal;
+  // ersteigertes Land bringt am Jahresende die Hälfte zurück
+  let land = 0; for (const p of plots) if (p.own === 0 && p.paid) land += Math.round(p.paid * .5);
+  cash += land;
   const profit = Math.round(cash - startC), ok = profit >= goal(G);
   const gain = Math.max(0, profit);
   S.kasse += gain; S.total += gain; S.years++;
@@ -790,10 +1017,11 @@ function endYear() {
   if (newG) S.max = G + 1;
   save();
   try { if (window.BB && BB.record && S.total > 0) BB.record('ol', S.total, { g: S.max }); } catch (e) {}
-  let left = 0; for (const p of pockets) if (p.kind === 'oil') left += p.oil;
   sfx[ok ? 'cash' : 'no']();
+  const rows = [['Du', earned, '#ffd54f'], ...rivals.map(r => [r.name, r.earned, r.col])].sort((a, b) => b[1] - a[1]);
   showOv(`<h1 class="ol" style="color:${ok ? '#ffd54f' : '#ff8a65'}">${ok ? 'Ziel geschafft!' : 'Jahr vorbei'}</h1>
-    <div class="stat">Verkauft: <b>${fmt(earned)}</b><br>Restöl (halber Preis): <b>${fmt(restVal)}</b><br>Gewinn: <b style="color:${profit >= 0 ? '#c8f7a8' : '#ff8a65'}">${fmt(profit)}</b> / Ziel ${fmt(goal(G))}<br><span style="opacity:.75">Noch im Boden: ${Math.round(left)} Fass</span></div>
+    <table class="rank">${rows.map((r, i) => `<tr><td>${['🥇', '🥈', '🥉'][i]} <span style="color:${r[2]}">${r[0]}</span></td><td>${fmt(r[1])}</td></tr>`).join('')}</table>
+    <div class="stat">Restöl (halber Preis): <b>${fmt(restVal)}</b> · Land zurück: <b>${fmt(land)}</b><br>Gewinn: <b style="color:${profit >= 0 ? '#c8f7a8' : '#ff8a65'}">${fmt(profit)}</b> / Ziel ${fmt(goal(G))}</div>
     ${newG ? `<h3 class="ol">🗺️ Neues Gebiet frei: ${gebName(G + 1)}</h3>` : ''}
     <p>${gain > 0 ? '+' + fmt(gain) + ' wandern in die Bande-Kasse – im Saloon kaufst du damit dauerhafte Upgrades.' : 'Kein Gewinn – diesmal nichts für die Kasse.'}</p>
     <div class="row"><button class="btn" id="sal">🤠 Zum Saloon</button></div>`);
@@ -802,7 +1030,7 @@ function endYear() {
 
 /* ---------- Menü / Saloon ---------- */
 function menu() {
-  mode = 'menu'; paused = true; ended = true; tool = null;
+  mode = 'menu'; paused = true; ended = true; tool = null; auc = null; aucUi();
   document.querySelectorAll('#tools button').forEach(b => b.classList.remove('on'));
   const sel = Math.min(S.max, menu.sel || S.max); menu.sel = sel;
   let gb = '';
@@ -812,8 +1040,8 @@ function menu() {
   }
   let ups = '';
   for (const u of UPS) {
-    const l = S.up[u[0]], mx = l >= u[4], c = upCost(u);
-    ups += `<button class="up ${mx ? 'max' : S.kasse < c ? 'no' : ''}" data-u="${u[0]}">${u[1]} ${u[2]}<small>${u[3](l)}${!mx && u[4] > 1 ? '<br>→ ' + u[3](l + 1) : ''}</small><span class="c">${mx ? 'MAX' : fmt(c)}</span></button>`;
+    const l = S.up[u[0]] || 0, mx = l >= u[4], c = upCost(u);
+    ups += `<button class="up ${mx ? 'max' : S.kasse < c ? 'no' : ''}" data-u="${u[0]}">${u[1]} ${u[2]}<small>${u[3](l)}${!mx ? '<br>→ ' + u[3](l + 1) : ''}</small><span class="c">${mx ? 'MAX' : fmt(c)}</span></button>`;
   }
   showOv(`<h1 class="ol">Ölrausch</h1>
     <div class="kasse ol">Bande-Kasse: ${fmt(S.kasse)}</div>
@@ -825,8 +1053,8 @@ function menu() {
   document.querySelectorAll('.gb button').forEach(b => b.onclick = () => { const n = +b.dataset.g; if (n > S.max) { sfx.no(); return; } menu.sel = n; sfx.click(); menu(); });
   document.querySelectorAll('.up[data-u]').forEach(b => b.onclick = () => {
     const u = UPS.find(x => x[0] === b.dataset.u), c = upCost(u);
-    if (S.up[u[0]] >= u[4] || S.kasse < c) { sfx.no(); return; }
-    S.kasse -= c; S.up[u[0]]++; save(); sfx.cash(); const st = $('ov').scrollTop; menu(); $('ov').scrollTop = st;
+    if ((S.up[u[0]] || 0) >= u[4] || S.kasse < c) { sfx.no(); return; }
+    S.kasse -= c; S.up[u[0]] = (S.up[u[0]] || 0) + 1; save(); sfx.cash(); const st = $('ov').scrollTop; menu(); $('ov').scrollTop = st;
   });
   $('go').onclick = () => startYear(menu.sel);
   $('how').onclick = howTo;
@@ -835,11 +1063,12 @@ function menu() {
 }
 function howTo() {
   showOv(`<h2 class="ol">So geht's</h2>
-    <p>Ein Jahr hat 12 Monate. Hol so viel Öl wie möglich aus dem Boden und verkauf es teuer.</p>
-    <p>🔮 <b>Rudi</b> sucht gratis flaches Öl und Gas. 📡 <b>Scanner</b> kosten Geld, zeigen aber auch tiefes Öl und Felsen.</p>
-    <p>🛢️ <b>Bohrturm</b> auf dein Grundstück stellen, dann mit dem Finger vom Turm ein <b>Rohr</b> nach unten ziehen. Felsen stoppen das Rohr, <b>Gas</b> explodiert. Vom Rohr aus kannst du abzweigen.</p>
-    <p>🐴 <b>Wagen</b> antippen → Bohrturm antippen (laden) → oben einen Käufer antippen (verkaufen). Wer viel an einen Käufer verkauft, drückt dessen Preis – also abwechseln!</p>
-    <p>Am Jahresende geht der Gewinn in die Bande-Kasse. Schaffst du das Ziel, öffnet sich das nächste Gebiet.</p>
+    <p>Ein Jahr hat 12 Monate. Du und zwei gierige Konkurrenten bohrt im selben Boden – wer schneller abpumpt, kriegt das Öl.</p>
+    <p>👆 <b>Wischen</b> schiebt die Karte. Oben siehst du die Preise links und rechts und in der Mitte die Minikarte.</p>
+    <p>🔮 <b>Rudi</b> sucht gratis flaches Öl. 📡 <b>Scanner</b> und 🦫 <b>Maulwurf</b> zeigen auch tiefes Öl, Gas und Felsen.</p>
+    <p>🛢️ <b>Bohrturm</b> auf dein Land, dann mit dem Finger vom Turm ein <b>Rohr</b> ins Öl ziehen. Felsen stoppen, <b>Gas</b> knallt. Abzweigen geht auch.</p>
+    <p>🐴 <b>Wagen fahren von selbst</b> zum vollsten Turm und zum besten Käufer. Du kannst sie aber antippen und selbst schicken. Viel an einen Käufer verkaufen drückt seinen Preis.</p>
+    <p>🔨 <b>Land</b> gibt's nur per Versteigerung – tipp freies Land an oder warte, bis eins aufgerufen wird.</p>
     <button class="btn" id="ok">Alles klar</button>`);
   $('ok').onclick = menu;
 }
@@ -861,14 +1090,15 @@ function resize() {
   const iw = innerWidth, ih = innerHeight;
   const tH = $('top').offsetHeight, bH = $('bot').offsetHeight;
   const ch = ih - tH - bH;
-  const cw = Math.min(iw, ch * W / 760);
-  H = Math.max(700, Math.round(W * ch / cw));
-  sc = Math.min(cw / W, ch / H);
-  ox = (iw - W * sc) / 2; oy = tH + (ch - H * sc) / 2;
+  const cw = Math.min(iw, ch * VW / 760);
+  H = Math.max(700, Math.round(VW * ch / cw));
+  sc = Math.min(cw / VW, ch / H);
+  ox = (iw - VW * sc) / 2; oy = tH + (ch - H * sc) / 2;
   cv.width = iw * DPR; cv.height = ih * DPR; cv.style.width = iw + 'px'; cv.style.height = ih + 'px'; cv.style.left = '0'; cv.style.top = '0';
+  $('toast').style.top = Math.round(oy + (GROUND + 70) * sc) + 'px';
   if (bgCv) renderBg(G);
 }
-addEventListener('resize', () => { const oldH = H; resize(); if (H !== oldH && mode === 'play') { /* Welt bleibt, nur Boden-Unterkante verschiebt sich */ } });
+addEventListener('resize', resize);
 
 let last = performance.now(), hudT = 0;
 function loop(now) {
@@ -878,11 +1108,12 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 load(); resize(); calcP();
-G = Math.min(S.max, 1); E = 1; genWorld(1); rigs = []; pipes = []; wagons = [mkWag(HOME)]; dowser = { x: HOME, tx: HOME, st: 'idle', t: 0, dir: 1 };
-buyers = [{ side: 'L', x: BLX, p: 10, base: 10, amp: 2, ph: 0, w: .05, mult: 1, ev: 1 }, { side: 'R', x: BRX, p: 11, base: 10, amp: 2, ph: 2, w: .06, mult: 1, ev: 1 }];
+G = 1; E = 1; genWorld(1); rigs = []; pipes = []; wagons = [mkWag(HOME, 0)]; rivals = []; dowser = { x: HOME - 40, tx: HOME - 40, st: 'idle', t: 0, dir: 1 };
+buyers = [{ side: 'L', x: BLX, p: 10, base: 10, amp: 2, ph: 0, w: .05, mult: 1, ev: 1, hist: [] }, { side: 'R', x: BRX, p: 11, base: 10, amp: 2, ph: 2, w: .06, mult: 1, ev: 1, hist: [] }];
+camX = HOME - VW / 2;
 menu(); cloudLoad();
 requestAnimationFrame(loop);
-window.__ol = { get v() { return { sc, ox, oy }; }, get S() { return S; }, set S(v) { S = v; }, startYear, update, endYear, get st() { return { cash, T, rigs, pipes, wagons, pockets, rocks, plots, buyers, mode, paused, H }; }, setCash: v => { cash = v; }, tap, extendPipe, startPipe, anchorAt, reveal, menu };
+window.__ol = { get v() { return { sc, ox, oy, camX }; }, set cam(v) { camX = clampCam(v); }, get S() { return S; }, set S(v) { S = v; }, startYear, update, endYear, get st() { return { cash, T, rigs, pipes, wagons, pockets, rocks, plots, buyers, rivals, auc, mode, paused, H, earned }; }, setCash: v => { cash = v; }, tap, extendPipe, startPipe, anchorAt, reveal, menu, bid, startAuction };
 </script>
 </body>
 </html>

@@ -13,6 +13,7 @@ $GAMES = [
   'kg'     => ['asc' => false, 'min' => 1, 'max' => 5000000],
   'bw'     => ['asc' => false, 'min' => 1, 'max' => 100000],
   'ol'     => ['asc' => false, 'min' => 1, 'max' => 1e12],
+  'wk'     => ['asc' => false, 'min' => 1, 'max' => 1e12],
   'schach' => ['asc' => true,  'min' => 5, 'max' => 36000],
   'runner' => ['asc' => false, 'min' => 1, 'max' => 5000000],
   'hof'    => ['asc' => false, 'min' => 1, 'max' => 1e18],
@@ -316,6 +317,7 @@ $SECRET = [
   hash('sha256', 'bbcode:1111') => ['g' => 'st', 'name' => 'Spieleschmiede', 'v' => '0.2', 'url' => 'studio/'],
   hash('sha256', 'bbcode:78052') => ['g' => 'bw', 'name' => 'Bubatz-Bollwerk', 'v' => '0.5', 'url' => 'bollwerk/'],
   hash('sha256', 'bbcode:1859') => ['g' => 'ol', 'name' => 'Ölrausch', 'v' => '0.2', 'url' => 'oel/'],
+  hash('sha256', 'bbcode:1337') => ['g' => 'wk', 'name' => 'Bandenwerk', 'v' => '0.1', 'url' => 'werk/'],
 ];
 // Marios eigene Beta-Spiele (site/m-*): Codes erzeugt die Mario-Schleuse, Ronans Codes gehen vor
 if (is_file(__DIR__ . '/mario_codes.php')) { $mc = @include __DIR__ . '/mario_codes.php'; if (is_array($mc)) $SECRET += $mc; }
@@ -410,7 +412,7 @@ if ($a === 'inv_done') {
 if ($a === 'gput') {
   $g = (string) ($in['g'] ?? ''); $data = (string) ($in['data'] ?? '');
   $mg = preg_match('/^m-[a-z0-9-]{2,17}$/', $g) && is_dir(__DIR__ . "/../$g"); // Marios Spiele dürfen auch im Konto speichern
-  if ((!$mg && !in_array($g, ['hof', 'meta', 'runner', 'krieg', 'match', 'drill', 'ks', 'kh', 'hw', 'kt', 'mm', 'kk', 'sl', 'bt', 'fb', 'st', 'bw', 'ol'], true)) || strlen($data) > 60000) $stop('bad');
+  if ((!$mg && !in_array($g, ['hof', 'meta', 'runner', 'krieg', 'match', 'drill', 'ks', 'kh', 'hw', 'kt', 'mm', 'kk', 'sl', 'bt', 'fb', 'st', 'bw', 'ol', 'wk'], true)) || strlen($data) > 60000) $stop('bad');
   $U['gs'][$g] = ['d' => $data, 't' => time()];
   $finish(['ok' => 1]);
 }

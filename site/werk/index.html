@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#16181c">
+<title>Bandenwerk · v0.1</title>
+<script src="../bb.js?v=20261219a"></script>
+<style>
+@font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
+:root{--bg:#121417;--pan:#1c1f24;--pan2:#262a31;--line:#353b45;--tx:#ece8e1;--mut:#9aa1ab;--acc:#f2a93b;--acc2:#ffcf6e;--good:#62c96e;--bad:#e5574e;--blue:#4aa3ff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.ttl{font-family:"Lilita One",system-ui,sans-serif;font-weight:400;letter-spacing:.3px}
+#cv{position:fixed;inset:0;display:block;touch-action:none}
+/* Kopf */
+#top{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;gap:6px;align-items:stretch;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 8px) 0 calc(env(safe-area-inset-left) + 8px);pointer-events:none}
+.chip{pointer-events:auto;background:rgba(18,20,23,.86);border:1px solid var(--line);border-radius:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#back,#menuB{width:42px;flex:none;display:flex;align-items:center;justify-content:center;font-size:18px;border:1px solid var(--line)}
+#quest{flex:1;min-width:0;padding:5px 10px;text-align:left;border:1px solid var(--line)}
+#quest b{display:flex;justify-content:space-between;font-size:10px;color:var(--acc);text-transform:uppercase;letter-spacing:.7px}
+#quest span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:12.5px;line-height:1.25;overflow:hidden}
+#quest.done{border-color:var(--good);animation:pulse 1s 3}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(98,201,110,.35)}}
+#resB{position:fixed;z-index:5;right:calc(env(safe-area-inset-right) + 8px);top:calc(env(safe-area-inset-top) + 64px);padding:6px 10px;font-size:12px;display:flex;align-items:center;gap:7px;border:1px solid var(--line);max-width:62vw}
+#resB .bar{width:54px}
+#resB span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Leisten */
+#bottom{position:fixed;z-index:5;left:0;right:0;bottom:0;padding:16px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px);background:linear-gradient(rgba(10,11,13,0),rgba(10,11,13,.92) 22px);pointer-events:none}
+#bottom>*{pointer-events:auto}
+#cq{position:absolute;left:calc(env(safe-area-inset-left) + 10px);top:-26px;padding:4px 9px;font-size:12px;display:none;align-items:center;gap:6px}
+#cq img{width:20px;height:20px}
+#cq .bar{width:60px}
+#modeTip{position:absolute;right:calc(env(safe-area-inset-right) + 10px);top:-26px;padding:4px 9px;font-size:12px;display:none;color:var(--acc2)}
+#hotbar{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;touch-action:pan-x}
+#hotbar::-webkit-scrollbar{display:none}
+.slot{flex:0 0 auto;width:52px;height:52px;border-radius:12px;background:var(--pan);border:2px solid var(--line);position:relative;display:flex;align-items:center;justify-content:center}
+.slot img{width:36px;height:36px;pointer-events:none}
+.slot .n{position:absolute;right:3px;bottom:1px;font-size:11px;font-weight:800;text-shadow:0 1px 2px #000,0 0 3px #000}
+.slot.sel{border-color:var(--acc);background:#3a2d17;box-shadow:0 0 0 2px rgba(242,169,59,.25)}
+.slot.zero img{opacity:.35;filter:grayscale(1)}
+#acts{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.act{background:var(--pan2);border:1px solid var(--line);border-radius:12px;padding:6px 0 4px;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--tx)}
+.act i{font-style:normal;font-size:19px;line-height:1.1}
+.act.on{background:#3a2d17;border-color:var(--acc);color:var(--acc2)}
+.act.dl.on{background:#3a1a17;border-color:var(--bad);color:#ff9a90}
+/* Sheet */
+#shBg{position:fixed;inset:0;z-index:8;display:none}
+#sheet{position:fixed;z-index:9;left:0;right:0;bottom:0;max-height:72%;display:none;flex-direction:column;background:var(--pan);border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom)}
+#sheet.open{display:flex;animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.shH{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
+.shH img{width:38px;height:38px}
+.shH .t{flex:1;min-width:0}
+.shH .t b{display:block;font-size:20px}
+.shH .t small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shH button{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--pan2);font-size:16px}
+#shScroll{overflow-y:auto;touch-action:pan-y;padding:0 14px 14px;-webkit-overflow-scrolling:touch}
+.bar{height:6px;border-radius:3px;background:#0c0d0f;overflow:hidden;flex:none}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.bar.g i{background:var(--good)}.bar.b i{background:var(--blue)}
+.row{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}
+.row .l{color:var(--mut);width:92px;flex:none}
+.row .bar{flex:1}
+.pill{display:inline-flex;align-items:center;gap:3px;background:var(--pan2);border:1px solid var(--line);border-radius:9px;padding:2px 6px 2px 3px;font-size:12px;margin:2px 3px 2px 0;white-space:nowrap}
+.pill img{width:20px;height:20px}
+.pill.no{border-color:#6a2c27;color:#ff9a90}
+.btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.bt{flex:1 1 auto;min-width:96px;border:1px solid var(--line);background:var(--pan2);border-radius:12px;padding:10px 10px;font-size:13.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+.bt img{width:22px;height:22px}
+.bt.pri{background:linear-gradient(#f6b74b,#e0921f);color:#2a1a02;border-color:#b5730f}
+.bt.red{background:#3a1a17;border-color:#7a2e27;color:#ffb3ab}
+.bt:disabled{opacity:.4}
+.sec{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin:14px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}
+.rc{display:flex;gap:8px;align-items:center;background:var(--pan2);border:1px solid var(--line);border-radius:12px;padding:7px;text-align:left;position:relative}
+.rc>img{width:34px;height:34px;flex:none}
+.rc .i{flex:1;min-width:0}
+.rc .i b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc .i div{display:flex;flex-wrap:wrap;gap:0 4px;font-size:11px;color:var(--mut);margin-top:2px}
+.rc .i div span{display:inline-flex;align-items:center;gap:1px}
+.rc .i div img{width:15px;height:15px}
+.rc .i div .no{color:#ff8a80}
+.rc.off{opacity:.45}
+.rc.cur{border-color:var(--acc);background:#3a2d17}
+.rc .x5{flex:none;border:1px solid var(--line);background:#1a1d22;border-radius:9px;padding:6px 7px;font-size:11px;font-weight:700}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px}
+.inv .slot{width:auto;height:56px}
+.tech{background:var(--pan2);border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:7px}
+.tech.done{opacity:.55}.tech.cur{border-color:var(--acc);background:#2e2616}.tech.lock{opacity:.45}
+.tech b{font-size:14px}.tech p{font-size:12px;color:var(--mut);margin:2px 0 5px}
+.tech .ft{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tech .bt{flex:0 0 auto;min-width:0;padding:6px 12px;margin-left:auto;font-size:12.5px}
+.hint{font-size:12.5px;color:var(--mut);line-height:1.45;margin:6px 0}
+.hint b{color:var(--tx)}
+/* Toast + Overlay */
+#toast{position:fixed;z-index:12;left:50%;top:calc(env(safe-area-inset-top) + 100px);transform:translateX(-50%);background:rgba(18,20,23,.94);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:13px;max-width:86vw;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+#ov{position:fixed;z-index:20;inset:0;background:rgba(8,9,11,.82);display:none;align-items:center;justify-content:center;padding:20px}
+#ov.on{display:flex}
+#ov .card{background:var(--pan);border:1px solid var(--line);border-radius:20px;max-width:440px;width:100%;max-height:100%;overflow-y:auto;touch-action:pan-y;padding:20px}
+#ov h1{font-size:34px;color:var(--acc);line-height:1}
+#ov h1 small{font-size:14px;color:var(--mut);margin-left:6px}
+#ov p,#ov li{font-size:14px;line-height:1.45;color:#cfcac2}
+#ov ul{margin:10px 0 14px 18px}
+#ov li{margin:4px 0}
+/* Querformat (Handy liegend) */
+@media (orientation:landscape) and (max-height:560px){
+  #top{padding-top:calc(env(safe-area-inset-top) + 5px);right:auto;width:min(58vw,560px)}
+  #quest span{font-size:12px;-webkit-line-clamp:1}
+  #resB{top:calc(env(safe-area-inset-top) + 5px);max-width:34vw}
+  #bottom{display:flex;align-items:flex-end;gap:8px;padding-top:12px;padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}
+  #hotbar{flex:1;min-width:0;padding-bottom:0}
+  .slot{width:48px;height:48px}.slot img{width:32px;height:32px}
+  #acts{flex:none;grid-template-columns:repeat(6,48px);gap:5px}
+  .act{height:48px;padding:3px 0 2px;font-size:9.5px}
+  .act i{font-size:17px}
+  #sheet{left:auto;top:0;bottom:calc(env(safe-area-inset-bottom) + 62px);width:min(400px,50vw);max-height:none;border-radius:0 0 0 18px;border:0;border-left:1px solid var(--line);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 0}
+  #bottom{z-index:10}
+  body.sho #toast{left:calc((100vw - min(400px,50vw)) / 2)}
+  body.sho #resB{display:none}
+  #sheet.open{animation:side .18s ease-out}
+  #toast{top:calc(env(safe-area-inset-top) + 56px)}
+  #ov .card{max-width:560px}
+}
+@keyframes side{from{transform:translateX(30px);opacity:0}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="top">
+  <button class="chip" id="back" aria-label="Zurück">‹</button>
+  <button class="chip" id="quest"><b><span id="qN">Auftrag</span><span id="qR"></span></b><span id="qT">…</span></button>
+  <button class="chip" id="menuB" aria-label="Menü">☰</button>
+</div>
+<button class="chip" id="resB"><span id="resT">🔬 Keine Forschung</span><div class="bar b"><i id="resBar"></i></div></button>
+<div id="bottom">
+  <div class="chip" id="cq"><img id="cqI" alt=""><div class="bar g"><i id="cqBar"></i></div><span id="cqN"></span></div>
+  <div class="chip" id="modeTip"></div>
+  <div id="hotbar"></div>
+  <div id="acts">
+    <button class="act on" data-a="view"><i>✋</i>Ansehen</button>
+    <button class="act" data-a="rot"><i id="rotI">➡️</i>Drehen</button>
+    <button class="act dl" data-a="del"><i>⛏️</i>Abreißen</button>
+    <button class="act" data-a="craft"><i>🛠️</i>Herstellen</button>
+    <button class="act" data-a="tech"><i>🔬</i>Forschung</button>
+    <button class="act" data-a="inv"><i>🎒</i>Inventar</button>
+  </div>
+</div>
+<div id="shBg"></div>
+<div id="sheet"><div class="shH"><img id="shI" alt=""><div class="t"><b class="ttl" id="shT"></b><small id="shS"></small></div><button id="shX" aria-label="Schließen">✕</button></div><div id="shScroll"><div id="shLive"></div><div id="shBody"></div></div></div>
+<div id="toast"></div>
+<div id="ov"></div>
+<script>
+(() => {
+'use strict';
+const VER = '0.1', KEY = 'wk_save', CLOUD = 'wk';
+const W = 64, H = 64, GAP = 0.27, FUELT = 15, CHESTCAP = 480, SILO_NEED = 10, LABT = 5;
+const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const DARR = ['⬆️', '➡️', '⬇️', '⬅️'];
+const $ = id => document.getElementById(id);
+
+/* ---------- Daten ---------- */
+const IT = {
+  eisenerz: { n: 'Eisenerz', c: '#8295aa', t: 'ore' },
+  kupfererz: { n: 'Kupfererz', c: '#d07a3a', t: 'ore' },
+  kohle: { n: 'Kohle', c: '#34343a', t: 'ore' },
+  stein: { n: 'Stein', c: '#ad9e80', t: 'ore' },
+  eisenplatte: { n: 'Eisenplatte', c: '#c3ccd6', t: 'plate' },
+  kupferplatte: { n: 'Kupferplatte', c: '#e8955a', t: 'plate' },
+  ziegel: { n: 'Ziegel', c: '#b8573c', t: 'brick' },
+  zahnrad: { n: 'Zahnrad', c: '#a4afbb', t: 'gear' },
+  kabel: { n: 'Kupferkabel', c: '#e8955a', t: 'cable' },
+  schaltkreis: { n: 'Schaltkreis', c: '#3fa34d', t: 'circuit' },
+  rot: { n: 'Rotes Paket', c: '#e5473f', t: 'flask' },
+  gruen: { n: 'Grünes Paket', c: '#4cc35a', t: 'flask' },
+  raketenteil: { n: 'Raketenteil', c: '#d9dde2', t: 'rpart' },
+  band: { n: 'Förderband', b: 'belt', speed: 1.6 },
+  schnellband: { n: 'Schnellband', b: 'belt', speed: 3.2 },
+  greifarm: { n: 'Greifarm', b: 'ins', cyc: 1.1 },
+  schnellgreifer: { n: 'Schnellgreifer', b: 'ins', cyc: 0.5 },
+  bohrer: { n: 'Bohrer', b: 'drill' },
+  ofen: { n: 'Steinofen', b: 'furn', speed: 1 },
+  hochofen: { n: 'Hochofen', b: 'furn', speed: 2 },
+  kiste: { n: 'Kiste', b: 'chest' },
+  montierer: { n: 'Montierer', b: 'asm', speed: 0.75 },
+  montierer2: { n: 'Montierer II', b: 'asm', speed: 1.5 },
+  labor: { n: 'Labor', b: 'lab' },
+  silo: { n: 'Raketensilo', b: 'silo' }
+};
+const RC = {
+  zahnrad: { in: { eisenplatte: 2 }, n: 1, t: .5 },
+  kabel: { in: { kupferplatte: 1 }, n: 2, t: .5 },
+  schaltkreis: { in: { eisenplatte: 1, kabel: 3 }, n: 1, t: .5 },
+  rot: { in: { kupferplatte: 1, zahnrad: 1 }, n: 1, t: 5 },
+  gruen: { in: { greifarm: 1, band: 1 }, n: 1, t: 6, lock: 'gruenwiss' },
+  raketenteil: { in: { schaltkreis: 10, ziegel: 10, zahnrad: 10 }, n: 1, t: 10, lock: 'raumfahrt', noHand: 1 },
+  band: { in: { zahnrad: 1, eisenplatte: 1 }, n: 2, t: .5 },
+  schnellband: { in: { zahnrad: 5, band: 1 }, n: 1, t: .5, lock: 'logistik' },
+  greifarm: { in: { schaltkreis: 1, zahnrad: 1, eisenplatte: 1 }, n: 1, t: .5 },
+  schnellgreifer: { in: { greifarm: 1, schaltkreis: 2, eisenplatte: 2 }, n: 1, t: .5, lock: 'greifer' },
+  ofen: { in: { stein: 5 }, n: 1, t: .5 },
+  bohrer: { in: { zahnrad: 3, eisenplatte: 3, ofen: 1 }, n: 1, t: 2 },
+  kiste: { in: { eisenplatte: 2 }, n: 1, t: .5 },
+  labor: { in: { schaltkreis: 5, zahnrad: 5, band: 4 }, n: 1, t: 2 },
+  montierer: { in: { schaltkreis: 3, zahnrad: 5, eisenplatte: 9 }, n: 1, t: .5, lock: 'automatisierung' },
+  hochofen: { in: { ziegel: 10, eisenplatte: 8, schaltkreis: 3 }, n: 1, t: 3, lock: 'hochofen' },
+  montierer2: { in: { montierer: 1, schaltkreis: 5, zahnrad: 5 }, n: 1, t: .5, lock: 'montierer2' },
+  silo: { in: { ziegel: 100, schaltkreis: 50, zahnrad: 50, band: 20 }, n: 1, t: 10, lock: 'raumfahrt' }
+};
+const SM = { eisenerz: { o: 'eisenplatte', k: 1, t: 3.2 }, kupfererz: { o: 'kupferplatte', k: 1, t: 3.2 }, stein: { o: 'ziegel', k: 2, t: 3.2 } };
+const TECH = [
+  { id: 'automatisierung', n: 'Automatisierung', d: 'Schaltet den Montierer frei – Maschinen, die für dich herstellen.', u: 10, p: ['rot'], req: [] },
+  { id: 'logistik', n: 'Logistik', d: 'Schnellbänder: doppelt so schnell wie normale Bänder.', u: 20, p: ['rot'], req: ['automatisierung'] },
+  { id: 'greifer', n: 'Schnelle Greifarme', d: 'Schnellgreifer: greifen mehr als doppelt so schnell.', u: 20, p: ['rot'], req: ['automatisierung'] },
+  { id: 'gruenwiss', n: 'Logistik-Wissenschaft', d: 'Grüne Forschungspakete für die großen Forschungen.', u: 30, p: ['rot'], req: ['logistik'] },
+  { id: 'bergbau', n: 'Bergbau-Produktivität', d: 'Alle Bohrer arbeiten 50 % schneller.', u: 40, p: ['rot', 'gruen'], req: ['gruenwiss'] },
+  { id: 'hochofen', n: 'Hochofen', d: 'Ofen mit doppeltem Tempo.', u: 40, p: ['rot', 'gruen'], req: ['gruenwiss'] },
+  { id: 'montierer2', n: 'Montierer II', d: 'Montierer mit doppeltem Tempo.', u: 50, p: ['rot', 'gruen'], req: ['gruenwiss'] },
+  { id: 'raumfahrt', n: 'Raumfahrt', d: 'Raketensilo + Raketenteile. Das große Ziel: die Bande-Rakete starten!', u: 100, p: ['rot', 'gruen'], req: ['bergbau', 'hochofen', 'montierer2'] }
+];
+const TB = Object.fromEntries(TECH.map(t => [t.id, t]));
+const RT = ['', 'eisenerz', 'kupfererz', 'kohle', 'stein'];
+const BUILD = ['band', 'schnellband', 'greifarm', 'schnellgreifer', 'bohrer', 'ofen', 'hochofen', 'kiste', 'montierer', 'montierer2', 'labor', 'silo'];
+const START_INV = { eisenplatte: 12, kohle: 20, bohrer: 3, ofen: 3, band: 20, greifarm: 4, kiste: 2 };
+
+const Q = [
+  { t: 'Halt auf grauen Steinen gedrückt und bau 10 Stein ab', c: () => st('mined_stein') >= 10, r: { stein: 10 } },
+  { t: 'Stell einen Bohrer auf Eisenerz (blaugraue Brocken)', c: () => S.L.some(b => b.k === 'bohrer' && resAt(b.x, b.y) === 'eisenerz'), r: { kohle: 10 } },
+  { t: 'Ofen direkt vor den Bohrer-Pfeil, Kohle rein → 10 Eisenplatten', c: () => st('smelted_eisenplatte') >= 10, r: { eisenplatte: 10 } },
+  { t: 'Bohrer auf Kohle setzen und ein Förderband davor legen', c: () => S.L.some(b => b.k === 'bohrer' && resAt(b.x, b.y) === 'kohle' && front(b) && IT[front(b).k].b === 'belt'), r: { band: 10 } },
+  { t: 'Bau einen Greifarm, der etwas in einen Ofen legt', c: () => S.L.some(b => IT[b.k].b === 'ins' && front(b) && IT[front(b).k].b === 'furn' && back(b)), r: { greifarm: 2 } },
+  { t: 'Stell 10 Zahnräder her', c: () => st('crafted_zahnrad') >= 10, r: { eisenplatte: 20 } },
+  { t: 'Bau ein Labor, füttere es mit roten Paketen → Automatisierung', c: () => S.tech.automatisierung, r: { schaltkreis: 5 } },
+  { t: 'Bau einen Montierer und gib ihm ein Rezept', c: () => S.L.some(b => IT[b.k].b === 'asm' && b.r), r: { greifarm: 4 } },
+  { t: 'Erforsche Logistik-Wissenschaft (grüne Pakete)', c: () => S.tech.gruenwiss, r: { band: 20 } },
+  { t: 'Erforsche Raumfahrt', c: () => S.tech.raumfahrt, r: { ziegel: 50 } },
+  { t: 'Bau das Raketensilo, füll 10 Raketenteile ein und starte!', c: () => S.won, r: {} }
+];
+
+/* ---------- Helfer ---------- */
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const hsh = (x, y, s = 0) => { let h = (x * 374761393 + y * 668265263 + s * 1442695041) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+const idx = (x, y) => y * W + x;
+const inb = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+function shade(hex, a) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; const f = v => clamp(Math.round(a < 0 ? v * (1 + a) : v + (255 - v) * a), 0, 255); return `rgb(${f(r)},${f(g)},${f(b)})`; }
+
+/* ---------- Karte ---------- */
+let RTM, RAM; // Rohstofftyp + Startmenge (aus Seed)
+function genMap() {
+  RTM = new Uint8Array(W * H); RAM = new Int32Array(W * H);
+  const P = [[1, 26, 29, 4.3, 900], [2, 38, 28, 3.7, 800], [3, 31, 38, 3.6, 900], [4, 23, 37, 3.1, 700], [1, 11, 13, 5.5, 1600], [2, 52, 49, 5, 1500], [3, 51, 13, 4.6, 1500], [4, 13, 51, 4.5, 1300], [1, 49, 33, 4.2, 1300], [2, 15, 30, 3.6, 1100], [3, 40, 52, 3.8, 1200], [4, 44, 20, 3.4, 1000]];
+  for (const [t, cx, cy, r, a] of P) for (let y = Math.floor(cy - r - 2); y <= cy + r + 2; y++) for (let x = Math.floor(cx - r - 2); x <= cx + r + 2; x++) {
+    if (!inb(x, y)) continue;
+    const d = Math.hypot(x - cx, y - cy) + (hsh(x, y, t) - .5) * 1.8;
+    if (d < r) { const i = idx(x, y); RTM[i] = t; RAM[i] = Math.round(a * (1 - d / r * .55) * (.8 + hsh(x, y, 9) * .4)); }
+  }
+}
+genMap();
+
+/* ---------- Spielstand ---------- */
+let S;
+function fresh() {
+  return { v: 1, inv: Object.assign({}, START_INV), dra: {}, B: new Array(W * H).fill(null), L: [], tech: {}, cur: null, tp: {}, q: 0, st: {}, cam: { x: 30.5, y: 33, z: 44 }, rot: 1, won: false, time: 0, rockets: 0, t: 0, intro: 0 };
+}
+const st = k => S.st[k] || 0;
+function stat(cat, item, n = 1) { const k = cat + '_' + item; S.st[k] = (S.st[k] || 0) + n; S.st.prod = (S.st.prod || 0) + (cat === 'mined' ? 0 : n); }
+const resAmt = i => S.dra[i] !== undefined ? S.dra[i] : RAM[i];
+const resAt = (x, y) => { const i = idx(x, y); return RTM[i] && resAmt(i) > 0 ? RT[RTM[i]] : null; };
+const useRes = i => { S.dra[i] = resAmt(i) - 1; };
+const bAt = (x, y) => inb(x, y) ? S.B[idx(x, y)] : null;
+const front = b => { const d = DIRS[b.dir]; return bAt(b.x + d[0], b.y + d[1]); };
+const back = b => { const d = DIRS[b.dir]; return bAt(b.x - d[0], b.y - d[1]); };
+const unlocked = id => !RC[id] || !RC[id].lock || !!S.tech[RC[id].lock];
+const kind = k => IT[k] && IT[k].b;
+
+function mkB(k, x, y, dir) {
+  const b = { k, x, y, dir };
+  switch (kind(k)) {
+    case 'belt': b.items = []; break;
+    case 'ins': b.hold = null; b.a = 0; break;
+    case 'drill': b.fuel = 0; b.ft = 0; b.prog = 0; break;
+    case 'furn': b.fuel = 0; b.ft = 0; b.in = null; b.inc = 0; b.out = null; b.outc = 0; b.prog = 0; break;
+    case 'asm': b.r = null; b.inp = {}; b.outc = 0; b.prog = 0; break;
+    case 'chest': b.items = {}; break;
+    case 'lab': b.packs = {}; b.prog = 0; break;
+    case 'silo': b.parts = 0; break;
+  }
+  return b;
+}
+function addInv(it, n) { if (!n) return; S.inv[it] = (S.inv[it] || 0) + n; if (S.inv[it] <= 0) delete S.inv[it]; }
+const has = (it, n = 1) => (S.inv[it] || 0) >= n;
+
+function save() {
+  if (!S) return;
+  S.t = Date.now();
+  const o = Object.assign({}, S, { B: undefined, L: S.L.map(b => { const c = Object.assign({}, b); delete c.on; delete c.st; return c; }) });
+  const j = JSON.stringify(o);
+  try { localStorage.setItem(KEY, j); } catch (e) {}
+  try { if (cloudReady && window.BB && BB.loggedIn && BB.cloud && j.length < 59000) BB.cloud.put(CLOUD, o); } catch (e) {}
+}
+function hydrate(o) {
+  const s = fresh();
+  Object.assign(s, o);
+  s.inv = o.inv || {}; s.dra = o.dra || {}; s.tech = o.tech || {}; s.tp = o.tp || {}; s.st = o.st || {}; s.cam = Object.assign(fresh().cam, o.cam || {});
+  s.B = new Array(W * H).fill(null); s.L = [];
+  for (const b of (o.L || [])) { if (!IT[b.k] || !inb(b.x, b.y) || s.B[idx(b.x, b.y)]) continue; const n = Object.assign(mkB(b.k, b.x, b.y, b.dir | 0), b); s.B[idx(b.x, b.y)] = n; s.L.push(n); }
+  return s;
+}
+function load() {
+  try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) return hydrate(j); } catch (e) {}
+  return fresh();
+}
+let cloudReady = false;
+async function cloudLoad() {
+  try {
+    if (!(window.BB && BB.cloud)) { cloudReady = true; return; }
+    if (BB.ready) await Promise.race([BB.ready, new Promise(r => setTimeout(r, 4000))]);
+    if (!BB.loggedIn) { cloudReady = true; return; }
+    const c = await Promise.race([BB.cloud.get(CLOUD), new Promise(r => setTimeout(() => r(null), 6000))]);
+    const j = c && (typeof c === 'string' ? JSON.parse(c) : (c.d ? JSON.parse(c.d) : c));
+    if (j && j.v === 1 && (j.time || 0) > (S.time || 0) + 5) { S = hydrate(j); refreshAll(); toast('☁️ Spielstand aus deinem Konto geladen'); }
+  } catch (e) {}
+  cloudReady = true; save();
+}
+let lastRec = -1;
+function record() {
+  const sc = Math.round((S.st.prod || 0) + Object.keys(S.tech).length * 500 + (S.rockets || 0) * 20000);
+  if (sc <= lastRec || sc < 1) return; lastRec = sc;
+  try { if (window.BB && BB.record) BB.record('wk', sc, { f: Object.keys(S.tech).length, r: S.rockets || 0 }); } catch (e) {}
+}
+
+/* ---------- Ton ---------- */
+let AC = null;
+const vol = () => { try { if (window.BB && BB.vol) { const v = BB.vol(); return typeof v === 'number' ? v : (v && typeof v.s === 'number' ? v.s : .5); } } catch (e) {} return .5; };
+function tone(f, d, type = 'square', v = .08, slide = 0, delay = 0) {
+  try {
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    const V = vol() * v; if (V <= 0) return;
+    const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+    g.gain.setValueAtTime(V, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02);
+  } catch (e) {}
+}
+const sfx = {
+  place: () => { tone(220, .07, 'square', .07); tone(330, .06, 'triangle', .06, 0, .04); },
+  del: () => tone(300, .12, 'sawtooth', .05, -180),
+  mine: () => tone(140 + Math.random() * 60, .05, 'triangle', .07),
+  craft: () => tone(660, .06, 'triangle', .05),
+  done: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, .14, 'triangle', .08, 0, i * .09)); },
+  err: () => tone(160, .12, 'square', .05)
+};
+
+/* ---------- Simulation ---------- */
+function put(b, it, dry, ep = .5) {
+  if (!b) return false;
+  switch (kind(b.k)) {
+    case 'belt': for (const q of b.items) if (Math.abs(q.p - ep) < GAP) return false; if (!dry) b.items.push({ t: it, p: ep }); return true;
+    case 'chest': { let tot = 0; for (const k in b.items) tot += b.items[k]; if (tot >= CHESTCAP) return false; if (!dry) b.items[it] = (b.items[it] || 0) + 1; return true; }
+    case 'furn':
+      if (it === 'kohle') { if (b.fuel >= 10) return false; if (!dry) b.fuel++; return true; }
+      if (!SM[it]) return false; if (b.inc > 0 && b.in !== it) return false; if (b.inc >= 20) return false;
+      if (!dry) { b.in = it; b.inc++; } return true;
+    case 'drill': if (it !== 'kohle' || b.fuel >= 5) return false; if (!dry) b.fuel++; return true;
+    case 'asm': { if (!b.r) return false; const need = RC[b.r].in[it]; if (!need) return false; if ((b.inp[it] || 0) >= need * 2 + 1) return false; if (!dry) b.inp[it] = (b.inp[it] || 0) + 1; return true; }
+    case 'lab': if (it !== 'rot' && it !== 'gruen') return false; if ((b.packs[it] || 0) >= 10) return false; if (!dry) b.packs[it] = (b.packs[it] || 0) + 1; return true;
+    case 'silo': if (it !== 'raketenteil' || b.parts >= SILO_NEED) return false; if (!dry) b.parts++; return true;
+  }
+  return false;
+}
+function take(b, ok) {
+  if (!b) return null;
+  switch (kind(b.k)) {
+    case 'belt': { let best = -1; for (let i = 0; i < b.items.length; i++) if (ok(b.items[i].t) && (best < 0 || b.items[i].p > b.items[best].p)) best = i; return best < 0 ? null : b.items.splice(best, 1)[0].t; }
+    case 'chest': for (const k in b.items) if (b.items[k] > 0 && ok(k)) { if (--b.items[k] <= 0) delete b.items[k]; return k; } return null;
+    case 'furn': if (b.outc > 0 && ok(b.out)) { b.outc--; const o = b.out; if (!b.outc) b.out = null; return o; } return null;
+    case 'asm': if (b.outc > 0 && b.r && ok(b.r)) { b.outc--; return b.r; } return null;
+  }
+  return null;
+}
+const drillSpeed = () => S.tech.bergbau ? 1.5 : 1;
+
+function updBelt(b, dt) {
+  const its = b.items; if (!its.length) return;
+  its.sort((a, c) => c.p - a.p);
+  const sp = IT[b.k].speed * dt, d = DIRS[b.dir];
+  const nb = bAt(b.x + d[0], b.y + d[1]);
+  const nx = nb && kind(nb.k) === 'belt' && (nb.dir + 2) % 4 !== b.dir ? nb : null;
+  for (let i = 0; i < its.length; i++) {
+    const q = its[i];
+    const lim = i === 0 ? (nx ? 2 : 1) : its[i - 1].p - GAP;
+    let np = Math.max(q.p, Math.min(q.p + sp, lim));
+    if (i === 0 && np >= 1 && nx) {
+      const ep = nx.dir === b.dir ? Math.min(np - 1, .2) : .5;
+      if (put(nx, q.t, false, ep)) { its.splice(0, 1); i--; continue; }
+      np = 1;
+    }
+    q.p = Math.min(np, 1);
+  }
+}
+function tick(dt) {
+  S.time += dt;
+  for (const b of S.L) {
+    switch (kind(b.k)) {
+      case 'belt': updBelt(b, dt); break;
+      case 'ins': {
+        const sp = 2 / IT[b.k].cyc;
+        if (b.hold) { b.a = Math.min(1, b.a + sp * dt); if (b.a >= 1 && put(front(b), b.hold, false)) b.hold = null; }
+        else { b.a = Math.max(0, b.a - sp * dt); if (b.a <= 0) { const f = front(b); if (f) { const it = take(back(b), t => put(f, t, true)); if (it) b.hold = it; } } }
+        break;
+      }
+      case 'drill': {
+        const i = idx(b.x, b.y), type = resAt(b.x, b.y); b.on = false;
+        if (!type) { b.st = 'Vorkommen erschöpft'; break; }
+        if (b.ft <= 0) { if (b.fuel > 0) { b.fuel--; b.ft = FUELT; } else if (type === 'kohle' && resAmt(i) > 1) { useRes(i); b.ft = FUELT; } }
+        if (b.ft <= 0) { b.st = 'Kein Brennstoff – Kohle rein!'; break; }
+        if (b.prog < 1) { b.prog += dt * drillSpeed() / 2; b.ft -= dt; b.on = true; b.st = 'Bohrt ' + IT[type].n; }
+        if (b.prog >= 1) { b.prog = 1; if (put(front(b), type, false)) { b.prog = 0; useRes(i); stat('mined', type); } else { b.on = false; b.st = front(b) ? 'Ausgang voll' : 'Nichts vor dem Pfeil'; } }
+        break;
+      }
+      case 'furn': {
+        b.on = false; const sm = b.in && SM[b.in];
+        if (!sm || b.inc < sm.k) { b.st = 'Wartet auf Erz oder Stein'; break; }
+        if (b.outc >= 20 || (b.out && b.out !== sm.o && b.outc > 0)) { b.st = 'Ausgang voll'; break; }
+        if (b.ft <= 0) { if (b.fuel > 0) { b.fuel--; b.ft = FUELT; } else { b.st = 'Kein Brennstoff – Kohle rein!'; break; } }
+        b.ft -= dt; b.prog += dt * IT[b.k].speed / sm.t; b.on = true; b.st = 'Schmilzt → ' + IT[sm.o].n;
+        if (b.prog >= 1) { b.prog = 0; b.inc -= sm.k; b.out = sm.o; b.outc++; stat('smelted', sm.o); }
+        break;
+      }
+      case 'asm': {
+        b.on = false;
+        if (!b.r) { b.st = 'Kein Rezept – antippen!'; break; }
+        const r = RC[b.r];
+        if (b.outc >= Math.max(10, r.n * 5)) { b.st = 'Ausgang voll'; break; }
+        if (b.prog <= 0) {
+          let miss = null; for (const k in r.in) if ((b.inp[k] || 0) < r.in[k]) { miss = k; break; }
+          if (miss) { b.st = 'Fehlt: ' + IT[miss].n; break; }
+          for (const k in r.in) b.inp[k] -= r.in[k];
+          b.prog = 1e-4;
+        }
+        b.prog += dt * IT[b.k].speed / r.t; b.on = true; b.st = 'Stellt her: ' + IT[b.r].n;
+        if (b.prog >= 1) { b.prog = 0; b.outc += r.n; stat('crafted', b.r, r.n); }
+        break;
+      }
+      case 'lab': {
+        b.on = false; const T = S.cur && TB[S.cur];
+        if (!T) { b.st = 'Keine Forschung gewählt'; break; }
+        if (b.prog <= 0) {
+          if (!T.p.every(p => (b.packs[p] || 0) > 0)) { b.st = 'Braucht ' + T.p.map(p => IT[p].n).join(' + '); break; }
+          T.p.forEach(p => b.packs[p]--); b.prog = 1e-4;
+        }
+        b.prog += dt / LABT; b.on = true; b.st = 'Forscht: ' + T.n;
+        if (b.prog >= 1) { b.prog = 0; S.tp[T.id] = (S.tp[T.id] || 0) + 1; if (S.tp[T.id] >= T.u) finishTech(T); }
+        break;
+      }
+      case 'silo': b.st = b.parts >= SILO_NEED ? 'Bereit zum Start!' : 'Raketenteile ' + b.parts + '/' + SILO_NEED; break;
+    }
+  }
+  // Handwerk-Warteschlange
+  const c = S.cq && S.cq[0];
+  if (c) {
+    c.prog += dt / RC[c.r].t;
+    while (c.prog >= 1 && c.done < c.times) {
+      c.prog -= 1; c.done++; stat('crafted', c.r, RC[c.r].n);
+      if (c.give) { addInv(c.r, c.give); sfx.craft(); hotbarDirty = true; }
+    }
+    if (c.done >= c.times) { S.cq.shift(); hotbarDirty = true; if (sheetKind === 'craft') sheetDirty = true; }
+  }
+}
+function finishTech(T) {
+  S.tech[T.id] = true; S.cur = null;
+  sfx.done(); toast('🔬 Erforscht: <b>' + T.n + '</b>'); hotbarDirty = true;
+  if (sheetKind === 'tech') sheetDirty = true;
+  record();
+}
+
+/* ---------- Handwerk ---------- */
+function plan(id, n, inv, q, depth) {
+  const have = inv[id] || 0;
+  if (have >= n) { inv[id] = have - n; return true; }
+  const need = n - have; inv[id] = 0;
+  const r = RC[id]; if (!r || r.noHand || !unlocked(id) || depth > 7) return false;
+  const times = Math.ceil(need / r.n);
+  for (const k in r.in) if (!plan(k, r.in[k] * times, inv, q, depth + 1)) return false;
+  inv[id] = (inv[id] || 0) + (times * r.n - need);
+  q.push({ r: id, times, give: 0, done: 0, prog: 0 });
+  return true;
+}
+function canCraft(id, count = 1) {
+  const r = RC[id]; if (!r || r.noHand || !unlocked(id)) return false;
+  const inv = Object.assign({}, S.inv), q = [];
+  for (const k in r.in) if (!plan(k, r.in[k] * count, inv, q, 1)) return false;
+  return true;
+}
+function maxCraft(id) { let n = 0; while (n < 50 && canCraft(id, n + 1)) n++; return n; }
+function handCraft(id, count) {
+  const r = RC[id];
+  if (!canCraft(id, count)) { sfx.err(); toast('Dafür fehlen dir Rohstoffe'); return false; }
+  const inv = Object.assign({}, S.inv), q = [];
+  for (const k in r.in) plan(k, r.in[k] * count, inv, q, 1);
+  q.push({ r: id, times: count, give: r.n, done: 0, prog: 0 });
+  for (const k in inv) if (inv[k] <= 0) delete inv[k];
+  S.inv = inv; S.cq = (S.cq || []).concat(q); hotbarDirty = true;
+  return true;
+}
+
+/* ---------- Bauen ---------- */
+function contents(b) {
+  const o = {}; const a = (k, n) => { if (k && n > 0) o[k] = (o[k] || 0) + n; };
+  switch (kind(b.k)) {
+    case 'belt': b.items.forEach(q => a(q.t, 1)); break;
+    case 'ins': a(b.hold, 1); break;
+    case 'drill': a('kohle', b.fuel); break;
+    case 'furn': a('kohle', b.fuel); a(b.in, b.inc); a(b.out, b.outc); break;
+    case 'asm': for (const k in b.inp) a(k, b.inp[k]); a(b.r, b.outc); break;
+    case 'chest': for (const k in b.items) a(k, b.items[k]); break;
+    case 'lab': for (const k in b.packs) a(k, b.packs[k]); break;
+    case 'silo': a('raketenteil', b.parts); break;
+  }
+  return o;
+}
+function placeAt(x, y, dir, quiet) {
+  if (!inb(x, y) || !sel) return false;
+  if (S.B[idx(x, y)]) { if (!quiet) toast('Da steht schon was'); return false; }
+  if (!has(sel)) { if (!quiet || !g_noItemToast) { toast('Keine ' + IT[sel].n + ' mehr – unter 🛠️ Herstellen bauen'); sfx.err(); g_noItemToast = true; } return false; }
+  if (kind(sel) === 'drill' && !resAt(x, y)) { if (!quiet) { toast('Bohrer nur auf Erz, Kohle oder Stein'); sfx.err(); } return false; }
+  const b = mkB(sel, x, y, dir);
+  S.B[idx(x, y)] = b; S.L.push(b); addInv(sel, -1); stat('built', sel);
+  sfx.place(); hotbarDirty = true; fxAdd(x + .5, y + .5, '', 'ring');
+  return true;
+}
+let g_noItemToast = false;
+function removeB(b) {
+  if (!b) return false;
+  S.B[idx(b.x, b.y)] = null; S.L.splice(S.L.indexOf(b), 1);
+  addInv(b.k, 1); const c = contents(b); for (const k in c) addInv(k, c[k]);
+  sfx.del(); hotbarDirty = true; fxAdd(b.x + .5, b.y + .5, '+1 ' + IT[b.k].n);
+  if (panelB === b) closeSheet();
+  return true;
+}
+let mineCD = 0;
+function mineOne(x, y) {
+  const i = idx(x, y), t = resAt(x, y);
+  if (!t || S.B[i]) return false;
+  useRes(i); addInv(t, 1); stat('mined', t); sfx.mine(); hotbarDirty = true;
+  fxAdd(x + .5, y + .3, '+1 ' + IT[t].n);
+  return true;
+}
+
+/* ---------- Icons ---------- */
+const ICONC = {}, ICON = {};
+function rr(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
+function gearPath(c, r, teeth = 8) {
+  c.beginPath();
+  for (let i = 0; i < teeth * 4; i++) {
+    const a = i / (teeth * 4) * Math.PI * 2, rad = (i % 4 < 2) ? r : r * .74;
+    i ? c.lineTo(Math.cos(a) * rad, Math.sin(a) * rad) : c.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+  }
+  c.closePath();
+}
+function drawGear(c, r, rot, col) {
+  c.save(); c.rotate(rot); gearPath(c, r); c.fillStyle = col; c.fill(); c.lineWidth = Math.max(1, r * .08); c.strokeStyle = 'rgba(0,0,0,.45)'; c.stroke();
+  c.beginPath(); c.arc(0, 0, r * .3, 0, 7); c.fillStyle = 'rgba(0,0,0,.55)'; c.fill(); c.restore();
+}
+function drawItemShape(c, id, s) {
+  const I = IT[id], col = I.c;
+  c.lineJoin = 'round';
+  switch (I.t) {
+    case 'ore': {
+      const L = [[-.15, .08, .26], [.17, .12, .22], [.02, -.17, .2]];
+      L.forEach(([dx, dy, r], j) => {
+        c.beginPath();
+        for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283, rr2 = r * s * (.82 + hsh(i, j, id.length) * .3); const px = dx * s + Math.cos(a) * rr2, py = dy * s + Math.sin(a) * rr2; i ? c.lineTo(px, py) : c.moveTo(px, py); }
+        c.closePath(); c.fillStyle = col; c.fill(); c.lineWidth = s * .04; c.strokeStyle = shade(col, -.55); c.stroke();
+        c.beginPath(); c.arc(dx * s - r * s * .3, dy * s - r * s * .3, r * s * .28, 0, 7); c.fillStyle = 'rgba(255,255,255,' + (id === 'kohle' ? .18 : .3) + ')'; c.fill();
+      });
+      break;
+    }
+    case 'plate':
+      for (let i = 1; i >= 0; i--) {
+        const o = i * s * .1;
+        c.beginPath(); c.moveTo(-s * .32 + o, -s * .1 + o); c.lineTo(s * .12 + o, -s * .3 + o); c.lineTo(s * .34 + o, -s * .05 + o); c.lineTo(-s * .1 + o, s * .17 + o); c.closePath();
+        c.fillStyle = i ? shade(col, -.3) : col; c.fill(); c.lineWidth = s * .035; c.strokeStyle = shade(col, -.6); c.stroke();
+      }
+      c.beginPath(); c.moveTo(-s * .2, -s * .08); c.lineTo(s * .1, -s * .22); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = s * .03; c.stroke();
+      break;
+    case 'brick':
+      [[-.32, -.02], [-.05, -.24], [.02, .06]].forEach(([dx, dy]) => { rr(c, dx * s, dy * s, s * .32, s * .2, s * .03); c.fillStyle = col; c.fill(); c.lineWidth = s * .035; c.strokeStyle = shade(col, -.55); c.stroke(); });
+      break;
+    case 'gear': drawGear(c, s * .36, .2, col); break;
+    case 'cable':
+      c.lineWidth = s * .07; c.strokeStyle = col;
+      for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(0, -s * .12 + i * s * .12, s * .3, s * .1, 0, 0, 7); c.stroke(); }
+      c.strokeStyle = shade(col, -.45); c.lineWidth = s * .03; c.beginPath(); c.moveTo(s * .3, s * .12); c.lineTo(s * .36, s * .32); c.stroke();
+      break;
+    case 'circuit':
+      rr(c, -s * .34, -s * .3, s * .68, s * .6, s * .06); c.fillStyle = col; c.fill(); c.lineWidth = s * .035; c.strokeStyle = shade(col, -.55); c.stroke();
+      c.strokeStyle = '#ffd46a'; c.lineWidth = s * .03;
+      [[-.25, -.18, -.05, -.18], [-.25, .15, -.05, .15], [.05, -.05, .25, -.05], [.05, .12, .25, .2]].forEach(([a, b, d, e]) => { c.beginPath(); c.moveTo(a * s, b * s); c.lineTo(d * s, e * s); c.stroke(); });
+      rr(c, -s * .1, -s * .14, s * .2, s * .26, s * .03); c.fillStyle = '#1d1f22'; c.fill();
+      break;
+    case 'flask':
+      c.beginPath(); c.moveTo(-s * .07, -s * .34); c.lineTo(s * .07, -s * .34); c.lineTo(s * .07, -s * .12); c.lineTo(s * .27, s * .26); c.quadraticCurveTo(s * .3, s * .34, s * .2, s * .34); c.lineTo(-s * .2, s * .34); c.quadraticCurveTo(-s * .3, s * .34, -s * .27, s * .26); c.lineTo(-s * .07, -s * .12); c.closePath();
+      c.fillStyle = 'rgba(220,235,255,.25)'; c.fill();
+      c.save(); c.clip(); c.fillStyle = col; c.fillRect(-s * .4, s * .02, s * .8, s * .4); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(-s * .4, s * .02, s * .8, s * .05); c.restore();
+      c.lineWidth = s * .04; c.strokeStyle = '#e8eef5'; c.stroke();
+      rr(c, -s * .1, -s * .4, s * .2, s * .08, s * .02); c.fillStyle = '#8a6a4a'; c.fill();
+      break;
+    case 'rpart':
+      rr(c, -s * .16, -s * .34, s * .32, s * .62, s * .1); c.fillStyle = col; c.fill(); c.lineWidth = s * .035; c.strokeStyle = '#5a6068'; c.stroke();
+      c.fillStyle = '#e5473f'; c.fillRect(-s * .16, -s * .06, s * .32, s * .09);
+      c.beginPath(); c.moveTo(-s * .16, s * .14); c.lineTo(-s * .3, s * .32); c.lineTo(-s * .16, s * .28); c.fill();
+      c.beginPath(); c.moveTo(s * .16, s * .14); c.lineTo(s * .3, s * .32); c.lineTo(s * .16, s * .28); c.fill();
+      break;
+  }
+}
+function makeIcons() {
+  for (const id in IT) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 72; const c = cv.getContext('2d');
+    c.translate(36, 36);
+    if (IT[id].b) drawB(c, Object.assign(mkB(id, 0, 0, 1), { a: .5, on: false, iconMode: 1 }), 0, kind(id) === 'ins' ? 13 : 0, kind(id) === 'ins' ? 84 : 60, 0);
+    else drawItemShape(c, id, 70);
+    ICONC[id] = cv; ICON[id] = cv.toDataURL();
+  }
+}
+const img = (id, cls = '') => `<img src="${ICON[id]}" alt=""${cls ? ' class="' + cls + '"' : ''}>`;
+
+/* ---------- Zeichnen ---------- */
+const cv = $('cv'), ctx = cv.getContext('2d');
+let vw = 0, vh = 0, dpr = 1;
+function resize() {
+  dpr = Math.min(2, window.devicePixelRatio || 1); vw = innerWidth; vh = innerHeight;
+  cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
+  if (S) clampCam();
+}
+function drawB(c, b, sx, sy, z, t) {
+  const s = z, K = kind(b.k);
+  c.save(); c.translate(sx, sy);
+  const shadow = () => { c.fillStyle = 'rgba(0,0,0,.32)'; rr(c, -s * .43, -s * .39, s * .92, s * .9, s * .14); c.fill(); };
+  const body = (col, inset = .46, r = .13) => { rr(c, -s * inset, -s * inset, s * inset * 2, s * inset * 2, s * r); const g = c.createLinearGradient(0, -s * inset, 0, s * inset); g.addColorStop(0, shade(col, .14)); g.addColorStop(1, shade(col, -.18)); c.fillStyle = g; c.fill(); c.lineWidth = Math.max(1, s * .045); c.strokeStyle = shade(col, -.55); c.stroke(); };
+  switch (K) {
+    case 'belt': {
+      c.rotate(b.dir * Math.PI / 2);
+      c.fillStyle = '#242424'; c.fillRect(-s / 2, -s / 2, s, s);
+      c.fillStyle = '#4b4b4b'; c.fillRect(-s / 2, -s / 2, s * .1, s); c.fillRect(s * .4, -s / 2, s * .1, s);
+      c.fillStyle = 'rgba(255,255,255,.06)'; c.fillRect(-s * .4, -s / 2, s * .8, s);
+      c.beginPath(); c.rect(-s * .4, -s / 2, s * .8, s); c.clip();
+      const col = b.k === 'schnellband' ? '#e8533f' : '#e8b63a';
+      c.strokeStyle = col; c.globalAlpha = .8; c.lineWidth = Math.max(1.4, s * .075); c.lineCap = 'round'; c.lineJoin = 'round';
+      const off = ((t * IT[b.k].speed) % .5) * s;
+      for (let j = -1; j < 3; j++) { const y = s / 2 - j * s * .5 - off; c.beginPath(); c.moveTo(-s * .2, y + s * .11); c.lineTo(0, y - s * .04); c.lineTo(s * .2, y + s * .11); c.stroke(); }
+      break;
+    }
+    case 'drill': {
+      shadow(); body('#666c74');
+      c.fillStyle = '#2b2f34'; c.beginPath(); c.arc(0, 0, s * .28, 0, 7); c.fill();
+      c.save(); c.rotate(b.on ? t * 7 : .3); c.fillStyle = '#c3c9d1';
+      for (let i = 0; i < 3; i++) { c.rotate(2.094); c.beginPath(); c.moveTo(-s * .05, 0); c.lineTo(0, -s * .25); c.lineTo(s * .05, 0); c.fill(); }
+      c.beginPath(); c.arc(0, 0, s * .06, 0, 7); c.fillStyle = '#f2a93b'; c.fill(); c.restore();
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, d]) => { c.beginPath(); c.arc(a * s * .34, d * s * .34, s * .035, 0, 7); c.fillStyle = '#3a3e44'; c.fill(); });
+      c.rotate(b.dir * Math.PI / 2); c.fillStyle = '#f2a93b'; c.strokeStyle = '#3a2405'; c.lineWidth = Math.max(1, s * .03);
+      c.beginPath(); c.moveTo(0, -s * .53); c.lineTo(-s * .15, -s * .36); c.lineTo(s * .15, -s * .36); c.closePath(); c.fill(); c.stroke();
+      break;
+    }
+    case 'furn': {
+      const hb = b.k === 'hochofen';
+      shadow(); body(hb ? '#7c4433' : '#8a7c63');
+      c.strokeStyle = 'rgba(0,0,0,.22)'; c.lineWidth = Math.max(1, s * .025);
+      for (let j = 0; j < 3; j++) { const y = -s * .28 + j * s * .17; c.beginPath(); c.moveTo(-s * .4, y); c.lineTo(s * .4, y); c.stroke(); }
+      c.fillStyle = '#18120e'; rr(c, -s * .22, -s * .02, s * .44, s * .32, s * .08); c.fill();
+      if (b.on) {
+        const f = .7 + .3 * Math.sin(t * 13 + b.x * 3);
+        const g = c.createRadialGradient(0, s * .16, 1, 0, s * .16, s * .3); g.addColorStop(0, 'rgba(255,230,140,' + f + ')'); g.addColorStop(.5, 'rgba(255,130,30,' + .9 * f + ')'); g.addColorStop(1, 'rgba(255,80,20,0)');
+        c.fillStyle = g; rr(c, -s * .2, 0, s * .4, s * .28, s * .07); c.fill();
+        c.fillStyle = 'rgba(255,140,40,' + .14 * f + ')'; c.beginPath(); c.arc(0, s * .14, s * .55, 0, 7); c.fill();
+      }
+      if (hb) { c.fillStyle = '#4a2a20'; c.fillRect(s * .18, -s * .44, s * .14, s * .16); }
+      break;
+    }
+    case 'asm': {
+      shadow(); body(b.k === 'montierer2' ? '#3f6f5e' : '#4f5d6c');
+      c.fillStyle = 'rgba(0,0,0,.25)'; rr(c, -s * .34, -s * .34, s * .68, s * .68, s * .1); c.fill();
+      drawGear(c, s * .3, b.on ? t * 2.2 : 0, b.k === 'montierer2' ? '#9fd6c0' : '#9aa7b5');
+      if (b.r && ICONC[b.r]) c.drawImage(ICONC[b.r], -s * .2, -s * .2, s * .4, s * .4);
+      break;
+    }
+    case 'chest': {
+      shadow(); body('#83582f', .42, .08);
+      c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(-s * .42, -s * .12, s * .84, s * .05);
+      c.fillStyle = '#c4ac7f'; [[-.42, -.42], [.3, -.42], [-.42, .3], [.3, .3]].forEach(([a, d]) => c.fillRect(a * s, d * s, s * .12, s * .12));
+      c.fillStyle = '#d9c08a'; rr(c, -s * .06, -s * .14, s * .12, s * .13, s * .02); c.fill();
+      break;
+    }
+    case 'lab': {
+      shadow(); body('#3b4862');
+      const p = b.on ? .65 + .35 * Math.sin(t * 5 + b.x) : .25;
+      const g = c.createRadialGradient(0, 0, 1, 0, 0, s * .32); g.addColorStop(0, `rgba(170,240,255,${p})`); g.addColorStop(.6, `rgba(60,170,255,${p * .8})`); g.addColorStop(1, 'rgba(40,110,255,0)');
+      c.fillStyle = '#1b2234'; c.beginPath(); c.arc(0, 0, s * .3, 0, 7); c.fill();
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, s * .3, 0, 7); c.fill();
+      c.strokeStyle = '#7aa6d8'; c.lineWidth = Math.max(1, s * .04); c.beginPath(); c.arc(0, 0, s * .3, 0, 7); c.stroke();
+      if (b.on) { c.save(); c.rotate(t * 1.5); c.strokeStyle = 'rgba(190,240,255,.8)'; c.beginPath(); c.arc(0, 0, s * .2, 0, 1.6); c.stroke(); c.restore(); }
+      break;
+    }
+    case 'silo': {
+      shadow(); body('#2d3238', .47, .2);
+      c.fillStyle = '#14171a'; c.beginPath(); c.arc(0, 0, s * .36, 0, 7); c.fill();
+      if (b.parts > 0 || b.iconMode) {
+        c.strokeStyle = '#f2a93b'; c.lineWidth = Math.max(1.5, s * .06); c.beginPath(); c.arc(0, 0, s * .36, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (b.iconMode ? 1 : b.parts / SILO_NEED)); c.stroke();
+      }
+      c.fillStyle = '#e8ecf0'; c.beginPath(); c.moveTo(0, -s * .28); c.quadraticCurveTo(s * .12, -s * .1, s * .09, s * .16); c.lineTo(-s * .09, s * .16); c.quadraticCurveTo(-s * .12, -s * .1, 0, -s * .28); c.fill();
+      c.fillStyle = '#e5473f'; c.beginPath(); c.moveTo(-s * .09, s * .05); c.lineTo(-s * .17, s * .22); c.lineTo(-s * .07, s * .16); c.fill(); c.beginPath(); c.moveTo(s * .09, s * .05); c.lineTo(s * .17, s * .22); c.lineTo(s * .07, s * .16); c.fill();
+      break;
+    }
+    case 'ins': {
+      const col = b.k === 'schnellgreifer' ? '#3d93e8' : '#dcaa30';
+      c.fillStyle = 'rgba(0,0,0,.3)'; rr(c, -s * .17, -s * .13, s * .38, s * .36, s * .07); c.fill();
+      c.fillStyle = '#3b3e42'; rr(c, -s * .19, -s * .19, s * .38, s * .38, s * .07); c.fill(); c.strokeStyle = '#1c1e20'; c.lineWidth = Math.max(1, s * .03); c.stroke();
+      const fa = Math.atan2(DIRS[b.dir][1], DIRS[b.dir][0]), ba = fa + Math.PI, th = ba + b.a * Math.PI;
+      const R = s * .43, hx = Math.cos(th) * R, hy = Math.sin(th) * R;
+      c.lineCap = 'round'; c.strokeStyle = shade(col, -.5); c.lineWidth = s * .14; c.beginPath(); c.moveTo(0, 0); c.lineTo(hx, hy); c.stroke();
+      c.strokeStyle = col; c.lineWidth = s * .09; c.beginPath(); c.moveTo(0, 0); c.lineTo(hx, hy); c.stroke();
+      c.fillStyle = col; c.beginPath(); c.arc(0, 0, s * .09, 0, 7); c.fill();
+      c.fillStyle = '#26282b'; c.beginPath(); c.arc(hx, hy, s * .07, 0, 7); c.fill();
+      if (b.hold && ICONC[b.hold]) c.drawImage(ICONC[b.hold], hx - s * .17, hy - s * .17, s * .34, s * .34);
+      c.save(); c.rotate(b.dir * Math.PI / 2); c.fillStyle = '#f2a93b'; c.beginPath(); c.moveTo(0, -s * .15); c.lineTo(-s * .07, -s * .05); c.lineTo(s * .07, -s * .05); c.fill(); c.restore();
+      break;
+    }
+  }
+  c.restore();
+}
+const scr = () => ({ cx: vw / 2 - S.cam.x * S.cam.z, cy: vh / 2 - S.cam.y * S.cam.z, z: S.cam.z });
+const GC = ['#3b3427', '#393225', '#3d3629', '#383124'];
+function render(t) {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#17150f'; ctx.fillRect(0, 0, vw, vh);
+  const { cx, cy, z } = scr();
+  const x0 = Math.max(0, Math.floor(-cx / z)), x1 = Math.min(W - 1, Math.ceil((vw - cx) / z));
+  const y0 = Math.max(0, Math.floor(-cy / z)), y1 = Math.min(H - 1, Math.ceil((vh - cy) / z));
+  const zz = Math.ceil(z) + 1;
+  // Boden + Rohstoffe
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const sx = Math.floor(cx + x * z), sy = Math.floor(cy + y * z), h = hsh(x, y, 3);
+    ctx.fillStyle = GC[(h * 4) | 0]; ctx.fillRect(sx, sy, zz, zz);
+    if (h > .82) { ctx.fillStyle = 'rgba(120,140,70,.22)'; ctx.fillRect(sx + z * hsh(x, y, 5) * .7, sy + z * hsh(x, y, 6) * .7, z * .18, z * .1); }
+    const i = idx(x, y), rt = RTM[i];
+    if (rt && resAmt(i) > 0) {
+      const col = IT[RT[rt]].c, amt = resAmt(i), n = amt > 600 ? 4 : amt > 200 ? 3 : 2;
+      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(sx, sy, zz, zz);
+      for (let k = 0; k < n; k++) {
+        const px = sx + z * (.2 + hsh(x, y, 10 + k) * .6), py = sy + z * (.2 + hsh(x, y, 20 + k) * .6), r = z * (.09 + hsh(x, y, 30 + k) * .08);
+        ctx.fillStyle = shade(col, -.5); ctx.beginPath(); ctx.arc(px + r * .25, py + r * .3, r, 0, 7); ctx.fill();
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.arc(px - r * .3, py - r * .3, r * .35, 0, 7); ctx.fill();
+      }
+    }
+  }
+  // Raster im Baumodus
+  if (mode !== 'view') {
+    ctx.strokeStyle = mode === 'del' ? 'rgba(229,87,78,.14)' : 'rgba(255,255,255,.07)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (let x = x0; x <= x1 + 1; x++) { const sx = Math.floor(cx + x * z) + .5; ctx.moveTo(sx, cy + y0 * z); ctx.lineTo(sx, cy + (y1 + 1) * z); }
+    for (let y = y0; y <= y1 + 1; y++) { const sy = Math.floor(cy + y * z) + .5; ctx.moveTo(cx + x0 * z, sy); ctx.lineTo(cx + (x1 + 1) * z, sy); }
+    ctx.stroke();
+  }
+  // Kartenrand
+  ctx.strokeStyle = 'rgba(242,169,59,.35)'; ctx.lineWidth = 2; ctx.strokeRect(cx, cy, W * z, H * z);
+  const vis = b => b.x >= x0 - 1 && b.x <= x1 + 1 && b.y >= y0 - 1 && b.y <= y1 + 1;
+  const V = S.L.filter(vis);
+  for (const b of V) if (kind(b.k) === 'belt') drawB(ctx, b, cx + (b.x + .5) * z, cy + (b.y + .5) * z, z, t);
+  const ir = z * .21;
+  for (const b of V) if (kind(b.k) === 'belt') { const d = DIRS[b.dir]; for (const q of b.items) { const px = cx + (b.x + .5 + d[0] * (q.p - .5)) * z, py = cy + (b.y + .5 + d[1] * (q.p - .5)) * z; ctx.drawImage(ICONC[q.t], px - ir, py - ir, ir * 2, ir * 2); } }
+  for (const b of V) { const K = kind(b.k); if (K !== 'belt' && K !== 'ins') drawB(ctx, b, cx + (b.x + .5) * z, cy + (b.y + .5) * z, z, t); }
+  for (const b of V) if (kind(b.k) === 'ins') drawB(ctx, b, cx + (b.x + .5) * z, cy + (b.y + .5) * z, z, t);
+  // Warnungen
+  if (z >= 22) for (const b of V) {
+    const K = kind(b.k); let warn = false;
+    if ((K === 'drill' || K === 'furn') && b.st && b.st.startsWith('Kein Brennstoff')) warn = true;
+    if (K === 'asm' && !b.r) warn = true;
+    if (warn && (t * 2 | 0) % 2) { const px = cx + (b.x + .85) * z, py = cy + (b.y + .15) * z; ctx.fillStyle = '#ffcf3a'; ctx.beginPath(); ctx.arc(px, py, z * .13, 0, 7); ctx.fill(); ctx.fillStyle = '#2a1a00'; ctx.font = `900 ${Math.round(z * .2)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', px, py + 1); }
+  }
+  // Auswahl
+  if (panelB) { ctx.strokeStyle = '#f2a93b'; ctx.lineWidth = 2.5; rr(ctx, cx + panelB.x * z + 1.5, cy + panelB.y * z + 1.5, z - 3, z - 3, z * .14); ctx.stroke(); }
+  // Abbau-Ring
+  if (gesture && gesture.type === 'mine') {
+    const g = gesture, px = cx + (g.tx + .5) * z, py = cy + (g.ty + .5) * z;
+    ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(px, py, z * .42, 0, 7); ctx.stroke();
+    ctx.strokeStyle = '#ffcf6e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(px, py, z * .42, -Math.PI / 2, -Math.PI / 2 + mineProg * Math.PI * 2); ctx.stroke();
+  }
+  // Effekte
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const f of FX) {
+    const px = cx + f.x * z, py = cy + f.y * z;
+    if (f.k === 'ring') { ctx.strokeStyle = `rgba(242,169,59,${f.l})`; ctx.lineWidth = 2; ctx.strokeRect(px - z * (1.3 - f.l * .8) / 2, py - z * (1.3 - f.l * .8) / 2, z * (1.3 - f.l * .8), z * (1.3 - f.l * .8)); }
+    else { ctx.font = '800 13px system-ui'; ctx.lineWidth = 3; ctx.strokeStyle = `rgba(0,0,0,${f.l * .8})`; ctx.fillStyle = `rgba(255,235,200,${f.l})`; ctx.strokeText(f.txt, px, py - (1 - f.l) * 30); ctx.fillText(f.txt, px, py - (1 - f.l) * 30); }
+  }
+  // Rakete
+  if (rocket) {
+    const rt2 = rocket.t, px = cx + (rocket.x + .5) * z, py = cy + (rocket.y + .5) * z - Math.pow(Math.max(0, rt2 - 1), 2.2) * 60;
+    if (rt2 < 1) { ctx.fillStyle = `rgba(255,200,120,${.3 + .3 * Math.sin(rt2 * 40)})`; ctx.beginPath(); ctx.arc(px, py, z * .8, 0, 7); ctx.fill(); }
+    for (let i = 0; i < 14; i++) { ctx.fillStyle = `rgba(${200 + Math.random() * 55 | 0},${120 + Math.random() * 80 | 0},40,${Math.random() * .7})`; ctx.beginPath(); ctx.arc(px + (Math.random() - .5) * z * .4, py + z * .5 + Math.random() * z * 1.4, z * (.1 + Math.random() * .25), 0, 7); ctx.fill(); }
+    ctx.save(); ctx.translate(px, py); const s = z * 1.6;
+    ctx.fillStyle = '#eef1f4'; ctx.beginPath(); ctx.moveTo(0, -s * .5); ctx.quadraticCurveTo(s * .16, -s * .2, s * .12, s * .3); ctx.lineTo(-s * .12, s * .3); ctx.quadraticCurveTo(-s * .16, -s * .2, 0, -s * .5); ctx.fill();
+    ctx.fillStyle = '#e5473f'; ctx.beginPath(); ctx.moveTo(-s * .12, s * .1); ctx.lineTo(-s * .25, s * .38); ctx.lineTo(-s * .1, s * .3); ctx.fill(); ctx.beginPath(); ctx.moveTo(s * .12, s * .1); ctx.lineTo(s * .25, s * .38); ctx.lineTo(s * .1, s * .3); ctx.fill();
+    ctx.fillStyle = '#4aa3ff'; ctx.beginPath(); ctx.arc(0, -s * .15, s * .05, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+}
+
+/* ---------- Effekte ---------- */
+const FX = [];
+function fxAdd(x, y, txt, k) { FX.push({ x, y, txt, k, l: 1 }); if (FX.length > 40) FX.shift(); }
+let rocket = null;
+
+/* ---------- Eingabe ---------- */
+let mode = 'view', sel = null, gesture = null, mineProg = 0;
+const ptrs = new Map();
+function tileAt(px, py) { const { cx, cy, z } = scr(); return { x: Math.floor((px - cx) / z), y: Math.floor((py - cy) / z) }; }
+function clampCam() { S.cam.z = clamp(S.cam.z, 16, 90); S.cam.x = clamp(S.cam.x, 0, W); S.cam.y = clamp(S.cam.y, 0, H); }
+const dirOf = (dx, dy) => dy < 0 ? 0 : dx > 0 ? 1 : dy > 0 ? 2 : 3;
+function stepsBetween(a, b) { const out = []; let x = a.x, y = a.y, n = 0; while ((x !== b.x || y !== b.y) && n++ < 200) { const dx = b.x - x, dy = b.y - y; if (Math.abs(dx) >= Math.abs(dy)) x += Math.sign(dx); else y += Math.sign(dy); out.push({ x, y }); } return out; }
+cv.addEventListener('pointerdown', e => {
+  try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 1) {
+    const t = tileAt(e.clientX, e.clientY);
+    gesture = { type: 'pending', sx: e.clientX, sy: e.clientY, t0: performance.now(), tx: t.x, ty: t.y, cam0: { x: S.cam.x, y: S.cam.y } };
+    g_noItemToast = false;
+  } else if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    gesture = { type: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: S.cam.z, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, cam0: { x: S.cam.x, y: S.cam.y } };
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const g = gesture; if (!g) return;
+  if (g.type === 'pinch' && ptrs.size >= 2) {
+    const [a, b] = [...ptrs.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const z = clamp(g.z0 * d / g.d0, 16, 90);
+    const wx = g.cam0.x + (g.mx - vw / 2) / g.z0, wy = g.cam0.y + (g.my - vh / 2) / g.z0;
+    S.cam.z = z; S.cam.x = wx - (mx - vw / 2) / z; S.cam.y = wy - (my - vh / 2) / z; clampCam();
+    return;
+  }
+  const dx = e.clientX - g.sx, dy = e.clientY - g.sy;
+  if (g.type === 'pending' && Math.hypot(dx, dy) > 9) {
+    if (mode === 'view') g.type = 'pan';
+    else {
+      g.type = 'drag'; g.last = { x: g.tx, y: g.ty }; g.placed = new Set();
+      if (mode === 'del') removeB(bAt(g.tx, g.ty));
+      else {
+        const ex = bAt(g.tx, g.ty);
+        if (ex && ex.k === sel && kind(sel) === 'belt') g.placed.add(ex);
+        else if (placeAt(g.tx, g.ty, S.rot, true)) g.placed.add(bAt(g.tx, g.ty));
+      }
+    }
+  }
+  if (g.type === 'pan') { S.cam.x = g.cam0.x - dx / S.cam.z; S.cam.y = g.cam0.y - dy / S.cam.z; clampCam(); }
+  else if (g.type === 'drag') dragTo(tileAt(e.clientX, e.clientY));
+  else if (g.type === 'mine') { if (Math.hypot(dx, dy) > 24) { gesture = { type: 'pan', sx: e.clientX, sy: e.clientY, cam0: { x: S.cam.x, y: S.cam.y } }; } }
+});
+function dragTo(tile) {
+  const g = gesture;
+  if (tile.x === g.last.x && tile.y === g.last.y) return;
+  for (const s of stepsBetween(g.last, tile)) {
+    const d = dirOf(s.x - g.last.x, s.y - g.last.y);
+    if (mode === 'del') removeB(bAt(s.x, s.y));
+    else if (kind(sel) === 'belt') {
+      const pb = bAt(g.last.x, g.last.y); if (pb && g.placed.has(pb)) pb.dir = d;
+      S.rot = d; updRot();
+      const ex = bAt(s.x, s.y);
+      if (ex && ex.k === sel) { ex.dir = d; g.placed.add(ex); }
+      else if (placeAt(s.x, s.y, d, true)) g.placed.add(bAt(s.x, s.y));
+    } else placeAt(s.x, s.y, S.rot, true);
+    g.last = s;
+  }
+}
+function endPtr(e) {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId);
+  const g = gesture;
+  if (g && g.type === 'pending' && ptrs.size === 0) tap(g.tx, g.ty);
+  if (ptrs.size === 0 || (g && g.type === 'pinch')) gesture = null;
+  mineProg = 0;
+}
+cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const z0 = S.cam.z, z = clamp(z0 * Math.pow(1.0015, -e.deltaY), 16, 90);
+  const wx = S.cam.x + (e.clientX - vw / 2) / z0, wy = S.cam.y + (e.clientY - vh / 2) / z0;
+  S.cam.z = z; S.cam.x = wx - (e.clientX - vw / 2) / z; S.cam.y = wy - (e.clientY - vh / 2) / z; clampCam();
+}, { passive: false });
+function tap(x, y) {
+  if (!inb(x, y)) return;
+  const b = bAt(x, y);
+  if (mode === 'del') { if (b) removeB(b); return; }
+  if (mode === 'build') {
+    if (!b) { placeAt(x, y, S.rot, false); return; }
+    if (b.k === sel) { b.dir = (b.dir + 1) % 4; S.rot = b.dir; updRot(); sfx.place(); return; }
+    openPanel(b); return;
+  }
+  if (b) { openPanel(b); return; }
+  if (resAt(x, y)) { if (mineCD <= 0) { mineOne(x, y); mineCD = .12; } if (!S.st.tapHint) { S.st.tapHint = 1; toast('Tipp: gedrückt halten baut dauerhaft ab'); } return; }
+  if (panelB || sheetKind) closeSheet();
+}
+
+/* ---------- UI ---------- */
+let hotbarDirty = true, sheetDirty = false, sheetKind = null, panelB = null;
+function toast(html) { const t = $('toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2300); }
+function setMode(m, item) {
+  mode = m; sel = m === 'build' ? item : null;
+  document.querySelectorAll('.act[data-a]').forEach(a => a.classList.toggle('on', a.dataset.a === m));
+  const tip = $('modeTip');
+  if (m === 'build') { tip.style.display = 'block'; tip.textContent = kind(item) === 'belt' ? 'Tippen = setzen · ziehen = Bandstrecke' : 'Tippen = setzen · nochmal tippen = drehen'; }
+  else if (m === 'del') { tip.style.display = 'block'; tip.textContent = 'Tippen oder ziehen = abreißen'; }
+  else tip.style.display = 'none';
+  hotbarDirty = true;
+}
+function updRot() { $('rotI').textContent = DARR[S.rot]; }
+function renderHotbar() {
+  const list = BUILD.filter(id => unlocked(id) || has(id));
+  $('hotbar').innerHTML = list.map(id => `<button class="slot${sel === id ? ' sel' : ''}${has(id) ? '' : ' zero'}" data-h="${id}" title="${IT[id].n}">${img(id)}<span class="n">${fmt(S.inv[id] || 0)}</span></button>`).join('');
+  hotbarDirty = false;
+}
+$('hotbar').addEventListener('click', e => {
+  const b = e.target.closest('[data-h]'); if (!b) return;
+  const id = b.dataset.h;
+  if (sel === id) { setMode('view'); return; }
+  if (!has(id)) {
+    if (canCraft(id, 1)) { handCraft(id, 1); toast('🛠️ ' + IT[id].n + ' wird hergestellt…'); }
+    else { toast('Keine ' + IT[id].n + ' – Rohstoffe fehlen'); sfx.err(); return; }
+  }
+  closeSheet(); setMode('build', id);
+});
+$('acts').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'view') { setMode('view'); closeSheet(); }
+  else if (a === 'del') { setMode(mode === 'del' ? 'view' : 'del'); closeSheet(); }
+  else if (a === 'rot') { if (panelB && kind(panelB.k) !== 'chest') { panelB.dir = (panelB.dir + 1) % 4; sfx.place(); } else { S.rot = (S.rot + 1) % 4; updRot(); } }
+  else if (a === 'craft') sheetKind === 'craft' ? closeSheet() : openSheet('craft');
+  else if (a === 'tech') sheetKind === 'tech' ? closeSheet() : openSheet('tech');
+  else if (a === 'inv') sheetKind === 'inv' ? closeSheet() : openSheet('inv');
+});
+$('resB').onclick = () => openSheet('tech');
+$('quest').onclick = () => openSheet('quest');
+$('menuB').onclick = () => openSheet('menu');
+$('back').onclick = () => { save(); try { BB.cloud && BB.cloud.flush(); } catch (e) {} location.href = '../'; };
+$('shX').onclick = closeSheet; $('shBg').onclick = closeSheet;
+
+function openSheet(k, b) {
+  sheetKind = k; panelB = b || null; document.body.classList.add('sho');
+  $('sheet').classList.add('open'); $('shBg').style.display = 'block';
+  $('shScroll').scrollTop = 0;
+  renderSheet(true);
+}
+function closeSheet() { document.body.classList.remove('sho'); sheetKind = null; panelB = null; $('sheet').classList.remove('open'); $('shBg').style.display = 'none'; }
+function openPanel(b) { if (mode === 'build') setMode('view'); openSheet('b', b); }
+const bar = (p, cls = '') => `<div class="bar ${cls}"><i style="width:${clamp(p * 100, 0, 100).toFixed(1)}%"></i></div>`;
+const pills = (o, need) => { const ks = Object.keys(o).filter(k => o[k] > 0 || need); return ks.length ? ks.map(k => `<span class="pill${need && (o[k] || 0) < need[k] ? ' no' : ''}">${img(k)}${need ? (o[k] || 0) + '/' + need[k] : '×' + fmt(o[k])}</span>`).join('') : '<span class="hint">leer</span>'; };
+
+function renderSheet(full) {
+  if (!sheetKind) return;
+  const L = $('shLive'), Bd = $('shBody');
+  if (sheetKind === 'b') {
+    const b = panelB; if (!b || S.B[idx(b.x, b.y)] !== b) { closeSheet(); return; }
+    $('shI').src = ICON[b.k]; $('shT').textContent = IT[b.k].n; $('shS').textContent = b.st || ' ';
+    L.innerHTML = liveB(b);
+    if (full) Bd.innerHTML = bodyB(b);
+    return;
+  }
+  if (sheetKind === 'craft') {
+    $('shI').src = ICON.zahnrad; $('shT').textContent = 'Herstellen'; $('shS').textContent = 'Zwischenprodukte werden automatisch mitgebaut';
+    L.innerHTML = '';
+    if (full) {
+      const groups = [['Zwischenprodukte', ['zahnrad', 'kabel', 'schaltkreis']], ['Forschung', ['rot', 'gruen']], ['Gebäude', BUILD]];
+      Bd.innerHTML = groups.map(([n, ids]) => `<div class="sec">${n}</div><div class="grid">` + ids.filter(id => RC[id] && !RC[id].noHand).map(id => {
+        const r = RC[id], lk = !unlocked(id), ok = !lk && canCraft(id, 1), mx = ok ? maxCraft(id) : 0;
+        const ing = Object.keys(r.in).map(k => `<span class="${has(k, r.in[k]) ? '' : 'no'}">${img(k)}${r.in[k]}</span>`).join('');
+        return `<div class="rc${ok ? '' : ' off'}" data-c="${id}">${img(id)}<div class="i"><b>${r.n > 1 ? r.n + '× ' : ''}${IT[id].n}</b><div>${lk ? '🔒 ' + TB[r.lock].n : ing}</div></div>${mx >= 5 ? `<button class="x5" data-c="${id}" data-n="5">×5</button>` : ''}</div>`;
+      }).join('') + '</div>').join('') + `<p class="hint" style="margin-top:12px">Tippen = 1× herstellen. Raketenteile kann nur ein <b>Montierer</b> bauen.</p>`;
+    }
+    return;
+  }
+  if (sheetKind === 'inv') {
+    $('shI').src = ICON.kiste; $('shT').textContent = 'Inventar'; $('shS').textContent = 'Gebäude antippen = bauen';
+    L.innerHTML = '';
+    if (full) {
+      const ks = Object.keys(S.inv).filter(k => S.inv[k] > 0).sort((a, b) => Object.keys(IT).indexOf(a) - Object.keys(IT).indexOf(b));
+      Bd.innerHTML = ks.length ? `<div class="inv">${ks.map(k => `<button class="slot" data-iv="${k}" title="${IT[k].n}">${img(k)}<span class="n">${fmt(S.inv[k])}</span></button>`).join('')}</div>` : '<p class="hint">Leer. Bau Rohstoffe ab!</p>';
+    }
+    return;
+  }
+  if (sheetKind === 'tech') {
+    $('shI').src = ICON.labor; $('shT').textContent = 'Forschung'; $('shS').textContent = 'Labore verbrauchen Pakete und forschen';
+    const T = S.cur && TB[S.cur];
+    L.innerHTML = T ? `<div class="row"><span class="l">Aktuell</span><b style="flex:1">${T.n}</b><span>${S.tp[T.id] || 0}/${T.u}</span></div>${bar((S.tp[T.id] || 0) / T.u, 'b')}` : '<p class="hint">Wähl eine Forschung und stell Labore mit Paketen hin.</p>';
+    if (full) Bd.innerHTML = '<div class="sec">Technologien</div>' + TECH.map(t => {
+      const done = S.tech[t.id], av = !done && t.req.every(r => S.tech[r]), cur = S.cur === t.id;
+      return `<div class="tech${done ? ' done' : cur ? ' cur' : av ? '' : ' lock'}"><b>${done ? '✅ ' : av ? '' : '🔒 '}${t.n}</b><p>${t.d}</p><div class="ft">${t.p.map(p => img(p, 'mini')).join('')}<span style="font-size:12px;color:var(--mut)">× ${t.u}${S.tp[t.id] && !done ? ' · ' + S.tp[t.id] + ' geschafft' : ''}</span>${av ? `<button class="bt ${cur ? '' : 'pri'}" data-t="${t.id}">${cur ? 'Läuft' : 'Erforschen'}</button>` : !done ? `<span style="font-size:11px;color:var(--mut);margin-left:auto">braucht: ${t.req.filter(r => !S.tech[r]).map(r => TB[r].n).join(', ')}</span>` : ''}</div></div>`;
+    }).join('');
+    Bd.querySelectorAll('.ft img').forEach(i => { i.style.width = '20px'; i.style.height = '20px'; });
+    return;
+  }
+  if (sheetKind === 'quest') {
+    $('shI').src = ICON.silo; $('shT').textContent = 'Aufträge'; $('shS').textContent = 'Ziel: die Bande-Rakete starten';
+    L.innerHTML = '';
+    if (full) Bd.innerHTML = Q.map((q, i) => `<div class="tech${i < S.q ? ' done' : i === S.q ? ' cur' : ' lock'}"><b>${i < S.q ? '✅' : i === S.q ? '👉' : '🔒'} ${i + 1}. ${i <= S.q ? q.t : '???'}</b>${i <= S.q && Object.keys(q.r).length ? `<div class="ft" style="margin-top:4px">Belohnung: ${pills(q.r)}</div>` : ''}</div>`).join('') + helpHTML();
+    return;
+  }
+  if (sheetKind === 'menu') {
+    $('shI').src = ICON.zahnrad; $('shT').textContent = 'Bandenwerk v' + VER; $('shS').textContent = 'Spielzeit ' + Math.floor(S.time / 60) + ' Min';
+    L.innerHTML = '';
+    if (full) Bd.innerHTML = `<div class="btns"><button class="bt" data-m="help">❓ Anleitung</button><button class="bt" data-m="center">🎯 Zur Mitte</button><button class="bt" data-m="save">💾 Speichern</button><button class="bt red" data-m="reset">🗑️ Neues Spiel</button></div>` + helpHTML();
+  }
+}
+function helpHTML() {
+  return `<div class="sec">So geht's</div>
+  <p class="hint"><b>Abbauen:</b> auf Steine, Erz oder Kohle gedrückt halten.<br>
+  <b>Bauen:</b> Gebäude unten wählen, aufs Feld tippen. Bänder durch Ziehen legen. 🔄 dreht.<br>
+  <b>Bohrer</b> legen ihr Erz in das Feld vor dem orangen Pfeil – ein Ofen oder Band davor.<br>
+  <b>Greifarme</b> nehmen von hinten und legen nach vorn (Pfeil). So kommen Kohle und Erz in Öfen, Platten raus aufs Band oder in Montierer und Labore.<br>
+  <b>Öfen</b> und <b>Bohrer</b> brauchen Kohle. Bohrer auf Kohle heizen sich selbst.<br>
+  <b>Kamera:</b> mit einem Finger wischen (im Ansehen-Modus), mit zwei Fingern zoomen und schieben.</p>`;
+}
+function liveB(b) {
+  const r = [];
+  switch (kind(b.k)) {
+    case 'belt': r.push(`<div class="row"><span class="l">Auf dem Band</span>${pills(contents(b))}</div>`); break;
+    case 'ins': r.push(`<div class="row"><span class="l">Hält</span>${b.hold ? pills({ [b.hold]: 1 }) : '<span class="hint">nichts</span>'}</div>`); break;
+    case 'drill': {
+      const t = resAt(b.x, b.y);
+      r.push(`<div class="row"><span class="l">Vorkommen</span>${t ? pills({ [t]: resAmt(idx(b.x, b.y)) }) : 'erschöpft'}</div>`);
+      r.push(`<div class="row"><span class="l">Brennstoff</span>${pills({ kohle: b.fuel })}${bar(b.ft / FUELT, 'g')}</div>`);
+      r.push(`<div class="row"><span class="l">Fortschritt</span>${bar(b.prog)}</div>`);
+      break;
+    }
+    case 'furn':
+      r.push(`<div class="row"><span class="l">Brennstoff</span>${pills({ kohle: b.fuel })}${bar(b.ft / FUELT, 'g')}</div>`);
+      r.push(`<div class="row"><span class="l">Eingang</span>${b.inc ? pills({ [b.in]: b.inc }) : '<span class="hint">leer</span>'}</div>`);
+      r.push(`<div class="row"><span class="l">Fortschritt</span>${bar(b.prog)}</div>`);
+      r.push(`<div class="row"><span class="l">Ausgang</span>${b.outc ? pills({ [b.out]: b.outc }) : '<span class="hint">leer</span>'}</div>`);
+      break;
+    case 'asm':
+      if (b.r) {
+        r.push(`<div class="row"><span class="l">Zutaten</span><div>${pills(b.inp, RC[b.r].in)}</div></div>`);
+        r.push(`<div class="row"><span class="l">Fortschritt</span>${bar(b.prog)}</div>`);
+        r.push(`<div class="row"><span class="l">Ausgang</span>${b.outc ? pills({ [b.r]: b.outc }) : '<span class="hint">leer</span>'}</div>`);
+      }
+      break;
+    case 'chest': { let tot = 0; for (const k in b.items) tot += b.items[k]; r.push(`<div class="row"><span class="l">Belegt</span>${bar(tot / CHESTCAP)}<span>${tot}/${CHESTCAP}</span></div><div>${pills(b.items)}</div>`); break; }
+    case 'lab': {
+      const T = S.cur && TB[S.cur];
+      r.push(`<div class="row"><span class="l">Pakete</span>${pills(b.packs)}</div>`);
+      r.push(`<div class="row"><span class="l">${T ? T.n : 'Forschung'}</span>${bar(T ? (S.tp[T.id] || 0) / T.u : 0, 'b')}</div>`);
+      r.push(`<div class="row"><span class="l">Einheit</span>${bar(b.prog)}</div>`);
+      break;
+    }
+    case 'silo': r.push(`<div class="row"><span class="l">Raketenteile</span>${bar(b.parts / SILO_NEED)}<span>${b.parts}/${SILO_NEED}</span></div>`); break;
+  }
+  return r.join('');
+}
+function bodyB(b) {
+  const K = kind(b.k), B = [];
+  const btn = (a, label, cls = '', dis = false) => `<button class="bt ${cls}" data-b="${a}"${dis ? ' disabled' : ''}>${label}</button>`;
+  if (K === 'drill' || K === 'furn') B.push(btn('fuel', img('kohle') + ' Kohle rein', '', !has('kohle')));
+  if (K === 'furn') { const ores = Object.keys(SM).filter(k => has(k) && (!b.inc || b.in === k)); B.push(ores.length ? ores.map(k => btn('ore:' + k, img(k) + ' ' + IT[k].n)).join('') : btn('x', 'Kein Erz im Inventar', '', true)); B.push(btn('take', 'Platten nehmen', 'pri', !b.outc)); }
+  if (K === 'asm') { B.push(btn('fill', 'Zutaten einlegen', '', !b.r)); B.push(btn('take', 'Ausgang nehmen', 'pri', !b.outc)); }
+  if (K === 'chest' || K === 'belt') B.push(btn('take', 'Alles nehmen', 'pri'));
+  if (K === 'lab') { B.push(btn('packs', img('rot') + ' Pakete einlegen', '', !has('rot') && !has('gruen'))); B.push(btn('tech', '🔬 Forschung wählen')); }
+  if (K === 'silo') { B.push(btn('parts', img('raketenteil') + ' Teile einlegen', '', !has('raketenteil'))); B.push(btn('launch', '🚀 Rakete starten!', 'pri', b.parts < SILO_NEED)); }
+  if (K !== 'chest' && K !== 'lab' && K !== 'silo') B.push(btn('rot', '🔄 Drehen'));
+  B.push(btn('del', '⛏️ Abreißen', 'red'));
+  let h = `<div class="btns">${B.join('')}</div>`;
+  if (K === 'asm') {
+    const ids = Object.keys(RC).filter(id => unlocked(id));
+    h += `<div class="sec">Rezept wählen</div><div class="grid">${ids.map(id => `<div class="rc${b.r === id ? ' cur' : ''}" data-r="${id}">${img(id)}<div class="i"><b>${IT[id].n}</b><div>${Object.keys(RC[id].in).map(k => `<span>${img(k)}${RC[id].in[k]}</span>`).join('')}</div></div></div>`).join('')}</div>`;
+  }
+  if (K === 'drill') h += `<p class="hint">Der Bohrer legt sein Erz auf das Feld vor dem <b>orangen Pfeil</b>: ein Ofen, eine Kiste oder ein Band.</p>`;
+  if (K === 'ins') h += `<p class="hint">Nimmt vom Feld <b>hinter</b> sich und legt aufs Feld <b>vor</b> sich (Pfeil). Greift nur, was vorne auch reinpasst.</p>`;
+  if (K === 'belt') h += `<p class="hint">Bänder bewegen Sachen. In Gebäude kommt nur etwas per <b>Greifarm</b>.</p>`;
+  return h;
+}
+function give(b, it, max) { let n = 0; while (n < max && has(it) && put(b, it, false)) { addInv(it, -1); n++; } return n; }
+$('shBody').addEventListener('click', e => {
+  const t = e.target.closest('[data-b],[data-c],[data-t],[data-iv],[data-r],[data-m]'); if (!t) return;
+  if (t.dataset.c) { const n = +(t.dataset.n || 1); if (handCraft(t.dataset.c, n)) { sfx.craft(); renderSheet(true); } e.stopPropagation(); return; }
+  if (t.dataset.t) { S.cur = t.dataset.t; sfx.place(); renderSheet(true); return; }
+  if (t.dataset.iv) { const k = t.dataset.iv; if (kind(k)) { closeSheet(); setMode('build', k); } else toast(IT[k].n + ' × ' + fmt(S.inv[k])); return; }
+  if (t.dataset.m) {
+    const m = t.dataset.m;
+    if (m === 'help') { closeSheet(); intro(); }
+    else if (m === 'center') { S.cam.x = 30.5; S.cam.y = 33; S.cam.z = 44; closeSheet(); }
+    else if (m === 'save') { save(); toast('💾 Gespeichert'); }
+    else if (m === 'reset') { if (t.dataset.sure) { S = fresh(); S.intro = 1; save(); refreshAll(); closeSheet(); toast('Neues Werk gestartet'); } else { t.dataset.sure = 1; t.textContent = 'Wirklich? Nochmal tippen'; } }
+    return;
+  }
+  const b = panelB; if (!b) return;
+  if (t.dataset.r) {
+    if (b.r !== t.dataset.r) { const c = contents(b); for (const k in c) addInv(k, c[k]); b.inp = {}; b.outc = 0; b.prog = 0; b.r = t.dataset.r; sfx.place(); }
+    renderSheet(true); return;
+  }
+  const a = t.dataset.b;
+  if (a === 'fuel') give(b, 'kohle', 5);
+  else if (a.startsWith('ore:')) give(b, a.slice(4), 10);
+  else if (a === 'take') {
+    const K = kind(b.k);
+    if (K === 'furn' && b.outc) { addInv(b.out, b.outc); b.outc = 0; b.out = null; }
+    if (K === 'asm' && b.outc) { addInv(b.r, b.outc); b.outc = 0; }
+    if (K === 'chest') { for (const k in b.items) addInv(k, b.items[k]); b.items = {}; }
+    if (K === 'belt') { b.items.forEach(q => addInv(q.t, 1)); b.items = []; }
+    sfx.craft();
+  }
+  else if (a === 'fill') { for (const k in RC[b.r].in) give(b, k, RC[b.r].in[k] * 2); }
+  else if (a === 'packs') { give(b, 'rot', 10); give(b, 'gruen', 10); }
+  else if (a === 'parts') give(b, 'raketenteil', SILO_NEED);
+  else if (a === 'launch') { launch(b); return; }
+  else if (a === 'tech') { openSheet('tech'); return; }
+  else if (a === 'rot') { b.dir = (b.dir + 1) % 4; sfx.place(); }
+  else if (a === 'del') { removeB(b); return; }
+  hotbarDirty = true; renderSheet(true);
+});
+function launch(b) {
+  if (b.parts < SILO_NEED || rocket) return;
+  b.parts = 0; closeSheet();
+  rocket = { x: b.x, y: b.y, t: 0 };
+  S.cam.x = b.x + .5; S.cam.y = b.y + .5;
+  tone(80, 2.5, 'sawtooth', .08, 300);
+}
+function intro() {
+  $('ov').innerHTML = `<div class="card"><h1 class="ttl">Bandenwerk<small>v${VER}</small></h1>
+  <p style="margin-top:8px">Bau eine Fabrik, die sich selbst versorgt – und schieß am Ende die Bande-Rakete ins All.</p>
+  <ul><li>⛏️ <b>Gedrückt halten</b> auf Steinen/Erz = abbauen</li><li>🏗️ Gebäude unten wählen, aufs Feld tippen · Bänder <b>ziehen</b></li><li>🔄 Drehen: Pfeile zeigen, wohin ausgegeben wird</li><li>🦾 Greifarme holen von hinten und legen nach vorn</li><li>👆 Wischen = Kamera · zwei Finger = zoomen</li><li>📋 Oben steht immer dein nächster Auftrag</li></ul>
+  <div class="btns"><button class="bt pri" id="go">Los geht's</button></div></div>`;
+  $('ov').classList.add('on');
+  $('go').onclick = () => { $('ov').classList.remove('on'); S.intro = 1; save(); tone(440, .08, 'triangle', .06); };
+}
+function winScreen() {
+  $('ov').innerHTML = `<div class="card" style="text-align:center"><div style="font-size:64px">🚀</div><h1 class="ttl">Rakete gestartet!</h1>
+  <p style="margin:10px 0 4px">Die Bande ist im All. Dein Werk hat in <b>${Math.floor(S.time / 60)} Minuten</b> ${fmt(S.st.prod || 0)} Teile produziert.</p>
+  <p>Raketen bisher: <b>${S.rockets}</b>. Du kannst weiterbauen und noch mehr starten.</p>
+  <div class="btns"><button class="bt pri" id="go">Weiterbauen</button></div></div>`;
+  $('ov').classList.add('on'); $('go').onclick = () => $('ov').classList.remove('on');
+}
+function updTop() {
+  const q = Q[S.q];
+  $('qN').textContent = q ? 'Auftrag ' + (S.q + 1) + '/' + Q.length : 'Alle Aufträge geschafft';
+  $('qT').textContent = q ? q.t : 'Weiterbauen, Raketen starten! 🚀';
+  $('qR').textContent = q && Object.keys(q.r).length ? '🎁' : '';
+  const T = S.cur && TB[S.cur];
+  $('resT').textContent = T ? '🔬 ' + T.n + ' ' + Math.floor((S.tp[T.id] || 0) / T.u * 100) + '%' : (TECH.every(t => S.tech[t.id]) ? '🔬 Alles erforscht' : '🔬 Forschung wählen');
+  $('resBar').style.width = T ? ((S.tp[T.id] || 0) / T.u * 100) + '%' : '0';
+  const c = S.cq && S.cq[0];
+  const cq = $('cq');
+  if (c) { cq.style.display = 'flex'; $('cqI').src = ICON[c.r]; $('cqBar').style.width = (c.prog * 100) + '%'; const n = S.cq.reduce((a, e) => a + e.times - e.done, 0); $('cqN').textContent = n > 1 ? '×' + n : ''; }
+  else cq.style.display = 'none';
+}
+function checkQuest() {
+  const q = Q[S.q]; if (!q) return;
+  if (q.c()) {
+    for (const k in q.r) addInv(k, q.r[k]);
+    S.q++; sfx.done(); hotbarDirty = true;
+    toast('✅ Auftrag geschafft!' + (Object.keys(q.r).length ? ' Belohnung: ' + Object.keys(q.r).map(k => q.r[k] + '× ' + IT[k].n).join(', ') : ''));
+    const e = $('quest'); e.classList.remove('done'); void e.offsetWidth; e.classList.add('done');
+    if (sheetKind === 'quest') sheetDirty = true;
+    record();
+  }
+}
+function refreshAll() { hotbarDirty = true; updRot(); updTop(); if (sheetKind) renderSheet(true); setMode('view'); }
+
+/* ---------- Loop ---------- */
+let last = performance.now(), acc = { live: 0, q: 0, save: 0, rec: 0 };
+function frame(now) {
+  let dt = Math.min(.1, (now - last) / 1000); last = now;
+  const n = Math.ceil(dt / .034); for (let i = 0; i < n; i++) tick(dt / n);
+  if (mineCD > 0) mineCD -= dt;
+  if (gesture && gesture.type === 'pending' && mode === 'view' && ptrs.size === 1 && now - gesture.t0 > 230 && resAt(gesture.tx, gesture.ty) && !bAt(gesture.tx, gesture.ty)) { gesture.type = 'mine'; mineProg = .3; }
+  if (gesture && gesture.type === 'mine') { mineProg += dt * 2.6; if (mineProg >= 1) { mineProg = 0; if (!mineOne(gesture.tx, gesture.ty)) gesture = null; } }
+  for (let i = FX.length - 1; i >= 0; i--) { FX[i].l -= dt * (FX[i].k === 'ring' ? 2.5 : 1.1); if (FX[i].l <= 0) FX.splice(i, 1); }
+  if (rocket) { rocket.t += dt; if (rocket.t > 4.2) { rocket = null; S.won = true; S.rockets = (S.rockets || 0) + 1; sfx.done(); save(); record(); winScreen(); } }
+  if (hotbarDirty) renderHotbar();
+  acc.live += dt; acc.q += dt; acc.save += dt; acc.rec += dt;
+  if (acc.live > .25) { acc.live = 0; updTop(); if (sheetKind) { renderSheet(sheetDirty); sheetDirty = false; } }
+  if (acc.q > .5) { acc.q = 0; checkQuest(); }
+  if (acc.save > 10) { acc.save = 0; save(); }
+  if (acc.rec > 60) { acc.rec = 0; record(); }
+  render(now / 1000);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Start ---------- */
+S = load();
+makeIcons();
+resize(); addEventListener('resize', resize);
+refreshAll();
+if (!S.intro) intro();
+cloudLoad();
+document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); try { BB.cloud && BB.cloud.flush(); } catch (e) {} } });
+addEventListener('pagehide', save);
+window.__wk = { get S() { return S; }, tick, handCraft, placeAt: (k, x, y, d) => { const o = sel; sel = k; const r = placeAt(x, y, d, true); sel = o; return r; }, addInv, save, finishTech, TB, render, resize };
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

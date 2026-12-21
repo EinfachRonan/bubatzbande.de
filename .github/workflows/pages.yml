@@ -1,0 +1,41 @@
+name: GitHub Pages
+
+# Veröffentlicht den Ordner site/ zusätzlich auf GitHub Pages (einfachronan.github.io/bubatzbande.de/).
+# Einmalig nötig: Settings → Pages → Source: „GitHub Actions“.
+# Hinweis: Pages kann kein PHP – Konten, Bestenlisten, Spielstände im Konto und Geheim-Codes laufen nur auf bubatzbande.de (STRATO).
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Mario-Schleuse]
+    types: [completed]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Seite vorbereiten
+        run: touch site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

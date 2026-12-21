@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v1.2</title>
+<title>Königsgold · v1.3</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -215,7 +215,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
     <button class="btn" id="bPlay">▶ Thron verteidigen</button>
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v1.2 · Testphase</div>
+    <div class="ver">v1.3 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -281,7 +281,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
 
 <script>
 'use strict';
-const VER = '1.2', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '1.3', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -502,7 +502,7 @@ const KN = [
   { id: 'zins', b: 'sch', x: 690, y: 460, ic: '🏦', n: 'Zinsen', max: 5, c: geo(250, 1.7), req: ['gold'], d: l => `Nach jeder Runde +${l * 2} % Zinsen auf die Schatzkammer (max. ${l * 60} 🪙)` },
   { id: 'wis', b: 'mue', x: 540, y: 560, ic: '📜', n: 'Hofgelehrte', max: 10, c: geo(35, 1.42), d: l => `+${l * 8} % Erfahrung` },
   { id: 'jest', b: 'mue', x: 540, y: 680, ic: '🃏', n: 'Hofnarr', max: 3, c: geo(60, 2.2), req: ['wis'], d: l => `${1 + l}× neu würfeln pro Runde` },
-  { id: 'heir', b: 'mue', x: 660, y: 620, ic: '👑', n: 'Thronfolge', max: 2, k: 1, c: l => 2 + l * 2, req: ['wis'], d: l => l >= 2 ? 'Start mit Feuer, Frost oder Blitz' : l === 1 ? 'Start mit Feuerball oder Frostsplitter' : 'Wähle deinen Startzauber' },
+  { id: 'heir', b: 'mue', x: 660, y: 620, ic: '👑', n: 'Thronfolge', max: 3, k: 1, c: l => 2 + l * 2, req: ['wis'], d: l => `${1 + l} Startzauber gleichzeitig wählbar` },
   { id: 'arcane', b: 'aka', x: 450, y: 250, ic: '🔮', n: 'Arkane Akademie', max: 6, c: geo(140, 1.6), d: l => l ? `Arkane Kugeln frei · +${(l - 1) * 10} % Arkan-Schaden` : 'Schaltet „Arkane Kugeln“ frei' },
   { id: 'focus', b: 'aka', x: 450, y: 135, ic: '⏳', n: 'Hofmagier', max: 5, c: geo(220, 1.6), req: ['arcane'], d: l => `−${l * 4} % Abklingzeit aller Zauber` },
   { id: 'shop', b: 'smi', x: 590, y: 230, ic: '🏪', n: 'Händlerstand', max: 2, c: geo(150, 2.5), d: l => `${4 + l} Teile im Markt` },
@@ -598,6 +598,7 @@ const ISPR = {
 };
 PAL.O = '#9a6a36'; PAL.q = '#5c5a6c'; PAL.Q = '#8e8c9e'; PAL.z = '#2e2836';
 const ICACHE = {};
+const HAMMER = mkSprite(['.WWWWWWW.', 'WQQQQQQQW', 'WQYYYYYQW', 'WQQQQQQQW', '.WWWWWWW.', '....o....', '....o....', '....o....', '....o....', '....o....', '...YYY...']);
 const CHEST = mkSprite(ISPR.chest);
 function iconURL(k) {
   if (ICACHE[k]) return ICACHE[k];
@@ -716,8 +717,7 @@ function newRun() {
     wave: 1, wt: 0, t: 0, hp: mhp, mhp, gold: 0, xp: 0, lvl: 1, pend: 0, kills: 0, spawnAcc: 0,
     sp: {}, pas: {}, re: 1 + ML('jest'), crowns: 0, loot: [], chests: 0, regen: 0, orbA: 0, orbT: 0, orbW: 2.6, bossWave: 0
   };
-  const st = M.start && canStart(M.start) ? M.start : 'fb';
-  run.sp[st] = { lv: 1, cd: .6 };
+  startList().forEach((k, i) => run.sp[k] = { lv: 1 + SL(k, 's'), cd: .6 + i * .35 });
   E = []; P = []; FX = []; PT = []; C = [];
   banner('Welle 1', 'Verteidige deinen Thron!');
 }
@@ -738,7 +738,14 @@ const xpMul = () => (1 + pl('ws') * .15) * (1 + ML('wis') * .08) * (1 + (EQ.xp |
 const armor = () => Math.min(.6, ML('armor') * .04 + (EQ.arm || 0));
 const critC = () => ML('crit') * .04 + (EQ.crit || 0);
 const frostT = () => 1 + ML('frost') * .05;
-function canStart(k) { const h = ML('heir'); return k === 'fb' || (k === 'fs' && h >= 1) || (k === 'ch' && h >= 2); }
+// Startzauber: alle schon freigeschalteten Zauber, so viele wie Thronfolge erlaubt
+const startMax = () => 1 + ML('heir');
+const canStart = k => !!SP[k] && ((SP[k].u || 1) <= 1 || M.seenSp[k]) && !(SP[k].need && !ML(SP[k].need));
+function startList() {
+  let L = (Array.isArray(M.starts) ? M.starts : [M.start || 'fb']).filter(canStart);
+  L = [...new Set(L)].slice(0, startMax()); if (!L.length) L = ['fb'];
+  return L;
+}
 
 function spawn(t, boss) {
   const T = ET[t], a = Math.random() * Math.PI * 2, w = run.wave - 1;
@@ -1105,6 +1112,7 @@ function draw() {
       for (let k = 1; k <= 4; k++) { const [tx, ty] = orbPos(i, n, orr, -k * .045); b.globalAlpha = .45 - k * .09; px(tx - 1, ty - 1, 3, 3, '#9a40ff'); }
       b.globalAlpha = 1;
       const [ox, oy] = orbPos(i, n, orr);
+      b.globalAlpha = .3; b.fillStyle = '#b060ff'; b.beginPath(); b.arc(ox, oy, 6, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
       px(ox - 2, oy - 2, 5, 5, '#3a0a6a'); px(ox - 1, oy - 2, 3, 5, '#b060ff'); px(ox - 2, oy - 1, 5, 3, '#b060ff'); px(ox - 1, oy - 1, 2, 2, '#f0d0ff');
       if (Math.random() < .3) PT.push({ x: ox, y: oy, vx: 0, vy: 0, t: .2, c: '#9a40ff' });
     }
@@ -1112,7 +1120,11 @@ function draw() {
   // Geschosse
   for (const p of P) {
     if (p.k === 'fb') { px(p.x - 2, p.y - 2, 5, 5, '#ff5a1a'); px(p.x - 1, p.y - 1, 3, 3, '#ffd040'); px(p.x, p.y, 1, 1, '#fff'); }
-    else if (p.k === 'hk') { const c = Math.cos(p.rot), s2 = Math.sin(p.rot); for (let i = -3; i <= 3; i++) px(p.x + c * i, p.y + s2 * i, 2, 2, i > 1 ? '#fff6a0' : '#c89a2a'); px(p.x + c * 3 - s2 * 2 - 1, p.y + s2 * 3 + c * 2 - 1, 4, 4, '#ffe066'); }
+    else if (p.k === 'hk') {
+      b.globalAlpha = .35; b.fillStyle = '#fff2a0'; b.beginPath(); b.arc(p.x, p.y, 8, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
+      b.save(); b.imageSmoothingEnabled = false; b.translate(Math.round(p.x), Math.round(p.y)); b.rotate(Math.round(p.rot / (Math.PI / 4)) * Math.PI / 4); b.drawImage(HAMMER, -Math.round(HAMMER.width / 2), -Math.round(HAMMER.height / 2)); b.restore();
+      if (Math.random() < .8) PT.push({ x: p.x + rnd(-3, 3), y: p.y + rnd(-3, 3), vx: 0, vy: 0, t: .25, c: Math.random() < .5 ? '#ffe066' : '#ffffff' });
+    }
     else { const tx = Math.cos(p.a), ty = Math.sin(p.a); for (let i = 0; i < 5; i++) px(p.x - tx * i, p.y - ty * i, i < 2 ? 2 : 1, i < 2 ? 2 : 1, i ? '#8fe6ff' : '#ffffff'); }
   }
   // Effekte
@@ -1151,8 +1163,13 @@ function draw() {
       b.fillStyle = '#3a8a20'; b.beginPath(); b.ellipse(f.x + Math.sin(tAll * 2) * 3, f.y, f.r * .6, f.r * .4, 0, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
       if (Math.random() < .6) PT.push({ x: f.x + rnd(-f.r, f.r) * .8, y: f.y + rnd(-f.r, f.r) * .5, vx: 0, vy: -10, t: .4, c: Math.random() < .5 ? '#9be04a' : '#4a9a2a' });
     } else if (f.k === 'spike') {
-      const k = Math.max(0, Math.min(1, (f.max - f.t) / .2)), h = Math.round(10 * k);
-      for (let i = 0; i < h; i++) { const w = Math.max(1, Math.round((h - i) / 2.5)); px(f.x - w / 2, f.y - i, w, 1, i > h - 3 ? '#ffffff' : i % 3 ? '#8fe6ff' : '#4ab8e0'); }
+      const k = Math.max(0, Math.min(1, (f.max - f.t) / .15)), h = Math.round(16 * k), fade = Math.min(1, f.t / .12);
+      b.globalAlpha = fade;
+      [[-4, .7], [4, .6], [0, 1]].forEach(([ox, sc]) => { const hh = Math.round(h * sc);
+        for (let i = 0; i < hh; i++) { const w = Math.max(1, Math.round((hh - i) / 2.2)); px(f.x + ox - w / 2 - 1, f.y - i, w + 2, 1, '#0a2a40'); }
+        for (let i = 0; i < hh; i++) { const w = Math.max(1, Math.round((hh - i) / 2.2)); px(f.x + ox - w / 2, f.y - i, w, 1, i > hh - 3 ? '#ffffff' : i % 3 ? '#8fe6ff' : '#4ab8e0'); px(f.x + ox - w / 2, f.y - i, 1, 1, '#e8fbff'); } });
+      if (k >= 1 && Math.random() < .5) PT.push({ x: f.x + rnd(-5, 5), y: f.y - rnd(0, 10), vx: rnd(-15, 15), vy: -20, t: .3, c: '#e8fbff' });
+      b.globalAlpha = 1;
     } else if (f.k === 'beam') {
       for (let j = 0; j < f.n; j++) {
         const a = f.a + j * Math.PI, ex = HX + Math.cos(a) * f.len, ey = HY + Math.sin(a) * f.len;
@@ -1161,7 +1178,9 @@ function draw() {
         if (Math.random() < .7) { const t = Math.random(); PT.push({ x: HX + (ex - HX) * t, y: HY + (ey - HY) * t, vx: rnd(-10, 10), vy: -15, t: .3, c: '#ffe066' }); }
       }
     } else if (f.k === 'torn') {
-      for (let i = 0; i < 7; i++) { const y = f.y - i * 3, w = 4 + i * 2, o = Math.sin(tAll * 14 + i) * 3; b.fillStyle = i % 2 ? '#c8d0dc' : '#8a94a8'; b.globalAlpha = .85; b.fillRect(Math.round(f.x - w / 2 + o), Math.round(y), w, 2); }
+      b.globalAlpha = .3; b.fillStyle = '#000'; b.beginPath(); b.ellipse(f.x, f.y + 1, 9, 3, 0, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
+      for (let i = 0; i < 9; i++) { const y = f.y - i * 3, w = 4 + i * 2.4, o = Math.sin(tAll * 16 + i * .8) * (2 + i * .4); b.fillStyle = '#2a3040'; b.fillRect(Math.round(f.x - w / 2 + o) - 1, Math.round(y) - 1, Math.round(w) + 2, 4); }
+      for (let i = 0; i < 9; i++) { const y = f.y - i * 3, w = 4 + i * 2.4, o = Math.sin(tAll * 16 + i * .8) * (2 + i * .4); b.fillStyle = i % 2 ? '#e8eef6' : '#9aa6bc'; b.fillRect(Math.round(f.x - w / 2 + o), Math.round(y), Math.round(w), 2); }
       b.globalAlpha = 1; if (Math.random() < .5) PT.push({ x: f.x + rnd(-8, 8), y: f.y - rnd(0, 18), vx: rnd(-30, 30), vy: -10, t: .3, c: '#dfe6f0' });
     } else if (f.k === 'hole') {
       const k = Math.min(1, (f.max - f.t) * 3);
@@ -1313,15 +1332,18 @@ function renderHub() {
 $('nav').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; au(); snd('tap'); tab = b.dataset.tab; renderHub(); };
 function renderKampf() {
   $('mStat').innerHTML = `<div>Beste Welle <b>${M.best || '–'}</b></div><div>Runden <b>${M.runs || 0}</b></div>`;
-  const h = ML('heir');
-  if (h) {
-    if (!canStart(M.start)) M.start = 'fb';
-    $('startSel').innerHTML = `<div class="sub" style="font-size:15px;margin-bottom:6px">Startzauber</div><div class="seg">` +
-      ['fb', 'fs', 'ch'].map(k => `<button data-st="${k}" class="${M.start === k ? 'on' : ''}" ${canStart(k) ? '' : 'disabled'}>${SP[k].ic} ${SP[k].n}</button>`).join('') + '</div>';
-  } else $('startSel').innerHTML = '';
+  M.starts = startList();
+  const av = Object.keys(SP).filter(canStart);
+  $('startSel').innerHTML = `<div class="sub" style="font-size:15px;margin-bottom:6px">Startzauber ${M.starts.length}/${startMax()}${ML('heir') < 3 ? ' <small style="color:#9aa6e0">(mehr mit 👑 Thronfolge)</small>' : ''}</div><div class="seg" style="flex-wrap:wrap;max-width:420px">` +
+    av.map(k => `<button data-st="${k}" class="${M.starts.includes(k) ? 'on' : ''}">${SP[k].ic} ${SP[k].n}</button>`).join('') + '</div>';
   drawPortrait();
 }
-$('startSel').onclick = e => { const t = e.target.closest('[data-st]'); if (!t || t.disabled) return; M.start = t.dataset.st; save(); snd('tap'); renderKampf(); };
+$('startSel').onclick = e => {
+  const t = e.target.closest('[data-st]'); if (!t || t.disabled) return; const k = t.dataset.st; let L = startList();
+  if (L.includes(k)) { if (L.length > 1) L = L.filter(x => x !== k); }
+  else { L.push(k); if (L.length > startMax()) L.shift(); }
+  M.starts = L; save(); snd('tap'); renderKampf();
+};
 function drawPortrait() {
   buildKing();
   const c = $('kingC'), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.clearRect(0, 0, 44, 48);

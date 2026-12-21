@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v0.7</title>
+<title>Königsgold · v0.8</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -105,7 +105,12 @@ button.it.em{cursor:pointer}
 .kbig{width:60px;height:60px;flex:none;border:3px solid var(--bc);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:30px;background:#1c1416}
 .sls{background:#100c0b;border:2px solid #2a201a;border-radius:4px;padding:4px 8px}
 .sl{display:flex;align-items:center;gap:8px;padding:5px 0;font:400 15px 'Lilita One',system-ui;color:#c8b8a8;text-align:left}.sl span{flex:1}.sl b{color:#ffe08a;font-weight:400;text-align:right}
-.sl em{font-style:normal;font-size:12px}.sl em.up{color:#5fe08a}.sl em.dn{color:#ff6060}
+.sl em{font-style:normal;font-size:14px;min-width:66px;text-align:right}.sl em.up{color:#4ce07a}.sl em.dn{color:#ff5a5a}.sl em.eq{color:#6a5a52}
+.verd{font:400 20px 'Lilita One',system-ui;text-align:center;padding:8px;border-radius:6px;border:3px solid}
+.verd.up{color:#4ce07a;border-color:#2f9a50;background:#0f2a18}.verd.dn{color:#ff5a5a;border-color:#a03030;background:#2a1010}.verd.eq{color:#c8b8a8;border-color:#4a3e38;background:#1c1614}
+.cmpA{position:absolute;right:2px;top:1px;font:400 15px 'Lilita One',system-ui;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;line-height:1}
+.cmpA.up{color:#4ce07a}.cmpA.dn{color:#ff5a5a}
+.sh1 .it .cmpA{display:none}
 .sbt{display:flex;flex-direction:column;gap:8px;align-items:stretch}.sbt .btn{min-width:0}
 .btn:disabled{opacity:.45;filter:grayscale(.6)}
 #dLoot .pi{width:22px;margin:0 6px 0 0;vertical-align:middle}
@@ -188,7 +193,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
     <div id="startSel"></div>
     <button class="btn" id="bPlay">▶ Thron verteidigen</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v0.7 · Testphase</div>
+    <div class="ver">v0.8 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -252,7 +257,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
 
 <script>
 'use strict';
-const VER = '0.7', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '0.8', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -1154,8 +1159,13 @@ function drawPortrait() {
   const k = SC.king[0].n; x.drawImage(k, Math.round((44 - k.width) / 2), Math.round((48 - k.height) / 2));
 }
 // Markt
+const SW = { hp: 1 / 160, dmg: 1, arm: 1.6, fire: .45, frost: .45, storm: .45, arcane: .4, cd: 1.6, rng: .6, gold: .35, xp: .35, regen: .12, crit: 1.2 };
+const iScore = it => it ? it.st.reduce((a, [k, v]) => a + v * (SW[k] || 0), 0) : 0;
+// +1 besser als angelegt, −1 schlechter, 0 gleich
+const cmpTo = it => { const c = M.eq[it.s]; if (!c) return 1; if (c === it) return 0; const d = iScore(it) - iScore(c); return Math.abs(d) < 1e-4 ? 0 : d > 0 ? 1 : -1; };
+const cmpBadge = it => { const v = cmpTo(it); return v > 0 ? '<b class="cmpA up">▲</b>' : v < 0 ? '<b class="cmpA dn">▼</b>' : ''; };
 const slotHTML = (it, attr, empty) => it
-  ? `<button class="it" style="--rc:${RAR[it.r][1]}" ${attr}>${iconImg(it.s)}<span>⚙${it.p}</span></button>`
+  ? `<button class="it" style="--rc:${RAR[it.r][1]}" ${attr}>${iconImg(it.s)}${/data-(bag|shop)/.test(attr) ? cmpBadge(it) : ''}<span>⚙${it.p}</span></button>`
   : `<button class="it em" ${attr}>${empty ? iconImg(empty, 'pi ghost') : ''}</button>`;
 function renderMarkt() {
   document.querySelectorAll('#mSub [data-ms]').forEach(b => b.classList.toggle('on', b.dataset.ms === mSub));
@@ -1196,7 +1206,7 @@ function itemSheet(it, where, idx) {
   const keys = [...new Set([...it.st.map(s => s[0]), ...(cmp ? cur.st.map(s => s[0]) : [])])];
   const lines = keys.map(k => {
     const a = val(it, k), b = cmp ? val(cur, k) : 0, d = a - b;
-    const diff = cmp && Math.abs(d) > 1e-6 ? `<em class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'}</em>` : '';
+    const diff = cmp ? (Math.abs(d) > 1e-6 ? `<em class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲ ' : '▼ '}${ST[k][1](Math.abs(d)).replace(/^[+−]/, d > 0 ? '+' : '−')}</em>` : '<em class="eq">=</em>') : '';
     return `<div class="sl"><span>${ST[k][0]}</span><b>${a ? ST[k][1](a) : '–'}</b>${diff}</div>`;
   }).join('');
   let btns = '';
@@ -1205,8 +1215,9 @@ function itemSheet(it, where, idx) {
   if (where === 'shop') btns = `<button class="btn" data-a="buy" ${M.gold >= iPrice(it) ? '' : 'disabled'}>Kaufen · ${fmt(iPrice(it))} 🪙</button>`;
   $('sheet').innerHTML = `<div class="sb">
     <div class="sh1">${slotHTML(it, '')}<div><b style="color:${RAR[it.r][1]}">${iName(it)}</b><small>${RAR[it.r][0]} · ${SLN[it.s]} · Stärke ${it.p}</small></div></div>
+    ${where !== 'eq' ? (() => { const v = cmpTo(it); return `<div class="verd ${v > 0 ? 'up' : v < 0 ? 'dn' : 'eq'}">${!cur ? '▲ Besser – der Platz ist noch leer' : v > 0 ? '▲ Besser als angelegt' : v < 0 ? '▼ Schlechter als angelegt' : '= Gleich gut'}</div>`; })() : ''}
     <div class="sls">${lines}</div>
-    ${cmp ? `<div class="hint">Vergleich mit angelegt: ${iName(cur)} (⚙${cur.p})</div>` : where !== 'eq' ? '<div class="hint">Platz ist noch leer.</div>' : ''}
+    ${cmp ? `<div class="hint">Verglichen mit angelegt: <span style="color:${RAR[cur.r][1]}">${iName(cur)}</span> (⚙${cur.p}) · Grün = besser, Rot = schlechter</div>` : ''}
     <div class="sbt">${btns}<button class="btn b2 sm" data-a="x">Schließen</button></div></div>`;
   $('sheet').classList.add('on');
   $('sheet').onclick = e => {

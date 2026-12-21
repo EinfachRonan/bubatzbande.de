@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v0.6</title>
+<title>Königsgold · v0.7</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -61,9 +61,13 @@ button.it.em{cursor:pointer}
 .it span{position:absolute;left:3px;right:3px;bottom:2px;font:400 15px 'Lilita One',system-ui;color:#ffd54a;text-shadow:1px 1px 0 #000;background:rgba(0,0,0,.5);border-radius:3px}
 .pi{width:70%;image-rendering:pixelated;margin-bottom:10px}
 .pi.ghost{opacity:.18;filter:grayscale(1);margin:0}
-#paper{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.ps small{display:block;font:400 12px 'Lilita One',system-ui;color:#8a7a72;margin-top:2px}
-#bag{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+#paper{display:grid;grid-template-columns:repeat(3,1fr);grid-template-areas:". krone ." "zepter robe amulett" "ring umhang stiefel";gap:5px}
+.inv{display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);gap:8px;width:100%;align-items:start}
+.inv .panel{padding:8px}
+#kingM{display:block;width:78px;margin:0 auto 6px;image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(0,0,0,.6))}
+.ps{min-width:0}
+.ps small{display:block;font:400 11px 'Lilita One',system-ui;color:#8a7a72;margin-top:1px;white-space:nowrap;overflow:hidden}
+#bag{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 #bag .it .pi{width:76%}
 #bag .it span{font-size:12px}
 #shopL{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -184,18 +188,19 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
     <div id="startSel"></div>
     <button class="btn" id="bPlay">▶ Thron verteidigen</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v0.6 · Testphase</div>
+    <div class="ver">v0.7 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
     <div class="seg2" id="mSub"><button data-ms="eq">Ausrüstung</button><button data-ms="kg">König</button></div>
     <div id="m_eq" style="width:100%;display:flex;flex-direction:column;gap:10px">
-      <div class="panel"><div class="ph">Angelegt</div><div id="paper"></div></div>
+      <div class="inv">
+        <div class="panel"><div class="ph">Angelegt</div><canvas id="kingM" width="26" height="28"></canvas><div id="paper"></div></div>
+        <div class="panel"><div class="ph"><span id="bagT">Tasche</span></div><div id="bag"></div><div class="mini"><button id="bSellGrey"></button></div></div>
+      </div>
       <div class="panel"><div class="merch"><small>„Feine Ware für den König! Tipp ein Teil an, um es zu kaufen.“</small></div>
         <div class="ph">Zu verkaufen</div><div id="shopL"></div>
         <div class="mini"><button id="bBuyBack"></button><button id="bRestock">🔄 Neue Ware · 1 👑</button></div></div>
-      <div class="panel"><div class="ph"><span id="bagT">Tasche</span></div><div id="bag"></div>
-        <div class="mini"><button id="bSellGrey"></button></div></div>
     </div>
     <div id="m_kg" class="panel"><div class="ph">Werte des Königs</div><div id="kgL"></div><div class="hint" style="margin-top:8px">Aus Königreich und Ausrüstung zusammen.</div></div>
   </div>
@@ -240,14 +245,14 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
     <div class="card"><div class="ic">👑</div><div><b>Der König zaubert selbst</b><small>Du musst nichts tippen: Der König wirft seine Zauber automatisch auf die Untoten in Reichweite.</small></div></div>
     <div class="card"><div class="ic">⭐</div><div><b>Stufe für Stufe</b><small>Erledigte Untote geben Erfahrung. Bei jeder neuen Stufe wählst du einen neuen Zauber, ein Zauber-Upgrade oder eine Gabe.</small></div></div>
     <div class="card"><div class="ic">🪙</div><div><b>Er stirbt reich</b><small>Irgendwann fällt der Thron. Das gesammelte Gold bleibt in der Schatzkammer.</small></div></div>
-    <div class="card"><div class="ic">🏰</div><div><b>Königreich &amp; Markt</b><small>Mit dem Gold baust du dein Königreich aus und kaufst Ausrüstung. Der Knochenfürst lässt Kronen 👑 und Beute fallen.</small></div></div>
+    <div class="card"><div class="ic">🏰</div><div><b>Königreich &amp; Markt</b><small>Mit dem Gold baust du dein Königreich aus und kaufst Ausrüstung. Untote lassen manchmal Kisten 📦 mit Ausrüstung fallen, der Knochenfürst Kronen 👑 und Beute. Was der König anhat, sieht man an ihm.</small></div></div>
   </div>
   <button class="btn" id="bHelpX">Verstanden</button>
 </div>
 
 <script>
 'use strict';
-const VER = '0.6', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '0.7', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -277,7 +282,7 @@ const SPR = {
   boss: [mir(['...m..m.', '...mmmmm', '...WWWWW', '..WWWWWW', '..WEEWWW', '..WWWWWW', '...WKWKW', '....WWWW', '.VVVVVVV', 'VVVVpWWW', 'WVVVpWKW', 'W.VVpVVV', '..VVpVVV', '..VVVpVV', '..VVVVpV', '.VVVVVVV', '.VVVVVVV', '..W...W.']),
          mir(['...m..m.', '...mmmmm', '...WWWWW', '..WWWWWW', '..WEEWWW', '..WWWWWW', '...WKWKW', '....WWWW', '.VVVVVVV', 'VVVVpWWW', 'WVVVpWKW', 'W.VVpVVV', '..VVpVVV', '..VVVpVV', '..VVVVpV', '.VVVVVVV', '.VVVVVVV', '...W..W.'])]
 };
-function mkSprite(rows, mode) {
+function mkSprite(rows, mode, pal) {
   const h = rows.length, w = Math.max(...rows.map(r => r.length));
   const c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2;
   const x = c.getContext('2d');
@@ -290,7 +295,7 @@ function mkSprite(rows, mode) {
   }
   for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < rows[yy].length; xx++) {
     const ch = rows[yy][xx]; if (ch === '.') continue;
-    let col = PAL[ch] || '#f0f';
+    let col = (pal && pal[ch]) || PAL[ch] || '#f0f';
     if (mode === 'white') col = '#ffffff';
     else if (mode === 'ice') col = mixC(col, '#8fe6ff', .55);
     else if (mode === 'fire') col = mixC(col, '#ff7a2a', .35);
@@ -305,6 +310,48 @@ function mixC(a, b, t) {
 }
 const SC = {};
 for (const k in SPR) SC[k] = SPR[k].map(f => ({ n: mkSprite(f), w: mkSprite(f, 'white'), i: mkSprite(f, 'ice'), f: mkSprite(f, 'fire') }));
+// Der König trägt, was angelegt ist – ohne Ausrüstung sitzt er im schlichten Kittel da
+const KROW = ['...yYYYYYYY', '...YpppppPp', '...YppCpCpC', '...YppCCCCC', '...YppCCCCG', '...YpwWSSSS', '...YpWSSKSS', '...YpWSSSSn',
+  '...YpWWWWWW', '...YRWWWWWW', '..yYRWWWWWW', '.YyRRRWWWWW', '.YYRRRrWWWW', '.YyRRRRWWWw', '.yYRSRRrWWw', '..yRRRRRwWw',
+  '..YRRRRRRRw', '..YrRRRRRRR', '..YrrRRRRRR', '..YYYYYYYYY', '..yRRRRRRRR', '..yrrrrrrrr', '..YYYYYYYYY', '..yy.......'];
+const GEM = ['#c8ccd4', '#3a8cff', '#c050ff', '#ff3a4a'];
+const LOOK = {
+  krone: [['#9aa0a8', '#5c6068'], ['#e0e6ee', '#8890a0'], ['#f5c542', '#a8771e'], ['#ffd84a', '#c87a10']],
+  robe: [['#a89c84', '#6e6450'], ['#3a5ac8', '#22357a'], ['#7a3ac0', '#4a1e78'], ['#c8352c', '#7a1c1c']],
+  umhang: ['#6a6a72', '#3a8a4a', '#5a2a8c', '#1e3a8a'],
+  stiefel: ['#6a4a2a', '#3a3a48', '#5a2a6a', '#c89a2a']
+};
+function kingRows(eq) {
+  let R = KROW.map(r => r.split(''));
+  const set = (x, y, c) => { if (R[y] && x >= 0 && x < 11) R[y][x] = c; };
+  if (!eq.krone) { R[2] = '...Yppppppp'.split(''); R[3] = '...Yppppppw'.split(''); R[4] = '...YppwwWSS'.split(''); }
+  if (eq.umhang) { for (let y = 9; y <= 18; y++) { if (y >= 11) set(3, y, 'U'); set(4, y, 'U'); } set(4, 8, 'U'); set(5, 8, 'U'); }
+  let rows = R.map(r => r.join('')).map(r => r + r.split('').reverse().join('')).map(r => r.split(''));
+  const put = (x, y, c) => { if (rows[y] && x >= 0 && x < rows[y].length) rows[y][x] = c; };
+  if (!eq.robe) rows = rows.map((r, y) => r.map(c => c === 'R' ? 'T' : c === 'r' ? 't' : c));
+  if (eq.amulett) { put(9, 9, 'Y'); put(12, 9, 'Y'); put(10, 10, 'Y'); put(11, 10, 'Y'); put(10, 11, 'H'); put(11, 11, 'H'); }
+  if (eq.ring) put(4, 14, 'I');
+  // Füße bzw. Stiefel unter dem Thron
+  const ft = eq.stiefel ? 'B' : 'S';
+  [7, 8, 13, 14].forEach(x => put(x, 23, ft)); if (eq.stiefel) [7, 14].forEach(x => put(x, 22, 'B'));
+  if (eq.zepter) { [[17, 13], [18, 12], [18, 11], [19, 10], [19, 9], [20, 8], [20, 7]].forEach(([x, y]) => put(x, y, 'y')); [[20, 6], [19, 5], [20, 5], [21, 5], [20, 4]].forEach(([x, y]) => put(x, y, 'Z')); put(17, 14, 'S'); }
+  return rows.map(r => r.join(''));
+}
+function kingPal(eq) {
+  const o = { T: '#7a6a58', t: '#4e4236' };
+  if (eq.krone) { const l = LOOK.krone[eq.krone.r]; o.C = l[0]; o.G = GEM[eq.krone.r]; }
+  if (eq.robe) { const l = LOOK.robe[eq.robe.r]; o.R = l[0]; o.r = l[1]; }
+  if (eq.umhang) o.U = LOOK.umhang[eq.umhang.r];
+  if (eq.stiefel) o.B = LOOK.stiefel[eq.stiefel.r];
+  if (eq.amulett) o.H = GEM[eq.amulett.r];
+  if (eq.ring) o.I = GEM[eq.ring.r];
+  if (eq.zepter) o.Z = GEM[eq.zepter.r];
+  return o;
+}
+function buildKing() {
+  const eq = (typeof M !== 'undefined' && M.eq) || {}, rows = kingRows(eq), pal = kingPal(eq);
+  SC.king = [{ n: mkSprite(rows, 0, pal), w: mkSprite(rows, 'white', pal), i: mkSprite(rows, 'ice', pal), f: mkSprite(rows, 'fire', pal) }];
+}
 
 /* ---------- Gegner ---------- */
 const ET = {
@@ -410,13 +457,14 @@ const knReq = n => !n.req || (n.any ? n.req.some(r => ML(r)) : n.req.every(r => 
 const knTotal = () => KN.reduce((s, n) => s + n.max, 0), knBuilt = () => KN.reduce((s, n) => s + Math.min(n.max, ML(n.id)), 0);
 
 /* ---------- Ausrüstung ---------- */
-const SLOTS = ['krone', 'zepter', 'robe', 'amulett', 'ring', 'umhang'];
-const SLN = { krone: 'Krone', zepter: 'Zepter', robe: 'Robe', amulett: 'Amulett', ring: 'Ring', umhang: 'Umhang' };
+const SLOTS = ['krone', 'zepter', 'robe', 'amulett', 'ring', 'umhang', 'stiefel'];
+const SLN = { krone: 'Krone', zepter: 'Zepter', robe: 'Robe', amulett: 'Amulett', ring: 'Ring', umhang: 'Umhang', stiefel: 'Stiefel' };
 const RAR = [['Gewöhnlich', '#8c8c96'], ['Selten', '#4a8cff'], ['Episch', '#b060ff'], ['Legendär', '#ffc840']];
 const INAME = {
   krone: ['Blechkrone', 'Silberkrone', 'Goldkrone', 'Krone der Ahnen'], zepter: ['Holzzepter', 'Eisenzepter', 'Runenzepter', 'Zepter des Untergangs'],
   robe: ['Leinenrobe', 'Samtrobe', 'Hermelinrobe', 'Robe der Ewigkeit'], amulett: ['Kupferamulett', 'Silberamulett', 'Goldamulett', 'Drachenamulett'],
-  ring: ['Messingring', 'Silberring', 'Saphirring', 'Ring der Zeit'], umhang: ['Wollumhang', 'Jägerumhang', 'Sternenumhang', 'Umhang der Weite']
+  ring: ['Messingring', 'Silberring', 'Saphirring', 'Ring der Zeit'], umhang: ['Wollumhang', 'Jägerumhang', 'Sternenumhang', 'Umhang der Weite'],
+  stiefel: ['Lederstiefel', 'Reiterstiefel', 'Runenstiefel', 'Stiefel der Quelle']
 };
 const pct = v => (Math.round(v * 1000) / 10).toLocaleString('de-DE') + ' %';
 const ST = {
@@ -441,7 +489,7 @@ function genItem(p, rMin = 0, slot) {
   for (; r < 3; r++) if ((q -= w[r]) <= 0) break;
   r = Math.max(rMin, Math.min(3, r));
   const s = slot || pick(SLOTS); p = Math.max(1, Math.round(p));
-  const main = { krone: 'hp', zepter: 'dmg', robe: 'arm', amulett: pick(['fire', 'frost', 'storm', 'arcane']), ring: 'cd', umhang: 'rng' }[s];
+  const main = { krone: 'hp', zepter: 'dmg', robe: 'arm', amulett: pick(['fire', 'frost', 'storm', 'arcane']), ring: 'cd', umhang: 'rng', stiefel: 'regen' }[s];
   const st = [[main, statVal(main, p, r)]];
   const pool = ['gold', 'xp', 'regen', 'crit', 'dmg', 'hp'].filter(k => k !== main);
   for (let i = 0; i < r; i++) { const k = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; st.push([k, statVal(k, p, r, 1)]); }
@@ -466,11 +514,14 @@ const ISPR = {
   robe: ['...RRRR...', '..RWRRWR..', '.RRWRRWRR.', '.RRWRRWRR.', 'RRRWRRWRRR', 'RRRWRRWRRR', 'RRRWRRWRRR', 'WWWWWWWWWW'],
   amulett: ['..y....y..', '...y..y...', '....yy....', '...YYYY...', '..YGGGGY..', '..YGGGGY..', '...YYYY...'],
   ring: ['....BB....', '...BBBB...', '...YYYY...', '..Y....Y..', '..Y....Y..', '..Y....Y..', '...YYYY...'],
+  stiefel: ['...oo.....', '...oo.....', '...oo.....', '...oooo...', '..OOOOOOo.', '..yyyyyyy.'],
+  chest: ['.oooooooo.', 'oOOOOOOOOo', 'oOOOOOOOOo', 'yyyyYYyyyy', 'oOOOeYOOOo', 'oOOOOOOOOo', 'oooooooooo'],
   umhang: ['..PPPPPP..', '.PPPPPPPP.', '.PPPPPPPP.', 'PPPpPPpPPP', 'PPPpPPpPPP', 'PPpPPPPpPP', 'PpPPPPPPpP', 'pPPPPPPPPp'],
   castle: mir(['..............Y', '.q.q.q.....q.qY', '.qqqqq.....qqqq', '.qQQQq.....qQQQ', '.qQKQq.q.q.qQQQ', '.qQQQqqqqqqqQKK', '.qQQQqQQQQQqQKK', '.qQKQqQKQQQqQKK', '.qQQQqQQQQQqQKK', 'zzzzzzzzzzzzzKK'])
 };
-PAL.q = '#5c5a6c'; PAL.Q = '#8e8c9e'; PAL.z = '#2e2836';
+PAL.O = '#9a6a36'; PAL.q = '#5c5a6c'; PAL.Q = '#8e8c9e'; PAL.z = '#2e2836';
 const ICACHE = {};
+const CHEST = mkSprite(ISPR.chest);
 function iconURL(k) {
   if (ICACHE[k]) return ICACHE[k];
   const c = mkSprite(ISPR[k]); return ICACHE[k] = c.toDataURL();
@@ -490,7 +541,7 @@ const ACH = [
   { id: 'k2', n: 'Friedhofsruhe', d: '10.000 Untote insgesamt', k: 8, ok: () => (M.kills || 0) >= 10000 },
   { id: 'r10', n: 'Ewiger König', d: '10 Runden gespielt', k: 2, ok: () => M.runs >= 10 },
   { id: 'rich', n: 'Steinreich', d: '10.000 Gold insgesamt verdient', k: 4, ok: () => M.total >= 10000 },
-  { id: 'eq', n: 'Gut gekleidet', d: 'Alle 6 Ausrüstungsplätze belegt', k: 2, ok: () => SLOTS.every(s => M.eq[s]) },
+  { id: 'eq', n: 'Gut gekleidet', d: 'Alle 7 Ausrüstungsplätze belegt', k: 2, ok: () => SLOTS.every(s => M.eq[s]) },
   { id: 'leg', n: 'Legende', d: 'Besitze ein legendäres Teil', k: 4, ok: () => SLOTS.some(s => M.eq[s] && M.eq[s].r === 3) || M.bag.some(i => i.r === 3) },
   { id: 'bau', n: 'Baumeister', d: 'Baue 25 Stufen im Königreich', k: 3, ok: () => knBuilt() >= 25 }
 ];
@@ -582,11 +633,11 @@ function makeBg() {
 let state = 'menu', run = null, E = [], P = [], FX = [], PT = [], C = [], shake = 0, tAll = 0;
 const WAVE_LEN = 30;
 function newRun() {
-  EQ = eqStats();
+  EQ = eqStats(); buildKing();
   const mhp = Math.round(100 + ML('wall') * 15 + (EQ.hp || 0));
   run = {
     wave: 1, wt: 0, t: 0, hp: mhp, mhp, gold: 0, xp: 0, lvl: 1, pend: 0, kills: 0, spawnAcc: 0,
-    sp: {}, pas: {}, re: 1 + ML('jest'), crowns: 0, loot: [], regen: 0, orbA: 0, orbT: 0, orbW: 2.6, bossWave: 0
+    sp: {}, pas: {}, re: 1 + ML('jest'), crowns: 0, loot: [], chests: 0, regen: 0, orbA: 0, orbT: 0, orbW: 2.6, bossWave: 0
   };
   const st = M.start && canStart(M.start) ? M.start : 'fb';
   run.sp[st] = { lv: 1, cd: .6 };
@@ -640,6 +691,7 @@ function kill(e) {
   run.xp += e.T.xp * xpMul();
   const gv = (e.T.gold + Math.floor(run.wave / 5)) * (e.T.boss ? 1 + ML('boss') * .25 : 1), n = Math.min(6, Math.ceil(gv));
   for (let i = 0; i < n; i++) C.push({ x: e.x, y: e.y, vx: rnd(-35, 35), vy: rnd(-45, -10), t: 0, v: gv / n });
+  if (!e.T.boss && run.chests < 2 + run.wave * .6 && Math.random() < (e.t === 'ghoul' ? .035 : .005)) { run.chests++; C.push({ x: e.x, y: e.y, vx: rnd(-20, 20), vy: -50, t: -.5, v: 0, chest: 1 }); }
   if (e.T.boss) { shake = .5; snd('thunder'); run.crowns++; const it = genItem(run.wave * 1.6 + rnd(0, 3), ML('boss') >= 2 ? 2 : 1); run.loot.push(it); toast(`👑 Knochenfürst besiegt! +1 Krone · Beute: ${iName(it)}`); }
   else snd('die');
   while (run.xp >= need(run.lvl)) { run.xp -= need(run.lvl); run.lvl++; run.pend++; }
@@ -832,11 +884,15 @@ function update(dt) {
   // Münzen
   for (const c of C) {
     c.t += dt;
-    if (c.t < .4) { c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 120 * dt; c.vx *= .96; }
+    if (c.t < .4 || (c.chest && c.t < 1)) { c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 120 * dt; c.vx *= .96; }
     else {
       const d = Math.hypot(c.x, c.y - 4) || 1, sp = 60 + (c.t - .4) * 420;
       c.x -= c.x / d * sp * dt; c.y -= (c.y - 4) / d * sp * dt;
-      if (d < 7) { c.dead = 1; run.gold += c.v * goldMul(); snd('coin'); }
+      if (d < 7) {
+        c.dead = 1;
+        if (c.chest) { const it = genItem(run.wave * 1.5 + rnd(0, 2)); run.loot.push(it); snd('buy'); toast(`📦 Kiste! <b style="color:${RAR[it.r][1]}">${iName(it)}</b>`); }
+        else { run.gold += c.v * goldMul(); snd('coin'); }
+      }
     }
   }
   C = C.filter(c => !c.dead);
@@ -879,7 +935,7 @@ function draw() {
   b.fillStyle = 'rgba(0,0,10,.35)';
   for (const e of E) { b.fillRect(Math.round(e.x - e.r), Math.round(e.y), e.r * 2, 2); }
   // Münzen
-  for (const c of C) { px(c.x - 1, c.y - 1, 3, 3, '#8a5a00'); px(c.x - 1, c.y - 2, 3, 2, '#ffd54a'); px(c.x - 1, c.y - 2, 1, 1, '#fff6c0'); }
+  for (const c of C) { if (c.chest) { const k = CHEST; b.drawImage(k, Math.round(c.x - k.width / 2), Math.round(c.y - k.height + 2)); if (Math.random() < .3) PT.push({ x: c.x + rnd(-5, 5), y: c.y - rnd(0, 8), vx: 0, vy: -12, t: .3, c: '#ffe066' }); continue; } px(c.x - 1, c.y - 1, 3, 3, '#8a5a00'); px(c.x - 1, c.y - 2, 3, 2, '#ffd54a'); px(c.x - 1, c.y - 2, 1, 1, '#fff6c0'); }
   // Gegner + König nach y sortiert
   const L = E.slice(); L.push({ king: 1, y: 6 });
   L.sort((a, c) => a.y - c.y);
@@ -1093,6 +1149,7 @@ function renderKampf() {
 }
 $('startSel').onclick = e => { const t = e.target.closest('[data-st]'); if (!t || t.disabled) return; M.start = t.dataset.st; save(); snd('tap'); renderKampf(); };
 function drawPortrait() {
+  buildKing();
   const c = $('kingC'), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.clearRect(0, 0, 44, 48);
   const k = SC.king[0].n; x.drawImage(k, Math.round((44 - k.width) / 2), Math.round((48 - k.height) / 2));
 }
@@ -1104,9 +1161,10 @@ function renderMarkt() {
   document.querySelectorAll('#mSub [data-ms]').forEach(b => b.classList.toggle('on', b.dataset.ms === mSub));
   $('m_eq').style.display = mSub === 'eq' ? '' : 'none'; $('m_kg').style.display = mSub === 'kg' ? '' : 'none';
   if (mSub === 'kg') { renderKoenig(); return; }
-  $('paper').innerHTML = SLOTS.map(s => `<div class="ps">${slotHTML(M.eq[s], `data-eq="${s}"`, s)}<small>${SLN[s]}</small></div>`).join('');
+  $('paper').innerHTML = SLOTS.map(s => `<div class="ps" style="grid-area:${s}">${slotHTML(M.eq[s], `data-eq="${s}"`, s)}<small>${SLN[s]}</small></div>`).join('');
+  buildKing(); { const c = $('kingM'), x = c.getContext('2d'), k = SC.king[0].n; x.imageSmoothingEnabled = false; x.clearRect(0, 0, 26, 28); x.drawImage(k, 0, 0); }
   $('bagT').textContent = `Tasche ${M.bag.length}/${bagMax()}`;
-  const bm = bagMax(), cells = Math.max(18, Math.ceil(Math.min(bm, M.bag.length + 6) / 6) * 6);
+  const bm = bagMax(), cells = Math.max(16, Math.ceil(Math.min(bm, M.bag.length + 4) / 4) * 4);
   $('bag').innerHTML = Array.from({ length: cells }, (_, i) => M.bag[i] ? slotHTML(M.bag[i], `data-bag="${i}"`) : '<div class="it em"></div>').join('');
   $('shopL').innerHTML = M.shop.map((it, i) => `<div class="sh">${slotHTML(it, `data-shop="${i}"`)}<b class="${M.gold >= iPrice(it) ? '' : 'no'}">${fmt(iPrice(it))} 🪙</b></div>`).join('') || '<div class="hint">Ausverkauft – nach der nächsten Runde gibt\'s neue Ware.</div>';
   $('bBuyBack').style.display = M.sold ? '' : 'none';
@@ -1278,7 +1336,7 @@ if (SHOT) {
   run.sp.ch.cd = 0; run.sp.fb.cd = 0; update(1 / 30); update(1 / 60);
   draw(); $('shotT').style.display = /title=0/.test(location.search) ? 'none' : 'block';
 } else {
-  fixM(); showMenu('kampf'); requestAnimationFrame(loop); cloudLoad();
+  fixM(); buildKing(); showMenu('kampf'); requestAnimationFrame(loop); cloudLoad();
 }
 </script>
 </body>

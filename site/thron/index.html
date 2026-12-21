@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v0.3</title>
+<title>Königsgold · v0.4</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -28,6 +28,9 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#0d1
 .sp{position:relative;width:40px;height:40px;border-radius:10px;background:rgba(14,18,40,.85);border:3px solid #0a0d1c;display:flex;align-items:center;justify-content:center;font-size:20px}
 .sp i{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;background:#ffd54a;color:#2a1a00;border-radius:6px;padding:0 4px;border:2px solid #0a0d1c;line-height:12px}
 .sp.pa{border-color:#3a4070;font-size:16px}
+.sp .cd{position:absolute;inset:0;border-radius:7px;pointer-events:none}
+.sp .cs{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+.sp.rdy{border-color:#ffd54a;box-shadow:0 0 8px rgba(255,213,74,.55)}
 #xpw{height:18px;border-radius:9px;background:#0b0f22;border:3px solid #0a0d1c;overflow:hidden;position:relative}
 #xpb{height:100%;width:0;background:linear-gradient(#7fe0ff,#2f8be0)}
 #xpt{position:absolute;inset:0;font-size:12px;line-height:12px;text-align:center;text-shadow:1px 1px 0 #000}
@@ -103,7 +106,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
   <button class="btn b2" id="bSchool">🏛 Schulen der Macht</button>
   <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
   <button class="btn b2 sm" id="bHome">🏠 Startseite</button>
-  <div class="ver">v0.3 · Testphase</div>
+  <div class="ver">v0.4 · Testphase</div>
 </div>
 
 <div class="ov" id="ovSchool">
@@ -149,7 +152,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
 
 <script>
 'use strict';
-const VER = '0.3', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '0.4', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -546,7 +549,7 @@ function update(dt) {
   for (const k in run.sp) {
     const s = run.sp[k]; if (k === 'ob') continue;
     s.cd -= dt;
-    if (s.cd <= 0) { if (cast(k, s.lv)) s.cd = Math.max(.25, SP[k].cd(s.lv) * cdm); else s.cd = .15; }
+    if (s.cd <= 0) { if (cast(k, s.lv)) { s.cd = s.max = Math.max(.25, SP[k].cd(s.lv) * cdm); s.rdy = 0; } else { s.cd = .15; s.rdy = 1; } }
   }
   // Arkane Kugeln
   if (run.sp.ob) {
@@ -766,11 +769,19 @@ function hud() {
   $('hpt').textContent = 'Thron ' + Math.ceil(run.hp) + ' / ' + run.mhp;
   $('xpb').style.width = Math.min(100, run.xp / need(run.lvl) * 100) + '%';
   $('xpt').textContent = 'Stufe ' + run.lvl;
+  // Abklingzeiten an den Zauber-Symbolen
+  document.querySelectorAll('#sps .sp[data-k]').forEach(el => {
+    const k = el.dataset.k, s = run.sp[k]; if (!s) return;
+    const perm = k === 'ob', f = perm || s.rdy || !s.max ? 0 : Math.max(0, Math.min(1, s.cd / s.max));
+    el.querySelector('.cd').style.background = f > 0 ? `conic-gradient(rgba(0,0,10,.72) ${f * 360}deg, transparent 0)` : 'none';
+    el.querySelector('.cs').textContent = f > 0 && s.cd >= 1 ? Math.ceil(s.cd) : '';
+    el.classList.toggle('rdy', f === 0);
+  });
 }
 function hudSpells() {
   if (!run) return;
   let h = '';
-  for (const k in run.sp) h += `<div class="sp">${SP[k].ic}<i>${run.sp[k].lv}</i></div>`;
+  for (const k in run.sp) h += `<div class="sp" data-k="${k}">${SP[k].ic}<b class="cd"></b><b class="cs"></b><i>${run.sp[k].lv}</i></div>`;
   for (const k in run.pas) h += `<div class="sp pa">${PA[k].ic}<i>${run.pas[k]}</i></div>`;
   $('sps').innerHTML = h;
 }
@@ -907,7 +918,7 @@ function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; tAll += dt;
   if (shake > 0) shake -= dt;
   if (banT > 0) { banT -= dt; if (banT <= 0) $('ban').style.opacity = 0; }
-  if (state === 'play' && run) { update(dt); hudAcc += dt; if (hudAcc > .1) { hudAcc = 0; hud(); } }
+  if (state === 'play' && run) { update(dt); hudAcc += dt; if (hudAcc > .05) { hudAcc = 0; hud(); } }
   else if (state === 'dead' || state === 'menu') {
     for (const p of PT) { p.x += p.vx * dt; p.y += p.vy * dt; p.t -= dt; } PT = PT.filter(p => p.t > 0);
     if (state === 'menu' && Math.random() < .3) PT.push({ x: rnd(-8, 8), y: -22, vx: rnd(-5, 5), vy: -12, t: .5, c: pick(['#ffe066', '#ffd54a', '#fff6c0']) });

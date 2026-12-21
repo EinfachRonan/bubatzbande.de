@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v0.1</title>
+<title>Königsgold · v0.2</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -103,7 +103,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
   <button class="btn b2" id="bSchool">🏛 Schulen der Macht</button>
   <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
   <button class="btn b2 sm" id="bHome">🏠 Startseite</button>
-  <div class="ver">v0.1 · Testphase</div>
+  <div class="ver">v0.2 · Testphase</div>
 </div>
 
 <div class="ov" id="ovSchool">
@@ -149,7 +149,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
 
 <script>
 'use strict';
-const VER = '0.1', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '0.2', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -231,7 +231,7 @@ const SP = {
         up: ['', '', '+1 Sprung, +Schaden', '+1 Sprung', '+1 Sprung, +Schaden', '+2 Sprünge'],
         cd: l => 1.7 - l * .08 },
   rg: { n: 'Flammenring', s: 'fire', ic: '⭕', d: 'Ein Feuerring breitet sich vom Thron aus.',
-        up: ['', '', '+Schaden', 'größerer Ring', '+Schaden', 'Ring öfter, brennt länger'],
+        up: ['', '', '+Schaden, größerer Ring', 'viel größerer Ring', '+Schaden, größerer Ring', 'Ring öfter, größer, brennt länger'],
         cd: l => 5.2 - l * .35 },
   nv: { n: 'Eissturm', s: 'frost', ic: '🌨️', d: 'Friert alle Untoten rund um den Thron ein.',
         up: ['', '', 'längeres Einfrieren', 'größerer Sturm', '+Schaden', 'öfter, länger'],
@@ -243,13 +243,13 @@ const SP = {
         up: ['', '', '+Schaden', 'größerer Krater', '+Schaden', 'zwei Meteore'], need: 'star',
         cd: l => 8.5 - l * .5 },
   ob: { n: 'Arkane Kugeln', s: 'arcane', ic: '🔮', d: 'Magische Kugeln kreisen um den Thron.',
-        up: ['', '', '+1 Kugel', '+Schaden', '+1 Kugel', '+2 Kugeln, schneller'], need: 'arcane',
+        up: ['', '', '+1 Kugel, weiterer Kreis', '+Schaden, weiterer Kreis', '+1 Kugel, weiterer Kreis', '+2 Kugeln, schneller, weiterer Kreis'], need: 'arcane',
         cd: () => 99 }
 };
 const PA = {
   pw: { n: 'Zaubermacht', ic: '✨', d: l => '+12 % Schaden für alle Zauber' },
   ha: { n: 'Eile', ic: '⏳', d: l => '−8 % Abklingzeit' },
-  wb: { n: 'Weitblick', ic: '👁️', d: l => '+12 % Reichweite' },
+  wb: { n: 'Weitblick', ic: '👁️', d: l => '+12 % Reichweite (auch Ring und Kugeln)' },
   gi: { n: 'Habgier', ic: '💰', d: l => '+15 % Gold' },
   st: { n: 'Steinthron', ic: '🛡️', d: l => '+25 Thron-Leben und sofort heilen' },
   hq: { n: 'Heilquelle', ic: '💚', d: l => 'Thron heilt +0,7 Leben pro Sekunde' },
@@ -397,6 +397,7 @@ const pl = k => (run && run.pas[k]) || 0;
 const dmgMul = s => (1 + pl('pw') * .12) * (1 + (s === 'arcane' ? Math.max(0, ML('arcane') - 1) : ML(s)) * .1);
 const cdMul = () => Math.pow(.92, pl('ha'));
 const rng = () => 92 * (1 + pl('wb') * .12);
+const orbR = lv => (36 + lv * 7) * (1 + pl('wb') * .12);
 const goldMul = () => (1 + pl('gi') * .15) * (1 + ML('gold') * .1);
 const xpMul = () => (1 + pl('ws') * .15) * (1 + ML('wis') * .08);
 const frostT = () => 1 + ML('frost') * .05;
@@ -487,8 +488,8 @@ function cast(k, lv) {
     FX.push({ k: 'bolt', pts, t: .14 }); snd('zap'); return true;
   }
   if (k === 'rg') {
-    if (!nearest(1, R * .7).length) return false;
-    FX.push({ k: 'ring', r: 6, max: 40 + (lv >= 3 ? 14 : 0) + lv * 4, d: 14 + 6 * (lv - 1) + (lv >= 4 ? 6 : 0), hit: new Set(), burn: lv >= 5 ? 3 : 1.6 });
+    if (!nearest(1, R * .85).length) return false;
+    FX.push({ k: 'ring', r: 6, max: (52 + lv * 10 + (lv >= 3 ? 12 : 0)) * (1 + pl('wb') * .12), d: 14 + 6 * (lv - 1) + (lv >= 4 ? 6 : 0), hit: new Set(), burn: lv >= 5 ? 3 : 1.6 });
     snd('ring'); return true;
   }
   if (k === 'nv') {
@@ -543,7 +544,7 @@ function update(dt) {
   }
   // Arkane Kugeln
   if (run.sp.ob) {
-    const lv = run.sp.ob.lv, n = 2 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0) + (lv >= 5 ? 2 : 0), orr = 27 + lv * 2;
+    const lv = run.sp.ob.lv, n = 2 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0) + (lv >= 5 ? 2 : 0), orr = orbR(lv);
     run.orbA += dt * (lv >= 5 ? 3.6 : 2.6) / Math.max(.6, cdm);
     const d = 6 + 3 * (lv - 1) + (lv >= 3 ? 3 : 0);
     for (let i = 0; i < n; i++) {
@@ -688,7 +689,7 @@ function draw() {
   }
   // Arkane Kugeln
   if (run && run.sp.ob) {
-    const lv = run.sp.ob.lv, n = 2 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0) + (lv >= 5 ? 2 : 0), orr = 27 + lv * 2;
+    const lv = run.sp.ob.lv, n = 2 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0) + (lv >= 5 ? 2 : 0), orr = orbR(lv);
     for (let i = 0; i < n; i++) {
       const a = run.orbA + i / n * Math.PI * 2, ox = Math.cos(a) * orr, oy = Math.sin(a) * orr * .8 - 4;
       px(ox - 2, oy - 2, 5, 5, '#3a0a6a'); px(ox - 1, oy - 2, 3, 5, '#b060ff'); px(ox - 2, oy - 1, 5, 3, '#b060ff'); px(ox - 1, oy - 1, 2, 2, '#f0d0ff');

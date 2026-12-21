@@ -6,13 +6,14 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v0.4</title>
+<title>Königsgold · v0.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#0d1124;color:#fff;font-family:'Lilita One',system-ui,sans-serif}
-#c{position:absolute;inset:0;image-rendering:pixelated;image-rendering:crisp-edges}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;background:#0d1124;color:#fff;font-family:'Lilita One',system-ui,sans-serif}
+#c{position:absolute;inset:0;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 #hud{position:absolute;left:0;right:0;top:0;z-index:5;padding:calc(env(safe-area-inset-top) + 6px) 10px 0;pointer-events:none;display:none}
 #hud .row{display:flex;align-items:center;gap:8px}
 #hud button{pointer-events:auto;width:42px;height:42px;border:3px solid #0a0d1c;border-radius:12px;background:#2b3260;color:#fff;font-size:18px;box-shadow:0 3px 0 #0a0d1c;cursor:pointer;flex:none}
@@ -36,7 +37,75 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#0d1
 #xpt{position:absolute;inset:0;font-size:12px;line-height:12px;text-align:center;text-shadow:1px 1px 0 #000}
 #ban{position:absolute;left:0;right:0;top:34%;z-index:6;text-align:center;pointer-events:none;font-size:40px;color:#ffd54a;text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;opacity:0;transition:opacity .3s}
 #ban small{display:block;font-size:18px;color:#fff}
-#ovMenu{background:rgba(8,10,24,.94)}
+/* Hub */
+.hub{background:#0f0c12!important;justify-content:flex-start!important;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px)!important;gap:8px!important;font-family:'Pixelify Sans','Lilita One',system-ui;touch-action:pan-y}
+.hub .top{display:flex;gap:6px;width:100%;max-width:760px;align-items:stretch}
+#nav{display:flex;gap:5px;flex:1}
+#nav button{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;height:46px;min-width:46px;padding:0 8px;border:3px solid #2e2428;background:#1c161a;border-radius:6px;color:#e8d8b0;font:600 15px 'Pixelify Sans',system-ui;letter-spacing:1px;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.4)}
+#nav button span{display:none;text-transform:uppercase}
+#nav button.on{border-color:#e8b84a;background:#2a2016;flex:1}#nav button.on span{display:inline}
+#nav button i{font-style:normal;font-size:20px}
+#achDot{position:absolute;right:-4px;top:-4px;width:12px;height:12px;background:#ff4040;border:2px solid #0f0c12}
+.cur{display:flex;gap:5px;width:100%;max-width:760px}
+.cur div{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:38px;border:3px solid #2e2428;background:#1c161a;border-radius:6px;font:700 18px 'Pixelify Sans',system-ui;color:#ffe08a}
+.cur div:nth-child(2){color:#ff8080}
+.cur button{width:44px;border:3px solid #2e2428;background:#1c161a;border-radius:6px;font-size:18px;cursor:pointer}
+.tabc{width:100%;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.panel{width:100%;border:3px solid #6a5226;outline:3px solid #241a12;background:#16110f;border-radius:4px;padding:10px}
+.ph{font:700 16px 'Pixelify Sans',system-ui;letter-spacing:2px;color:#c89a8a;text-transform:uppercase;margin:0 0 8px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.seg2{display:flex;gap:6px;width:100%}
+.seg2 button{flex:1;height:42px;border:3px solid #2e2428;background:#1c161a;color:#8a7a72;font:700 15px 'Pixelify Sans',system-ui;letter-spacing:2px;text-transform:uppercase;border-radius:4px;cursor:pointer}
+.seg2 button.on{border-color:#e8b84a;color:#ffe08a;background:#2a2016}
+.it{position:relative;aspect-ratio:1;width:100%;border:3px solid var(--rc,#2e2428);background:#221a1c;border-radius:4px;padding:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
+.it.em{--rc:#241c1e;background:#140f10;cursor:default}
+button.it.em{cursor:pointer}
+.it span{position:absolute;left:3px;right:3px;bottom:2px;font:700 12px 'Pixelify Sans',system-ui;color:#ffd54a;text-shadow:1px 1px 0 #000;background:rgba(0,0,0,.5);border-radius:3px}
+.pi{width:70%;image-rendering:pixelated;margin-bottom:10px}
+.pi.ghost{opacity:.18;filter:grayscale(1);margin:0}
+#paper{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ps small{display:block;font:600 12px 'Pixelify Sans',system-ui;color:#8a7a72;margin-top:2px}
+#bag{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+#bag .it .pi{width:76%}
+#bag .it span{font-size:10px}
+#shopL{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#shopL:has(.sh:nth-child(5)){grid-template-columns:repeat(3,1fr)}
+.sh b{display:block;font:700 13px 'Pixelify Sans',system-ui;color:#ffd54a;margin-top:3px}.sh b.no{color:#7a6a62}
+.merch{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.merch img{width:64px;image-rendering:pixelated}
+.merch small{font:600 14px 'Pixelify Sans',system-ui;color:#c8b8a8;text-align:left}
+.mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mini button{display:flex;align-items:center;gap:6px;height:38px;padding:0 10px;border:3px solid #3a2e28;background:#221a1c;color:#e8d8b0;font:600 14px 'Pixelify Sans',system-ui;border-radius:4px;cursor:pointer}
+.mini button img{width:20px;image-rendering:pixelated}
+.hint{font:600 13px 'Pixelify Sans',system-ui;color:#8a7a72}
+#kgL div{display:flex;justify-content:space-between;padding:7px 4px;border-bottom:2px solid #241a16;font:600 15px 'Pixelify Sans',system-ui;color:#c8b8a8}#kgL b{color:#ffe08a}
+#treeW{width:100%;height:calc(100vh - 190px);height:calc(100dvh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;touch-action:pan-x pan-y;border:3px solid #241a16;border-radius:4px;background:radial-gradient(circle at 50% 50%,#2a1a1a,#0f0c12 70%)}
+#tree{position:relative;width:820px;height:790px}
+.castle{position:absolute;width:132px;image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(0,0,0,.6));pointer-events:none}
+.bl{position:absolute;transform:translateX(-50%);font:700 15px 'Pixelify Sans',system-ui;letter-spacing:3px;text-transform:uppercase;white-space:nowrap;text-shadow:2px 2px 0 #000}
+.kn{position:absolute;width:60px;height:60px;border:3px solid var(--bc);background:#1c1416;border-radius:6px;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 #000;color:#fff}
+.kn i{font-style:normal;font-size:24px;line-height:1}
+.kn u{display:flex;gap:1px;margin-top:3px;text-decoration:none}.kn s{width:4px;height:4px;background:#000;display:block}.kn s.on{background:var(--bc)}
+.kn span{position:absolute;top:64px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 13px 'Pixelify Sans',system-ui;color:#b8a898;text-shadow:1px 1px 0 #000}
+.kn.lock{border-color:#3a3036;opacity:.55;filter:grayscale(.7)}
+.kn.av{background:#140f10;border-style:dashed}
+.kn.got{background:color-mix(in srgb,var(--bc) 22%,#1c1416)}
+.kn.max{background:color-mix(in srgb,var(--bc) 45%,#1c1416);box-shadow:0 0 10px var(--bc),0 4px 0 #000}
+.kn.can span{color:#9fe39f}
+.kn.can{animation:pulse 1.4s infinite}@keyframes pulse{50%{box-shadow:0 0 12px var(--bc),0 4px 0 #000}}
+.ach{display:flex;align-items:center;gap:10px;padding:8px;border-bottom:2px solid #241a16;text-align:left}
+.ach i{font-style:normal;font-size:22px}.ach div{flex:1}.ach b{display:block;font:700 16px 'Pixelify Sans',system-ui;color:#e8d8b0}.ach small{font:600 13px 'Pixelify Sans',system-ui;color:#8a7a72}
+.ach span{font:700 13px 'Pixelify Sans',system-ui;color:#8a7a72}.ach.done{opacity:.5}
+#sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+.sb{width:min(480px,100%);background:#16110f;border:3px solid #6a5226;border-bottom:0;border-radius:10px 10px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px);font-family:'Pixelify Sans','Lilita One',system-ui;display:flex;flex-direction:column;gap:10px}
+.sh1{display:flex;align-items:center;gap:12px;text-align:left}.sh1 .it{width:64px;flex:none}.sh1 b{display:block;font:700 20px 'Pixelify Sans',system-ui;color:#fff}.sh1 small{font:600 13px 'Pixelify Sans',system-ui;color:#a89888}
+.kbig{width:60px;height:60px;flex:none;border:3px solid var(--bc);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:30px;background:#1c1416}
+.sls{background:#100c0b;border:2px solid #2a201a;border-radius:4px;padding:4px 8px}
+.sl{display:flex;align-items:center;gap:8px;padding:5px 0;font:600 15px 'Pixelify Sans',system-ui;color:#c8b8a8;text-align:left}.sl span{flex:1}.sl b{color:#ffe08a;font-weight:700;text-align:right}
+.sl em{font-style:normal;font-size:12px}.sl em.up{color:#5fe08a}.sl em.dn{color:#ff6060}
+.sbt{display:flex;flex-direction:column;gap:8px;align-items:stretch}.sbt .btn{min-width:0}
+.btn:disabled{opacity:.45;filter:grayscale(.6)}
+#dLoot .pi{width:22px;margin:0 6px 0 0;vertical-align:middle}
 .ov{position:absolute;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 18px);overflow-y:auto;text-align:center;background:rgba(8,10,24,.86)}
 .ov.on{display:flex}
 h1{margin:0;font-weight:400;font-size:clamp(46px,13vw,76px);line-height:.9;color:#ffd54a;text-shadow:0 4px 0 #b07a0c,4px 4px 0 #000,-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,0 8px 0 #000}
@@ -96,25 +165,50 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
 <div id="toast"></div>
 <div id="shotT"><h1>KÖNIGSGOLD</h1><div class="sub">Der König stirbt reich.</div></div>
 
-<div class="ov" id="ovMenu">
-  <canvas id="kingC" width="44" height="48"></canvas>
-  <h1>KÖNIGSGOLD</h1>
-  <div class="sub">Der König stirbt reich.</div>
-  <div class="stat" id="mStat"></div>
-  <div id="startSel"></div>
-  <button class="btn" id="bPlay">▶ Thron verteidigen</button>
-  <button class="btn b2" id="bSchool">🏛 Schulen der Macht</button>
-  <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-  <button class="btn b2 sm" id="bHome">🏠 Startseite</button>
-  <div class="ver">v0.4 · Testphase</div>
-</div>
+<div class="ov hub" id="ovHub">
+  <div class="top">
+    <div id="nav">
+      <button data-tab="kampf"><i>⚔️</i><span>Kampf</span></button>
+      <button data-tab="markt"><i>🏪</i><span>Markt</span></button>
+      <button data-tab="reich"><i>🏰</i><span>Königreich</span></button>
+      <button data-tab="troph"><i>🏆</i><span>Trophäen</span><b id="achDot"></b></button>
+    </div>
+    <div class="cur" style="width:auto;max-width:none"><button id="bHome" aria-label="Startseite">🏠</button></div>
+  </div>
+  <div class="cur"><div>🪙 <b id="cG">0</b></div><div>👑 <b id="cK">0</b></div></div>
 
-<div class="ov" id="ovSchool">
-  <h2>Schulen der Macht</h2>
-  <div class="stat"><div>Schatzkammer: <b id="sGold">0</b> 🪙</div></div>
-  <div class="mu" id="muList"></div>
-  <button class="btn" id="bSchoolX">Zurück</button>
+  <div class="tabc" id="t_kampf">
+    <canvas id="kingC" width="44" height="48"></canvas>
+    <h1>KÖNIGSGOLD</h1>
+    <div class="sub">Der König stirbt reich.</div>
+    <div class="stat" id="mStat"></div>
+    <div id="startSel"></div>
+    <button class="btn" id="bPlay">▶ Thron verteidigen</button>
+    <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
+    <div class="ver">v0.5 · Testphase</div>
+  </div>
+
+  <div class="tabc" id="t_markt">
+    <div class="seg2" id="mSub"><button data-ms="eq">Ausrüstung</button><button data-ms="kg">König</button></div>
+    <div id="m_eq" style="width:100%;display:flex;flex-direction:column;gap:10px">
+      <div class="panel"><div class="ph">Angelegt</div><div id="paper"></div></div>
+      <div class="panel"><div class="merch"><small>„Feine Ware für den König! Tipp ein Teil an, um es zu kaufen.“</small></div>
+        <div class="ph">Zu verkaufen</div><div id="shopL"></div>
+        <div class="mini"><button id="bBuyBack"></button><button id="bRestock">🔄 Neue Ware · 1 👑</button></div></div>
+      <div class="panel"><div class="ph"><span id="bagT">Tasche</span></div><div id="bag"></div>
+        <div class="mini"><button id="bSellGrey"></button></div></div>
+    </div>
+    <div id="m_kg" class="panel"><div class="ph">Werte des Königs</div><div id="kgL"></div><div class="hint" style="margin-top:8px">Aus Königreich und Ausrüstung zusammen.</div></div>
+  </div>
+
+  <div class="tabc" id="t_reich">
+    <div class="ph" style="width:100%;margin:0"><span id="rhT"></span><span class="hint">Tipp einen Bau an</span></div>
+    <div id="treeW"><div id="tree"></div></div>
+  </div>
+
+  <div class="tabc" id="t_troph"><div class="panel"><div class="ph">Trophäen</div><div id="achL"></div></div></div>
 </div>
+<div id="sheet"></div>
 
 <div class="ov" id="ovPick">
   <h2 id="pkT">Stufe 2!</h2>
@@ -135,7 +229,9 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
   <div class="sub" id="dSub">…aber er stirbt reich.</div>
   <div class="stat" id="dStat"></div>
   <button class="btn" id="bAgain">↻ Nochmal</button>
-  <button class="btn b2" id="bDSchool">🏛 Schulen der Macht</button>
+  <div id="dLoot" class="stat"></div>
+  <button class="btn b2" id="bDReich">🏰 Königreich</button>
+  <button class="btn b2" id="bDMarkt">🏪 Markt</button>
   <button class="btn b2 sm" id="bDMenu">Menü</button>
 </div>
 
@@ -145,14 +241,14 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
     <div class="card"><div class="ic">👑</div><div><b>Der König zaubert selbst</b><small>Du musst nichts tippen: Der König wirft seine Zauber automatisch auf die Untoten in Reichweite.</small></div></div>
     <div class="card"><div class="ic">⭐</div><div><b>Stufe für Stufe</b><small>Erledigte Untote geben Erfahrung. Bei jeder neuen Stufe wählst du einen neuen Zauber, ein Zauber-Upgrade oder eine Gabe.</small></div></div>
     <div class="card"><div class="ic">🪙</div><div><b>Er stirbt reich</b><small>Irgendwann fällt der Thron. Das gesammelte Gold bleibt in der Schatzkammer.</small></div></div>
-    <div class="card"><div class="ic">🏛</div><div><b>Schulen der Macht</b><small>Mit dem Gold baust du dauerhaft Feuer, Frost, Blitz und den Thron aus – jede Runde kommst du weiter.</small></div></div>
+    <div class="card"><div class="ic">🏰</div><div><b>Königreich &amp; Markt</b><small>Mit dem Gold baust du dein Königreich aus und kaufst Ausrüstung. Der Knochenfürst lässt Kronen 👑 und Beute fallen.</small></div></div>
   </div>
   <button class="btn" id="bHelpX">Verstanden</button>
 </div>
 
 <script>
 'use strict';
-const VER = '0.4', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '0.5', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -260,24 +356,10 @@ const PA = {
 };
 const MAXLV = 5, MAXSP = 6;
 
-/* ---------- Schulen der Macht (dauerhaft) ---------- */
-const MU = [
-  { id: 'fire', n: 'Feuerschule', ic: '🔥', s: 'fire', max: 10, base: 30, g: 1.42, d: l => `+${l * 10} % Feuer-Schaden` },
-  { id: 'frost', n: 'Frostschule', ic: '❄️', s: 'frost', max: 10, base: 30, g: 1.42, d: l => `+${l * 10} % Frost-Schaden, Kälte hält länger` },
-  { id: 'storm', n: 'Sturmschule', ic: '⚡', s: 'storm', max: 10, base: 30, g: 1.42, d: l => `+${l * 10} % Blitz-Schaden` },
-  { id: 'wall', n: 'Thronwache', ic: '🛡️', max: 10, base: 25, g: 1.4, d: l => `+${l * 15} Thron-Leben zum Start` },
-  { id: 'gold', n: 'Königsschatz', ic: '💰', max: 10, base: 40, g: 1.45, d: l => `+${l * 10} % Gold` },
-  { id: 'wis', n: 'Hofgelehrte', ic: '📜', max: 10, base: 35, g: 1.42, d: l => `+${l * 8} % Erfahrung` },
-  { id: 'jest', n: 'Hofnarr', ic: '🃏', max: 3, base: 60, g: 2.2, d: l => `${1 + l}× neu würfeln pro Runde` },
-  { id: 'heir', n: 'Thronfolge', ic: '👑', max: 2, base: 90, g: 2.4, d: l => l >= 2 ? 'Start mit Feuer, Frost oder Blitz' : l === 1 ? 'Start mit Feuerball oder Frostsplitter' : 'Wähle deinen Startzauber' },
-  { id: 'arcane', n: 'Arkane Akademie', ic: '🔮', s: 'arcane', max: 6, base: 140, g: 1.6, d: l => l ? `Arkane Kugeln frei · +${(l - 1) * 10} % Arkan-Schaden` : 'Schaltet „Arkane Kugeln“ frei' },
-  { id: 'star', n: 'Sternwarte', ic: '☄️', max: 1, base: 260, g: 1, d: l => l ? 'Meteor freigeschaltet' : 'Schaltet „Meteor“ frei' }
-];
-const muCost = (u, l) => Math.round(u.base * Math.pow(u.g, l));
-
 /* ---------- Spielstand ---------- */
-let M = { gold: 0, best: 0, runs: 0, total: 0, up: {}, start: 'fb', t: 0, v: 1 };
-function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v) M = Object.assign(M, j, { up: Object.assign({}, j.up || {}) }); } catch (e) {} }
+let M = { gold: 0, best: 0, runs: 0, total: 0, up: {}, start: 'fb', t: 0, v: 1, crowns: 0, kills: 0, bosses: 0, eq: {}, bag: [], shop: null, ach: {}, sold: null };
+function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v) M = Object.assign(M, j, { up: Object.assign({}, j.up || {}) }); } catch (e) {} fixM(); }
+function fixM() { M.eq = M.eq || {}; M.bag = M.bag || []; M.ach = M.ach || {}; M.crowns = M.crowns || 0; if (!Array.isArray(M.shop)) newShop(); }
 let cloudReady = false;
 function save() {
   M.t = Date.now();
@@ -292,13 +374,129 @@ async function cloudLoad() {
     const c = await Promise.race([BB.cloud.get(CLOUD), new Promise(r => setTimeout(() => r(null), 6000))]);
     const j = c && (typeof c === 'string' ? JSON.parse(c) : (c.d ? JSON.parse(c.d) : c));
     if (j && j.v && ((j.total || 0) > (M.total || 0) || ((j.total || 0) === (M.total || 0) && (j.t || 0) > (M.t || 0)))) {
-      M = Object.assign(M, j, { up: Object.assign({}, j.up || {}) });
-      if (state === 'menu') showMenu();
+      M = Object.assign(M, j, { up: Object.assign({}, j.up || {}) }); fixM();
+      if (state === 'menu') renderHub();
     }
   } catch (e) {}
   cloudReady = true; save();
 }
 const ML = id => M.up[id] || 0;
+/* ---------- Königreich (dauerhafter Ausbau-Baum) ---------- */
+const BR = { ars: ['Arsenal', '#e0504a'], zit: ['Zitadelle', '#4a9cff'], sch: ['Schatzkammer', '#e8b84a'], mue: ['Münze', '#d8d8e6'], aka: ['Akademie', '#a868ff'], smi: ['Schmiede', '#36d0b0'] };
+const geo = (base, g) => l => Math.round(base * Math.pow(g, l));
+const KN = [
+  { id: 'fire', b: 'ars', x: 330, y: 290, ic: '🔥', n: 'Feuerschule', max: 10, c: geo(30, 1.42), d: l => `+${l * 10} % Feuer-Schaden` },
+  { id: 'frost', b: 'ars', x: 330, y: 380, ic: '❄️', n: 'Frostschule', max: 10, c: geo(30, 1.42), d: l => `+${l * 10} % Frost-Schaden, Kälte hält länger` },
+  { id: 'storm', b: 'ars', x: 330, y: 470, ic: '⚡', n: 'Sturmschule', max: 10, c: geo(30, 1.42), d: l => `+${l * 10} % Blitz-Schaden` },
+  { id: 'pw', b: 'ars', x: 215, y: 380, ic: '⚔️', n: 'Kriegsrat', max: 5, c: geo(150, 1.6), req: ['fire', 'frost', 'storm'], any: 1, d: l => `+${l * 5} % Schaden für alle Zauber` },
+  { id: 'crit', b: 'ars', x: 100, y: 380, ic: '🎯', n: 'Scharfrichter', max: 5, c: geo(400, 1.6), req: ['pw'], d: l => `${l * 4} % Chance auf doppelten Schaden` },
+  { id: 'star', b: 'ars', x: 215, y: 270, ic: '☄️', n: 'Sternwarte', max: 1, k: 1, c: () => 3, req: ['fire'], d: l => l ? 'Meteor freigeschaltet' : 'Schaltet den Zauber „Meteor“ frei' },
+  { id: 'wall', b: 'zit', x: 360, y: 570, ic: '🛡️', n: 'Thronwache', max: 10, c: geo(25, 1.4), d: l => `+${l * 15} Thron-Leben` },
+  { id: 'regen', b: 'zit', x: 250, y: 640, ic: '⛲', n: 'Heilbrunnen', max: 5, c: geo(120, 1.55), req: ['wall'], d: l => `Thron heilt ${(l * .3).toLocaleString('de-DE')} Leben pro Sekunde` },
+  { id: 'armor', b: 'zit', x: 360, y: 680, ic: '🧱', n: 'Bollwerk', max: 5, c: geo(160, 1.6), req: ['wall'], d: l => `−${l * 4} % Schaden am Thron` },
+  { id: 'gold', b: 'sch', x: 570, y: 380, ic: '💰', n: 'Königsschatz', max: 10, c: geo(40, 1.45), d: l => `+${l * 10} % Gold` },
+  { id: 'boss', b: 'sch', x: 690, y: 300, ic: '💀', n: 'Kopfgeld', max: 3, c: geo(200, 1.8), req: ['gold'], d: l => `+${l * 25} % Gold vom Knochenfürsten, bessere Beute` },
+  { id: 'zins', b: 'sch', x: 690, y: 460, ic: '🏦', n: 'Zinsen', max: 5, c: geo(250, 1.7), req: ['gold'], d: l => `Nach jeder Runde +${l * 2} % Zinsen auf die Schatzkammer (max. ${l * 60} 🪙)` },
+  { id: 'wis', b: 'mue', x: 540, y: 560, ic: '📜', n: 'Hofgelehrte', max: 10, c: geo(35, 1.42), d: l => `+${l * 8} % Erfahrung` },
+  { id: 'jest', b: 'mue', x: 540, y: 680, ic: '🃏', n: 'Hofnarr', max: 3, c: geo(60, 2.2), req: ['wis'], d: l => `${1 + l}× neu würfeln pro Runde` },
+  { id: 'heir', b: 'mue', x: 660, y: 620, ic: '👑', n: 'Thronfolge', max: 2, k: 1, c: l => 2 + l * 2, req: ['wis'], d: l => l >= 2 ? 'Start mit Feuer, Frost oder Blitz' : l === 1 ? 'Start mit Feuerball oder Frostsplitter' : 'Wähle deinen Startzauber' },
+  { id: 'arcane', b: 'aka', x: 450, y: 250, ic: '🔮', n: 'Arkane Akademie', max: 6, c: geo(140, 1.6), d: l => l ? `Arkane Kugeln frei · +${(l - 1) * 10} % Arkan-Schaden` : 'Schaltet „Arkane Kugeln“ frei' },
+  { id: 'focus', b: 'aka', x: 450, y: 135, ic: '⏳', n: 'Hofmagier', max: 5, c: geo(220, 1.6), req: ['arcane'], d: l => `−${l * 4} % Abklingzeit aller Zauber` },
+  { id: 'shop', b: 'smi', x: 590, y: 230, ic: '🏪', n: 'Händlerstand', max: 2, c: geo(150, 2.5), d: l => `${4 + l} Teile im Markt` },
+  { id: 'smith', b: 'smi', x: 710, y: 150, ic: '⚒️', n: 'Schmiedekunst', max: 5, c: geo(200, 1.65), req: ['shop'], d: l => `+${l * 25} % Chance auf seltene Teile` },
+  { id: 'bag', b: 'smi', x: 590, y: 110, ic: '🎒', n: 'Satteltaschen', max: 3, c: geo(120, 1.9), req: ['shop'], d: l => `Tasche: ${30 + l * 15} Plätze` }
+];
+const KC = { x: 450, y: 390 };
+const knReq = n => !n.req || (n.any ? n.req.some(r => ML(r)) : n.req.every(r => ML(r)));
+const knTotal = () => KN.reduce((s, n) => s + n.max, 0), knBuilt = () => KN.reduce((s, n) => s + Math.min(n.max, ML(n.id)), 0);
+
+/* ---------- Ausrüstung ---------- */
+const SLOTS = ['krone', 'zepter', 'robe', 'amulett', 'ring', 'umhang'];
+const SLN = { krone: 'Krone', zepter: 'Zepter', robe: 'Robe', amulett: 'Amulett', ring: 'Ring', umhang: 'Umhang' };
+const RAR = [['Gewöhnlich', '#8c8c96'], ['Selten', '#4a8cff'], ['Episch', '#b060ff'], ['Legendär', '#ffc840']];
+const INAME = {
+  krone: ['Blechkrone', 'Silberkrone', 'Goldkrone', 'Krone der Ahnen'], zepter: ['Holzzepter', 'Eisenzepter', 'Runenzepter', 'Zepter des Untergangs'],
+  robe: ['Leinenrobe', 'Samtrobe', 'Hermelinrobe', 'Robe der Ewigkeit'], amulett: ['Kupferamulett', 'Silberamulett', 'Goldamulett', 'Drachenamulett'],
+  ring: ['Messingring', 'Silberring', 'Saphirring', 'Ring der Zeit'], umhang: ['Wollumhang', 'Jägerumhang', 'Sternenumhang', 'Umhang der Weite']
+};
+const pct = v => (Math.round(v * 1000) / 10).toLocaleString('de-DE') + ' %';
+const ST = {
+  hp: ['Thron-Leben', v => '+' + Math.round(v)], dmg: ['Schaden', v => '+' + pct(v)], arm: ['Rüstung', v => '+' + pct(v)],
+  fire: ['Feuer-Schaden', v => '+' + pct(v)], frost: ['Frost-Schaden', v => '+' + pct(v)], storm: ['Blitz-Schaden', v => '+' + pct(v)], arcane: ['Arkan-Schaden', v => '+' + pct(v)],
+  cd: ['Abklingzeit', v => '−' + pct(v)], rng: ['Reichweite', v => '+' + pct(v)], gold: ['Gold', v => '+' + pct(v)], xp: ['Erfahrung', v => '+' + pct(v)],
+  regen: ['Heilung', v => '+' + (Math.round(v * 10) / 10).toLocaleString('de-DE') + '/s'], crit: ['Krit-Chance', v => '+' + pct(v)]
+};
+const RM = [1, 1.35, 1.75, 2.3];
+function statVal(k, p, r, extra) {
+  const m = RM[r] * (extra ? .5 : 1);
+  const base = { hp: 6 + p * 2.2, dmg: .03 + p * .004, arm: .02 + p * .0015, fire: .06 + p * .006, frost: .06 + p * .006, storm: .06 + p * .006, arcane: .06 + p * .006,
+    cd: .02 + p * .0012, rng: .03 + p * .002, gold: .05 + p * .004, xp: .05 + p * .004, regen: .2 + p * .03, crit: .02 + p * .001 }[k];
+  let v = base * m;
+  if (k === 'arm') v = Math.min(.15, v); if (k === 'cd') v = Math.min(.12, v); if (k === 'crit') v = Math.min(.12, v);
+  return v;
+}
+let ITEM_ID = 0;
+function genItem(p, rMin = 0, slot) {
+  const sm = 1 + ML('smith') * .25, w = [60, 28 * sm, 10 * sm, 2 * sm];
+  let tot = 0; w.forEach(x => tot += x); let r = 0, q = Math.random() * tot;
+  for (; r < 3; r++) if ((q -= w[r]) <= 0) break;
+  r = Math.max(rMin, Math.min(3, r));
+  const s = slot || pick(SLOTS); p = Math.max(1, Math.round(p));
+  const main = { krone: 'hp', zepter: 'dmg', robe: 'arm', amulett: pick(['fire', 'frost', 'storm', 'arcane']), ring: 'cd', umhang: 'rng' }[s];
+  const st = [[main, statVal(main, p, r)]];
+  const pool = ['gold', 'xp', 'regen', 'crit', 'dmg', 'hp'].filter(k => k !== main);
+  for (let i = 0; i < r; i++) { const k = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; st.push([k, statVal(k, p, r, 1)]); }
+  return { id: Date.now().toString(36) + (ITEM_ID++), s, r, p, st };
+}
+const iName = it => INAME[it.s][it.r];
+const iPrice = it => Math.round((20 + it.p * 9) * [1, 2.2, 4.5, 9][it.r]);
+const iSell = it => Math.max(1, Math.round(iPrice(it) * .3));
+const bagMax = () => 30 + ML('bag') * 15;
+function eqStats() {
+  const o = {};
+  for (const s of SLOTS) { const it = M.eq[s]; if (it) it.st.forEach(([k, v]) => o[k] = (o[k] || 0) + v); }
+  return o;
+}
+let EQ = {};
+const shopPower = () => 1 + (M.best || 0) * 1.5 + rnd(0, 3);
+function newShop() { M.shop = Array.from({ length: 4 + ML('shop') }, () => genItem(shopPower())); }
+// Pixel-Symbole für Ausrüstung
+const ISPR = {
+  krone: ['..........', 'Y...Y...Y.', 'YY.YYY.YY.', 'YYYYYYYYY.', 'YGYYBYYGY.', 'YYYYYYYYY.', 'yyyyyyyyy.'],
+  zepter: ['.......GG.', '......GGGG', '.......GG.', '......Y...', '.....y....', '....y.....', '...y......', '..y.......', '.y........'],
+  robe: ['...RRRR...', '..RWRRWR..', '.RRWRRWRR.', '.RRWRRWRR.', 'RRRWRRWRRR', 'RRRWRRWRRR', 'RRRWRRWRRR', 'WWWWWWWWWW'],
+  amulett: ['..y....y..', '...y..y...', '....yy....', '...YYYY...', '..YGGGGY..', '..YGGGGY..', '...YYYY...'],
+  ring: ['....BB....', '...BBBB...', '...YYYY...', '..Y....Y..', '..Y....Y..', '..Y....Y..', '...YYYY...'],
+  umhang: ['..PPPPPP..', '.PPPPPPPP.', '.PPPPPPPP.', 'PPPpPPpPPP', 'PPPpPPpPPP', 'PPpPPPPpPP', 'PpPPPPPPpP', 'pPPPPPPPPp'],
+  castle: mir(['..............Y', '.q.q.q.....q.qY', '.qqqqq.....qqqq', '.qQQQq.....qQQQ', '.qQKQq.q.q.qQQQ', '.qQQQqqqqqqqQKK', '.qQQQqQQQQQqQKK', '.qQKQqQKQQQqQKK', '.qQQQqQQQQQqQKK', 'zzzzzzzzzzzzzKK'])
+};
+PAL.q = '#5c5a6c'; PAL.Q = '#8e8c9e'; PAL.z = '#2e2836';
+const ICACHE = {};
+function iconURL(k) {
+  if (ICACHE[k]) return ICACHE[k];
+  const c = mkSprite(ISPR[k]); return ICACHE[k] = c.toDataURL();
+}
+const iconImg = (k, cls) => `<img class="${cls || 'pi'}" src="${iconURL(k)}" alt="">`;
+
+/* ---------- Trophäen ---------- */
+const ACH = [
+  { id: 'w5', n: 'Erste Verteidigung', d: 'Erreiche Welle 5', k: 2, ok: () => M.best >= 5 },
+  { id: 'w10', n: 'Standhaft', d: 'Erreiche Welle 10', k: 3, ok: () => M.best >= 10 },
+  { id: 'w15', n: 'Eiserner Thron', d: 'Erreiche Welle 15', k: 4, ok: () => M.best >= 15 },
+  { id: 'w20', n: 'Unsterblich (fast)', d: 'Erreiche Welle 20', k: 6, ok: () => M.best >= 20 },
+  { id: 'w30', n: 'König der Könige', d: 'Erreiche Welle 30', k: 10, ok: () => M.best >= 30 },
+  { id: 'b1', n: 'Knochenbrecher', d: 'Besiege den Knochenfürsten', k: 2, ok: () => (M.bosses || 0) >= 1 },
+  { id: 'b10', n: 'Fürstenschreck', d: 'Besiege 10 Knochenfürsten', k: 5, ok: () => (M.bosses || 0) >= 10 },
+  { id: 'k1', n: 'Totengräber', d: '1.000 Untote insgesamt', k: 3, ok: () => (M.kills || 0) >= 1000 },
+  { id: 'k2', n: 'Friedhofsruhe', d: '10.000 Untote insgesamt', k: 8, ok: () => (M.kills || 0) >= 10000 },
+  { id: 'r10', n: 'Ewiger König', d: '10 Runden gespielt', k: 2, ok: () => M.runs >= 10 },
+  { id: 'rich', n: 'Steinreich', d: '10.000 Gold insgesamt verdient', k: 4, ok: () => M.total >= 10000 },
+  { id: 'eq', n: 'Gut gekleidet', d: 'Alle 6 Ausrüstungsplätze belegt', k: 2, ok: () => SLOTS.every(s => M.eq[s]) },
+  { id: 'leg', n: 'Legende', d: 'Besitze ein legendäres Teil', k: 4, ok: () => SLOTS.some(s => M.eq[s] && M.eq[s].r === 3) || M.bag.some(i => i.r === 3) },
+  { id: 'bau', n: 'Baumeister', d: 'Baue 25 Stufen im Königreich', k: 3, ok: () => knBuilt() >= 25 }
+];
+const achOpen = () => ACH.filter(a => !M.ach[a.id] && a.ok()).length;
+
 
 /* ---------- Ton ---------- */
 let AC = null, NOISE = null; const lastS = {};
@@ -385,10 +583,11 @@ function makeBg() {
 let state = 'menu', run = null, E = [], P = [], FX = [], PT = [], C = [], shake = 0, tAll = 0;
 const WAVE_LEN = 30;
 function newRun() {
-  const mhp = 100 + ML('wall') * 15;
+  EQ = eqStats();
+  const mhp = Math.round(100 + ML('wall') * 15 + (EQ.hp || 0));
   run = {
     wave: 1, wt: 0, t: 0, hp: mhp, mhp, gold: 0, xp: 0, lvl: 1, pend: 0, kills: 0, spawnAcc: 0,
-    sp: {}, pas: {}, re: 1 + ML('jest'), regen: 0, orbA: 0, orbT: 0, orbW: 2.6, bossWave: 0
+    sp: {}, pas: {}, re: 1 + ML('jest'), crowns: 0, loot: [], regen: 0, orbA: 0, orbT: 0, orbW: 2.6, bossWave: 0
   };
   const st = M.start && canStart(M.start) ? M.start : 'fb';
   run.sp[st] = { lv: 1, cd: .6 };
@@ -397,9 +596,9 @@ function newRun() {
 }
 const need = l => Math.round(3 + l * 2.6 + l * l * .35);
 const pl = k => (run && run.pas[k]) || 0;
-const dmgMul = s => (1 + pl('pw') * .12) * (1 + (s === 'arcane' ? Math.max(0, ML('arcane') - 1) : ML(s)) * .1);
-const cdMul = () => Math.pow(.92, pl('ha'));
-const rng = () => 92 * (1 + pl('wb') * .12);
+const dmgMul = s => (1 + pl('pw') * .12) * (1 + (s === 'arcane' ? Math.max(0, ML('arcane') - 1) : ML(s)) * .1 + (EQ[s] || 0)) * (1 + ML('pw') * .05) * (1 + (EQ.dmg || 0));
+const cdMul = () => Math.pow(.92, pl('ha')) * (1 - ML('focus') * .04) * (1 - (EQ.cd || 0));
+const rng = () => 92 * (1 + pl('wb') * .12) * (1 + (EQ.rng || 0));
 const orbR = lv => (36 + lv * 7) * (1 + pl('wb') * .12);
 // Arkane Kugeln schwingen in Wellen zwischen Thron und Außenkreis hin und her → treffen die ganze Fläche
 function orbPos(i, n, orr, dt0 = 0) {
@@ -407,8 +606,10 @@ function orbPos(i, n, orr, dt0 = 0) {
   const r = 20 + (orr - 20) * (.5 + .5 * Math.sin(t * 2.2 + i * 2.4));
   return [Math.cos(a) * r, Math.sin(a) * r * .8 - 4];
 }
-const goldMul = () => (1 + pl('gi') * .15) * (1 + ML('gold') * .1);
-const xpMul = () => (1 + pl('ws') * .15) * (1 + ML('wis') * .08);
+const goldMul = () => (1 + pl('gi') * .15) * (1 + ML('gold') * .1) * (1 + (EQ.gold || 0));
+const xpMul = () => (1 + pl('ws') * .15) * (1 + ML('wis') * .08) * (1 + (EQ.xp || 0));
+const armor = () => Math.min(.6, ML('armor') * .04 + (EQ.arm || 0));
+const critC = () => ML('crit') * .04 + (EQ.crit || 0);
 const frostT = () => 1 + ML('frost') * .05;
 function canStart(k) { const h = ML('heir'); return k === 'fb' || (k === 'fs' && h >= 1) || (k === 'ch' && h >= 2); }
 
@@ -431,16 +632,16 @@ function waveType() {
 /* ---------- Kampf ---------- */
 function hurt(e, d, s) {
   if (e.dead) return;
-  e.hp -= d * dmgMul(s); e.flash = .07;
+  e.hp -= d * dmgMul(s) * (Math.random() < critC() ? 2 : 1); e.flash = .07;
   if (e.hp <= 0) kill(e);
 }
 function kill(e) {
   e.dead = 1; run.kills++;
   for (let i = 0; i < 6; i++) PT.push({ x: e.x, y: e.y - 4, vx: rnd(-30, 30), vy: rnd(-40, 5), t: rnd(.25, .5), c: e.T.ghost ? '#e8eef8' : e.t === 'zomb' ? '#6fae4f' : e.t === 'bat' ? '#7a3aa0' : '#d8d8d0' });
   run.xp += e.T.xp * xpMul();
-  const gv = e.T.gold + Math.floor(run.wave / 5), n = Math.min(6, gv);
+  const gv = (e.T.gold + Math.floor(run.wave / 5)) * (e.T.boss ? 1 + ML('boss') * .25 : 1), n = Math.min(6, Math.ceil(gv));
   for (let i = 0; i < n; i++) C.push({ x: e.x, y: e.y, vx: rnd(-35, 35), vy: rnd(-45, -10), t: 0, v: gv / n });
-  if (e.T.boss) { shake = .5; snd('thunder'); toast('👑 Knochenfürst besiegt!'); }
+  if (e.T.boss) { shake = .5; snd('thunder'); run.crowns++; const it = genItem(run.wave * 1.6 + rnd(0, 3), ML('boss') >= 2 ? 2 : 1); run.loot.push(it); toast(`👑 Knochenfürst besiegt! +1 Krone · Beute: ${iName(it)}`); }
   else snd('die');
   while (run.xp >= need(run.lvl)) { run.xp -= need(run.lvl); run.lvl++; run.pend++; }
 }
@@ -542,7 +743,7 @@ function update(dt) {
     }
   }
   // Heilen
-  const reg = pl('hq') * .7;
+  const reg = pl('hq') * .7 + ML('regen') * .3 + (EQ.regen || 0);
   if (reg) run.hp = Math.min(run.mhp, run.hp + reg * dt);
   // Zauber
   const cdm = cdMul();
@@ -577,7 +778,7 @@ function update(dt) {
       e.an += dt * (e.spd / 8);
     } else {
       e.atk -= dt;
-      if (e.atk <= 0) { e.atk = 1; run.hp -= e.dmg; atkHit = 1; e.lunge = .15; }
+      if (e.atk <= 0) { e.atk = 1; run.hp -= e.dmg * (1 - armor()); atkHit = 1; e.lunge = .15; }
     }
     if (e.lunge > 0) e.lunge -= dt;
   }
@@ -847,59 +1048,195 @@ function die() {
   state = 'dead'; snd('dead');
   const g = Math.floor(run.gold), w = run.wave;
   const newBest = w > M.best;
-  M.gold += g; M.total += g; M.runs++; M.best = Math.max(M.best, w); save();
+  const zins = ML('zins') ? Math.min(ML('zins') * 60, Math.floor(M.gold * ML('zins') * .02)) : 0;
+  M.gold += g + zins; M.total += g; M.runs++; M.best = Math.max(M.best, w);
+  M.kills = (M.kills || 0) + run.kills; M.bosses = (M.bosses || 0) + run.crowns; M.crowns = (M.crowns || 0) + run.crowns;
+  const lost = [];
+  run.loot.forEach(it => { if (M.bag.length < bagMax()) M.bag.push(it); else lost.push(it); });
+  newShop(); save();
   try { if (window.BB && BB.record) BB.record('kr', w, { g, k: run.kills }); } catch (e) {}
   $('dSub').textContent = g > 0 ? '…aber er stirbt reich.' : '…und arm wie eine Kirchenmaus.';
-  $('dStat').innerHTML = `<div>Welle <b>${w}</b>${newBest ? ' ⭐' : ''}</div><div>Gold <b>+${fmt(g)}</b> 🪙</div><div>Untote <b>${fmt(run.kills)}</b></div><div>Stufe <b>${run.lvl}</b></div>`;
+  $('dStat').innerHTML = `<div>Welle <b>${w}</b>${newBest ? ' ⭐' : ''}</div><div>Gold <b>+${fmt(g)}</b> 🪙</div><div>Untote <b>${fmt(run.kills)}</b></div><div>Stufe <b>${run.lvl}</b></div>${run.crowns ? `<div>Kronen <b>+${run.crowns}</b> 👑</div>` : ''}${zins ? `<div>Zinsen <b>+${fmt(zins)}</b> 🪙</div>` : ''}`;
+  $('dLoot').innerHTML = run.loot.length ? run.loot.map(it => `<div style="border-color:${RAR[it.r][1]}">${iconImg(it.s, 'pi')} ${iName(it)}</div>`).join('') + (lost.length ? '<div>Tasche voll – Beute verloren!</div>' : '') : (achOpen() ? '<div>🏆 Neue Trophäe abholen!</div>' : '');
   setTimeout(() => { if (state === 'dead') ov('ovDead'); }, 900);
   hideHud();
 }
 function showHud() { $('hud').style.display = 'block'; $('bot').style.display = 'block'; }
 function hideHud() { $('hud').style.display = 'none'; $('bot').style.display = 'none'; }
 
-/* ---------- Menüs ---------- */
-function showMenu() {
+/* ---------- Hub (Kampf · Markt · Königreich · Trophäen) ---------- */
+let tab = 'kampf', mSub = 'eq';
+function showMenu(t) {
   state = 'menu'; hideHud(); run = null; E = []; P = []; FX = []; C = [];
-  $('mStat').innerHTML = `<div>Schatzkammer <b>${fmt(M.gold)}</b> 🪙</div><div>Beste Welle <b>${M.best || '–'}</b></div>`;
+  if (t) tab = t;
+  ov('ovHub'); renderHub();
+}
+function renderHub() {
+  document.querySelectorAll('#nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('achDot').style.display = achOpen() ? 'block' : 'none';
+  $('cG').textContent = fmt(M.gold); $('cK').textContent = fmt(M.crowns || 0);
+  ['kampf', 'markt', 'reich', 'troph'].forEach(k => $('t_' + k).style.display = k === tab ? '' : 'none');
+  if (tab === 'kampf') renderKampf();
+  if (tab === 'markt') renderMarkt();
+  if (tab === 'reich') renderReich();
+  if (tab === 'troph') renderTroph();
+}
+$('nav').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; au(); snd('tap'); tab = b.dataset.tab; renderHub(); };
+function renderKampf() {
+  $('mStat').innerHTML = `<div>Beste Welle <b>${M.best || '–'}</b></div><div>Runden <b>${M.runs || 0}</b></div>`;
   const h = ML('heir');
   if (h) {
     if (!canStart(M.start)) M.start = 'fb';
     $('startSel').innerHTML = `<div class="sub" style="font-size:15px;margin-bottom:6px">Startzauber</div><div class="seg">` +
       ['fb', 'fs', 'ch'].map(k => `<button data-st="${k}" class="${M.start === k ? 'on' : ''}" ${canStart(k) ? '' : 'disabled'}>${SP[k].ic} ${SP[k].n}</button>`).join('') + '</div>';
   } else $('startSel').innerHTML = '';
-  ov('ovMenu'); drawPortrait();
+  drawPortrait();
 }
-$('startSel').onclick = e => { const t = e.target.closest('[data-st]'); if (!t || t.disabled) return; M.start = t.dataset.st; save(); snd('tap'); showMenu(); };
+$('startSel').onclick = e => { const t = e.target.closest('[data-st]'); if (!t || t.disabled) return; M.start = t.dataset.st; save(); snd('tap'); renderKampf(); };
 function drawPortrait() {
   const c = $('kingC'), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.clearRect(0, 0, 44, 48);
   const k = SC.king[0].n; x.drawImage(k, Math.round((44 - k.width) / 2), Math.round((48 - k.height) / 2));
 }
-function showSchool() {
-  $('sGold').textContent = fmt(M.gold);
-  $('muList').innerHTML = MU.map(u => {
-    const l = ML(u.id), max = l >= u.max, c = muCost(u, l);
-    return `<button class="card ${u.s || ''} ${max ? 'max' : M.gold < c ? 'no' : ''}" data-u="${u.id}"><div class="ic">${u.ic}</div><div style="flex:1"><b>${u.n}</b><small>${u.d(l)}${!max ? `<br><span style="color:#9fe39f">Nächste: ${u.d(l + 1)}</span>` : ''}</small><div class="pips">${Array.from({ length: u.max }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div></div><span class="cost">${max ? 'MAX' : fmt(c) + ' 🪙'}</span></button>`;
-  }).join('');
-  ov('ovSchool');
+// Markt
+const slotHTML = (it, attr, empty) => it
+  ? `<button class="it" style="--rc:${RAR[it.r][1]}" ${attr}>${iconImg(it.s)}<span>⚙${it.p}</span></button>`
+  : `<button class="it em" ${attr}>${empty ? iconImg(empty, 'pi ghost') : ''}</button>`;
+function renderMarkt() {
+  document.querySelectorAll('#mSub [data-ms]').forEach(b => b.classList.toggle('on', b.dataset.ms === mSub));
+  $('m_eq').style.display = mSub === 'eq' ? '' : 'none'; $('m_kg').style.display = mSub === 'kg' ? '' : 'none';
+  if (mSub === 'kg') { renderKoenig(); return; }
+  $('paper').innerHTML = SLOTS.map(s => `<div class="ps">${slotHTML(M.eq[s], `data-eq="${s}"`, s)}<small>${SLN[s]}</small></div>`).join('');
+  $('bagT').textContent = `Tasche ${M.bag.length}/${bagMax()}`;
+  const bm = bagMax(), cells = Math.max(18, Math.ceil(Math.min(bm, M.bag.length + 6) / 6) * 6);
+  $('bag').innerHTML = Array.from({ length: cells }, (_, i) => M.bag[i] ? slotHTML(M.bag[i], `data-bag="${i}"`) : '<div class="it em"></div>').join('');
+  $('shopL').innerHTML = M.shop.map((it, i) => `<div class="sh">${slotHTML(it, `data-shop="${i}"`)}<b class="${M.gold >= iPrice(it) ? '' : 'no'}">${fmt(iPrice(it))} 🪙</b></div>`).join('') || '<div class="hint">Ausverkauft – nach der nächsten Runde gibt\'s neue Ware.</div>';
+  $('bBuyBack').style.display = M.sold ? '' : 'none';
+  if (M.sold) $('bBuyBack').innerHTML = `${iconImg(M.sold.s)} Zurückkaufen · ${fmt(iSell(M.sold))} 🪙`;
+  const greys = M.bag.filter(i => i.r === 0).length;
+  $('bSellGrey').style.display = greys ? '' : 'none';
+  $('bSellGrey').textContent = `Alle Grauen verkaufen (${greys})`;
 }
-$('muList').onclick = e => {
-  const t = e.target.closest('[data-u]'); if (!t) return;
-  const u = MU.find(x => x.id === t.dataset.u), l = ML(u.id);
-  if (l >= u.max) return;
-  const c = muCost(u, l);
-  if (M.gold < c) { toast('Nicht genug Gold – der König muss erst reich sterben.'); return; }
-  M.gold -= c; M.up[u.id] = l + 1; save(); snd('buy'); showSchool();
+$('mSub').onclick = e => { const b = e.target.closest('[data-ms]'); if (!b) return; snd('tap'); mSub = b.dataset.ms; renderMarkt(); };
+function renderKoenig() {
+  const q = eqStats();
+  const rows = [
+    ['Thron-Leben', 100 + ML('wall') * 15 + Math.round(q.hp || 0)],
+    ['Schaden', '+' + pct((1 + ML('pw') * .05) * (1 + (q.dmg || 0)) - 1)],
+    ['Feuer / Frost / Blitz', `+${ML('fire') * 10 + Math.round((q.fire || 0) * 100)} / +${ML('frost') * 10 + Math.round((q.frost || 0) * 100)} / +${ML('storm') * 10 + Math.round((q.storm || 0) * 100)} %`],
+    ['Krit-Chance', pct(ML('crit') * .04 + (q.crit || 0))],
+    ['Abklingzeit', '−' + pct(1 - (1 - ML('focus') * .04) * (1 - (q.cd || 0)))],
+    ['Rüstung', pct(Math.min(.6, ML('armor') * .04 + (q.arm || 0)))],
+    ['Heilung', (Math.round((ML('regen') * .3 + (q.regen || 0)) * 10) / 10).toLocaleString('de-DE') + ' /s'],
+    ['Reichweite', '+' + pct(q.rng || 0)],
+    ['Gold', '+' + pct((1 + ML('gold') * .1) * (1 + (q.gold || 0)) - 1)],
+    ['Erfahrung', '+' + pct((1 + ML('wis') * .08) * (1 + (q.xp || 0)) - 1)]
+  ];
+  $('kgL').innerHTML = rows.map(r => `<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+}
+function itemSheet(it, where, idx) {
+  const cur = M.eq[it.s], cmp = where !== 'eq' && cur;
+  const val = (x, k) => { const f = x && x.st.find(s => s[0] === k); return f ? f[1] : 0; };
+  const keys = [...new Set([...it.st.map(s => s[0]), ...(cmp ? cur.st.map(s => s[0]) : [])])];
+  const lines = keys.map(k => {
+    const a = val(it, k), b = cmp ? val(cur, k) : 0, d = a - b;
+    const diff = cmp && Math.abs(d) > 1e-6 ? `<em class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'}</em>` : '';
+    return `<div class="sl"><span>${ST[k][0]}</span><b>${a ? ST[k][1](a) : '–'}</b>${diff}</div>`;
+  }).join('');
+  let btns = '';
+  if (where === 'eq') btns = `<button class="btn b2" data-a="uneq">Ablegen</button>`;
+  if (where === 'bag') btns = `<button class="btn" data-a="equip">Anlegen</button><button class="btn red" data-a="sell">Verkaufen · ${fmt(iSell(it))} 🪙</button>`;
+  if (where === 'shop') btns = `<button class="btn" data-a="buy" ${M.gold >= iPrice(it) ? '' : 'disabled'}>Kaufen · ${fmt(iPrice(it))} 🪙</button>`;
+  $('sheet').innerHTML = `<div class="sb">
+    <div class="sh1">${slotHTML(it, '')}<div><b style="color:${RAR[it.r][1]}">${iName(it)}</b><small>${RAR[it.r][0]} · ${SLN[it.s]} · Stärke ${it.p}</small></div></div>
+    <div class="sls">${lines}</div>
+    ${cmp ? `<div class="hint">Vergleich mit angelegt: ${iName(cur)} (⚙${cur.p})</div>` : where !== 'eq' ? '<div class="hint">Platz ist noch leer.</div>' : ''}
+    <div class="sbt">${btns}<button class="btn b2 sm" data-a="x">Schließen</button></div></div>`;
+  $('sheet').classList.add('on');
+  $('sheet').onclick = e => {
+    if (e.target === $('sheet')) { closeSheet(); return; }
+    const a = e.target.closest('[data-a]'); if (!a || a.disabled) return; const A = a.dataset.a;
+    if (A === 'x') { closeSheet(); return; }
+    if (A === 'uneq') { if (M.bag.length >= bagMax()) { toast('Tasche voll'); return; } M.bag.push(it); M.eq[it.s] = null; }
+    if (A === 'equip') { M.bag.splice(idx, 1); if (cur) M.bag.splice(idx, 0, cur); M.eq[it.s] = it; snd('buy'); }
+    if (A === 'sell') { M.bag.splice(idx, 1); M.gold += iSell(it); M.sold = it; snd('coin'); }
+    if (A === 'buy') {
+      if (M.gold < iPrice(it)) return;
+      if (M.bag.length >= bagMax() && M.eq[it.s]) { toast('Tasche voll'); return; }
+      M.gold -= iPrice(it); M.shop.splice(idx, 1);
+      if (!M.eq[it.s]) M.eq[it.s] = it; else M.bag.push(it);
+      snd('buy');
+    }
+    save(); closeSheet(); renderHub();
+  };
+}
+function closeSheet() { $('sheet').classList.remove('on'); $('sheet').innerHTML = ''; }
+$('t_markt').onclick = e => {
+  const t = e.target.closest('[data-eq],[data-bag],[data-shop]'); if (!t) return; snd('tap');
+  if (t.dataset.eq) { const it = M.eq[t.dataset.eq]; if (it) itemSheet(it, 'eq'); else toast('Noch nichts angelegt – kauf was im Markt.'); }
+  else if (t.dataset.bag != null) itemSheet(M.bag[+t.dataset.bag], 'bag', +t.dataset.bag);
+  else itemSheet(M.shop[+t.dataset.shop], 'shop', +t.dataset.shop);
 };
-let schoolBack = 'menu';
+$('bSellGrey').onclick = e => { e.stopPropagation(); let g = 0; M.bag = M.bag.filter(i => { if (i.r === 0) { g += iSell(i); return false; } return true; }); M.gold += g; snd('coin'); toast(`+${fmt(g)} 🪙`); save(); renderHub(); };
+$('bBuyBack').onclick = e => { e.stopPropagation(); const it = M.sold; if (!it) return; const c = iSell(it); if (M.gold < c) { toast('Nicht genug Gold'); return; } if (M.bag.length >= bagMax()) { toast('Tasche voll'); return; } M.gold -= c; M.bag.push(it); M.sold = null; snd('buy'); save(); renderHub(); };
+$('bRestock').onclick = e => { e.stopPropagation(); if ((M.crowns || 0) < 1) { toast('Du brauchst 1 👑 Krone'); return; } M.crowns--; newShop(); snd('buy'); save(); renderHub(); };
+// Königreich
+let treeScrolled = false;
+function renderReich() {
+  $('rhT').textContent = `${knBuilt()} / ${knTotal()} gebaut`;
+  const pos = id => id === 'castle' ? KC : KN.find(n => n.id === id);
+  let svg = '';
+  for (const n of KN) {
+    const par = n.req ? pos(n.any ? n.req[1] || n.req[0] : n.req[0]) : KC, col = BR[n.b][1], lit = knReq(n);
+    const mx = (par.x + n.x) / 2;
+    svg += `<path d="M${par.x} ${par.y} H${mx} V${n.y} H${n.x}" stroke="${lit ? col : '#3a3036'}" stroke-width="${lit ? 4 : 3}" fill="none" opacity="${lit ? .85 : 1}"/>`;
+  }
+  const labels = Object.entries({ ars: [215, 200], zit: [250, 735], sch: [690, 230], mue: [600, 760], aka: [450, 60], smi: [710, 80] })
+    .map(([b, [x, y]]) => `<div class="bl" style="left:${x}px;top:${y}px;color:${BR[b][1]}">${BR[b][0]}</div>`).join('');
+  $('tree').innerHTML = `<svg width="820" height="790" style="position:absolute;inset:0">${svg}</svg>${labels}
+    <img class="castle" src="${iconURL('castle')}" style="left:${KC.x - 66}px;top:${KC.y - 46}px" alt="">` +
+    KN.map(n => {
+      const l = ML(n.id), max = l >= n.max, ok = knReq(n), col = BR[n.b][1], c = n.c(l), cur = n.k ? '👑' : '🪙';
+      const can = ok && !max && (n.k ? (M.crowns || 0) >= c : M.gold >= c);
+      return `<button class="kn ${max ? 'max' : ok ? (l ? 'got' : 'av') : 'lock'} ${can ? 'can' : ''}" data-kn="${n.id}" style="left:${n.x - 30}px;top:${n.y - 30}px;--bc:${col}">
+        <i>${n.ic}</i><u>${Array.from({ length: Math.min(n.max, 10) }, (_, i) => `<s class="${i < l ? 'on' : ''}"></s>`).join('')}</u>
+        <span>${max ? 'MAX' : ok ? fmt(c) + ' ' + cur : '🔒'}</span></button>`;
+    }).join('');
+  if (!treeScrolled) { const w = $('treeW'); requestAnimationFrame(() => { w.scrollLeft = KC.x - w.clientWidth / 2; w.scrollTop = KC.y - w.clientHeight / 2; }); treeScrolled = true; }
+}
+$('tree').onclick = e => {
+  const t = e.target.closest('[data-kn]'); if (!t) return; snd('tap');
+  const n = KN.find(x => x.id === t.dataset.kn), l = ML(n.id), ok = knReq(n), max = l >= n.max, c = n.c(l), cur = n.k ? '👑' : '🪙';
+  const have = n.k ? (M.crowns || 0) : M.gold;
+  const need = n.req ? (n.any ? 'eins von: ' : '') + n.req.map(r => KN.find(x => x.id === r).n).join(n.any ? ', ' : ' + ') : '';
+  $('sheet').innerHTML = `<div class="sb">
+    <div class="sh1"><div class="kbig" style="--bc:${BR[n.b][1]}">${n.ic}</div><div><b>${n.n}</b><small style="color:${BR[n.b][1]}">${BR[n.b][0]} · Stufe ${l}/${n.max}</small></div></div>
+    <div class="sls"><div class="sl"><span>Jetzt</span><b>${l ? n.d(l) : '–'}</b></div>${max ? '' : `<div class="sl"><span>Nächste Stufe</span><b style="color:#9fe39f">${n.d(l + 1)}</b></div>`}</div>
+    ${!ok ? `<div class="hint">🔒 Erst bauen: ${need}</div>` : ''}
+    <div class="sbt">${max ? '' : `<button class="btn" data-a="build" ${ok && have >= c ? '' : 'disabled'}>Bauen · ${fmt(c)} ${cur}</button>`}<button class="btn b2 sm" data-a="x">Schließen</button></div></div>`;
+  $('sheet').classList.add('on');
+  $('sheet').onclick = ev => {
+    if (ev.target === $('sheet')) { closeSheet(); return; }
+    const a = ev.target.closest('[data-a]'); if (!a || a.disabled) return;
+    if (a.dataset.a === 'build') { if (n.k) M.crowns -= c; else M.gold -= c; M.up[n.id] = l + 1; if (n.id === 'shop') M.shop.push(genItem(shopPower())); snd('buy'); save(); }
+    closeSheet(); renderHub();
+  };
+};
+// Trophäen
+function renderTroph() {
+  $('achL').innerHTML = ACH.map(a => {
+    const done = M.ach[a.id], ok = a.ok();
+    return `<div class="ach ${done ? 'done' : ok ? 'ok' : ''}"><i>${done ? '✅' : ok ? '🏆' : '🔒'}</i><div><b>${a.n}</b><small>${a.d}</small></div>${done ? '<span>erhalten</span>' : ok ? `<button class="btn sm" data-ach="${a.id}">+${a.k} 👑</button>` : `<span>${a.k} 👑</span>`}</div>`;
+  }).join('');
+}
+$('achL').onclick = e => { const b = e.target.closest('[data-ach]'); if (!b) return; const a = ACH.find(x => x.id === b.dataset.ach); if (M.ach[a.id] || !a.ok()) return; M.ach[a.id] = 1; M.crowns = (M.crowns || 0) + a.k; snd('lvl'); save(); renderHub(); };
 $('bPlay').onclick = () => { au(); snd('tap'); start(); };
-$('bSchool').onclick = () => { au(); snd('tap'); schoolBack = 'menu'; showSchool(); };
-$('bDSchool').onclick = () => { snd('tap'); schoolBack = 'dead'; showSchool(); };
-$('bSchoolX').onclick = () => { snd('tap'); if (schoolBack === 'dead') ov('ovDead'); else showMenu(); };
 $('bHelp').onclick = () => { au(); snd('tap'); ov('ovHelp'); };
-$('bHelpX').onclick = () => { snd('tap'); showMenu(); };
+$('bHelpX').onclick = () => { snd('tap'); showMenu('kampf'); };
 $('bHome').onclick = () => { save(); try { BB.cloud && BB.cloud.flush(); } catch (e) {} location.href = '../'; };
 $('bAgain').onclick = () => { snd('tap'); start(); };
-$('bDMenu').onclick = () => { snd('tap'); showMenu(); };
+$('bDMarkt').onclick = () => { snd('tap'); showMenu('markt'); };
+$('bDReich').onclick = () => { snd('tap'); showMenu('reich'); };
+$('bDMenu').onclick = () => { snd('tap'); showMenu('kampf'); };
 $('pau').onclick = () => {
   if (state !== 'play') return; state = 'pause'; snd('tap');
   $('pStat').innerHTML = `<div>Welle <b>${run.wave}</b></div><div>Gold <b>${fmt(run.gold)}</b> 🪙</div><div>Untote <b>${fmt(run.kills)}</b></div>`;
@@ -942,7 +1279,7 @@ if (SHOT) {
   run.sp.ch.cd = 0; run.sp.fb.cd = 0; update(1 / 30); update(1 / 60);
   draw(); $('shotT').style.display = /title=0/.test(location.search) ? 'none' : 'block';
 } else {
-  showMenu(); requestAnimationFrame(loop); cloudLoad();
+  fixM(); showMenu('kampf'); requestAnimationFrame(loop); cloudLoad();
 }
 </script>
 </body>

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v1.1</title>
+<title>Königsgold · v1.2</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -215,7 +215,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
     <button class="btn" id="bPlay">▶ Thron verteidigen</button>
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v1.1 · Testphase</div>
+    <div class="ver">v1.2 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -281,7 +281,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
 
 <script>
 'use strict';
-const VER = '1.1', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '1.2', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -447,11 +447,12 @@ const MAXLV = 5;
 // Zauberplätze wachsen mit der Stufe: 5 am Anfang, alle 10 Stufen einer mehr (max. 10)
 const maxSp = () => Math.min(11, 5 + Math.floor((run ? run.lvl : 1) / 10) + ML('flut'));
 const UNQ = []; let unBusy = false;
-function unlockFX(k) { UNQ.push(k); if (!M.seenSp[k]) { M.seenSp[k] = 1; } if (!unBusy) nextUnlock(); }
+// Einmal freigeschaltet = für immer: ab dann in jeder Runde von Anfang an im Angebot, Animation nur beim ersten Mal
+function unlockFX(k) { if (M.seenSp[k]) return; M.seenSp[k] = 1; save(); UNQ.push(k); if (!unBusy) nextUnlock(); }
 function nextUnlock() {
   const k = UNQ.shift(); if (!k) { unBusy = false; return; } unBusy = true;
   const z = SP[k], el = $('unl'); $('ban').style.opacity = 0; banT = 0;
-  el.innerHTML = `<div class="ur"></div><div class="ui">${z.ic}</div><div class="ut">Neuer Zauber!</div><div class="un">${z.n}</div><div class="us">${SCH[z.s]} · erscheint jetzt beim Aufstieg${run && run.lvl % 10 === 0 && run.lvl <= 50 ? ' · +1 Zauberplatz' : ''}</div>`;
+  el.innerHTML = `<div class="ur"></div><div class="ui">${z.ic}</div><div class="ut">Neuer Zauber – für immer!</div><div class="un">${z.n}</div><div class="us">${SCH[z.s]} · ab jetzt in jeder Runde dabei${run && run.lvl % 10 === 0 && run.lvl <= 50 ? ' · +1 Zauberplatz' : ''}</div>`;
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   [784, 988, 1175, 1568].forEach((f, i) => tone(f, .18, 'triangle', .05, 0, i * .09)); noise(.5, .04, 6000);
   setTimeout(() => { el.classList.remove('on'); setTimeout(nextUnlock, 250); }, 2300);
@@ -773,7 +774,7 @@ function kill(e) {
   if (!e.T.boss && run.chests < 2 + run.wave * .6 && Math.random() < (e.t === 'ghoul' ? .035 : .005)) { run.chests++; C.push({ x: e.x, y: e.y, vx: rnd(-20, 20), vy: -50, t: -.5, v: 0, chest: 1 }); }
   if (e.T.boss) { shake = .5; snd('thunder'); run.crowns++; const it = genItem(run.wave * 1.6 + rnd(0, 3), ML('boss') >= 2 ? 2 : 1); run.loot.push(it); toast(`👑 Knochenfürst besiegt! +1 Krone · Beute: ${iName(it)}`); }
   else snd('die');
-  while (run.xp >= need(run.lvl)) { run.xp -= need(run.lvl); run.lvl++; run.pend++; for (const k in SP) if (SP[k].u === run.lvl && SP[k].u > 1 && !(SP[k].need && !ML(SP[k].need))) unlockFX(k); }
+  while (run.xp >= need(run.lvl)) { run.xp -= need(run.lvl); run.lvl++; run.pend++; for (const k in SP) if ((SP[k].u || 1) <= run.lvl && SP[k].u > 1 && !M.seenSp[k] && !(SP[k].need && !ML(SP[k].need))) unlockFX(k); }
 }
 const inR = (e, r) => e.x * e.x + e.y * e.y <= r * r;
 function nearest(n, r, except) {
@@ -1225,7 +1226,7 @@ function makeOffers() {
   const nSp = Object.keys(run.sp).length;
   for (const k in SP) {
     if (SP[k].need && !ML(SP[k].need)) continue;
-    if ((SP[k].u || 1) > run.lvl) continue;
+    if ((SP[k].u || 1) > run.lvl && !M.seenSp[k]) continue;
     const s = run.sp[k];
     const gw = SL(k, 'p') ? 2 : 1;
     if (s) { if (s.lv < spMax(k)) pool.push({ t: 'sp', k, w: 3 * gw }); }
@@ -1510,10 +1511,10 @@ $('bHelp').onclick = () => { au(); snd('tap'); ov('ovHelp'); };
 $('bBook').onclick = () => {
   au(); snd('tap');
   const L = Object.entries(SP).sort((a, b) => (a[1].u || 1) - (b[1].u || 1));
-  $('sheet').innerHTML = `<div class="sb" style="max-height:85vh;overflow-y:auto;touch-action:pan-y"><div class="sh1"><div class="kbig" style="--bc:#e8b84a">📖</div><div><b>Zauberbuch</b><small>${L.filter(([k, z]) => (z.u || 1) <= 1 || M.seenSp[k]).length} / ${L.length} entdeckt · neue tauchen bei höheren Stufen in der Runde auf</small></div></div>
+  $('sheet').innerHTML = `<div class="sb" style="max-height:85vh;overflow-y:auto;touch-action:pan-y"><div class="sh1"><div class="kbig" style="--bc:#e8b84a">📖</div><div><b>Zauberbuch</b><small>${L.filter(([k, z]) => (z.u || 1) <= 1 || M.seenSp[k]).length} / ${L.length} entdeckt · einmal freigeschaltet, für immer dabei</small></div></div>
     <div class="sls">${L.map(([k, z]) => { const lockM = z.need && !ML(z.need), nm = z.need === 'star' ? 'Sternwarte' : 'Arkane Akademie';
       if ((z.u || 1) > 1 && !M.seenSp[k]) return `<div class="sl" style="align-items:flex-start;opacity:.55"><span style="font-size:22px;flex:none;width:30px">❔</span><span><b style="color:#fff;font-weight:400;text-align:left;display:block">???</b><small style="color:#a89888">Noch nicht entdeckt – spiel weiter!</small></span><b style="white-space:nowrap;font-size:13px">🔒</b></div>`;
-      return `<div class="sl" style="align-items:flex-start;${lockM ? 'opacity:.5' : ''}"><span style="font-size:22px;flex:none;width:30px">${z.ic}</span><span><b style="color:#fff;font-weight:400;text-align:left;display:block">${z.n} <small style="color:#a89888">· ${SCH[z.s]}</small></b><small style="color:#a89888">${z.d}</small></span><b style="white-space:nowrap;font-size:13px">${(z.u || 1) > 1 ? '✓ entdeckt' : 'sofort'}${lockM ? '<br>🔒 ' + nm : ''}</b></div>`; }).join('')}</div>
+      return `<div class="sl" style="align-items:flex-start;${lockM ? 'opacity:.5' : ''}"><span style="font-size:22px;flex:none;width:30px">${z.ic}</span><span><b style="color:#fff;font-weight:400;text-align:left;display:block">${z.n} <small style="color:#a89888">· ${SCH[z.s]}</small></b><small style="color:#a89888">${z.d}</small></span><b style="white-space:nowrap;font-size:13px">${(z.u || 1) > 1 ? '✓ für immer' : 'sofort'}${lockM ? '<br>🔒 ' + nm : ''}</b></div>`; }).join('')}</div>
     <div class="sbt"><button class="btn b2 sm" data-a="x">Schließen</button></div></div>`;
   $('sheet').classList.add('on');
   $('sheet').onclick = e => { if (e.target === $('sheet') || e.target.closest('[data-a]')) closeSheet(); };

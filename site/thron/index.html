@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v1.4</title>
+<title>Königsgold · v1.5</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -215,7 +215,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
     <button class="btn" id="bPlay">▶ Thron verteidigen</button>
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v1.4 · Testphase</div>
+    <div class="ver">v1.5 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -281,7 +281,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
 
 <script>
 'use strict';
-const VER = '1.4', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '1.5', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -813,6 +813,7 @@ function aoe(x, y, r, d, s, fx) {
   for (const e of E) if (!e.dead && (e.x - x) ** 2 + (e.y - y) ** 2 <= (r + e.r) ** 2) { hurt(e, d, s); if (fx) fx(e); }
 }
 const HX = 0, HY = -15; // Zauberhand des Königs
+const BMY = -4; // Mitte des Throns (Ursprung des Lichtstrahls)
 function cast(k, lv) {
   const R = rng();
   if (k === 'fb') {
@@ -1027,7 +1028,7 @@ function update(dt) {
       f.a += f.sp * dt;
       for (let j = 0; j < f.n; j++) {
         const a = f.a + j * Math.PI, cx = Math.cos(a), cy = Math.sin(a);
-        for (const e of E) { if (e.dead || e.lsT > 0) continue; const ex = e.x - HX, ey = e.y - 4 - HY, along = ex * cx + ey * cy; if (along < 0 || along > f.len) continue; if (Math.abs(ex * cy - ey * cx) < e.r + 4) { hurt(e, f.d, 'holy'); e.lsT = .3; } }
+        for (const e of E) { if (e.dead || e.lsT > 0) continue; const ex = e.x, ey = e.y - 4 - BMY, along = ex * cx + ey * cy; if (along < 0 || along > f.len) continue; if (Math.abs(ex * cy - ey * cx) < e.r + 4) { hurt(e, f.d, 'holy'); e.lsT = .3; } }
       }
     } else if (f.k === 'torn') {
       f.a += rnd(-1.2, 1.2) * dt; f.x += Math.cos(f.a) * 38 * dt; f.y += Math.sin(f.a) * 38 * dt;
@@ -1084,6 +1085,17 @@ function draw() {
   for (const f of FX) if (f.k === 'patch') {
     b.globalAlpha = Math.min(1, f.t) * .35; b.fillStyle = '#ff5a1a'; b.beginPath(); b.ellipse(0 + f.x, f.y, f.r, f.r * .7, 0, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
     if (Math.random() < .5) PT.push({ x: f.x + rnd(-f.r, f.r) * .8, y: f.y + rnd(-f.r, f.r) * .5, vx: 0, vy: -20, t: .35, c: Math.random() < .5 ? '#ffd040' : '#ff6a20' });
+  }
+  // Lichtstrahl: aus der Thronmitte, im Hintergrund unter Untoten und König
+  for (const f of FX) if (f.k === 'beam') {
+    for (let j = 0; j < f.n; j++) {
+      const a = f.a + j * Math.PI, ex = Math.cos(a) * f.len, ey = BMY + Math.sin(a) * f.len;
+      b.globalAlpha = .28; b.strokeStyle = '#fff2a0'; b.lineWidth = 9; b.beginPath(); b.moveTo(0, BMY); b.lineTo(ex, ey); b.stroke();
+      b.globalAlpha = .6; b.lineWidth = 4; b.beginPath(); b.moveTo(0, BMY); b.lineTo(ex, ey); b.stroke();
+      b.globalAlpha = 1; b.strokeStyle = '#ffffff'; b.lineWidth = 2; b.beginPath(); b.moveTo(0, BMY); b.lineTo(ex, ey); b.stroke();
+      if (Math.random() < .7) { const t = Math.random(); PT.push({ x: ex * t, y: BMY + (ey - BMY) * t, vx: rnd(-10, 10), vy: -15, t: .3, c: '#ffe066' }); }
+    }
+    b.globalAlpha = .5; b.fillStyle = '#fff6c0'; b.beginPath(); b.arc(0, BMY, 7 + Math.sin(tAll * 20), 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
   }
   // Reichweite
   if (run && state !== 'menu') {
@@ -1177,13 +1189,6 @@ function draw() {
         for (let i = 0; i < hh; i++) { const w = Math.max(1, Math.round((hh - i) / 2.2)); px(f.x + ox - w / 2, f.y - i, w, 1, i > hh - 3 ? '#ffffff' : i % 3 ? '#8fe6ff' : '#4ab8e0'); px(f.x + ox - w / 2, f.y - i, 1, 1, '#e8fbff'); } });
       if (k >= 1 && Math.random() < .5) PT.push({ x: f.x + rnd(-5, 5), y: f.y - rnd(0, 10), vx: rnd(-15, 15), vy: -20, t: .3, c: '#e8fbff' });
       b.globalAlpha = 1;
-    } else if (f.k === 'beam') {
-      for (let j = 0; j < f.n; j++) {
-        const a = f.a + j * Math.PI, ex = HX + Math.cos(a) * f.len, ey = HY + Math.sin(a) * f.len;
-        b.globalAlpha = .35; b.strokeStyle = '#fff2a0'; b.lineWidth = 7; b.beginPath(); b.moveTo(HX, HY); b.lineTo(ex, ey); b.stroke();
-        b.globalAlpha = 1; b.strokeStyle = '#ffffff'; b.lineWidth = 2; b.beginPath(); b.moveTo(HX, HY); b.lineTo(ex, ey); b.stroke();
-        if (Math.random() < .7) { const t = Math.random(); PT.push({ x: HX + (ex - HX) * t, y: HY + (ey - HY) * t, vx: rnd(-10, 10), vy: -15, t: .3, c: '#ffe066' }); }
-      }
     } else if (f.k === 'torn') {
       b.globalAlpha = .3; b.fillStyle = '#000'; b.beginPath(); b.ellipse(f.x, f.y + 1, 9, 3, 0, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
       for (let i = 0; i < 9; i++) { const y = f.y - i * 3, w = 4 + i * 2.4, o = Math.sin(tAll * 16 + i * .8) * (2 + i * .4); b.fillStyle = '#2a3040'; b.fillRect(Math.round(f.x - w / 2 + o) - 1, Math.round(y) - 1, Math.round(w) + 2, 4); }
@@ -1509,13 +1514,13 @@ function renderReich() {
     }).join('');
   if (!treeScrolled) { const w = $('treeW'); requestAnimationFrame(() => { w.scrollLeft = KC.x - w.clientWidth / 2; w.scrollTop = KC.y - w.clientHeight / 2; }); treeScrolled = true; }
 }
-$('tree').onclick = e => {
-  const t = e.target.closest('[data-kn]'); if (!t) return; snd('tap');
-  const n = KN.find(x => x.id === t.dataset.kn), l = ML(n.id), ok = knReq(n), max = l >= n.max, c = n.c(l), cur = n.k ? '👑' : '🪙';
+$('tree').onclick = e => { const t = e.target.closest('[data-kn]'); if (!t) return; snd('tap'); knSheet(t.dataset.kn); };
+function knSheet(id) {
+  const n = KN.find(x => x.id === id), l = ML(n.id), ok = knReq(n), max = l >= n.max, c = n.c(l), cur = n.k ? '👑' : '🪙';
   const have = n.k ? (M.crowns || 0) : M.gold;
   const need = n.req ? (n.any ? 'eins von: ' : '') + n.req.map(r => KN.find(x => x.id === r).n).join(n.any ? ', ' : ' + ') : '';
   $('sheet').innerHTML = `<div class="sb">
-    <div class="sh1"><div class="kbig" style="--bc:${BR[n.b][1]}">${n.ic}</div><div><b>${n.n}</b><small style="color:${BR[n.b][1]}">${BR[n.b][0]} · Stufe ${l}/${n.max}</small></div></div>
+    <div class="sh1"><div class="kbig" style="--bc:${BR[n.b][1]}">${n.ic}</div><div><b>${n.n}</b><small style="color:${BR[n.b][1]}">${BR[n.b][0]} · Stufe ${l}/${n.max} · 🪙 ${fmt(M.gold)} · 👑 ${M.crowns || 0}</small></div></div>
     <div class="sls"><div class="sl"><span>Jetzt</span><b>${l ? n.d(l) : '–'}</b></div>${max ? '' : `<div class="sl"><span>Nächste Stufe</span><b style="color:#9fe39f">${n.d(l + 1)}</b></div>`}</div>
     ${!ok ? `<div class="hint">🔒 Erst bauen: ${need}</div>` : ''}
     <div class="sbt">${max ? '' : `<button class="btn" data-a="build" ${ok && have >= c ? '' : 'disabled'}>Bauen · ${fmt(c)} ${cur}</button>`}<button class="btn b2 sm" data-a="x">Schließen</button></div></div>`;
@@ -1523,10 +1528,10 @@ $('tree').onclick = e => {
   $('sheet').onclick = ev => {
     if (ev.target === $('sheet')) { closeSheet(); return; }
     const a = ev.target.closest('[data-a]'); if (!a || a.disabled) return;
-    if (a.dataset.a === 'build') { if (n.k) M.crowns -= c; else M.gold -= c; M.up[n.id] = l + 1; if (n.id === 'shop') M.shop.push(genItem(shopPower())); snd('buy'); save(); }
+    if (a.dataset.a === 'build') { if (n.k) M.crowns -= c; else M.gold -= c; M.up[n.id] = l + 1; if (n.id === 'shop') M.shop.push(genItem(shopPower())); snd('buy'); save(); renderHub(); knSheet(n.id); return; }
     closeSheet(); renderHub();
   };
-};
+}
 // Trophäen
 function renderTroph() {
   $('achL').innerHTML = ACH.map(a => {

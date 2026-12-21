@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v1.3</title>
+<title>Königsgold · v1.4</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -215,7 +215,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
     <button class="btn" id="bPlay">▶ Thron verteidigen</button>
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v1.3 · Testphase</div>
+    <div class="ver">v1.4 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -281,7 +281,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
 
 <script>
 'use strict';
-const VER = '1.3', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '1.4', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -766,6 +766,10 @@ function waveType() {
 /* ---------- Kampf ---------- */
 const addFX = o => { if (!o.sk) o.sk = CUR; FX.push(o); };
 const addP = o => { if (!o.sk) o.sk = CUR; P.push(o); };
+// Abstand zum Thron als Ellipse (Thron ist höher als breit) – 1 = steht genau am Rand
+function thQ(e) { const nx = e.x / (13 + e.r), ny = e.y < 0 ? e.y / (21 + e.r + (e.T.fly ? 5 : 0)) : e.y / (11 + e.r); return Math.hypot(nx, ny); }
+// Niemand darf in den König/Thron hineingeschoben werden (Sog, Tornado, Gedränge)
+function keepOut() { for (const e of E) { if (e.dead) continue; const q = thQ(e); if (q < 1) { if (q < .05) { const a = Math.random() * 6.28; e.x = Math.cos(a) * (14 + e.r); e.y = Math.sin(a) * (14 + e.r); } else { e.x /= q; e.y /= q; } } } }
 function hurt(e, d, s) {
   if (e.dead) return;
   e.hp -= d * dmgMul(s) * spDmg(CUR) * (Math.random() < critC() ? 2 : 1); e.flash = .07;
@@ -825,7 +829,7 @@ function cast(k, lv) {
   }
   if (k === 'ch') {
     const first = nearest(1, R)[0]; if (!first) return false;
-    const jumps = 2 + [0, 0, 1, 2, 3, 5][lv] + Math.floor(ML('storm') / 3), d = 11 + 4 * (lv - 1) + (lv >= 4 ? 4 : 0);
+    const jumps = 2 + [0, 0, 1, 2, 3, 5, 7][Math.min(6, lv)] + Math.floor(ML('storm') / 3), d = 11 + 4 * (lv - 1) + (lv >= 4 ? 4 : 0);
     const hit = new Set([first]), pts = [[HX, HY], [first.x, first.y - 4]]; let cur = first;
     hurt(first, d, 'storm');
     for (let j = 0; j < jumps; j++) {
@@ -868,7 +872,7 @@ function cast(k, lv) {
   if (k === 'hk') {
     const n = lv >= 5 ? 3 : lv >= 3 ? 2 : 1, t = nearest(1, R)[0]; if (!t) return false;
     const a0 = Math.atan2(t.y - HY, t.x - HX), d = 16 + 6 * (lv - 1) + (lv >= 4 ? 6 : 0), far = R * (lv >= 4 ? 1.05 : .9);
-    for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * .55; addP({ k: 'hk', x: HX, y: HY, a, sp: 130, far, d, hit: new Set(), back: 0, rot: 0, s: 'holy' }); }
+    for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * .55; addP({ k: 'hk', x: HX, y: HY, vx: 0, vy: 0, life: 12, a, sp: 130, far, d, hit: new Set(), back: 0, rot: 0, s: 'holy' }); }
     snd('ring'); return true;
   }
   if (k === 'gl') {
@@ -896,7 +900,8 @@ function cast(k, lv) {
   }
   if (k === 'sw') {
     const c = densest(R); if (!c) return false;
-    addFX({ k: 'hole', x: c.x, y: c.y, t: lv >= 5 ? 4.5 : 3, max: lv >= 5 ? 4.5 : 3, r: 40 + (lv >= 3 ? 12 : 0) + lv * 3, d: 15 + 6 * (lv - 1) + (lv >= 4 ? 8 : 0), pull: lv >= 5 ? 45 : 30, tick: 0 });
+    let hx = c.x, hy = c.y; const hd = Math.hypot(hx, hy) || 1; if (hd < 40) { hx = hx / hd * 40; hy = hy / hd * 40; } // nicht auf dem König
+    addFX({ k: 'hole', x: hx, y: hy, t: lv >= 5 ? 4.5 : 3, max: lv >= 5 ? 4.5 : 3, r: 40 + (lv >= 3 ? 12 : 0) + lv * 3, d: 15 + 6 * (lv - 1) + (lv >= 4 ? 8 : 0), pull: lv >= 5 ? 45 : 30, tick: 0 });
     snd('boss'); return true;
   }
   return false;
@@ -948,8 +953,8 @@ function update(dt) {
     if (e.burn > 0) { e.burn -= dt; e.hp -= e.burnD * dt; if (Math.random() < dt * 6) PT.push({ x: e.x + rnd(-3, 3), y: e.y - rnd(2, 9), vx: 0, vy: -18, t: .3, c: Math.random() < .5 ? '#ffb030' : '#ff5a20' }); if (e.hp <= 0) { kill(e); continue; } }
     if (e.frz > 0) { e.frz -= dt; continue; }
     if (e.slow > 0) e.slow -= dt;
-    const dist = Math.hypot(e.x, e.y), stop = 15 + e.r;
-    if (dist > stop) {
+    const dist = Math.hypot(e.x, e.y) || 1;
+    if (thQ(e) > 1.02) {
       const sp = e.spd * (e.slow > 0 ? .55 : 1) * dt;
       e.x -= e.x / dist * sp; e.y -= e.y / dist * sp;
       if (e.T.fly) e.y += Math.sin(tAll * 6 + e.an) * .15;
@@ -970,6 +975,7 @@ function update(dt) {
       if (q > 0 && q < m * m) { const l = Math.sqrt(q), push = (m - l) * .25; a.x += dx / l * push; a.y += dy / l * push; c.x -= dx / l * push; c.y -= dy / l * push; }
     }
   }
+  keepOut();
   // Geschosse
   for (const p of P) {
     CUR = p.sk;
@@ -994,6 +1000,7 @@ function update(dt) {
       p.rot += dt * 18;
       if (!p.back) { p.x += Math.cos(p.a) * p.sp * dt; p.y += Math.sin(p.a) * p.sp * dt; if (Math.hypot(p.x - HX, p.y - HY) >= p.far) { p.back = 1; p.hit.clear(); } }
       else { const dx = HX - p.x, dy = HY - p.y, l = Math.hypot(dx, dy) || 1; p.x += dx / l * p.sp * 1.15 * dt; p.y += dy / l * p.sp * 1.15 * dt; if (l < 6) p.dead = 1; }
+      if (p.life <= 0 || !isFinite(p.x)) p.dead = 1;
       for (const e of E) if (!e.dead && !p.hit.has(e) && (e.x - p.x) ** 2 + (e.y - 4 - p.y) ** 2 < (e.r + 4) ** 2) { p.hit.add(e); hurt(e, p.d, 'holy'); for (let i = 0; i < 2; i++) PT.push({ x: p.x, y: p.y, vx: rnd(-20, 20), vy: rnd(-20, 20), t: .2, c: '#fff6a0' }); }
     }
   }
@@ -1032,7 +1039,7 @@ function update(dt) {
       if (f.t <= 0) { aoe(f.x, f.y, f.r * .5, f.d * 2, 'arcane'); addFX({ k: 'nova2', x: f.x, y: f.y, r: f.r * .6, t: .35, max: .35 }); snd('boom'); }
     }
   }
-  CUR = null;
+  CUR = null; keepOut();
   FX = FX.filter(f => f.t > 0 || (f.k === 'meteor' && !f.done) || (f.k === 'spike' && !f.done));
   // Münzen
   for (const c of C) {

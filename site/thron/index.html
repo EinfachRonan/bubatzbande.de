@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v0.2</title>
+<title>Königsgold · v0.3</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -103,7 +103,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
   <button class="btn b2" id="bSchool">🏛 Schulen der Macht</button>
   <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
   <button class="btn b2 sm" id="bHome">🏠 Startseite</button>
-  <div class="ver">v0.2 · Testphase</div>
+  <div class="ver">v0.3 · Testphase</div>
 </div>
 
 <div class="ov" id="ovSchool">
@@ -149,7 +149,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
 
 <script>
 'use strict';
-const VER = '0.2', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '0.3', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -242,8 +242,8 @@ const SP = {
   mt: { n: 'Meteor', s: 'fire', ic: '☄️', d: 'Ein Meteor kracht in die dichteste Horde und hinterlässt Feuer.',
         up: ['', '', '+Schaden', 'größerer Krater', '+Schaden', 'zwei Meteore'], need: 'star',
         cd: l => 8.5 - l * .5 },
-  ob: { n: 'Arkane Kugeln', s: 'arcane', ic: '🔮', d: 'Magische Kugeln kreisen um den Thron.',
-        up: ['', '', '+1 Kugel, weiterer Kreis', '+Schaden, weiterer Kreis', '+1 Kugel, weiterer Kreis', '+2 Kugeln, schneller, weiterer Kreis'], need: 'arcane',
+  ob: { n: 'Arkane Kugeln', s: 'arcane', ic: '🔮', d: 'Magische Kugeln schwingen in Wellen um den Thron und treffen alles im Bereich.',
+        up: ['', '', '+1 Kugel, weitere Wellen', '+Schaden, weitere Wellen', '+1 Kugel, weitere Wellen', '+2 Kugeln, schneller, weitere Wellen'], need: 'arcane',
         cd: () => 99 }
 };
 const PA = {
@@ -385,7 +385,7 @@ function newRun() {
   const mhp = 100 + ML('wall') * 15;
   run = {
     wave: 1, wt: 0, t: 0, hp: mhp, mhp, gold: 0, xp: 0, lvl: 1, pend: 0, kills: 0, spawnAcc: 0,
-    sp: {}, pas: {}, re: 1 + ML('jest'), regen: 0, orbA: 0, bossWave: 0
+    sp: {}, pas: {}, re: 1 + ML('jest'), regen: 0, orbA: 0, orbT: 0, orbW: 2.6, bossWave: 0
   };
   const st = M.start && canStart(M.start) ? M.start : 'fb';
   run.sp[st] = { lv: 1, cd: .6 };
@@ -398,6 +398,12 @@ const dmgMul = s => (1 + pl('pw') * .12) * (1 + (s === 'arcane' ? Math.max(0, ML
 const cdMul = () => Math.pow(.92, pl('ha'));
 const rng = () => 92 * (1 + pl('wb') * .12);
 const orbR = lv => (36 + lv * 7) * (1 + pl('wb') * .12);
+// Arkane Kugeln schwingen in Wellen zwischen Thron und Außenkreis hin und her → treffen die ganze Fläche
+function orbPos(i, n, orr, dt0 = 0) {
+  const t = run.orbT + dt0, a = run.orbA + dt0 * run.orbW + i / n * Math.PI * 2;
+  const r = 20 + (orr - 20) * (.5 + .5 * Math.sin(t * 2.2 + i * 2.4));
+  return [Math.cos(a) * r, Math.sin(a) * r * .8 - 4];
+}
 const goldMul = () => (1 + pl('gi') * .15) * (1 + ML('gold') * .1);
 const xpMul = () => (1 + pl('ws') * .15) * (1 + ML('wis') * .08);
 const frostT = () => 1 + ML('frost') * .05;
@@ -545,10 +551,10 @@ function update(dt) {
   // Arkane Kugeln
   if (run.sp.ob) {
     const lv = run.sp.ob.lv, n = 2 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0) + (lv >= 5 ? 2 : 0), orr = orbR(lv);
-    run.orbA += dt * (lv >= 5 ? 3.6 : 2.6) / Math.max(.6, cdm);
+    run.orbW = (lv >= 5 ? 3.6 : 2.6) / Math.max(.6, cdm); run.orbA += dt * run.orbW; run.orbT += dt;
     const d = 6 + 3 * (lv - 1) + (lv >= 3 ? 3 : 0);
     for (let i = 0; i < n; i++) {
-      const a = run.orbA + i / n * Math.PI * 2, ox = Math.cos(a) * orr, oy = Math.sin(a) * orr * .8 - 4;
+      const [ox, oy] = orbPos(i, n, orr);
       for (const e of E) if (!e.dead && e.obT <= 0 && (e.x - ox) ** 2 + (e.y - 3 - oy) ** 2 < (e.r + 4) ** 2) { hurt(e, d, 'arcane'); e.obT = .45; }
     }
   }
@@ -691,7 +697,9 @@ function draw() {
   if (run && run.sp.ob) {
     const lv = run.sp.ob.lv, n = 2 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0) + (lv >= 5 ? 2 : 0), orr = orbR(lv);
     for (let i = 0; i < n; i++) {
-      const a = run.orbA + i / n * Math.PI * 2, ox = Math.cos(a) * orr, oy = Math.sin(a) * orr * .8 - 4;
+      for (let k = 1; k <= 4; k++) { const [tx, ty] = orbPos(i, n, orr, -k * .045); b.globalAlpha = .45 - k * .09; px(tx - 1, ty - 1, 3, 3, '#9a40ff'); }
+      b.globalAlpha = 1;
+      const [ox, oy] = orbPos(i, n, orr);
       px(ox - 2, oy - 2, 5, 5, '#3a0a6a'); px(ox - 1, oy - 2, 3, 5, '#b060ff'); px(ox - 2, oy - 1, 5, 3, '#b060ff'); px(ox - 1, oy - 1, 2, 2, '#f0d0ff');
       if (Math.random() < .3) PT.push({ x: ox, y: oy, vx: 0, vy: 0, t: .2, c: '#9a40ff' });
     }

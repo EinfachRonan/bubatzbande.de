@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v0.8</title>
+<title>Königsgold · v0.9</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -136,7 +136,7 @@ h1{margin:0;font-weight:400;font-size:clamp(46px,13vw,76px);line-height:.9;color
 .card small{display:block;font-size:14px;color:#c8d0ff;line-height:1.2}
 .card .tg{display:inline-block;font-size:12px;padding:1px 7px;border-radius:7px;margin-left:4px;vertical-align:2px;background:#ffd54a;color:#2a1a00}
 .card .tg.n{background:#5fe08a;color:#06240f}
-.card.fire .ic{background:#4a1a10}.card.frost .ic{background:#10304a}.card.storm .ic{background:#3a3410}.card.arcane .ic{background:#301048}
+.card.poison .ic{background:#163a12}.card.holy .ic{background:#4a3e10}.card.fire .ic{background:#4a1a10}.card.frost .ic{background:#10304a}.card.storm .ic{background:#3a3410}.card.arcane .ic{background:#301048}
 h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #000}
 .mu{width:min(440px,100%);display:grid;grid-template-columns:1fr;gap:8px}
 .mu .card{cursor:pointer}
@@ -192,8 +192,9 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
     <div class="stat" id="mStat"></div>
     <div id="startSel"></div>
     <button class="btn" id="bPlay">▶ Thron verteidigen</button>
+    <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v0.8 · Testphase</div>
+    <div class="ver">v0.9 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -257,7 +258,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
 
 <script>
 'use strict';
-const VER = '0.8', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '0.9', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -369,32 +370,46 @@ const ET = {
 };
 
 /* ---------- Zauber ---------- */
-const SCH = { fire: 'Feuer', frost: 'Frost', storm: 'Blitz', arcane: 'Arkan' };
+const SCH = { fire: 'Feuer', frost: 'Frost', storm: 'Blitz', arcane: 'Arkan', poison: 'Gift', holy: 'Licht' };
 const SP = {
-  fb: { n: 'Feuerball', s: 'fire', ic: '🔥', d: 'Feuerkugel auf den nächsten Untoten, explodiert und setzt in Brand.',
+  fb: { u: 1, n: 'Feuerball', s: 'fire', ic: '🔥', d: 'Feuerkugel auf den nächsten Untoten, explodiert und setzt in Brand.',
         up: ['', '', '+Schaden', 'zwei Feuerbälle', '+Schaden, größere Explosion', 'drei Feuerbälle'],
         cd: l => 1.05 - l * .05 },
-  fs: { n: 'Frostsplitter', s: 'frost', ic: '❄️', d: 'Eissplitter durchbohren Gegner und verlangsamen sie.',
+  fs: { u: 1, n: 'Frostsplitter', s: 'frost', ic: '❄️', d: 'Eissplitter durchbohren Gegner und verlangsamen sie.',
         up: ['', '', '+Schaden, +1 Durchschlag', 'zwei Splitter', '+Schaden, +1 Durchschlag', 'drei Splitter'],
         cd: l => 1.05 - l * .05 },
-  ch: { n: 'Kettenblitz', s: 'storm', ic: '⚡', d: 'Blitz springt von Untotem zu Untotem.',
+  ch: { u: 1, n: 'Kettenblitz', s: 'storm', ic: '⚡', d: 'Blitz springt von Untotem zu Untotem.',
         up: ['', '', '+1 Sprung, +Schaden', '+1 Sprung', '+1 Sprung, +Schaden', '+2 Sprünge'],
         cd: l => 1.7 - l * .08 },
-  rg: { n: 'Flammenring', s: 'fire', ic: '⭕', d: 'Ein Feuerring breitet sich vom Thron aus.',
+  rg: { u: 2, n: 'Flammenring', s: 'fire', ic: '⭕', d: 'Ein Feuerring breitet sich vom Thron aus.',
         up: ['', '', '+Schaden, größerer Ring', 'viel größerer Ring', '+Schaden, größerer Ring', 'Ring öfter, größer, brennt länger'],
         cd: l => 5.2 - l * .35 },
-  nv: { n: 'Eissturm', s: 'frost', ic: '🌨️', d: 'Friert alle Untoten rund um den Thron ein.',
+  nv: { u: 4, n: 'Eissturm', s: 'frost', ic: '🌨️', d: 'Friert alle Untoten rund um den Thron ein.',
         up: ['', '', 'längeres Einfrieren', 'größerer Sturm', '+Schaden', 'öfter, länger'],
         cd: l => 7.5 - l * .45 },
-  dk: { n: 'Donnerkeil', s: 'storm', ic: '🌩️', d: 'Blitze schlagen vom Himmel in die Horde.',
+  dk: { u: 3, n: 'Donnerkeil', s: 'storm', ic: '🌩️', d: 'Blitze schlagen vom Himmel in die Horde.',
         up: ['', '', '+1 Blitz', '+Schaden', '+1 Blitz', '+Schaden, größer'],
         cd: l => 3.3 - l * .2 },
-  mt: { n: 'Meteor', s: 'fire', ic: '☄️', d: 'Ein Meteor kracht in die dichteste Horde und hinterlässt Feuer.',
+  mt: { u: 6, n: 'Meteor', s: 'fire', ic: '☄️', d: 'Ein Meteor kracht in die dichteste Horde und hinterlässt Feuer.',
         up: ['', '', '+Schaden', 'größerer Krater', '+Schaden', 'zwei Meteore'], need: 'star',
         cd: l => 8.5 - l * .5 },
-  ob: { n: 'Arkane Kugeln', s: 'arcane', ic: '🔮', d: 'Magische Kugeln schwingen in Wellen um den Thron und treffen alles im Bereich.',
+  ob: { u: 1, n: 'Arkane Kugeln', s: 'arcane', ic: '🔮', d: 'Magische Kugeln schwingen in Wellen um den Thron und treffen alles im Bereich.',
         up: ['', '', '+1 Kugel, weitere Wellen', '+Schaden, weitere Wellen', '+1 Kugel, weitere Wellen', '+2 Kugeln, schneller, weitere Wellen'], need: 'arcane',
-        cd: () => 99 }
+        cd: () => 99 },
+  gs: { u: 3, n: 'Giftwolke', s: 'poison', ic: '☠️', d: 'Eine grüne Wolke vergiftet und verlangsamt die dichteste Horde.',
+        up: ['', '', '+Schaden', 'größere Wolke', '+Schaden', 'hält doppelt so lange'], cd: l => 6.5 - l * .4 },
+  hk: { u: 5, n: 'Heiliger Hammer', s: 'holy', ic: '🔨', d: 'Ein Hammer fliegt hinaus und kommt zurück – trifft alles auf dem Weg.',
+        up: ['', '', '+Schaden', 'zwei Hämmer', '+Schaden, weiter', 'drei Hämmer'], cd: l => 2.4 - l * .1 },
+  gl: { u: 7, n: 'Gletscherspitzen', s: 'frost', ic: '🧊', d: 'Eisspitzen brechen unter den Untoten hervor und frieren sie fest.',
+        up: ['', '', '+2 Spitzen', '+Schaden', '+2 Spitzen', 'längeres Einfrieren, +Schaden'], cd: l => 5.2 - l * .3 },
+  ls: { u: 9, n: 'Lichtstrahl', s: 'holy', ic: '🔆', d: 'Ein heiliger Strahl kreist einmal um den Thron und brennt alles weg.',
+        up: ['', '', '+Schaden', 'länger', '+Schaden', 'zwei Strahlen'], cd: l => 6.5 - l * .4 },
+  ts: { u: 11, n: 'Tornado', s: 'storm', ic: '🌪️', d: 'Ein Wirbelsturm zieht durch die Horde und reißt sie mit.',
+        up: ['', '', '+Schaden', 'zwei Tornados', '+Schaden, größer', 'drei Tornados'], cd: l => 6.5 - l * .35 },
+  vk: { u: 13, n: 'Vulkan', s: 'fire', ic: '🌋', d: 'Lava bricht unter mehreren Untoten aus und lässt brennende Pfützen zurück.',
+        up: ['', '', '+1 Ausbruch', '+Schaden', '+1 Ausbruch', '+Schaden, heißere Lava'], cd: l => 9 - l * .5 },
+  sw: { u: 15, n: 'Schwarzes Loch', s: 'arcane', ic: '🌀', d: 'Saugt die Horde an einen Punkt und zermalmt sie.',
+        up: ['', '', '+Schaden', 'größerer Sog', '+Schaden', 'hält länger, stärkerer Sog'], cd: l => 12 - l * .7 }
 };
 const PA = {
   pw: { n: 'Zaubermacht', ic: '✨', d: l => '+12 % Schaden für alle Zauber' },
@@ -405,7 +420,7 @@ const PA = {
   hq: { n: 'Heilquelle', ic: '💚', d: l => 'Thron heilt +0,7 Leben pro Sekunde' },
   ws: { n: 'Weisheit', ic: '📜', d: l => '+15 % Erfahrung' }
 };
-const MAXLV = 5, MAXSP = 6;
+const MAXLV = 5, MAXSP = 7;
 
 /* ---------- Spielstand ---------- */
 let M = { gold: 0, best: 0, runs: 0, total: 0, up: {}, start: 'fb', t: 0, v: 1, crowns: 0, kills: 0, bosses: 0, eq: {}, bag: [], shop: null, ach: {}, sold: null };
@@ -778,6 +793,45 @@ function cast(k, lv) {
     }
     return ok;
   }
+  if (k === 'gs') {
+    const c = densest(R); if (!c) return false;
+    FX.push({ k: 'cloud', x: c.x, y: c.y, r: 18 + (lv >= 3 ? 8 : 0) + lv * 2, t: lv >= 5 ? 8 : 4, dps: 8 + 5 * (lv - 1) + (lv >= 4 ? 5 : 0), tick: 0 });
+    snd('nova'); return true;
+  }
+  if (k === 'hk') {
+    const n = lv >= 5 ? 3 : lv >= 3 ? 2 : 1, t = nearest(1, R)[0]; if (!t) return false;
+    const a0 = Math.atan2(t.y - HY, t.x - HX), d = 16 + 6 * (lv - 1) + (lv >= 4 ? 6 : 0), far = R * (lv >= 4 ? 1.05 : .9);
+    for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * .55; P.push({ k: 'hk', x: HX, y: HY, a, sp: 130, far, d, hit: new Set(), back: 0, rot: 0, s: 'holy' }); }
+    snd('ring'); return true;
+  }
+  if (k === 'gl') {
+    const ts = randIn(4 + (lv >= 2 ? 2 : 0) + (lv >= 4 ? 2 : 0), R); if (!ts.length) return false;
+    const d = 20 + 7 * (lv - 1) + (lv >= 5 ? 10 : 0), fz = (lv >= 5 ? 1.4 : .8) * frostT();
+    ts.forEach((e, i) => FX.push({ k: 'spike', x: e.x + rnd(-2, 2), y: e.y + rnd(-2, 2), t: .5 + i * .04, max: .5 + i * .04, d, fz, done: 0 }));
+    snd('frost'); return true;
+  }
+  if (k === 'ls') {
+    if (!nearest(1, R).length) return false;
+    FX.push({ k: 'beam', a: Math.random() * 6.28, t: lv >= 3 ? 2.8 : 2.1, len: R * 1.05, d: 10 + 4 * (lv - 1) + (lv >= 4 ? 5 : 0), n: lv >= 5 ? 2 : 1, sp: Math.PI * 2 / (lv >= 3 ? 2.8 : 2.1) });
+    snd('nova'); return true;
+  }
+  if (k === 'ts') {
+    const n = lv >= 5 ? 3 : lv >= 2 ? 2 : 1; const ts = randIn(n, R); if (!ts.length) return false;
+    ts.forEach(e => { const a = Math.atan2(e.y, e.x); FX.push({ k: 'torn', x: Math.cos(a) * 18, y: Math.sin(a) * 18, a, t: 4, r: lv >= 4 ? 16 : 12, d: 8 + 3 * (lv - 1) + (lv >= 4 ? 4 : 0), tick: 0 }); });
+    snd('zap'); return true;
+  }
+  if (k === 'vk') {
+    const ts = randIn(3 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0), R * 1.1); if (!ts.length) return false;
+    const d = 35 + 12 * (lv - 1) + (lv >= 3 ? 12 : 0), dps = 6 + 3 * lv + (lv >= 5 ? 8 : 0);
+    ts.forEach(e => { aoe(e.x, e.y, 14, d, 'fire', q => { q.burn = 2; q.burnD = Math.max(q.burnD, 5); }); FX.push({ k: 'boom', x: e.x, y: e.y, r: 14, t: .35, max: .35 }); FX.push({ k: 'patch', x: e.x, y: e.y, r: 11, t: 2.5, dps, tick: 0 });
+      for (let i = 0; i < 8; i++) PT.push({ x: e.x, y: e.y, vx: rnd(-40, 40), vy: rnd(-80, -30), t: .6, c: Math.random() < .5 ? '#ff6020' : '#3a1a10' }); });
+    shake = Math.max(shake, .2); snd('thunder'); return true;
+  }
+  if (k === 'sw') {
+    const c = densest(R); if (!c) return false;
+    FX.push({ k: 'hole', x: c.x, y: c.y, t: lv >= 5 ? 4.5 : 3, max: lv >= 5 ? 4.5 : 3, r: 40 + (lv >= 3 ? 12 : 0) + lv * 3, d: 15 + 6 * (lv - 1) + (lv >= 4 ? 8 : 0), pull: lv >= 5 ? 45 : 30, tick: 0 });
+    snd('boss'); return true;
+  }
   return false;
 }
 
@@ -822,7 +876,7 @@ function update(dt) {
   let atkHit = 0;
   for (const e of E) {
     if (e.dead) continue;
-    e.flash -= dt; e.obT -= dt;
+    e.flash -= dt; e.obT -= dt; e.lsT = (e.lsT || 0) - dt;
     if (e.burn > 0) { e.burn -= dt; e.hp -= e.burnD * dt; if (Math.random() < dt * 6) PT.push({ x: e.x + rnd(-3, 3), y: e.y - rnd(2, 9), vx: 0, vy: -18, t: .3, c: Math.random() < .5 ? '#ffb030' : '#ff5a20' }); if (e.hp <= 0) { kill(e); continue; } }
     if (e.frz > 0) { e.frz -= dt; continue; }
     if (e.slow > 0) e.slow -= dt;
@@ -867,6 +921,11 @@ function update(dt) {
         if (--p.pierce < 0) { p.dead = 1; break; }
       }
       if (p.life <= 0) p.dead = 1;
+    } else if (p.k === 'hk') {
+      p.rot += dt * 18;
+      if (!p.back) { p.x += Math.cos(p.a) * p.sp * dt; p.y += Math.sin(p.a) * p.sp * dt; if (Math.hypot(p.x - HX, p.y - HY) >= p.far) { p.back = 1; p.hit.clear(); } }
+      else { const dx = HX - p.x, dy = HY - p.y, l = Math.hypot(dx, dy) || 1; p.x += dx / l * p.sp * 1.15 * dt; p.y += dy / l * p.sp * 1.15 * dt; if (l < 6) p.dead = 1; }
+      for (const e of E) if (!e.dead && !p.hit.has(e) && (e.x - p.x) ** 2 + (e.y - 4 - p.y) ** 2 < (e.r + 4) ** 2) { p.hit.add(e); hurt(e, p.d, 'holy'); for (let i = 0; i < 2; i++) PT.push({ x: p.x, y: p.y, vx: rnd(-20, 20), vy: rnd(-20, 20), t: .2, c: '#fff6a0' }); }
     }
   }
   P = P.filter(p => !p.dead);
@@ -883,9 +942,27 @@ function update(dt) {
       shake = Math.max(shake, .3); snd('thunder'); snd('boom');
     } else if (f.k === 'patch') {
       f.tick -= dt; if (f.tick <= 0) { f.tick = .33; aoe(f.x, f.y, f.r, f.dps * .33, 'fire'); }
+    } else if (f.k === 'cloud') {
+      f.tick -= dt; if (f.tick <= 0) { f.tick = .33; aoe(f.x, f.y, f.r, f.dps * .33, 'poison', e => e.slow = Math.max(e.slow, .5)); }
+    } else if (f.k === 'spike' && f.t <= .2 && !f.done) {
+      f.done = 1; aoe(f.x, f.y, 9, f.d, 'frost', e => { if (!e.T.boss) e.frz = Math.max(e.frz, f.fz); else e.slow = Math.max(e.slow, f.fz); });
+    } else if (f.k === 'beam') {
+      f.a += f.sp * dt;
+      for (let j = 0; j < f.n; j++) {
+        const a = f.a + j * Math.PI, cx = Math.cos(a), cy = Math.sin(a);
+        for (const e of E) { if (e.dead || e.lsT > 0) continue; const ex = e.x - HX, ey = e.y - 4 - HY, along = ex * cx + ey * cy; if (along < 0 || along > f.len) continue; if (Math.abs(ex * cy - ey * cx) < e.r + 4) { hurt(e, f.d, 'holy'); e.lsT = .3; } }
+      }
+    } else if (f.k === 'torn') {
+      f.a += rnd(-1.2, 1.2) * dt; f.x += Math.cos(f.a) * 38 * dt; f.y += Math.sin(f.a) * 38 * dt;
+      f.tick -= dt; const tick = f.tick <= 0; if (tick) f.tick = .25;
+      for (const e of E) { if (e.dead) continue; const dx = f.x - e.x, dy = f.y - e.y, q = dx * dx + dy * dy; if (q < (f.r + e.r + 10) ** 2 && !e.T.boss) { const l = Math.sqrt(q) || 1; e.x += dx / l * 25 * dt; e.y += dy / l * 25 * dt; } if (tick && q < (f.r + e.r) ** 2) hurt(e, f.d, 'storm'); }
+    } else if (f.k === 'hole') {
+      f.tick -= dt; const tick = f.tick <= 0; if (tick) f.tick = .3;
+      for (const e of E) { if (e.dead) continue; const dx = f.x - e.x, dy = f.y - e.y, q = dx * dx + dy * dy; if (q < f.r * f.r) { const l = Math.sqrt(q) || 1; if (l > 3) { const pp = f.pull * (e.T.boss ? .3 : 1) * dt; e.x += dx / l * pp; e.y += dy / l * pp; } if (tick) hurt(e, f.d * .3, 'arcane'); } }
+      if (f.t <= 0) { aoe(f.x, f.y, f.r * .5, f.d * 2, 'arcane'); FX.push({ k: 'nova2', x: f.x, y: f.y, r: f.r * .6, t: .35, max: .35 }); snd('boom'); }
     }
   }
-  FX = FX.filter(f => f.t > 0 || (f.k === 'meteor' && !f.done));
+  FX = FX.filter(f => f.t > 0 || (f.k === 'meteor' && !f.done) || (f.k === 'spike' && !f.done));
   // Münzen
   for (const c of C) {
     c.t += dt;
@@ -971,6 +1048,7 @@ function draw() {
   // Geschosse
   for (const p of P) {
     if (p.k === 'fb') { px(p.x - 2, p.y - 2, 5, 5, '#ff5a1a'); px(p.x - 1, p.y - 1, 3, 3, '#ffd040'); px(p.x, p.y, 1, 1, '#fff'); }
+    else if (p.k === 'hk') { const c = Math.cos(p.rot), s2 = Math.sin(p.rot); for (let i = -3; i <= 3; i++) px(p.x + c * i, p.y + s2 * i, 2, 2, i > 1 ? '#fff6a0' : '#c89a2a'); px(p.x + c * 3 - s2 * 2 - 1, p.y + s2 * 3 + c * 2 - 1, 4, 4, '#ffe066'); }
     else { const tx = Math.cos(p.a), ty = Math.sin(p.a); for (let i = 0; i < 5; i++) px(p.x - tx * i, p.y - ty * i, i < 2 ? 2 : 1, i < 2 ? 2 : 1, i ? '#8fe6ff' : '#ffffff'); }
   }
   // Effekte
@@ -1004,6 +1082,31 @@ function draw() {
       const mx = f.x + (1 - k) * 90, my = f.y - (1 - k) * 160;
       for (let i = 0; i < 6; i++) px(mx + i * 3, my - i * 5, 4 - i * .5, 4 - i * .5, i < 2 ? '#ffd040' : '#ff5a1a');
       px(mx - 3, my - 3, 7, 7, '#5a2a10'); px(mx - 2, my - 2, 4, 4, '#ff8030');
+    } else if (f.k === 'cloud') {
+      b.globalAlpha = Math.min(1, f.t) * .3; b.fillStyle = '#6ad040'; b.beginPath(); b.ellipse(f.x, f.y, f.r, f.r * .7, 0, 0, Math.PI * 2); b.fill();
+      b.fillStyle = '#3a8a20'; b.beginPath(); b.ellipse(f.x + Math.sin(tAll * 2) * 3, f.y, f.r * .6, f.r * .4, 0, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
+      if (Math.random() < .6) PT.push({ x: f.x + rnd(-f.r, f.r) * .8, y: f.y + rnd(-f.r, f.r) * .5, vx: 0, vy: -10, t: .4, c: Math.random() < .5 ? '#9be04a' : '#4a9a2a' });
+    } else if (f.k === 'spike') {
+      const k = Math.max(0, Math.min(1, (f.max - f.t) / .2)), h = Math.round(10 * k);
+      for (let i = 0; i < h; i++) { const w = Math.max(1, Math.round((h - i) / 2.5)); px(f.x - w / 2, f.y - i, w, 1, i > h - 3 ? '#ffffff' : i % 3 ? '#8fe6ff' : '#4ab8e0'); }
+    } else if (f.k === 'beam') {
+      for (let j = 0; j < f.n; j++) {
+        const a = f.a + j * Math.PI, ex = HX + Math.cos(a) * f.len, ey = HY + Math.sin(a) * f.len;
+        b.globalAlpha = .35; b.strokeStyle = '#fff2a0'; b.lineWidth = 7; b.beginPath(); b.moveTo(HX, HY); b.lineTo(ex, ey); b.stroke();
+        b.globalAlpha = 1; b.strokeStyle = '#ffffff'; b.lineWidth = 2; b.beginPath(); b.moveTo(HX, HY); b.lineTo(ex, ey); b.stroke();
+        if (Math.random() < .7) { const t = Math.random(); PT.push({ x: HX + (ex - HX) * t, y: HY + (ey - HY) * t, vx: rnd(-10, 10), vy: -15, t: .3, c: '#ffe066' }); }
+      }
+    } else if (f.k === 'torn') {
+      for (let i = 0; i < 7; i++) { const y = f.y - i * 3, w = 4 + i * 2, o = Math.sin(tAll * 14 + i) * 3; b.fillStyle = i % 2 ? '#c8d0dc' : '#8a94a8'; b.globalAlpha = .85; b.fillRect(Math.round(f.x - w / 2 + o), Math.round(y), w, 2); }
+      b.globalAlpha = 1; if (Math.random() < .5) PT.push({ x: f.x + rnd(-8, 8), y: f.y - rnd(0, 18), vx: rnd(-30, 30), vy: -10, t: .3, c: '#dfe6f0' });
+    } else if (f.k === 'hole') {
+      const k = Math.min(1, (f.max - f.t) * 3);
+      b.globalAlpha = .35 * k; b.fillStyle = '#5a20a0'; b.beginPath(); b.arc(f.x, f.y, f.r * k, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
+      b.fillStyle = '#0a0014'; b.beginPath(); b.arc(f.x, f.y, 6 * k, 0, Math.PI * 2); b.fill();
+      b.strokeStyle = '#c080ff'; b.lineWidth = 1; b.beginPath(); b.arc(f.x, f.y, 7 * k, 0, Math.PI * 2); b.stroke();
+      for (let i = 0; i < 2; i++) { const a = Math.random() * 6.28, r = f.r * k; PT.push({ x: f.x + Math.cos(a) * r, y: f.y + Math.sin(a) * r, vx: -Math.cos(a) * r * 2, vy: -Math.sin(a) * r * 2, t: .45, c: '#b070ff' }); }
+    } else if (f.k === 'nova2') {
+      const k = 1 - f.t / f.max; b.globalAlpha = (1 - k) * .7; b.fillStyle = '#d0a0ff'; b.beginPath(); b.arc(f.x, f.y, f.r * k, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
     }
   }
   // Partikel
@@ -1059,6 +1162,7 @@ function makeOffers() {
   const nSp = Object.keys(run.sp).length;
   for (const k in SP) {
     if (SP[k].need && !ML(SP[k].need)) continue;
+    if ((SP[k].u || 1) > run.lvl) continue;
     const s = run.sp[k];
     if (s) { if (s.lv < MAXLV) pool.push({ t: 'sp', k, w: 3 }); }
     else if (nSp < MAXSP) pool.push({ t: 'sp', k, w: nSp < 3 ? 3.5 : 2 });
@@ -1082,7 +1186,7 @@ function openPick() {
     if (o.t === 'heal') return `<button class="card" data-i="${i}"><div class="ic">🍗</div><div><b>Festmahl</b><small>Thron komplett heilen</small></div></button>`;
     if (o.t === 'sp') {
       const S0 = SP[o.k], cur = run.sp[o.k];
-      return `<button class="card ${S0.s}" data-i="${i}"><div class="ic">${S0.ic}</div><div><b>${S0.n}${cur ? `<span class="tg">Stufe ${cur.lv + 1}</span>` : '<span class="tg n">NEU</span>'}</b><small>${cur ? S0.up[cur.lv + 1] : S0.d} · ${SCH[S0.s]}</small></div></button>`;
+      return `<button class="card ${S0.s}" data-i="${i}"><div class="ic">${S0.ic}</div><div><b>${S0.n}${cur ? `<span class="tg">Stufe ${cur.lv + 1}</span>` : (S0.u || 1) > 1 ? `<span class="tg n">NEU · ab Stufe ${S0.u}</span>` : '<span class="tg n">NEU</span>'}</b><small>${cur ? S0.up[cur.lv + 1] : S0.d} · ${SCH[S0.s]}</small></div></button>`;
     }
     const A = PA[o.k], l = pl(o.k);
     return `<button class="card" data-i="${i}"><div class="ic">${A.ic}</div><div><b>${A.n}<span class="tg">${l ? 'Stufe ' + (l + 1) : 'Gabe'}</span></b><small>${A.d(l + 1)}</small></div></button>`;
@@ -1299,6 +1403,16 @@ function renderTroph() {
 $('achL').onclick = e => { const b = e.target.closest('[data-ach]'); if (!b) return; const a = ACH.find(x => x.id === b.dataset.ach); if (M.ach[a.id] || !a.ok()) return; M.ach[a.id] = 1; M.crowns = (M.crowns || 0) + a.k; snd('lvl'); save(); renderHub(); };
 $('bPlay').onclick = () => { au(); snd('tap'); start(); };
 $('bHelp').onclick = () => { au(); snd('tap'); ov('ovHelp'); };
+$('bBook').onclick = () => {
+  au(); snd('tap');
+  const L = Object.entries(SP).sort((a, b) => (a[1].u || 1) - (b[1].u || 1));
+  $('sheet').innerHTML = `<div class="sb" style="max-height:85vh;overflow-y:auto;touch-action:pan-y"><div class="sh1"><div class="kbig" style="--bc:#e8b84a">📖</div><div><b>Zauberbuch</b><small>${L.length} Zauber · neue kommen bei höheren Stufen in der Runde dazu</small></div></div>
+    <div class="sls">${L.map(([k, z]) => { const lockM = z.need && !ML(z.need), nm = z.need === 'star' ? 'Sternwarte' : 'Arkane Akademie';
+      return `<div class="sl" style="align-items:flex-start;${lockM ? 'opacity:.5' : ''}"><span style="font-size:22px;flex:none;width:30px">${z.ic}</span><span><b style="color:#fff;font-weight:400;text-align:left;display:block">${z.n} <small style="color:#a89888">· ${SCH[z.s]}</small></b><small style="color:#a89888">${z.d}</small></span><b style="white-space:nowrap;font-size:13px">${(z.u || 1) > 1 ? 'ab Stufe ' + z.u : 'sofort'}${lockM ? '<br>🔒 ' + nm : ''}</b></div>`; }).join('')}</div>
+    <div class="sbt"><button class="btn b2 sm" data-a="x">Schließen</button></div></div>`;
+  $('sheet').classList.add('on');
+  $('sheet').onclick = e => { if (e.target === $('sheet') || e.target.closest('[data-a]')) closeSheet(); };
+};
 $('bHelpX').onclick = () => { snd('tap'); showMenu('kampf'); };
 $('bHome').onclick = () => { save(); try { BB.cloud && BB.cloud.flush(); } catch (e) {} location.href = '../'; };
 $('bAgain').onclick = () => { snd('tap'); start(); };

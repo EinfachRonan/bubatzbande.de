@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v0.9</title>
+<title>Königsgold · v1.0</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -148,6 +148,17 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
 .seg button{font:400 16px 'Lilita One',system-ui;padding:8px 12px;border-radius:12px;border:3px solid #0a0d1c;background:#2b3260;color:#fff;cursor:pointer}
 .seg button.on{background:linear-gradient(#ffe17a,#f5b42a);color:#3b2400}
 .seg button:disabled{opacity:.4}
+#unl{position:fixed;left:50%;top:38%;z-index:40;transform:translate(-50%,-50%);display:none;flex-direction:column;align-items:center;pointer-events:none;text-align:center;width:300px}
+#unl.on{display:flex;animation:unlIn 2.3s ease-out forwards}
+#unl.on::before{content:'';position:absolute;left:-150vw;top:-150vh;width:400vw;height:400vh;background:rgba(5,6,16,.62);z-index:-1}
+#unl .ur{position:absolute;top:-40px;width:220px;height:220px;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,90,.55) 0 12deg,transparent 12deg 30deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);animation:unlSpin 2.3s linear}
+#unl .ui{position:relative;font-size:84px;line-height:1;filter:drop-shadow(0 0 18px #ffd54a) drop-shadow(0 6px 0 #000);animation:unlPop .6s cubic-bezier(.2,1.6,.4,1)}
+#unl .ut{position:relative;margin-top:14px;font-size:20px;color:#fff;letter-spacing:2px;text-transform:uppercase;text-shadow:2px 2px 0 #000}
+#unl .un{position:relative;font-size:38px;color:#ffd54a;text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000}
+#unl .us{position:relative;font-size:14px;color:#c8d0ff;text-shadow:1px 1px 0 #000}
+@keyframes unlIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}20%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+@keyframes unlPop{0%{transform:scale(0) rotate(-30deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes unlSpin{to{transform:rotate(120deg)}}
 #toast{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 110px);z-index:12;display:flex;justify-content:center;pointer-events:none}
 #toast div{background:rgba(10,13,30,.92);border:2px solid #ffd54a;border-radius:12px;padding:7px 14px;font-size:16px;max-width:90vw}
 #shotT{position:absolute;left:0;right:0;top:7%;z-index:8;text-align:center;display:none}
@@ -171,6 +182,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
 </div>
 <div id="ban"></div>
 <div id="toast"></div>
+<div id="unl"></div>
 <div id="shotT"><h1>KÖNIGSGOLD</h1><div class="sub">Der König stirbt reich.</div></div>
 
 <div class="ov hub" id="ovHub">
@@ -194,7 +206,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
     <button class="btn" id="bPlay">▶ Thron verteidigen</button>
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v0.9 · Testphase</div>
+    <div class="ver">v1.0 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -258,7 +270,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
 
 <script>
 'use strict';
-const VER = '0.9', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '1.0', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -381,34 +393,34 @@ const SP = {
   ch: { u: 1, n: 'Kettenblitz', s: 'storm', ic: '⚡', d: 'Blitz springt von Untotem zu Untotem.',
         up: ['', '', '+1 Sprung, +Schaden', '+1 Sprung', '+1 Sprung, +Schaden', '+2 Sprünge'],
         cd: l => 1.7 - l * .08 },
-  rg: { u: 2, n: 'Flammenring', s: 'fire', ic: '⭕', d: 'Ein Feuerring breitet sich vom Thron aus.',
+  rg: { u: 3, n: 'Flammenring', s: 'fire', ic: '⭕', d: 'Ein Feuerring breitet sich vom Thron aus.',
         up: ['', '', '+Schaden, größerer Ring', 'viel größerer Ring', '+Schaden, größerer Ring', 'Ring öfter, größer, brennt länger'],
         cd: l => 5.2 - l * .35 },
-  nv: { u: 4, n: 'Eissturm', s: 'frost', ic: '🌨️', d: 'Friert alle Untoten rund um den Thron ein.',
+  nv: { u: 10, n: 'Eissturm', s: 'frost', ic: '🌨️', d: 'Friert alle Untoten rund um den Thron ein.',
         up: ['', '', 'längeres Einfrieren', 'größerer Sturm', '+Schaden', 'öfter, länger'],
         cd: l => 7.5 - l * .45 },
-  dk: { u: 3, n: 'Donnerkeil', s: 'storm', ic: '🌩️', d: 'Blitze schlagen vom Himmel in die Horde.',
+  dk: { u: 5, n: 'Donnerkeil', s: 'storm', ic: '🌩️', d: 'Blitze schlagen vom Himmel in die Horde.',
         up: ['', '', '+1 Blitz', '+Schaden', '+1 Blitz', '+Schaden, größer'],
         cd: l => 3.3 - l * .2 },
-  mt: { u: 6, n: 'Meteor', s: 'fire', ic: '☄️', d: 'Ein Meteor kracht in die dichteste Horde und hinterlässt Feuer.',
+  mt: { u: 16, n: 'Meteor', s: 'fire', ic: '☄️', d: 'Ein Meteor kracht in die dichteste Horde und hinterlässt Feuer.',
         up: ['', '', '+Schaden', 'größerer Krater', '+Schaden', 'zwei Meteore'], need: 'star',
         cd: l => 8.5 - l * .5 },
   ob: { u: 1, n: 'Arkane Kugeln', s: 'arcane', ic: '🔮', d: 'Magische Kugeln schwingen in Wellen um den Thron und treffen alles im Bereich.',
         up: ['', '', '+1 Kugel, weitere Wellen', '+Schaden, weitere Wellen', '+1 Kugel, weitere Wellen', '+2 Kugeln, schneller, weitere Wellen'], need: 'arcane',
         cd: () => 99 },
-  gs: { u: 3, n: 'Giftwolke', s: 'poison', ic: '☠️', d: 'Eine grüne Wolke vergiftet und verlangsamt die dichteste Horde.',
+  gs: { u: 8, n: 'Giftwolke', s: 'poison', ic: '☠️', d: 'Eine grüne Wolke vergiftet und verlangsamt die dichteste Horde.',
         up: ['', '', '+Schaden', 'größere Wolke', '+Schaden', 'hält doppelt so lange'], cd: l => 6.5 - l * .4 },
-  hk: { u: 5, n: 'Heiliger Hammer', s: 'holy', ic: '🔨', d: 'Ein Hammer fliegt hinaus und kommt zurück – trifft alles auf dem Weg.',
+  hk: { u: 13, n: 'Heiliger Hammer', s: 'holy', ic: '🔨', d: 'Ein Hammer fliegt hinaus und kommt zurück – trifft alles auf dem Weg.',
         up: ['', '', '+Schaden', 'zwei Hämmer', '+Schaden, weiter', 'drei Hämmer'], cd: l => 2.4 - l * .1 },
-  gl: { u: 7, n: 'Gletscherspitzen', s: 'frost', ic: '🧊', d: 'Eisspitzen brechen unter den Untoten hervor und frieren sie fest.',
+  gl: { u: 20, n: 'Gletscherspitzen', s: 'frost', ic: '🧊', d: 'Eisspitzen brechen unter den Untoten hervor und frieren sie fest.',
         up: ['', '', '+2 Spitzen', '+Schaden', '+2 Spitzen', 'längeres Einfrieren, +Schaden'], cd: l => 5.2 - l * .3 },
-  ls: { u: 9, n: 'Lichtstrahl', s: 'holy', ic: '🔆', d: 'Ein heiliger Strahl kreist einmal um den Thron und brennt alles weg.',
+  ls: { u: 25, n: 'Lichtstrahl', s: 'holy', ic: '🔆', d: 'Ein heiliger Strahl kreist einmal um den Thron und brennt alles weg.',
         up: ['', '', '+Schaden', 'länger', '+Schaden', 'zwei Strahlen'], cd: l => 6.5 - l * .4 },
-  ts: { u: 11, n: 'Tornado', s: 'storm', ic: '🌪️', d: 'Ein Wirbelsturm zieht durch die Horde und reißt sie mit.',
+  ts: { u: 30, n: 'Tornado', s: 'storm', ic: '🌪️', d: 'Ein Wirbelsturm zieht durch die Horde und reißt sie mit.',
         up: ['', '', '+Schaden', 'zwei Tornados', '+Schaden, größer', 'drei Tornados'], cd: l => 6.5 - l * .35 },
-  vk: { u: 13, n: 'Vulkan', s: 'fire', ic: '🌋', d: 'Lava bricht unter mehreren Untoten aus und lässt brennende Pfützen zurück.',
+  vk: { u: 40, n: 'Vulkan', s: 'fire', ic: '🌋', d: 'Lava bricht unter mehreren Untoten aus und lässt brennende Pfützen zurück.',
         up: ['', '', '+1 Ausbruch', '+Schaden', '+1 Ausbruch', '+Schaden, heißere Lava'], cd: l => 9 - l * .5 },
-  sw: { u: 15, n: 'Schwarzes Loch', s: 'arcane', ic: '🌀', d: 'Saugt die Horde an einen Punkt und zermalmt sie.',
+  sw: { u: 50, n: 'Schwarzes Loch', s: 'arcane', ic: '🌀', d: 'Saugt die Horde an einen Punkt und zermalmt sie.',
         up: ['', '', '+Schaden', 'größerer Sog', '+Schaden', 'hält länger, stärkerer Sog'], cd: l => 12 - l * .7 }
 };
 const PA = {
@@ -420,12 +432,25 @@ const PA = {
   hq: { n: 'Heilquelle', ic: '💚', d: l => 'Thron heilt +0,7 Leben pro Sekunde' },
   ws: { n: 'Weisheit', ic: '📜', d: l => '+15 % Erfahrung' }
 };
-const MAXLV = 5, MAXSP = 7;
+const MAXLV = 5;
+// Zauberplätze wachsen mit der Stufe: 5 am Anfang, alle 10 Stufen einer mehr (max. 10)
+const maxSp = () => Math.min(10, 5 + Math.floor((run ? run.lvl : 1) / 10));
+const UNQ = []; let unBusy = false;
+function unlockFX(k) { UNQ.push(k); if (!M.seenSp[k]) { M.seenSp[k] = 1; } if (!unBusy) nextUnlock(); }
+function nextUnlock() {
+  const k = UNQ.shift(); if (!k) { unBusy = false; return; } unBusy = true;
+  const z = SP[k], el = $('unl'); $('ban').style.opacity = 0; banT = 0;
+  el.innerHTML = `<div class="ur"></div><div class="ui">${z.ic}</div><div class="ut">Neuer Zauber!</div><div class="un">${z.n}</div><div class="us">${SCH[z.s]} · erscheint jetzt beim Aufstieg${run && run.lvl % 10 === 0 && run.lvl <= 50 ? ' · +1 Zauberplatz' : ''}</div>`;
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  [784, 988, 1175, 1568].forEach((f, i) => tone(f, .18, 'triangle', .05, 0, i * .09)); noise(.5, .04, 6000);
+  setTimeout(() => { el.classList.remove('on'); setTimeout(nextUnlock, 250); }, 2300);
+}
 
 /* ---------- Spielstand ---------- */
-let M = { gold: 0, best: 0, runs: 0, total: 0, up: {}, start: 'fb', t: 0, v: 1, crowns: 0, kills: 0, bosses: 0, eq: {}, bag: [], shop: null, ach: {}, sold: null };
-function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v) M = Object.assign(M, j, { up: Object.assign({}, j.up || {}) }); } catch (e) {} fixM(); }
-function fixM() { M.eq = M.eq || {}; M.bag = M.bag || []; M.ach = M.ach || {}; M.crowns = M.crowns || 0; if (!Array.isArray(M.shop)) newShop(); }
+const EPOCH = 2; // hochzählen = alle Spielstände zurücksetzen
+let M = { ep: EPOCH, gold: 0, best: 0, runs: 0, total: 0, up: {}, start: 'fb', t: 0, v: 1, seenSp: {}, crowns: 0, kills: 0, bosses: 0, eq: {}, bag: [], shop: null, ach: {}, sold: null };
+function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v && j.ep === EPOCH) M = Object.assign(M, j, { up: Object.assign({}, j.up || {}) }); } catch (e) {} fixM(); }
+function fixM() { M.ep = EPOCH; M.seenSp = M.seenSp || {}; M.eq = M.eq || {}; M.bag = M.bag || []; M.ach = M.ach || {}; M.crowns = M.crowns || 0; if (!Array.isArray(M.shop)) newShop(); }
 let cloudReady = false;
 function save() {
   M.t = Date.now();
@@ -439,7 +464,7 @@ async function cloudLoad() {
     if (!BB.loggedIn) { cloudReady = true; return; }
     const c = await Promise.race([BB.cloud.get(CLOUD), new Promise(r => setTimeout(() => r(null), 6000))]);
     const j = c && (typeof c === 'string' ? JSON.parse(c) : (c.d ? JSON.parse(c.d) : c));
-    if (j && j.v && ((j.total || 0) > (M.total || 0) || ((j.total || 0) === (M.total || 0) && (j.t || 0) > (M.t || 0)))) {
+    if (j && j.v && j.ep === EPOCH && ((j.total || 0) > (M.total || 0) || ((j.total || 0) === (M.total || 0) && (j.t || 0) > (M.t || 0)))) {
       M = Object.assign(M, j, { up: Object.assign({}, j.up || {}) }); fixM();
       if (state === 'menu') renderHub();
     }
@@ -714,7 +739,7 @@ function kill(e) {
   if (!e.T.boss && run.chests < 2 + run.wave * .6 && Math.random() < (e.t === 'ghoul' ? .035 : .005)) { run.chests++; C.push({ x: e.x, y: e.y, vx: rnd(-20, 20), vy: -50, t: -.5, v: 0, chest: 1 }); }
   if (e.T.boss) { shake = .5; snd('thunder'); run.crowns++; const it = genItem(run.wave * 1.6 + rnd(0, 3), ML('boss') >= 2 ? 2 : 1); run.loot.push(it); toast(`👑 Knochenfürst besiegt! +1 Krone · Beute: ${iName(it)}`); }
   else snd('die');
-  while (run.xp >= need(run.lvl)) { run.xp -= need(run.lvl); run.lvl++; run.pend++; }
+  while (run.xp >= need(run.lvl)) { run.xp -= need(run.lvl); run.lvl++; run.pend++; for (const k in SP) if (SP[k].u === run.lvl && SP[k].u > 1 && !(SP[k].need && !ML(SP[k].need))) unlockFX(k); }
 }
 const inR = (e, r) => e.x * e.x + e.y * e.y <= r * r;
 function nearest(n, r, except) {
@@ -984,7 +1009,7 @@ function update(dt) {
   if (PT.length > 500) PT.splice(0, PT.length - 500);
   E = E.filter(e => !e.dead);
   if (run.hp <= 0) { run.hp = 0; die(); return; }
-  if (run.pend > 0 && state === 'play' && !SHOT) openPick();
+  if (run.pend > 0 && state === 'play' && !SHOT && !unBusy) openPick();
 }
 
 /* ---------- Zeichnen ---------- */
@@ -1165,7 +1190,7 @@ function makeOffers() {
     if ((SP[k].u || 1) > run.lvl) continue;
     const s = run.sp[k];
     if (s) { if (s.lv < MAXLV) pool.push({ t: 'sp', k, w: 3 }); }
-    else if (nSp < MAXSP) pool.push({ t: 'sp', k, w: nSp < 3 ? 3.5 : 2 });
+    else if (nSp < maxSp()) pool.push({ t: 'sp', k, w: nSp < 3 ? 3.5 : (SP[k].u || 1) >= 20 ? 4 : 2 });
   }
   for (const k in PA) if (pl(k) < MAXLV) pool.push({ t: 'pa', k, w: 1.3 });
   const out = [];
@@ -1186,7 +1211,7 @@ function openPick() {
     if (o.t === 'heal') return `<button class="card" data-i="${i}"><div class="ic">🍗</div><div><b>Festmahl</b><small>Thron komplett heilen</small></div></button>`;
     if (o.t === 'sp') {
       const S0 = SP[o.k], cur = run.sp[o.k];
-      return `<button class="card ${S0.s}" data-i="${i}"><div class="ic">${S0.ic}</div><div><b>${S0.n}${cur ? `<span class="tg">Stufe ${cur.lv + 1}</span>` : (S0.u || 1) > 1 ? `<span class="tg n">NEU · ab Stufe ${S0.u}</span>` : '<span class="tg n">NEU</span>'}</b><small>${cur ? S0.up[cur.lv + 1] : S0.d} · ${SCH[S0.s]}</small></div></button>`;
+      return `<button class="card ${S0.s}" data-i="${i}"><div class="ic">${S0.ic}</div><div><b>${S0.n}${cur ? `<span class="tg">Stufe ${cur.lv + 1}</span>` : '<span class="tg n">NEU</span>'}</b><small>${cur ? S0.up[cur.lv + 1] : S0.d} · ${SCH[S0.s]}</small></div></button>`;
     }
     const A = PA[o.k], l = pl(o.k);
     return `<button class="card" data-i="${i}"><div class="ic">${A.ic}</div><div><b>${A.n}<span class="tg">${l ? 'Stufe ' + (l + 1) : 'Gabe'}</span></b><small>${A.d(l + 1)}</small></div></button>`;
@@ -1406,9 +1431,10 @@ $('bHelp').onclick = () => { au(); snd('tap'); ov('ovHelp'); };
 $('bBook').onclick = () => {
   au(); snd('tap');
   const L = Object.entries(SP).sort((a, b) => (a[1].u || 1) - (b[1].u || 1));
-  $('sheet').innerHTML = `<div class="sb" style="max-height:85vh;overflow-y:auto;touch-action:pan-y"><div class="sh1"><div class="kbig" style="--bc:#e8b84a">📖</div><div><b>Zauberbuch</b><small>${L.length} Zauber · neue kommen bei höheren Stufen in der Runde dazu</small></div></div>
+  $('sheet').innerHTML = `<div class="sb" style="max-height:85vh;overflow-y:auto;touch-action:pan-y"><div class="sh1"><div class="kbig" style="--bc:#e8b84a">📖</div><div><b>Zauberbuch</b><small>${L.filter(([k, z]) => (z.u || 1) <= 1 || M.seenSp[k]).length} / ${L.length} entdeckt · neue tauchen bei höheren Stufen in der Runde auf</small></div></div>
     <div class="sls">${L.map(([k, z]) => { const lockM = z.need && !ML(z.need), nm = z.need === 'star' ? 'Sternwarte' : 'Arkane Akademie';
-      return `<div class="sl" style="align-items:flex-start;${lockM ? 'opacity:.5' : ''}"><span style="font-size:22px;flex:none;width:30px">${z.ic}</span><span><b style="color:#fff;font-weight:400;text-align:left;display:block">${z.n} <small style="color:#a89888">· ${SCH[z.s]}</small></b><small style="color:#a89888">${z.d}</small></span><b style="white-space:nowrap;font-size:13px">${(z.u || 1) > 1 ? 'ab Stufe ' + z.u : 'sofort'}${lockM ? '<br>🔒 ' + nm : ''}</b></div>`; }).join('')}</div>
+      if ((z.u || 1) > 1 && !M.seenSp[k]) return `<div class="sl" style="align-items:flex-start;opacity:.55"><span style="font-size:22px;flex:none;width:30px">❔</span><span><b style="color:#fff;font-weight:400;text-align:left;display:block">???</b><small style="color:#a89888">Noch nicht entdeckt – spiel weiter!</small></span><b style="white-space:nowrap;font-size:13px">🔒</b></div>`;
+      return `<div class="sl" style="align-items:flex-start;${lockM ? 'opacity:.5' : ''}"><span style="font-size:22px;flex:none;width:30px">${z.ic}</span><span><b style="color:#fff;font-weight:400;text-align:left;display:block">${z.n} <small style="color:#a89888">· ${SCH[z.s]}</small></b><small style="color:#a89888">${z.d}</small></span><b style="white-space:nowrap;font-size:13px">${(z.u || 1) > 1 ? '✓ entdeckt' : 'sofort'}${lockM ? '<br>🔒 ' + nm : ''}</b></div>`; }).join('')}</div>
     <div class="sbt"><button class="btn b2 sm" data-a="x">Schließen</button></div></div>`;
   $('sheet').classList.add('on');
   $('sheet').onclick = e => { if (e.target === $('sheet') || e.target.closest('[data-a]')) closeSheet(); };
@@ -1437,7 +1463,8 @@ function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; tAll += dt;
   if (shake > 0) shake -= dt;
   if (banT > 0) { banT -= dt; if (banT <= 0) $('ban').style.opacity = 0; }
-  if (state === 'play' && run) { update(dt); hudAcc += dt; if (hudAcc > .05) { hudAcc = 0; hud(); } }
+  if (state === 'play' && run && unBusy) { /* Freischalt-Animation läuft: Spiel kurz anhalten */ }
+  else if (state === 'play' && run) { update(dt); hudAcc += dt; if (hudAcc > .05) { hudAcc = 0; hud(); } }
   else if (state === 'dead' || state === 'menu') {
     for (const p of PT) { p.x += p.vx * dt; p.y += p.vy * dt; p.t -= dt; } PT = PT.filter(p => p.t > 0);
     if (state === 'menu' && Math.random() < .3) PT.push({ x: rnd(-8, 8), y: -22, vx: rnd(-5, 5), vy: -12, t: .5, c: pick(['#ffe066', '#ffd54a', '#fff6c0']) });

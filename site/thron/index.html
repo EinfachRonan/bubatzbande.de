@@ -310,7 +310,8 @@ body{background:#0f0c12}
     <div id="treeW"><div id="treeS"><div id="tree"></div></div></div>
   </div>
 
-  <div class="tabc" id="t_troph"><div class="panel"><div class="ph">Trophäen</div><div id="achL"></div></div></div>
+  <div class="tabc" id="t_troph"><div class="panel"><div class="ph">Trophäen</div><div id="achL"></div></div>
+    <div class="panel"><div class="ph">Spielstand sichern</div><div class="sub" style="font-size:14px;margin:4px 0 10px">Speichert deinen ganzen Fortschritt als Code – zum Sichern oder für ein anderes Gerät.</div><button class="btn b2 sm" id="bExp">📤 Spielstand kopieren</button> <button class="btn b2 sm" id="bImp">📥 Spielstand einfügen</button></div></div>
 </div>
 <div id="sheet"></div>
 
@@ -2020,6 +2021,21 @@ function renderTroph() {
 }
 $('achL').onclick = e => { const b = e.target.closest('[data-ach]'); if (!b) return; const a = ACH.find(x => x.id === b.dataset.ach); if (M.ach[a.id] || !a.ok()) return; M.ach[a.id] = 1; M.crowns = (M.crowns || 0) + a.k; snd('lvl'); save(); renderHub(); };
 $('bPlay').onclick = () => { au(); snd('tap'); start(); };
+// Spielstand als Code sichern / einfügen (wichtig für die Offline-App)
+$('bExp').onclick = async () => {
+  save(); const code = 'KG1:' + btoa(unescape(encodeURIComponent(JSON.stringify(M))));
+  try { await navigator.clipboard.writeText(code); toast('📤 Spielstand kopiert – irgendwo einfügen und aufheben'); }
+  catch (e) { prompt('Diesen Code kopieren und aufheben:', code); }
+};
+$('bImp').onclick = () => {
+  const code = (prompt('Spielstand-Code einfügen:') || '').trim(); if (!code) return;
+  try {
+    const j = JSON.parse(decodeURIComponent(escape(atob(code.replace(/^KG1:/, '')))));
+    if (!j || !j.v || j.ep !== EPOCH) { toast('❌ Der Code passt nicht zu dieser Version'); return; }
+    if (!confirm('Aktuellen Spielstand durch den eingefügten ersetzen?')) return;
+    M = j; fixM(); save(); buildKing(); toast('📥 Spielstand geladen'); renderHub();
+  } catch (e) { toast('❌ Ungültiger Code'); }
+};
 $('bHelp').onclick = () => { au(); snd('tap'); ov('ovHelp'); };
 $('bBook').onclick = () => {
   au(); snd('tap');

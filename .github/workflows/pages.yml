@@ -32,7 +32,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Seite vorbereiten
-        run: touch site/.nojekyll
+        run: |
+          touch site/.nojekyll
+          python3 scripts/kg_offline.py   # Königsgold-Offline-App (site/kg/) immer aktuell bauen
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

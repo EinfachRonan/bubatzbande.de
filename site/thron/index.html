@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v3.5</title>
+<title>Königsgold · v3.6</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -266,6 +266,7 @@ img.pxe{height:1em;width:auto;vertical-align:-.12em;image-rendering:pixelated;im
 #hpw::before{content:'';position:absolute;left:4px;top:50%;width:12px;height:11px;margin-top:-6px;z-index:2;background:var(--heart) center/contain no-repeat;image-rendering:pixelated}
 #hpt{padding-left:10px}
 .sp{background:linear-gradient(#2a2016,#16110c)!important}
+#gold{min-width:74px;display:flex;align-items:center;justify-content:center;gap:5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Aufstiegs-Karten wie Pergament-Urkunden */
 #pkC .card{background:linear-gradient(#efdcae,#d6b97f)!important;border:3px solid #6a4a22!important;outline:3px solid #1a1008;color:#2a1a0a!important;box-shadow:0 4px 0 #0a0608,inset 0 0 0 2px rgba(255,250,230,.35)!important}
 #pkC .card small{color:#5a3e1e!important}#pkC .card .ic{background:#2a1c14!important;border:3px solid #6a4a22}
@@ -281,7 +282,7 @@ img.pxe{height:1em;width:auto;vertical-align:-.12em;image-rendering:pixelated;im
   <div class="row">
     <button id="pau" aria-label="Pause">⏸</button>
     <div class="chip" id="wave">Welle 1 <small id="wt"></small></div>
-    <div class="chip gold" id="gold">🪙 0</div>
+    <div class="chip gold" id="gold">🪙 <span id="goldN">0</span></div>
   </div>
   <div id="hpw"><div id="hpb"></div><div id="hpt"></div></div>
 </div>
@@ -318,7 +319,7 @@ img.pxe{height:1em;width:auto;vertical-align:-.12em;image-rendering:pixelated;im
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bIntro">📜 Geschichte ansehen</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v3.5 · Testphase</div>
+    <div class="ver">v3.6 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -384,7 +385,7 @@ img.pxe{height:1em;width:auto;vertical-align:-.12em;image-rendering:pixelated;im
 
 <script>
 'use strict';
-const VER = '3.5', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '3.6', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -1184,10 +1185,63 @@ function makeBg() {
   gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,8,.75)');
   x.fillStyle = gr; x.fillRect(0, 0, BW, BH);
 }
+// Boss-Arena: solange ein Boss lebt, verwandelt sich der Thronsaal (je Boss anders)
+const ARENA = {
+  boss:    { tint: '#3a0a0a', ta: .28, fl: ['#ff3a2a', '#ffb0a0'], spike: '#e8e0c8', spike2: '#8a8070', rune: '#ff4030', p: ['#d8d0c0', '#8a8070'], n: 'Knochen' },
+  bplague: { tint: '#0e2a08', ta: .32, fl: ['#7aff3a', '#e0ffb0'], spike: '#6ad040', spike2: '#2a6a1a', rune: '#9be04a', p: ['#9be04a', '#4a9a2a', '#c8ff7a'], n: 'Seuche' },
+  bvamp:   { tint: '#300010', ta: .36, fl: ['#ff2a5a', '#ffb0c8'], spike: '#a8232c', spike2: '#4a0a14', rune: '#ff3a6a', p: ['#c8102a', '#ff3a5a', '#2a0a14'], n: 'Blut' },
+  blich:   { tint: '#08183a', ta: .34, fl: ['#6ab8ff', '#e0f4ff'], spike: '#bff2ff', spike2: '#4ab8e0', rune: '#8fe6ff', p: ['#e8fbff', '#8fe6ff', '#4ab8e0'], n: 'Frost' },
+  bdrag:   { tint: '#2a1000', ta: .3, fl: ['#ff7a10', '#ffe070'], spike: '#3a2a2a', spike2: '#1a1010', rune: '#ff8a20', p: ['#ffb040', '#ff5a1a', '#4a3a3a'], n: 'Feuer' }
+};
+let ARK = 0, ART = null;
+function arenaUpd(dt) {
+  const bo = E.find(e => e.T.boss && !e.dead && e.hp > 0);
+  if (bo) { if (ART !== bo.t && ARK < .05) ART = bo.t; ARK = Math.min(1, ARK + dt / 1.8); }
+  else ARK = Math.max(0, ARK - dt / 1.2);
+  if (ARK <= 0) ART = null;
+}
+function drawArenaFloor() {
+  if (!ART || ARK <= 0) return; const A = ARENA[ART], k = ARK, t = tAll;
+  // leuchtender Runenkreis um das Podest
+  b.globalAlpha = .55 * k; b.strokeStyle = A.rune; b.lineWidth = 1;
+  b.beginPath(); b.arc(0, 0, 58, 0, Math.PI * 2); b.stroke(); b.beginPath(); b.arc(0, 0, 64, 0, Math.PI * 2); b.stroke();
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + t * .25; b.globalAlpha = (.35 + .35 * Math.sin(t * 3 + i)) * k; px(Math.cos(a) * 61 - 1, Math.sin(a) * 61 - 1, 3, 3, A.rune); }
+  b.globalAlpha = 1;
+  // Boden je Boss
+  const R = Math.max(BW, BH);
+  if (ART === 'bdrag') { // glühende Lavarisse breiten sich aus
+    for (let i = 0; i < 10; i++) { const a = i * .63 + .2, len = 40 + 140 * k; b.globalAlpha = (.5 + .3 * Math.sin(t * 4 + i)) * k; b.strokeStyle = i % 2 ? '#ff5a1a' : '#ffb040'; b.lineWidth = 1.5;
+      b.beginPath(); let x0 = Math.cos(a) * 52, y0 = Math.sin(a) * 52; b.moveTo(x0, y0); for (let s = 1; s <= 6; s++) { const d = 52 + len * s / 6; b.lineTo(Math.cos(a + Math.sin(i * 7 + s) * .12) * d, Math.sin(a + Math.sin(i * 7 + s) * .12) * d); } b.stroke(); }
+  } else if (ART === 'bplague') { // giftige Pfützen
+    for (let i = 0; i < 9; i++) { const a = i * .7 + 1, d = 70 + (i * 37) % 90; b.globalAlpha = .35 * k; b.fillStyle = '#4a9a2a'; b.beginPath(); b.ellipse(Math.cos(a) * d, Math.sin(a) * d, 9 + Math.sin(t * 2 + i) * 1.5, 4, 0, 0, Math.PI * 2); b.fill();
+      if (Math.random() < .04 * k) PT.push({ x: Math.cos(a) * d + rnd(-5, 5), y: Math.sin(a) * d, vx: 0, vy: -8, t: .5, c: '#c8ff7a' }); }
+  } else if (ART === 'bvamp') { // Blutlachen
+    for (let i = 0; i < 8; i++) { const a = i * .8 + .4, d = 66 + (i * 29) % 80; b.globalAlpha = .45 * k; b.fillStyle = '#6a0a14'; b.beginPath(); b.ellipse(Math.cos(a) * d, Math.sin(a) * d, 8 * k + 2, 3.5 * k + 1, 0, 0, Math.PI * 2); b.fill(); }
+  } else if (ART === 'blich') { // Frost kriecht über den Boden
+    for (let i = 0; i < 26; i++) { const a = i * 1.3, d = 55 + ((i * 53) % 120) * k; b.globalAlpha = .55 * k; px(Math.cos(a) * d, Math.sin(a) * d, 3, 1, '#bff2ff'); px(Math.cos(a) * d + 1, Math.sin(a) * d - 1, 1, 3, '#e8fbff'); }
+  } else { // Knochenfürst: Knochenhaufen
+    for (let i = 0; i < 14; i++) { const a = i * .9 + .3, d = 62 + (i * 41) % 100; b.globalAlpha = .7 * k; px(Math.cos(a) * d - 2, Math.sin(a) * d, 5, 1, '#d8d0c0'); px(Math.cos(a) * d - 3, Math.sin(a) * d - 1, 1, 3, '#d8d0c0'); px(Math.cos(a) * d + 3, Math.sin(a) * d - 1, 1, 3, '#d8d0c0'); }
+  }
+  b.globalAlpha = 1;
+  // Stacheln/Kristalle wachsen rund um das Podest aus dem Boden
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + .1, x0 = Math.cos(a) * 54, y0 = Math.sin(a) * 50, h = Math.round((8 + (i % 3) * 4) * k);
+    if (h < 1) continue; for (let j = 0; j < h; j++) { const w = Math.max(1, Math.round((h - j) / 2)); px(x0 - w / 2 - .5, y0 - j, w + 1, 1, '#0b080e'); px(x0 - w / 2, y0 - j, w, 1, j > h - 2 ? A.spike : j % 3 ? A.spike : A.spike2); } }
+}
+function drawArenaSky() {
+  if (!ART || ARK <= 0) return; const A = ARENA[ART], k = ARK;
+  b.globalAlpha = A.ta * k; b.fillStyle = A.tint; b.fillRect(-CX - 4, -CY - 4, BW + 8, BH + 8);
+  // Rand pulsiert in der Boss-Farbe
+  const g = b.createRadialGradient(0, 0, Math.min(BW, BH) * .35, 0, 0, Math.max(BW, BH) * .7); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, A.rune);
+  b.globalAlpha = (.12 + .06 * Math.sin(tAll * 2.5)) * k; b.fillStyle = g; b.fillRect(-CX - 4, -CY - 4, BW + 8, BH + 8); b.globalAlpha = 1;
+  // Partikel in der Luft
+  if (Math.random() < .5 * k) { const x0 = rnd(-CX, CX), y0 = ART === 'blich' || ART === 'boss' ? -CY : CY; PT.push({ x: x0, y: y0 + rnd(-10, 10), vx: rnd(-8, 8), vy: ART === 'blich' ? 22 : ART === 'boss' ? 14 : -18, t: 2.5, c: pick(A.p) }); }
+  if (ART === 'bvamp' && Math.random() < .03 * k) { const y0 = rnd(-CY, 0); for (let q = 0; q < 3; q++) PT.push({ x: -CX, y: y0 + q * 3, vx: 70, vy: rnd(-5, 5), t: 4, c: '#140c1c' }); }
+}
 function drawTorches() {
   for (const [dx, dy] of TORCH) {
     const f = Math.sin(tAll * 13 + dx) * .5 + Math.sin(tAll * 7.3 + dy) * .5;
-    glow(dx, dy - 2, 9 + f * 1.5, '#ff9a3a', .16); glow(dx, dy - 2, 4 + f, '#ffd060', .35);
+    const A = ART && ARK > .3 ? ARENA[ART] : null;
+    glow(dx, dy - 2, 9 + f * 1.5, A ? A.fl[0] : '#ff9a3a', .16 + (A ? .1 * ARK : 0)); glow(dx, dy - 2, 4 + f, A ? A.fl[1] : '#ffd060', .35);
     px(dx - 1, dy - 4 - Math.round(f), 3, 4, '#ff6a20'); px(dx, dy - 5 - Math.round(f * 1.5), 1, 3, '#ffd860'); px(dx, dy - 2, 1, 1, '#fff6c0');
     if (Math.random() < .15) PT.push({ x: dx + rnd(-1, 1), y: dy - 5, vx: rnd(-3, 3), vy: -14, t: .5, c: pick(['#ffb040', '#ff6a20']) });
   }
@@ -1205,7 +1259,7 @@ function newRun() {
     sp: {}, pas: {}, re: 1 + ML('jest'), crowns: 0, loot: [], chests: 0, regen: 0, orbA: 0, orbT: 0, orbW: 2.6, bossWave: 0
   };
   startList().forEach((k, i) => run.sp[k] = { lv: 1 + SL(k, 's'), cd: .6 + i * .35 });
-  E = []; P = []; FX = []; PT = []; C = []; DEAD = []; DN = []; LVFX = 0;
+  E = []; P = []; FX = []; PT = []; C = []; DEAD = []; DN = []; LVFX = 0; ARK = 0; ART = null;
   banner('Welle 1', 'Verteidige deinen Thron!');
 }
 const need = l => Math.round(3 + l * 2.6 + l * l * .35);
@@ -1421,6 +1475,7 @@ function update(dt) {
   run.t += dt; run.wt += dt; if (LVFX > 0) LVFX -= dt; if (CASTFX > 0) CASTFX -= dt;
   for (const q of DEAD) q.t -= dt; DEAD = DEAD.filter(q => q.t > 0);
   for (const n of DN) n.t -= dt; DN = DN.filter(n => n.t > 0);
+  arenaUpd(dt);
   if (run.wt >= WAVE_LEN) {
     run.wt = 0; run.wave++;
     if (run.wave % 5 === 0) { const bt = BOSSES[(run.wave / 5 - 1) % BOSSES.length]; banner('Welle ' + run.wave, '☠ ' + ET[bt].sub, 1); snd('boss'); spawn(bt, 1); musPlay('fest'); shake = .6; $('bossDim').style.opacity = 1; setTimeout(() => $('bossDim').style.opacity = 0, 2200); }
@@ -1601,6 +1656,7 @@ function draw() {
   b.setTransform(Z, 0, 0, Z, 0, 0); b.imageSmoothingEnabled = false;
   b.drawImage(bg, 0, 0);
   b.setTransform(Z, 0, 0, Z, Z * (CX + sx), Z * (CY + sy));
+  drawArenaFloor();
   drawTorches();
   // Feuerfelder
   for (const f of FX) if (f.k === 'patch') {
@@ -1784,6 +1840,7 @@ function draw() {
   if (DN.length) { b.font = "8px 'Lilita One', sans-serif"; b.textAlign = 'center';
     for (const n of DN) { const a = Math.min(1, n.t / .3), yy = n.y - (.7 - n.t) * 16; b.globalAlpha = a; b.fillStyle = '#140c1c'; b.fillText(n.v, n.x + .6, yy + .6); b.fillStyle = n.c; b.fillText(n.v, n.x, yy); }
     b.globalAlpha = 1; }
+  drawArenaSky();
   b.setTransform(Z, 0, 0, Z, 0, 0);
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(buf, 0, 0, BW * S, BH * S);
@@ -1820,7 +1877,7 @@ function hud() {
   if (!run) return;
   $('wave').firstChild.nodeValue = 'Welle ' + run.wave + ' ';
   $('wt').textContent = Math.max(0, Math.ceil(WAVE_LEN - run.wt)) + 's';
-  $('gold').textContent = '🪙 ' + fmt(run.gold); if (GBUMP) { GBUMP = 0; const g = $('gold'); if (!g.classList.contains('bump')) { g.classList.add('bump'); setTimeout(() => g.classList.remove('bump'), 260); } }
+  { const v = fmt(run.gold), n = $('goldN'); if (n && n.textContent !== v) n.textContent = v; } if (GBUMP) { GBUMP = 0; const g = $('gold'); if (!g.classList.contains('bump')) { g.classList.add('bump'); setTimeout(() => g.classList.remove('bump'), 260); } }
   $('hpb').style.width = Math.max(0, run.hp / run.mhp * 100) + '%';
   $('hpt').textContent = 'Thron ' + Math.ceil(run.hp) + ' / ' + run.mhp;
   $('xpb').style.width = Math.min(100, run.xp / need(run.lvl) * 100) + '%';

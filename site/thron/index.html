@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v2.6</title>
+<title>Königsgold · v2.7</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -287,7 +287,7 @@ body{background:#0f0c12}
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bIntro">📜 Geschichte ansehen</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v2.6 · Testphase</div>
+    <div class="ver">v2.7 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -329,7 +329,7 @@ body{background:#0f0c12}
 </div>
 
 <div class="ov" id="ovDead">
-  <h1 style="font-size:54px">DER KÖNIG<br>IST TOT</h1>
+  <h1 style="font-size:50px">DIE KRONE<br>IST GEFALLEN</h1>
   <div class="sub" id="dSub">…aber er stirbt reich.</div>
   <div class="stat" id="dStat"></div>
   <button class="btn" id="bAgain">↻ Nochmal</button>
@@ -352,7 +352,7 @@ body{background:#0f0c12}
 
 <script>
 'use strict';
-const VER = '2.6', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '2.7', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -436,7 +436,7 @@ const LOOK = {
   umhang: [['#6a6a72', '#45454c'], ['#3a8a4a', '#24582e'], ['#5a2a8c', '#36184f'], ['#1e3a8a', '#10204e']],
   stiefel: [['#6a4a2a', '#3e2a16'], ['#3a3a48', '#22222c'], ['#5a2a6a', '#36183e'], ['#c89a2a', '#7a5a12']]
 };
-function kingRows(eq) {
+function kingRows(eq, part) {
   const W = 36, H = 40, g = Array.from({ length: H }, () => Array(W).fill('.'));
   const f = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (g[y] && x >= 0 && x < W) g[y][x] = c; };
   const p = (x, y, c) => f(x, y, x, y, c);
@@ -445,6 +445,7 @@ function kingRows(eq) {
   f(16, 1, 19, 3, 'Y'); f(17, 2, 18, 2, 'X'); f(9, 2, 9, 3, 'Y'); f(26, 2, 26, 3, 'Y'); p(9, 1, 'y'); p(26, 1, 'y');
   f(9, 30, 26, 30, 'y'); f(8, 30, 27, 32, 'Y'); f(8, 33, 27, 33, 'y'); f(9, 34, 10, 38, 'y'); f(25, 34, 26, 38, 'y');
   f(5, 20, 10, 23, 'Y'); f(25, 20, 30, 23, 'Y'); f(5, 24, 10, 24, 'y'); f(25, 24, 30, 24, 'y'); f(6, 25, 7, 31, 'y'); f(28, 25, 29, 31, 'y');
+  if (part === 'throne') return g.map(r => r.join(''));
   // Umhang (hinter dem König)
   if (eq.umhang) { f(10, 15, 25, 32, 'U'); f(10, 15, 10, 32, 'u'); f(25, 15, 25, 32, 'u'); f(11, 12, 12, 16, 'U'); f(23, 12, 24, 16, 'U'); p(11, 12, 'u'); p(24, 12, 'u'); }
   const B = eq.robe ? 'R' : 'T', b = eq.robe ? 'r' : 't';
@@ -493,6 +494,15 @@ function kingPal(eq) {
   return o;
 }
 let KV = 0;
+// Für den Sturz vom Thron: Thron, König (ohne Krone) und Krone als einzelne Bilder
+function kingParts() {
+  const eq = (typeof M !== 'undefined' && M.eq) || {}, eqC = Object.assign({}, eq, { krone: eq.krone || { r: 2 } });
+  const T = kingRows(eq, 'throne'), F = kingRows(eqC), pal = kingPal(eqC);
+  const body = F.map((r, y) => r.split('').map((ch, x) => ('Cc'.includes(ch) || ch === 'G' && y < 8) ? '.' : (T[y][x] !== '.' && T[y][x] === ch) ? '.' : ch).join(''));
+  const crown = F.map((r, y) => r.split('').map(ch => ('Cc'.includes(ch) || ch === 'G' && y < 8) ? ch : '.').join(''));
+  const trim = rows => { const ys = rows.map((r, i) => /[^.]/.test(r) ? i : -1).filter(i => i >= 0); return rows.slice(ys[0], ys[ys.length - 1] + 1); };
+  return { throne: mkSprite(T, 0, pal), body: mkSprite(body, 0, pal), crown: mkSprite(trim(crown), 0, pal), H: F.length };
+}
 function buildKing() {
   const eq = (typeof M !== 'undefined' && M.eq) || {}, rows = kingRows(eq), pal = kingPal(eq);
   SC.king = [{ n: mkSprite(rows, 0, pal), w: mkSprite(rows, 'white', pal), i: mkSprite(rows, 'ice', pal), f: mkSprite(rows, 'fire', pal), v: ++KV }];
@@ -1273,7 +1283,7 @@ function update(dt) {
   // Partikel
   for (const p of PT) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt; p.t -= dt; }
   PT = PT.filter(p => p.t > 0);
-  if (PT.length > 500) PT.splice(0, PT.length - 500);
+  if (PT.length > 900) PT.splice(0, PT.length - 900);
   E = E.filter(e => !e.dead);
   if (run.hp <= 0) { run.hp = 0; die(); return; }
   if (run.pend > 0 && state === 'play' && !SHOT && !unBusy) openPick();
@@ -1289,6 +1299,10 @@ function spr(name, frame, x, y, mode, flip, alpha, sc) {
   else b.drawImage(c, dx, dy, w, h);
   if (alpha != null) b.globalAlpha = 1;
 }
+function glow(x, y, r, c, a) { if (r <= 0) return; b.globalAlpha = a; b.fillStyle = c; b.beginPath(); b.arc(x, y, r, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1; }
+function glowRing(x, y, r, w, c, a) { b.globalAlpha = a; b.strokeStyle = c; b.lineWidth = w; b.beginPath(); b.arc(x, y, r, 0, Math.PI * 2); b.stroke(); b.globalAlpha = 1; }
+function burst(x, y, n, cols, sp) { for (let q = 0; q < n; q++) { const a = Math.random() * 6.28, v = rnd(.3, 1) * sp; PT.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, t: rnd(.18, .4), c: pick(cols) }); } }
+function flake(x, y) { px(x - 2, y, 5, 1, '#ffffff'); px(x, y - 2, 1, 5, '#ffffff'); px(x - 1, y - 1, 1, 1, '#bff2ff'); px(x + 1, y + 1, 1, 1, '#bff2ff'); px(x + 1, y - 1, 1, 1, '#bff2ff'); px(x - 1, y + 1, 1, 1, '#bff2ff'); }
 const eScale = T => T.boss ? 1.4 : T.spr === 'golem' ? .9 : .8; // normale Gegner kleiner, Bosse größer
 function px(x, y, w, h, c) { b.fillStyle = c; b.fillRect(Math.round(x), Math.round(y), w, h); }
 function draw() {
@@ -1298,7 +1312,11 @@ function draw() {
   b.setTransform(Z, 0, 0, Z, Z * (CX + sx), Z * (CY + sy));
   // Feuerfelder
   for (const f of FX) if (f.k === 'patch') {
-    b.globalAlpha = Math.min(1, f.t) * .35; b.fillStyle = '#ff5a1a'; b.beginPath(); b.arc(f.x, f.y, f.r, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
+    const al = Math.min(1, f.t);
+    b.globalAlpha = al * .3; b.fillStyle = '#ff5a1a'; b.beginPath(); b.ellipse(f.x, f.y, f.r, f.r * .7, 0, 0, Math.PI * 2); b.fill();
+    b.globalAlpha = al * .45; b.fillStyle = '#ffb040'; b.beginPath(); b.ellipse(f.x, f.y, f.r * .55, f.r * .38, 0, 0, Math.PI * 2); b.fill();
+    for (let q = 0; q < 6; q++) { const an = q * 1.05 + f.x, rr = f.r * .6, h = 2 + ((q * 5 + Math.floor(tAll * 12)) % 4); b.globalAlpha = al; px(f.x + Math.cos(an) * rr, f.y + Math.sin(an) * rr * .6 - h, 1, h, q % 2 ? '#ffd040' : '#ff6a20'); }
+    b.globalAlpha = 1;
     if (Math.random() < .5) PT.push({ x: f.x + rnd(-f.r, f.r) * .7, y: f.y + rnd(-f.r, f.r) * .7, vx: 0, vy: -20, t: .35, c: Math.random() < .5 ? '#ffd040' : '#ff6a20' });
   }
   // Lichtstrahl: aus der Thronmitte, im Hintergrund unter Untoten und König
@@ -1313,7 +1331,7 @@ function draw() {
     b.globalAlpha = .5; b.fillStyle = '#fff6c0'; b.beginPath(); b.arc(0, BMY, 7 + Math.sin(tAll * 20), 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
   }
   // Reichweite
-  if (run && state !== 'menu') {
+  if (run && state !== 'menu' && state !== 'fall' && state !== 'dead') {
     const R = rng(); b.fillStyle = 'rgba(255,214,90,.16)';
     const n = Math.round(R * .7);
     for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + tAll * .05; if (i % 2) continue; b.fillRect(Math.round(Math.cos(a) * R), Math.round(Math.sin(a) * R), 1, 1); }
@@ -1359,70 +1377,113 @@ function draw() {
   }
   // Geschosse
   for (const p of P) {
-    if (p.k === 'fb') { px(p.x - 2, p.y - 2, 5, 5, '#ff5a1a'); px(p.x - 1, p.y - 1, 3, 3, '#ffd040'); px(p.x, p.y, 1, 1, '#fff'); }
+    if (p.k === 'fb') {
+      glow(p.x, p.y, 9, '#ff6a20', .28); glow(p.x, p.y, 5, '#ffb040', .45);
+      for (let q = 0; q < 2; q++) PT.push({ x: p.x + rnd(-1.5, 1.5), y: p.y + rnd(-1.5, 1.5), vx: rnd(-8, 8), vy: rnd(-14, -4), t: rnd(.15, .32), c: pick(['#ff5a1a', '#ff8a2a', '#ffd040', '#8a3a1a']) });
+      px(p.x - 2, p.y - 3, 5, 7, '#c8301a'); px(p.x - 3, p.y - 2, 7, 5, '#c8301a'); px(p.x - 2, p.y - 2, 5, 5, '#ff7a20'); px(p.x - 1, p.y - 1, 3, 3, '#ffd860'); px(p.x, p.y - 1, 1, 1, '#fff');
+    }
     else if (p.k === 'hk') {
-      b.globalAlpha = .35; b.fillStyle = '#fff2a0'; b.beginPath(); b.arc(p.x, p.y, 8, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
+      glow(p.x, p.y, 10, '#fff2a0', .3); glow(p.x, p.y, 5, '#ffffff', .35);
       b.save(); b.imageSmoothingEnabled = false; b.translate(Math.round(p.x), Math.round(p.y)); b.rotate(Math.round(p.rot / (Math.PI / 4)) * Math.PI / 4); b.drawImage(HAMMER, -Math.round(HAMMER.width / 2), -Math.round(HAMMER.height / 2)); b.restore();
       if (Math.random() < .8) PT.push({ x: p.x + rnd(-3, 3), y: p.y + rnd(-3, 3), vx: 0, vy: 0, t: .25, c: Math.random() < .5 ? '#ffe066' : '#ffffff' });
     }
-    else { const tx = Math.cos(p.a), ty = Math.sin(p.a); for (let i = 0; i < 5; i++) px(p.x - tx * i, p.y - ty * i, i < 2 ? 2 : 1, i < 2 ? 2 : 1, i ? '#8fe6ff' : '#ffffff'); }
+    else { // Frostsplitter: Eiskristall mit Frostschweif
+      const tx = Math.cos(p.a), ty = Math.sin(p.a), nx = -ty, ny = tx;
+      glow(p.x, p.y, 6, '#8fe6ff', .3);
+      b.fillStyle = '#2a7ab0'; b.beginPath(); b.moveTo(p.x + tx * 5, p.y + ty * 5); b.lineTo(p.x + nx * 2.2, p.y + ny * 2.2); b.lineTo(p.x - tx * 6, p.y - ty * 6); b.lineTo(p.x - nx * 2.2, p.y - ny * 2.2); b.closePath(); b.fill();
+      b.fillStyle = '#bff2ff'; b.beginPath(); b.moveTo(p.x + tx * 4, p.y + ty * 4); b.lineTo(p.x + nx * 1.2, p.y + ny * 1.2); b.lineTo(p.x - tx * 4, p.y - ty * 4); b.closePath(); b.fill();
+      px(p.x + tx * 3, p.y + ty * 3, 1, 1, '#ffffff');
+      if (Math.random() < .7) PT.push({ x: p.x - tx * 5 + rnd(-1, 1), y: p.y - ty * 5 + rnd(-1, 1), vx: rnd(-6, 6), vy: rnd(-6, 6), t: .3, c: pick(['#e8fbff', '#8fe6ff', '#4ab8e0']) });
+    }
   }
   // Effekte
   for (const f of FX) {
+    const first = !f.seen; f.seen = 1;
     if (f.k === 'boom') {
-      const k = 1 - f.t / f.max, r = f.r * (.5 + k * .6);
-      b.globalAlpha = 1 - k; b.fillStyle = '#ff6a20'; b.beginPath(); b.arc(f.x, f.y, r, 0, Math.PI * 2); b.fill();
-      b.fillStyle = '#ffd860'; b.beginPath(); b.arc(f.x, f.y, r * .6, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
+      const k = 1 - f.t / f.max, r = f.r * (.45 + k * .7);
+      if (first) { burst(f.x, f.y, 12, ['#ffd040', '#ff8a2a', '#ff5a1a', '#fff6c0'], 70); for (let q = 0; q < 5; q++) PT.push({ x: f.x + rnd(-4, 4), y: f.y + rnd(-4, 4), vx: rnd(-8, 8), vy: rnd(-22, -10), t: rnd(.4, .7), c: pick(['#4a3a3a', '#3a2c2c', '#5a4a44']) }); }
+      b.globalAlpha = (1 - k) * .8; b.strokeStyle = '#ffd860'; b.lineWidth = 1.5; b.beginPath(); b.arc(f.x, f.y, f.r * (.6 + k * .9), 0, Math.PI * 2); b.stroke();
+      b.globalAlpha = (1 - k) * .9; b.fillStyle = '#c8301a'; b.beginPath(); b.arc(f.x, f.y, r, 0, Math.PI * 2); b.fill();
+      b.fillStyle = '#ff7a20'; b.beginPath(); b.arc(f.x, f.y - r * .1, r * .75, 0, Math.PI * 2); b.fill();
+      b.fillStyle = '#ffd860'; b.beginPath(); b.arc(f.x, f.y - r * .15, r * .42, 0, Math.PI * 2); b.fill();
+      b.globalAlpha = (1 - k); b.fillStyle = '#fff6d0'; b.beginPath(); b.arc(f.x, f.y - r * .15, r * .18 * (1 - k), 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
     } else if (f.k === 'bolt') {
-      b.strokeStyle = Math.random() < .5 ? '#ffffff' : '#9fe8ff'; b.lineWidth = 1; b.beginPath();
+      const path = [];
       f.pts.forEach((p, i) => {
-        if (!i) { b.moveTo(p[0], p[1]); return; }
+        if (!i) { path.push(p); return; }
         const q = f.pts[i - 1];
-        for (let s = 1; s <= 3; s++) { const t = s / 3; b.lineTo(q[0] + (p[0] - q[0]) * t + (s < 3 ? rnd(-3, 3) : 0), q[1] + (p[1] - q[1]) * t + (s < 3 ? rnd(-3, 3) : 0)); }
+        for (let s = 1; s <= 4; s++) { const t = s / 4; path.push([q[0] + (p[0] - q[0]) * t + (s < 4 ? rnd(-3, 3) : 0), q[1] + (p[1] - q[1]) * t + (s < 4 ? rnd(-3, 3) : 0)]); }
       });
-      b.stroke();
-      f.pts.forEach(p => px(p[0] - 1, p[1] - 1, 3, 3, '#e8fbff'));
-    } else if (f.k === 'ring' && f.r > 0) {
-      b.globalAlpha = .9; b.strokeStyle = '#ff7a20'; b.lineWidth = 3; b.beginPath(); b.arc(0, 0, f.r, 0, Math.PI * 2); b.stroke();
-      b.strokeStyle = '#ffe070'; b.lineWidth = 1; b.beginPath(); b.arc(0, 0, f.r, 0, Math.PI * 2); b.stroke(); b.globalAlpha = 1;
-    } else if (f.k === 'nova') {
-      const k = 1 - f.t / f.max; b.globalAlpha = (1 - k) * .55; b.fillStyle = '#bff2ff'; b.beginPath(); b.arc(0, 0, f.r * Math.min(1, k * 3), 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
-      if (Math.random() < .8) for (let i = 0; i < 4; i++) { const a = Math.random() * 6.28, r = Math.random() * f.r; PT.push({ x: Math.cos(a) * r, y: Math.sin(a) * r, vx: 0, vy: 10, t: .3, c: '#ffffff' }); }
-    } else if (f.k === 'strike') {
-      b.strokeStyle = '#ffffff'; b.lineWidth = 2; b.beginPath(); let y = -CY - 10, x = f.x + rnd(-6, 6); b.moveTo(x, y);
-      while (y < f.y) { y += 10; x = y >= f.y ? f.x : f.x + rnd(-5, 5); b.lineTo(x, Math.min(y, f.y)); } b.stroke();
-      b.globalAlpha = f.t / .22 * .5; b.fillStyle = '#fff6a0'; b.beginPath(); b.arc(f.x, f.y, f.rad, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
+      const line = (w, c, a) => { b.globalAlpha = a; b.strokeStyle = c; b.lineWidth = w; b.beginPath(); path.forEach((p, i) => i ? b.lineTo(p[0], p[1]) : b.moveTo(p[0], p[1])); b.stroke(); };
+      line(5, '#4aa8ff', .25); line(2.5, '#9fe8ff', .7); line(1, '#ffffff', 1); b.globalAlpha = 1;
+      if (Math.random() < .5 && path.length > 2) { const a = path[1 + Math.floor(Math.random() * (path.length - 2))]; b.strokeStyle = '#9fe8ff'; b.lineWidth = 1; b.beginPath(); b.moveTo(a[0], a[1]); b.lineTo(a[0] + rnd(-7, 7), a[1] + rnd(-7, 7)); b.stroke(); }
+      f.pts.forEach(p => { glow(p[0], p[1], 5, '#9fe8ff', .4); px(p[0] - 1, p[1] - 1, 3, 3, '#ffffff'); });
+      if (first) f.pts.forEach(p => burst(p[0], p[1], 3, ['#ffffff', '#9fe8ff'], 50));
+    } else if (f.k === 'ring' && f.r > 0) { // Flammenring: lodernde Zungen auf dem ganzen Kreis
+      glowRing(0, 0, f.r, 7, '#ff5a1a', .22);
+      b.globalAlpha = .95; b.strokeStyle = '#c8301a'; b.lineWidth = 3; b.beginPath(); b.arc(0, 0, f.r, 0, Math.PI * 2); b.stroke();
+      b.strokeStyle = '#ffb040'; b.lineWidth = 1.5; b.beginPath(); b.arc(0, 0, f.r, 0, Math.PI * 2); b.stroke(); b.globalAlpha = 1;
+      const n = Math.max(12, Math.round(f.r * .55));
+      for (let q = 0; q < n; q++) { const a = q / n * Math.PI * 2, x0 = Math.cos(a) * f.r, y0 = Math.sin(a) * f.r, h = 2 + ((q * 7 + Math.floor(tAll * 14)) % 4);
+        px(x0 - 1, y0 - h, 2, h, '#ff7a20'); px(x0 - .5, y0 - h + 1, 1, h - 1, '#ffe070'); }
+      if (Math.random() < .8) { const a = Math.random() * 6.28; PT.push({ x: Math.cos(a) * f.r, y: Math.sin(a) * f.r, vx: 0, vy: -18, t: .35, c: pick(['#ffd040', '#ff6a20', '#5a3a3a']) }); }
+    } else if (f.k === 'nova') { // Eissturm: Frostwelle mit Schneeflocken
+      const k = 1 - f.t / f.max, rr = f.r * Math.min(1, k * 3);
+      b.globalAlpha = (1 - k) * .35; b.fillStyle = '#bff2ff'; b.beginPath(); b.arc(0, 0, rr, 0, Math.PI * 2); b.fill();
+      b.globalAlpha = (1 - k) * .9; b.strokeStyle = '#e8fbff'; b.lineWidth = 2; b.beginPath(); b.arc(0, 0, rr, 0, Math.PI * 2); b.stroke();
+      b.strokeStyle = '#4ab8e0'; b.lineWidth = 1; b.beginPath(); b.arc(0, 0, rr * .8, 0, Math.PI * 2); b.stroke(); b.globalAlpha = 1;
+      for (let q = 0; q < 10; q++) { const a = q / 10 * Math.PI * 2 + tAll * .6, x0 = Math.cos(a) * rr * .9, y0 = Math.sin(a) * rr * .9; b.globalAlpha = 1 - k; flake(x0, y0); } b.globalAlpha = 1;
+      if (Math.random() < .9) for (let q = 0; q < 4; q++) { const a = Math.random() * 6.28, r = Math.random() * f.r; PT.push({ x: Math.cos(a) * r, y: Math.sin(a) * r, vx: rnd(-6, 6), vy: 12, t: .45, c: pick(['#ffffff', '#e8fbff', '#bff2ff']) }); }
+    } else if (f.k === 'strike') { // Donnerkeil: dicker Himmelsblitz mit Einschlag
+      const pts = []; let y = -CY - 10, x = f.x + rnd(-6, 6); pts.push([x, y]);
+      while (y < f.y) { y += 8; x = y >= f.y ? f.x : f.x + rnd(-5, 5); pts.push([x, Math.min(y, f.y)]); }
+      const line = (w, c, a) => { b.globalAlpha = a; b.strokeStyle = c; b.lineWidth = w; b.beginPath(); pts.forEach((p, i) => i ? b.lineTo(p[0], p[1]) : b.moveTo(p[0], p[1])); b.stroke(); };
+      line(7, '#6ab0ff', .2); line(3.5, '#cfeeff', .75); line(1.5, '#ffffff', 1);
+      const a = f.t / .22; glow(f.x, f.y, f.rad * .5, '#fff6a0', a * .5); glow(f.x, f.y, f.rad * .22, '#ffffff', a * .8); b.globalAlpha = a * .15; b.fillStyle = '#9fe8ff'; b.beginPath(); b.ellipse(f.x, f.y, f.rad, f.rad * .55, 0, 0, Math.PI * 2); b.fill();
+      b.globalAlpha = a; b.strokeStyle = '#ffffff'; b.lineWidth = 1; b.beginPath(); b.ellipse(f.x, f.y, f.rad * (1.3 - a * .3), f.rad * (1.3 - a * .3) * .55, 0, 0, Math.PI * 2); b.stroke(); b.globalAlpha = 1;
+      if (first) { burst(f.x, f.y, 10, ['#ffffff', '#fff6a0', '#9fe8ff'], 80); shake = Math.max(shake, .08); }
     } else if (f.k === 'meteor' && !f.done) {
       const k = 1 - f.t / f.max;
-      b.globalAlpha = .25 + k * .4; b.fillStyle = '#000'; b.beginPath(); b.ellipse(f.x, f.y, f.r * k, f.r * k * .6, 0, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
+      b.globalAlpha = .2 + k * .45; b.fillStyle = '#000'; b.beginPath(); b.ellipse(f.x, f.y, f.r * k, f.r * k * .55, 0, 0, Math.PI * 2); b.fill();
+      b.globalAlpha = .5 * k; b.strokeStyle = '#ff5a1a'; b.lineWidth = 1; b.beginPath(); b.ellipse(f.x, f.y, f.r * k, f.r * k * .55, 0, 0, Math.PI * 2); b.stroke(); b.globalAlpha = 1;
       const mx = f.x + (1 - k) * 90, my = f.y - (1 - k) * 160;
-      for (let i = 0; i < 6; i++) px(mx + i * 3, my - i * 5, 4 - i * .5, 4 - i * .5, i < 2 ? '#ffd040' : '#ff5a1a');
-      px(mx - 3, my - 3, 7, 7, '#5a2a10'); px(mx - 2, my - 2, 4, 4, '#ff8030');
-    } else if (f.k === 'cloud') {
-      b.globalAlpha = Math.min(1, f.t) * .3; b.fillStyle = '#6ad040'; b.beginPath(); b.arc(f.x, f.y, f.r, 0, Math.PI * 2); b.fill();
-      b.fillStyle = '#3a8a20'; b.beginPath(); b.arc(f.x + Math.sin(tAll * 2) * 3, f.y, f.r * .55, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
-      if (Math.random() < .6) PT.push({ x: f.x + rnd(-f.r, f.r) * .7, y: f.y + rnd(-f.r, f.r) * .7, vx: 0, vy: -10, t: .4, c: Math.random() < .5 ? '#9be04a' : '#4a9a2a' });
+      for (let q = 0; q < 10; q++) glow(mx + q * 3, my - q * 5.3, 6 - q * .45, q < 3 ? '#ffd040' : '#ff5a1a', .4 - q * .03);
+      for (let q = 0; q < 3; q++) PT.push({ x: mx + rnd(-3, 3), y: my + rnd(-3, 3), vx: rnd(10, 30), vy: rnd(-55, -30), t: rnd(.2, .4), c: pick(['#ffd040', '#ff6a20', '#5a3a2a']) });
+      px(mx - 4, my - 4, 9, 9, '#3a1a0a'); px(mx - 3, my - 3, 7, 7, '#6a3418'); px(mx - 2, my - 3, 4, 3, '#a85a2a'); px(mx + 1, my, 2, 2, '#ff8030'); px(mx - 2, my + 1, 1, 1, '#ff8030');
+    } else if (f.k === 'cloud') { // Giftwolke: wabernde Schwaden mit Blasen
+      const a = Math.min(1, f.t);
+      for (let q = 0; q < 6; q++) { const an = q / 6 * Math.PI * 2 + tAll * .7, rr = f.r * .45; b.globalAlpha = a * .22; b.fillStyle = q % 2 ? '#6ad040' : '#4a9a2a';
+        b.beginPath(); b.arc(f.x + Math.cos(an) * rr, f.y + Math.sin(an) * rr * .7, f.r * .55, 0, Math.PI * 2); b.fill(); }
+      b.globalAlpha = a * .35; b.fillStyle = '#2a6a1a'; b.beginPath(); b.arc(f.x, f.y, f.r * .45, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
+      if (Math.random() < .5) { const bx = f.x + rnd(-f.r, f.r) * .6, by = f.y + rnd(-f.r, f.r) * .5; PT.push({ x: bx, y: by, vx: 0, vy: -8, t: .5, c: '#c8ff7a' }); PT.push({ x: bx + 1, y: by, vx: 0, vy: -8, t: .5, c: '#6ad040' }); }
+      if (Math.random() < .5) PT.push({ x: f.x + rnd(-f.r, f.r) * .7, y: f.y + rnd(-f.r, f.r) * .7, vx: rnd(-4, 4), vy: -10, t: .45, c: pick(['#9be04a', '#4a9a2a', '#2a6a1a']) });
     } else if (f.k === 'spike') {
       const k = Math.max(0, Math.min(1, (f.max - f.t) / .15)), h = Math.round(16 * k), fade = Math.min(1, f.t / .12);
-      b.globalAlpha = fade;
+      if (first) burst(f.x, f.y, 6, ['#e8fbff', '#8fe6ff', '#6a8aa0'], 50);
+      b.globalAlpha = fade * .5; b.fillStyle = '#bff2ff'; b.beginPath(); b.ellipse(f.x, f.y, 9, 3, 0, 0, Math.PI * 2); b.fill(); b.globalAlpha = fade;
       [[-4, .7], [4, .6], [0, 1]].forEach(([ox, sc]) => { const hh = Math.round(h * sc);
         for (let i = 0; i < hh; i++) { const w = Math.max(1, Math.round((hh - i) / 2.2)); px(f.x + ox - w / 2 - 1, f.y - i, w + 2, 1, '#0a2a40'); }
         for (let i = 0; i < hh; i++) { const w = Math.max(1, Math.round((hh - i) / 2.2)); px(f.x + ox - w / 2, f.y - i, w, 1, i > hh - 3 ? '#ffffff' : i % 3 ? '#8fe6ff' : '#4ab8e0'); px(f.x + ox - w / 2, f.y - i, 1, 1, '#e8fbff'); } });
       if (k >= 1 && Math.random() < .5) PT.push({ x: f.x + rnd(-5, 5), y: f.y - rnd(0, 10), vx: rnd(-15, 15), vy: -20, t: .3, c: '#e8fbff' });
       b.globalAlpha = 1;
     } else if (f.k === 'torn') {
-      b.globalAlpha = .3; b.fillStyle = '#000'; b.beginPath(); b.ellipse(f.x, f.y + 1, 9, 3, 0, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
-      for (let i = 0; i < 9; i++) { const y = f.y - i * 3, w = 4 + i * 2.4, o = Math.sin(tAll * 16 + i * .8) * (2 + i * .4); b.fillStyle = '#2a3040'; b.fillRect(Math.round(f.x - w / 2 + o) - 1, Math.round(y) - 1, Math.round(w) + 2, 4); }
-      for (let i = 0; i < 9; i++) { const y = f.y - i * 3, w = 4 + i * 2.4, o = Math.sin(tAll * 16 + i * .8) * (2 + i * .4); b.fillStyle = i % 2 ? '#e8eef6' : '#9aa6bc'; b.fillRect(Math.round(f.x - w / 2 + o), Math.round(y), Math.round(w), 2); }
-      b.globalAlpha = 1; if (Math.random() < .5) PT.push({ x: f.x + rnd(-8, 8), y: f.y - rnd(0, 18), vx: rnd(-30, 30), vy: -10, t: .3, c: '#dfe6f0' });
-    } else if (f.k === 'hole') {
-      const k = Math.min(1, (f.max - f.t) * 3);
-      b.globalAlpha = .35 * k; b.fillStyle = '#5a20a0'; b.beginPath(); b.arc(f.x, f.y, f.r * k, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
-      b.fillStyle = '#0a0014'; b.beginPath(); b.arc(f.x, f.y, 6 * k, 0, Math.PI * 2); b.fill();
+      b.globalAlpha = .3; b.fillStyle = '#000'; b.beginPath(); b.ellipse(f.x, f.y + 1, 11, 4, 0, 0, Math.PI * 2); b.fill();
+      b.globalAlpha = .4; b.strokeStyle = '#9aa6bc'; b.lineWidth = 1; b.beginPath(); b.ellipse(f.x, f.y + 1, 13 + Math.sin(tAll * 9) * 2, 5, 0, 0, Math.PI * 2); b.stroke(); b.globalAlpha = 1;
+      for (let i = 0; i < 10; i++) { const y = f.y - i * 3, w = 4 + i * 2.6, o = Math.sin(tAll * 16 + i * .8) * (2 + i * .4); b.fillStyle = '#2a3040'; b.fillRect(Math.round(f.x - w / 2 + o) - 1, Math.round(y) - 1, Math.round(w) + 2, 4); }
+      for (let i = 0; i < 10; i++) { const y = f.y - i * 3, w = 4 + i * 2.6, o = Math.sin(tAll * 16 + i * .8) * (2 + i * .4); b.fillStyle = i % 2 ? '#e8eef6' : '#9aa6bc'; b.fillRect(Math.round(f.x - w / 2 + o), Math.round(y), Math.round(w), 2); if (i % 3 === 0) px(f.x + o + Math.sin(tAll * 20 + i) * w / 2, y, 1, 1, '#ffffff'); }
+      if (Math.random() < .7) PT.push({ x: f.x + rnd(-8, 8), y: f.y - rnd(0, 22), vx: rnd(-35, 35), vy: -10, t: .3, c: pick(['#dfe6f0', '#8a7a6a', '#9aa6bc']) });
+    } else if (f.k === 'hole') { // Schwarzes Loch: kreisende Spiralarme und Akkretionsring
+      const k = Math.min(1, (f.max - f.t) * 3), R = f.r * k;
+      b.globalAlpha = .25 * k; b.fillStyle = '#3a1070'; b.beginPath(); b.arc(f.x, f.y, R, 0, Math.PI * 2); b.fill();
+      for (let arm = 0; arm < 3; arm++) for (let q = 0; q < 14; q++) { const t = q / 14, an = arm * 2.09 - tAll * 5 + t * 4, rr = R * (1 - t * .85);
+        b.globalAlpha = k * (.25 + t * .6); px(f.x + Math.cos(an) * rr, f.y + Math.sin(an) * rr * .8, 2, 2, t > .6 ? '#e0b0ff' : '#8a40ff'); }
+      b.globalAlpha = k; b.strokeStyle = '#ff9af0'; b.lineWidth = 1; b.beginPath(); b.ellipse(f.x, f.y, 10 * k, 4 * k, Math.sin(tAll) * .3, 0, Math.PI * 2); b.stroke();
+      b.globalAlpha = 1; b.fillStyle = '#05000a'; b.beginPath(); b.arc(f.x, f.y, 6 * k, 0, Math.PI * 2); b.fill();
       b.strokeStyle = '#c080ff'; b.lineWidth = 1; b.beginPath(); b.arc(f.x, f.y, 7 * k, 0, Math.PI * 2); b.stroke();
-      for (let i = 0; i < 2; i++) { const a = Math.random() * 6.28, r = f.r * k; PT.push({ x: f.x + Math.cos(a) * r, y: f.y + Math.sin(a) * r, vx: -Math.cos(a) * r * 2, vy: -Math.sin(a) * r * 2, t: .45, c: '#b070ff' }); }
+      for (let q = 0; q < 2; q++) { const a = Math.random() * 6.28, r = R; PT.push({ x: f.x + Math.cos(a) * r, y: f.y + Math.sin(a) * r, vx: -Math.cos(a) * r * 2, vy: -Math.sin(a) * r * 2, t: .45, c: '#b070ff' }); }
     } else if (f.k === 'nova2') {
-      const k = 1 - f.t / f.max; b.globalAlpha = (1 - k) * .7; b.fillStyle = '#d0a0ff'; b.beginPath(); b.arc(f.x, f.y, f.r * k, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
+      const k = 1 - f.t / f.max; b.globalAlpha = (1 - k) * .55; b.fillStyle = '#d0a0ff'; b.beginPath(); b.arc(f.x, f.y, f.r * k, 0, Math.PI * 2); b.fill();
+      b.globalAlpha = 1 - k; b.strokeStyle = '#ffffff'; b.lineWidth = 1.5; b.beginPath(); b.arc(f.x, f.y, f.r * k, 0, Math.PI * 2); b.stroke(); b.globalAlpha = 1;
     }
   }
   // Partikel
@@ -1440,6 +1501,7 @@ function kingGlow(col) { // eingefärbte Silhouette des aktuellen Königs (wird 
   return GLOWC[key] = c;
 }
 function drawKing() {
+  if (FALL && (state === 'fall' || state === 'dead')) { drawFall(); return; }
   const hurtF = run && run.hp < run.mhp * .3 && Math.floor(tAll * 4) % 2;
   const bob = Math.round(Math.sin(tAll * 2) * .5);
   if (CASTFX > 0) { // Schein entlang der Kontur von König und Thron, in der Farbe des Zaubers
@@ -1555,8 +1617,56 @@ function die() {
   $('dSub').textContent = g > 0 ? '…aber er stirbt reich.' : '…und arm wie eine Kirchenmaus.';
   $('dStat').innerHTML = `<div>Welle <b>${w}</b>${newBest ? ' ⭐' : ''}</div><div>Gold <b>+${fmt(g)}</b> 🪙</div><div>Untote <b>${fmt(run.kills)}</b></div><div>Stufe <b>${run.lvl}</b></div>${run.crowns ? `<div>Kronen <b>+${run.crowns}</b> 👑</div>` : ''}${zins ? `<div>Zinsen <b>+${fmt(zins)}</b> 🪙</div>` : ''}`;
   $('dLoot').innerHTML = run.loot.length ? run.loot.map(it => `<div style="border-color:${RAR[it.r][1]}">${iconImg(it.s, 'pi')} ${iName(it)}</div>`).join('') + (lost.length ? '<div>Tasche voll – Beute verloren!</div>' : '') : (achOpen() ? '<div>🏆 Neue Trophäe abholen!</div>' : '');
-  setTimeout(() => { if (state === 'dead') ov('ovDead'); }, 900);
-  hideHud();
+  startFall();
+}
+// Niederlage: alles räumt sich weg, der König wird vom Thron geschleudert, die Krone fällt
+let FALL = null;
+function startFall() {
+  state = 'fall'; hideHud(); $('ban').style.opacity = 0; banT = 0; $('toast').innerHTML = ''; CASTFX = 0; P = []; FX = [];
+  const side = Math.random() < .5 ? -1 : 1, K = kingParts();
+  FALL = { t: 0, K, side, ban: 0, done: 0,
+    body: { x: 0, y: 0, vx: 0, vy: 0, rot: 0, vr: 0, on: 1 },
+    crown: { x: 0, y: -(K.H - 8) + 4, vx: 0, vy: 0, rot: 0, vr: 0, rest: 0, bounces: 0 } };
+  shake = .45; snd('die');
+}
+function updFall(dt) {
+  const F = FALL; if (!F) return; F.t += dt;
+  for (const e of E) { e.an += dt * 7; }
+  if (F.t >= .45 && !F.launched) {
+    F.launched = 1; snd('thunder'); shake = .35;
+    Object.assign(F.body, { vx: 80 * F.side, vy: -165, vr: 7 * F.side });
+    Object.assign(F.crown, { vx: -22 * F.side, vy: -175, vr: -8 * F.side });
+    burst(0, -12, 26, ['#ffe066', '#ffffff', '#f5c542', '#ff7a30'], 120);
+  }
+  if (F.launched) {
+    const bd = F.body; if (bd.on) { bd.vy += 330 * dt; bd.x += bd.vx * dt; bd.y += bd.vy * dt; bd.rot += bd.vr * dt; if (bd.y > CY + 60) bd.on = 0; }
+    const c = F.crown;
+    if (!c.rest) {
+      c.vy += 360 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vr * dt;
+      const ground = 22;
+      if (c.y > ground && c.vy > 0) {
+        c.y = ground; c.bounces++; snd('coin'); burst(c.x, c.y, 8, ['#8a7a6a', '#5a4a44', '#ffe066'], 40);
+        if (c.bounces >= 3) { c.rest = 1; c.vy = 0; c.rot = Math.round(c.rot / Math.PI) * Math.PI + .35 * -F.side; }
+        else { c.vy *= -.4; c.vx *= .45; c.vr *= .5; }
+      }
+    }
+  }
+  if (F.t >= 1.7 && !F.ban) { F.ban = 1; banner('Die Krone ist gefallen', '…der König ist gestürzt', 1); banT = 9; snd('boss'); }
+  if (F.t >= 3.6 && !F.done) { F.done = 1; state = 'dead'; $('ban').style.opacity = 0; banT = 0; ov('ovDead'); }
+}
+function drawFall() {
+  const F = FALL, K = F.K;
+  b.drawImage(K.throne, -Math.round(K.throne.width / 2), 8 - K.throne.height);
+  const bd = F.body;
+  if (bd.on) {
+    const w = K.body.width, h = K.body.height, jit = !F.launched ? Math.round(rnd(-1, 1)) : 0;
+    b.save(); b.translate(Math.round(bd.x) + jit, Math.round(bd.y + 8 - h / 2)); b.rotate(bd.rot); b.drawImage(K.body, -Math.round(w / 2), -Math.round(h / 2)); b.restore();
+    if (!F.launched && Math.floor(F.t * 20) % 2) { b.globalAlpha = .6; b.save(); b.translate(jit, 8 - h / 2); b.drawImage(kingGlow('#ffffff'), -Math.round(w / 2), -Math.round(h / 2)); b.restore(); b.globalAlpha = 1; }
+  }
+  const c = F.crown, cw = K.crown.width, ch = K.crown.height;
+  if (c.rest) glow(c.x, c.y - 1, 6 + Math.sin(tAll * 3), '#ffe066', .18);
+  b.save(); b.translate(Math.round(c.x), Math.round(c.y - ch / 2)); b.rotate(c.rot); b.drawImage(K.crown, -Math.round(cw / 2), -Math.round(ch / 2)); b.restore();
+  if (c.rest && Math.random() < .08) PT.push({ x: c.x + rnd(-3, 3), y: c.y - rnd(1, 5), vx: 0, vy: -6, t: .4, c: '#fff6c0' });
 }
 function showHud() { $('hud').style.display = 'block'; $('bot').style.display = 'block'; }
 function hideHud() { $('hud').style.display = 'none'; $('bot').style.display = 'none'; }
@@ -1564,6 +1674,7 @@ function hideHud() { $('hud').style.display = 'none'; $('bot').style.display = '
 /* ---------- Hub (Kampf · Markt · Königreich · Trophäen) ---------- */
 let tab = 'kampf', mSub = 'eq';
 function showMenu(t) {
+  FALL = null;
   state = 'menu'; hideHud(); run = null; E = []; P = []; FX = []; C = [];
   if (t) tab = t;
   ov('ovHub'); renderHub();
@@ -1834,6 +1945,7 @@ $('pau').onclick = () => {
 $('bRes').onclick = () => { snd('tap'); state = 'play'; ov(null); };
 $('bGive').onclick = () => { if (!run) return; ov(null); run.hp = 0; state = 'play'; die(); };
 function start() {
+  FALL = null;
   newRun(); state = 'play'; ov(null); showHud(); hudSpells(); hud();
   if (!M.seenHelp) { M.seenHelp = 1; save(); toast('👑 Der König zaubert von selbst – du wählst nur seine Mächte.'); }
 }
@@ -1988,6 +2100,7 @@ function loop(now) {
   if (banT > 0) { banT -= dt; if (banT <= 0) $('ban').style.opacity = 0; }
   if (state === 'play' && run && unBusy) { /* Freischalt-Animation läuft: Spiel kurz anhalten */ }
   else if (state === 'play' && run) { update(dt); hudAcc += dt; if (hudAcc > .05) { hudAcc = 0; hud(); } }
+  else if (state === 'fall') { updFall(dt); for (const p of PT) { p.x += p.vx * dt; p.y += p.vy * dt; p.t -= dt; } PT = PT.filter(p => p.t > 0); }
   else if (state === 'dead' || state === 'menu') {
     for (const p of PT) { p.x += p.vx * dt; p.y += p.vy * dt; p.t -= dt; } PT = PT.filter(p => p.t > 0);
     if (state === 'menu' && Math.random() < .3) PT.push({ x: rnd(-8, 8), y: -22, vx: rnd(-5, 5), vy: -12, t: .5, c: pick(['#ffe066', '#ffd54a', '#fff6c0']) });

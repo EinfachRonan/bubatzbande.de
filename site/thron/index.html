@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v3.1</title>
+<title>Königsgold · v3.2</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -95,7 +95,7 @@ button.it.em{cursor:pointer}
 .kbar{height:8px;border-radius:4px;background:#100c0b;border:2px solid #2a201a;overflow:hidden;margin:2px 0 4px}.kbar i{display:block;height:100%;background:linear-gradient(90deg,#c89a2a,#ffe066)}
 .sel{outline:3px solid #fff;outline-offset:2px}
 #treeS{position:relative}
-#tree{position:absolute;left:0;top:0;width:2600px;height:2600px;transform-origin:0 0}
+#tree{position:absolute;left:0;top:0;width:2800px;height:2800px;transform-origin:0 0}
 .zb{display:flex;gap:5px}.zb button{width:40px;height:34px;border:3px solid #2e2428;background:#1c161a;color:#e8d8b0;border-radius:6px;font:400 18px 'Lilita One',system-ui;cursor:pointer}
 .kn.root{width:68px;height:68px;margin:-4px 0 0 -4px;border-width:4px}.kn.root i{font-size:30px}
 .bl.sl2{font-size:13px;letter-spacing:.5px;transform:translate(-50%,0)}
@@ -287,7 +287,7 @@ body{background:#0f0c12}
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bIntro">📜 Geschichte ansehen</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v3.1 · Testphase</div>
+    <div class="ver">v3.2 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -352,7 +352,7 @@ body{background:#0f0c12}
 
 <script>
 'use strict';
-const VER = '3.1', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '3.2', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -473,6 +473,11 @@ function kingRows(eq, part) {
   if (eq.ring) { p(9, 20, 'I'); p(10, 20, 'I'); }
   // Zepter: steht in der rechten Hand, die Finger liegen um den Stab
   if (eq.zepter) { const sc = (eq.zepter.v || 0) === 2 || eq.zepter.v === 3 ? 'O' : 'z'; f(26, 6, 26, 28, sc); p(26, 28, 'c' === sc ? 'y' : 'y'); drawStaffHead(f, p, eq.zepter, 0, 0); f(24, 19, 27, 21, 'S'); f(25, 22, 27, 22, 's'); p(27, 20, 's'); p(24, 21, 's'); }
+  // dunkle Kontur zwischen König und Thron, damit man Figur und Ausrüstung klar erkennt
+  if (!part) { const T = kingRows(eq, 'throne'), body = (x, y) => g[y] && g[y][x] && g[y][x] !== '.' && g[y][x] !== T[y][x];
+    const out = g.map(r => r.slice());
+    for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) if (!body(x, y) && T[y][x] !== '.' && (body(x - 1, y) || body(x + 1, y) || body(x, y - 1) || body(x, y + 1))) out[y][x] = 'K';
+    return out.map(r => r.join('')); }
   return g.map(r => r.join(''));
 }
 // Aussehen der Ausrüstung: jede Art sieht anders aus (v = Variante, r = Seltenheit)
@@ -534,7 +539,7 @@ function itemPal(it) {
   return o;
 }
 function kingPal(eq) {
-  const o = { Y: '#f5c542', y: '#a8771e', P: '#5b2c8c', p: '#3a1a5c', X: '#ff3a4a', S: '#f2b48c', s: '#d89a72', K: '#140c1c', n: '#d0705a', W: '#f2f2ee', w: '#b8bcc8', T: '#7a6a58', t: '#4e4236', H: '#f6f2e8', k: '#1a1a1a', z: '#e8bc48', M: '#e8b84a' };
+  const o = { Y: '#f5c542', y: '#a8771e', P: '#3a2c48', p: '#251c30', X: '#ff3a4a', S: '#f2b48c', s: '#d89a72', K: '#140c1c', n: '#d0705a', W: '#f2f2ee', w: '#b8bcc8', T: '#7a6a58', t: '#4e4236', H: '#f6f2e8', k: '#1a1a1a', z: '#e8bc48', M: '#e8b84a' };
   if (eq.krone) { const q = itemPal(eq.krone); o.C = q.C; o.c = q.c; o.D = q.D; o.G = q.G; }
   if (eq.robe) { const l = vOf(eq.robe).cl; o.R = l[0]; o.r = l[1]; if (eq.robe.r < 2) { o.H = mixC(l[0], '#ffffff', .25); o.k = l[1]; } }
   if (eq.umhang) { const l = vOf(eq.umhang).cl; o.U = l[0]; o.u = l[1]; }
@@ -558,7 +563,7 @@ function buildKing() {
   const eq = (typeof M !== 'undefined' && M.eq) || {}, rows = kingRows(eq), pal = kingPal(eq);
   SC.king = [{ n: mkSprite(rows, 0, pal), w: mkSprite(rows, 'white', pal), i: mkSprite(rows, 'ice', pal), f: mkSprite(rows, 'fire', pal), v: ++KV }];
   for (const k in GLOWC) delete GLOWC[k];
-  if (eq.zepter) { HX = 8; HY = -30; } else { HX = 0; HY = -20; }
+  if (eq.zepter) { HX = 8 * 1.2; HY = 8 - 38 * 1.2; } else { HX = 0; HY = 8 - 28 * 1.2; }
 }
 
 /* ---------- Gegner ---------- */
@@ -625,7 +630,7 @@ const SP = {
 };
 const PA = {
   pw: { n: 'Zaubermacht', ic: '✨', d: l => '+12 % Schaden für alle Zauber' },
-  ha: { n: 'Eile', ic: '⏳', d: l => '−8 % Abklingzeit' },
+  ha: { n: 'Eile', ic: '⏳', d: l => '−6 % Abklingzeit' },
   wb: { n: 'Weitblick', ic: '👁️', d: l => '+12 % Reichweite (auch Ring und Kugeln)' },
   gi: { n: 'Habgier', ic: '💰', d: l => '+15 % Gold' },
   st: { n: 'Steinthron', ic: '🛡️', d: l => '+25 Thron-Leben und sofort heilen' },
@@ -725,8 +730,8 @@ const knReq = n => !n.req || (n.any ? n.req.some(r => ML(r)) : n.req.every(r => 
 // Jeder Zauber hat seinen eigenen Baum. Knoten erscheinen erst, wenn der Vorgänger gebaut ist.
 const SL = (k, id) => ((M.st || {})[k] || {})[id] || 0;
 const ST_N = [
-  { id: 'd', x: 150, y: 36, ic: '💥', n: 'Macht', max: 5, c: geo(60, 1.5), d: l => `+${l * 15} % Schaden dieses Zaubers` },
-  { id: 'c', x: 55, y: 122, ic: '⏱️', n: 'Tempo', max: 5, c: geo(90, 1.55), req: { d: 1 }, d: l => `−${l * 6} % Abklingzeit dieses Zaubers` },
+  { id: 'd', x: 150, y: 36, ic: '💥', n: 'Macht', max: 10, c: geo(60, 1.38), d: l => `+${l * 8} % Schaden dieses Zaubers` },
+  { id: 'c', x: 55, y: 122, ic: '⏱️', n: 'Tempo', max: 10, c: geo(150, 1.42), req: { d: 2 }, d: l => `−${l * 3} % Abklingzeit dieses Zaubers` },
   { id: 'p', x: 245, y: 122, ic: '🍀', n: 'Gunst', max: 1, c: () => 480, req: { d: 1 }, d: l => 'Wird beim Aufstieg doppelt so oft angeboten' },
   { id: 'u1', x: 150, y: 140, max: 3, c: geo(180, 1.7), req: { d: 2 }, uq: 0 },
   { id: 's', x: 55, y: 214, ic: '🚀', n: 'Frühstart', max: 2, c: geo(240, 2.4), req: { c: 2 }, d: l => `Startet mit Zauberstufe ${1 + l}, sobald du ihn wählst` },
@@ -736,14 +741,16 @@ const ST_N = [
   { id: 'm', x: 245, y: 306, ic: '👑', n: 'Meister', max: 1, k: 1, c: () => 4, req: { o: 1, u2: 1 }, d: l => 'Zauberstufe 6 möglich, +25 % Schaden' },
   { id: 'v', x: 150, y: 340, ic: '⚔️', n: 'Veteran', max: 10, c: geo(400, 1.45), req: { u2: 1 }, kill: l => [100, 250, 500, 1000, 2000, 3500, 5000, 7500, 10000, 15000][l], d: l => `+${l * 6} % Schaden – wächst nur mit Untoten, die dieser Zauber erledigt` },
   { id: 'e', x: 150, y: 450, max: 1, k: 1, c: () => 12, req: { m: 1, v: 5 }, kill: () => 5000, evo: 1 },
+  { id: 'b', ic: '🩸', n: 'Fluch', max: 5, c: geo(400, 1.55), req: { d: 4 }, d: l => `Getroffene nehmen 2 s lang +${l * 4} % Schaden von ALLEN Zaubern` },
+  { id: 'w', ic: '🛡️', n: 'Wucht', max: 5, c: geo(800, 1.5), req: { b: 2, u1: 1 }, d: l => `+${l * 12} % Schaden gegen große Untote und Bosse` },
   // Weg der Vervielfachung (links außen)
-  { id: 'x1', ic: '👥', n: 'Doppelwirkung', max: 3, c: geo(350, 1.8), req: { c: 2 }, d: l => `${l * 10} % Chance, dass der Zauber sofort ein zweites Mal wirkt` },
-  { id: 'x2', ic: '🎯', n: 'Salve', max: 2, c: geo(2500, 2.2), req: { x1: 3, u1: 1 }, d: l => `+${l * 15} % Chance auf Doppelwirkung, und ab und zu sogar ein dritter Wurf` },
+  { id: 'x1', ic: '👥', n: 'Doppelwirkung', max: 5, c: geo(500, 1.6), req: { c: 4 }, d: l => `${l * 5} % Chance, dass der Zauber sofort ein zweites Mal wirkt` },
+  { id: 'x2', ic: '🎯', n: 'Salve', max: 2, c: geo(2500, 2.2), req: { x1: 5, u1: 1 }, d: l => `+${l * 10} % Chance auf Doppelwirkung, und ab und zu sogar ein dritter Wurf` },
   { id: 'x3', ic: '🌟', n: 'Sternensalve', max: 1, k: 1, c: () => 6, req: { x2: 2, m: 1 }, d: () => 'Jede Doppelwirkung bringt einen weiteren Wurf mit – Zauber wirken fast immer doppelt' },
   // Weg der Präzision (rechts außen)
-  { id: 'k', ic: '🗡️', n: 'Präzision', max: 5, c: geo(250, 1.6), req: { p: 1 }, d: l => `+${l * 5} % Chance auf doppelten Schaden (nur dieser Zauber)` },
-  { id: 'g', ic: '💰', n: 'Beutezauber', max: 3, c: geo(700, 1.9), req: { k: 2 }, d: l => `Untote, die dieser Zauber erledigt, geben +${l * 15} % Gold` },
-  { id: 'q', ic: '☠️', n: 'Todesstoß', max: 3, c: geo(3000, 2), req: { k: 5, o: 2 }, d: l => `Trifft er Untote unter ${l * 6} % Leben, sterben sie sofort (keine Bosse)` }
+  { id: 'k', ic: '🗡️', n: 'Präzision', max: 10, c: geo(250, 1.4), req: { p: 1 }, d: l => `+${l * 3} % Chance auf doppelten Schaden (nur dieser Zauber)` },
+  { id: 'g', ic: '💰', n: 'Beutezauber', max: 3, c: geo(700, 1.9), req: { k: 3 }, d: l => `Untote, die dieser Zauber erledigt, geben +${l * 15} % Gold` },
+  { id: 'q', ic: '☠️', n: 'Todesstoß', max: 3, c: geo(3000, 2), req: { k: 8, o: 2 }, d: l => `Trifft er Untote unter ${l * 6} % Leben, sterben sie sofort (keine Bosse)` }
 ];
 // Spätere Zauber sind teurer zu verbessern
 const spMul = k => 1 + ((SP[k] && SP[k].u || 1) - 1) * .06;
@@ -792,8 +799,8 @@ const stNode0 = (k, n) => n.evo ? Object.assign({}, n, { ic: EVO[k][0], n: 'Erwa
 const U1 = k => SL(k, 'u1'), U2 = k => SL(k, 'u2');
 const stReq = (k, n) => !n.req || Object.entries(n.req).every(([r, v]) => SL(k, r) >= v);
 let CUR = null; // welcher Zauber trifft gerade (für Zauber-Baum-Boni)
-function spDmg(k) { if (!k || !SP[k]) return 1; return (1 + SL(k, 'd') * .15 + SL(k, 'o') * .1 + SL(k, 'm') * .25 + SL(k, 'v') * .06 + E2(k) * .3); }
-const spCd = k => 1 - SL(k, 'c') * .06;
+function spDmg(k) { if (!k || !SP[k]) return 1; return (1 + SL(k, 'd') * .08 + SL(k, 'o') * .1 + SL(k, 'm') * .25 + SL(k, 'v') * .06 + E2(k) * .3); }
+const spCd = k => 1 - SL(k, 'c') * .03;
 const spMax = k => MAXLV + SL(k, 'm');
 const knTotal = () => KN.reduce((s, n) => s + n.max, 0), knBuilt = () => KN.reduce((s, n) => s + Math.min(n.max, ML(n.id)), 0);
 
@@ -962,7 +969,7 @@ function resize() {
   const dpr = Math.min(3, window.devicePixelRatio || 1), w = innerWidth, h = innerHeight;
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   cv.style.width = w + 'px'; cv.style.height = h + 'px';
-  S = Math.max(1, Math.min(cv.width, cv.height) / 192); // etwas weiter rausgezoomt (auch krumme Skalierung, damit jedes Handy gleich viel sieht)
+  S = Math.max(1, Math.min(cv.width, cv.height) / 215); // etwas weiter rausgezoomt (auch krumme Skalierung, damit jedes Handy gleich viel sieht)
   BW = Math.ceil(cv.width / S); BH = Math.ceil(cv.height / S);
   buf.width = BW * Z; buf.height = BH * Z;
   CX = Math.round(BW / 2); CY = Math.round(BH * (BH > BW ? .5 : .54));
@@ -984,9 +991,9 @@ function makeBg() {
   }
   // Teppich / Podest
   const ring = (r, c) => { x.fillStyle = c; x.beginPath(); x.arc(CX, CY, r, 0, Math.PI * 2); x.fill(); };
-  ring(42, '#0b0f24'); ring(40, '#3a2a6a'); ring(38, '#2a2052'); ring(31, '#332760');
+  ring(48, '#0b0f24'); ring(46, '#3a2a6a'); ring(44, '#2a2052'); ring(36, '#332760');
   x.fillStyle = '#6b3a2a';
-  for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2; x.fillRect(Math.round(CX + Math.cos(an) * 39) - 1, Math.round(CY + Math.sin(an) * 39) - 1, 2, 2); }
+  for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2; x.fillRect(Math.round(CX + Math.cos(an) * 45) - 1, Math.round(CY + Math.sin(an) * 45) - 1, 2, 2); }
   // Vignette
   const gr = x.createRadialGradient(CX, CY, Math.min(BW, BH) * .3, CX, CY, Math.max(BW, BH) * .75);
   gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,8,.7)');
@@ -1011,7 +1018,7 @@ function newRun() {
 const need = l => Math.round(3 + l * 2.6 + l * l * .35);
 const pl = k => (run && run.pas[k]) || 0;
 const dmgMul = s => (1 + pl('pw') * .12) * (1 + (s === 'arcane' ? Math.max(0, ML('arcane') - 1) : ML(s)) * .1 + (EQ[s] || 0)) * (1 + ML('pw') * .05) * (1 + (EQ.dmg || 0));
-const cdMul = () => Math.pow(.92, pl('ha')) * (1 - ML('focus') * .04) * (1 - (EQ.cd || 0));
+const cdMul = () => Math.pow(.94, pl('ha')) * (1 - ML('focus') * .04) * (1 - (EQ.cd || 0));
 const rng = () => 92 * (1 + pl('wb') * .12) * (1 + (EQ.rng || 0));
 const orbR = lv => (36 + lv * 7) * (1 + pl('wb') * .12);
 // Arkane Kugeln schwingen in Wellen zwischen Thron und Außenkreis hin und her → treffen die ganze Fläche
@@ -1057,12 +1064,13 @@ function waveType() {
 const addFX = o => { if (!o.sk) o.sk = CUR; FX.push(o); };
 const addP = o => { if (!o.sk) o.sk = CUR; P.push(o); };
 // Abstand zum Thron als Ellipse (Thron ist höher als breit) – 1 = steht genau am Rand
-function thQ(e) { const nx = e.x / (18 + e.r), ny = e.y < 0 ? e.y / (31 + e.r + (e.T.fly ? 5 : 0)) : e.y / (11 + e.r); return Math.hypot(nx, ny); }
+function thQ(e) { const nx = e.x / (22 + e.r), ny = e.y < 0 ? e.y / (38 + e.r + (e.T.fly ? 5 : 0)) : e.y / (12 + e.r); return Math.hypot(nx, ny); }
 // Niemand darf in den König/Thron hineingeschoben werden (Sog, Tornado, Gedränge)
 function keepOut() { for (const e of E) { if (e.dead) continue; const q = thQ(e); if (q < 1) { if (q < .05) { const a = Math.random() * 6.28; e.x = Math.cos(a) * (14 + e.r); e.y = Math.sin(a) * (14 + e.r); } else { e.x /= q; e.y /= q; } } } }
 function hurt(e, d, s) {
   if (e.dead) return;
-  e.hp -= d * dmgMul(s) * spDmg(CUR) * (e.frz > 0 && SL('nv', 'u2') ? 1.3 : 1) * (Math.random() < critC() + (CUR ? SL(CUR, 'k') * .05 : 0) ? 2 : 1); e.flash = .07;
+  e.hp -= d * dmgMul(s) * spDmg(CUR) * (e.frz > 0 && SL('nv', 'u2') ? 1.3 : 1) * (Math.random() < critC() + (CUR ? SL(CUR, 'k') * .03 : 0) ? 2 : 1) * (e.vuln > 0 ? 1 + e.vulnA : 1) * (CUR && (e.T.boss || e.r >= 8) ? 1 + SL(CUR, 'w') * .12 : 1); e.flash = .07;
+  if (CUR && SL(CUR, 'b')) { e.vuln = 2; e.vulnA = Math.max(e.vuln > 0 && e.vulnA || 0, SL(CUR, 'b') * .04); }
   if (CUR && e.hp > 0 && !e.T.boss && SL(CUR, 'q') && e.hp < e.mhp * SL(CUR, 'q') * .06) e.hp = 0;
   if (e.hp > 0 && ML('exec') && !e.T.boss && e.hp < e.mhp * ML('exec') * .05) e.hp = 0;
   if (e.hp <= 0) kill(e);
@@ -1239,7 +1247,7 @@ function update(dt) {
   for (const k in run.sp) {
     const s = run.sp[k]; if (k === 'ob') continue;
     s.cd -= dt;
-    if (s.cd <= 0) { CUR = k; const ov = SL(k, 'o') && ((s.n = (s.n || 0) + 1) % [0, 5, 4, 4, 3, 3][SL(k, 'o')] === 0); const ok = cast(k, s.lv); if (ok && ov) cast(k, s.lv); if (ok) { const ch = SL(k, 'x1') * .1 + SL(k, 'x2') * .15 + SL(k, 'x3') * .3; if (Math.random() < ch) { cast(k, s.lv); if (SL(k, 'x3') || (SL(k, 'x2') && Math.random() < .3)) cast(k, s.lv); } } CUR = null; if (ok) { CASTFX = .22; CASTC = { fire: '#ff7a30', frost: '#8fe6ff', storm: '#ffe860', arcane: '#c080ff', poison: '#8ae04a', holy: '#fff2a0' }[SP[k].s]; } if (ok) { s.cd = s.max = Math.max(.25, SP[k].cd(s.lv) * cdm * spCd(k)); s.rdy = 0; } else { s.cd = .15; s.rdy = 1; } }
+    if (s.cd <= 0) { CUR = k; const ov = SL(k, 'o') && ((s.n = (s.n || 0) + 1) % [0, 5, 4, 4, 3, 3][SL(k, 'o')] === 0); const ok = cast(k, s.lv); if (ok && ov) cast(k, s.lv); if (ok) { const ch = SL(k, 'x1') * .05 + SL(k, 'x2') * .1 + SL(k, 'x3') * .3; if (Math.random() < ch) { cast(k, s.lv); if (SL(k, 'x3') || (SL(k, 'x2') && Math.random() < .3)) cast(k, s.lv); } } CUR = null; if (ok) { CASTFX = .22; CASTC = { fire: '#ff7a30', frost: '#8fe6ff', storm: '#ffe860', arcane: '#c080ff', poison: '#8ae04a', holy: '#fff2a0' }[SP[k].s]; } if (ok) { s.cd = s.max = Math.max(.25, SP[k].cd(s.lv) * cdm * spCd(k)); s.rdy = 0; } else { s.cd = .15; s.rdy = 1; } }
   }
   // Arkane Kugeln
   if (run.sp.ob) {
@@ -1262,7 +1270,7 @@ function update(dt) {
     if (e.T.regen && e.hp < e.mhp) e.hp = Math.min(e.mhp, e.hp + e.mhp * (e.T.boss ? .006 : .02) * dt);
     if (e.T.blink) { e.bl = (e.bl == null ? 5 : e.bl) - dt; if (e.bl <= 0) { e.bl = 6; const d = Math.hypot(e.x, e.y); if (d > 60) { for (let q = 0; q < 10; q++) PT.push({ x: e.x + rnd(-8, 8), y: e.y + rnd(-10, 4), vx: 0, vy: -15, t: .4, c: '#b8f0ff' }); const k = (d - 25) / d; e.x -= e.x * k * .5; e.y -= e.y * k * .5; } } }
     if (e.frz > 0) { e.frz -= dt; continue; }
-    if (e.slow > 0) e.slow -= dt;
+    if (e.slow > 0) e.slow -= dt; if (e.vuln > 0) e.vuln -= dt;
     const dist = Math.hypot(e.x, e.y) || 1;
     if (thQ(e) > 1.02) {
       const sp = e.spd * (e.slow > 0 ? .55 : 1) * dt;
@@ -1587,7 +1595,11 @@ function kingGlow(col) { // eingefärbte Silhouette des aktuellen Königs (wird 
   x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height);
   return GLOWC[key] = c;
 }
+const KS = 1.2; // König etwas größer als die Spielpixel
 function drawKing() {
+  b.save(); b.translate(0, 8); b.scale(KS, KS); b.translate(0, -8); drawKing0(); b.restore();
+}
+function drawKing0() {
   if (FALL && (state === 'fall' || state === 'dead')) { drawFall(); return; }
   const hurtF = run && run.hp < run.mhp * .3 && Math.floor(tAll * 4) % 2;
   const bob = Math.round(Math.sin(tAll * 2) * .5);
@@ -1597,7 +1609,7 @@ function drawKing() {
     b.globalAlpha = .4 * a; for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, -1], [-1, 1], [1, 1]]) b.drawImage(sil, ox + dx, oy + dy);
     b.globalAlpha = 1; if (Math.random() < .5) PT.push({ x: rnd(-14, 14), y: rnd(-30, 4), vx: 0, vy: -18, t: .3, c: CASTC }); }
   spr('king', 0, 0, 8 + bob * 0, hurtF ? 'f' : 'n');
-  if (CASTFX > 0 && M.eq && M.eq.zepter) { const a = CASTFX / .22; glow(HX, HY, 5 * a + 2, CASTC, .5 * a); glow(HX, HY, 2, '#ffffff', a); }
+  if (CASTFX > 0 && M.eq && M.eq.zepter) { const a = CASTFX / .22, HX = 8, HY = -30; glow(HX, HY, 5 * a + 2, CASTC, .5 * a); glow(HX, HY, 2, '#ffffff', a); }
   // Zauberglanz über der Krone
   if (run && state === 'play' && Math.random() < .2) PT.push({ x: rnd(-6, 6), y: -22 + rnd(-2, 2), vx: 0, vy: -10, t: .3, c: pick(['#ffe066', '#b8f0ff', '#ff9040']) });
 }
@@ -1890,11 +1902,11 @@ $('bBuyBack').onclick = e => { e.stopPropagation(); const it = M.sold; if (!it) 
 $('bRestock').onclick = e => { e.stopPropagation(); if ((M.crowns || 0) < 1) { toast('Du brauchst 1 👑 Krone'); return; } M.crowns--; newShop(); snd('buy'); save(); renderHub(); };
 // Königreich
 /* ---------- EIN großer Skilltree: Königreich in der Mitte, jeder Zauber als eigener Ast außen herum ---------- */
-const TW = 2600, TC = 1300, RING = 495, SR0 = 660;
+const TW = 2800, TC = 1400, RING = 495, SR0 = 760;
 const kpos = n => ({ x: n.x - KC.x + TC, y: n.y - KC.y + TC });
 // lokale Lage der Zauber-Knoten im Ast (f = nach außen, s = seitlich)
-const STL = { d: [0, 0], h: [10, -128], c: [95, -64], p: [95, 64], u1: [125, 0], s: [190, -64], o: [190, 64], u2: [222, 0], m: [285, 64], v: [322, 0], e: [425, 0],
-  x1: [175, -150], x2: [270, -140], x3: [370, -110], k: [175, 150], g: [270, 140], q: [370, 110] };
+const STL = { d: [0, 0], h: [10, -110], b: [40, 110], c: [95, -64], p: [95, 64], u1: [125, 0], s: [190, -64], o: [190, 64], u2: [222, 0], m: [285, 64], v: [322, 0], e: [425, 0],
+  x1: [175, -140], x2: [270, -140], x3: [370, -120], k: [150, 140], w: [215, 122], g: [275, 185], q: [375, 150] };
 const SPC = { fire: '#e0504a', frost: '#4ab8e0', storm: '#e8d040', arcane: '#a868ff', poison: '#6ad040', holy: '#ffe080' };
 const spOrder = () => Object.keys(SP).sort((a, b) => (SP[a].u || 1) - (SP[b].u || 1));
 function spAng(k) { const L = spOrder(), i = L.indexOf(k); return -Math.PI / 2 + i / L.length * Math.PI * 2; }

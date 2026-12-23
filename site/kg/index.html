@@ -2068,7 +2068,7 @@ $('pau').onclick = () => {
 $('bRes').onclick = () => { snd('tap'); state = 'play'; ov(null); };
 $('bGive').onclick = () => { if (!run) return; ov(null); run.hp = 0; state = 'play'; die(); };
 function start() {
-  FALL = null; musStop();
+  FALL = null; musPlay('kampf');
   newRun(); state = 'play'; ov(null); showHud(); hudSpells(); hud();
   if (!M.seenHelp) { M.seenHelp = 1; save(); toast('👑 Der König zaubert von selbst – du wählst nur seine Mächte.'); }
 }
@@ -2097,8 +2097,8 @@ function say(t, onEnd) {
     speechSynthesis.speak(u);
   } catch (e) { onEnd && setTimeout(onEnd, 2500); }
 }
-// Hintergrundmusik: echte Mittelalter-Musik („The Old Tower Inn“ von RandomMind, CC0) – nahtlos geloopt
-const MUSF = { hof: 'musik/hof.mp3' }, MBUF = {}; let MUS = null, MWANT = null;
+// Hintergrundmusik: echte Mittelalter-Musik von RandomMind (CC0): „The Old Tower Inn“ in der Lobby, „Minstrel Dance“ im Kampf – nahtlos geloopt
+const MUSF = { hof: 'musik/hof.mp3', kampf: 'musik/kampf.mp3' }, MBUF = {}; let MUS = null, MWANT = null;
 async function musLoad(k) {
   if (MBUF[k]) return MBUF[k]; au(); if (!AC) return null;
   try {
@@ -2114,7 +2114,7 @@ async function musPlay(k) {
   musFade(); const V = vol(); if (V <= 0) return;
   const m = await musLoad(k); if (!m || MWANT !== k || (MUS && MUS.k === k)) return;
   const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = m.buf; src.loop = true; src.loopStart = m.a; src.loopEnd = m.z;
-  g.gain.value = 0; g.gain.linearRampToValueAtTime(.5 * V, AC.currentTime + 1.5); src.connect(g).connect(AC.destination); src.start(0, m.a);
+  g.gain.value = 0; g.gain.linearRampToValueAtTime((k === 'kampf' ? .38 : .5) * V, AC.currentTime + 1.5); src.connect(g).connect(AC.destination); src.start(0, m.a);
   MUS = { k, src, g };
 }
 function musFade() {

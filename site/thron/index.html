@@ -731,7 +731,7 @@ async function cloudLoad() {
 const ML = id => M.up[id] || 0;
 /* ---------- Königreich (dauerhafter Ausbau-Baum) ---------- */
 const BR = { ars: ['Arsenal', '#e0504a'], zit: ['Zitadelle', '#4a9cff'], sch: ['Schatzkammer', '#e8b84a'], mue: ['Münze', '#d8d8e6'], aka: ['Akademie', '#a868ff'], smi: ['Schmiede', '#36d0b0'] };
-const geo = (base, g) => l => Math.round(base * 3 * Math.pow(g, l)); // alles ×3: Münzen gibt's 1 pro Untotem
+const geo = (base, g) => l => Math.round(base * 3.6 * Math.pow(g, l)); // alles ×3: Münzen gibt's 1 pro Untotem
 const KN = [
   { id: 'fire', b: 'ars', x: 330, y: 290, ic: '🔥', n: 'Feuerschule', max: 10, c: geo(30, 1.42), d: l => `+${l * 10} % Feuer-Schaden` },
   { id: 'frost', b: 'ars', x: 330, y: 380, ic: '❄️', n: 'Frostschule', max: 10, c: geo(30, 1.42), d: l => `+${l * 10} % Frost-Schaden, Kälte hält länger` },
@@ -1263,7 +1263,7 @@ function newRun() {
   E = []; P = []; FX = []; PT = []; C = []; DEAD = []; DN = []; LVFX = 0; ARK = 0; ART = null;
   banner('Welle 1', 'Verteidige deinen Thron!');
 }
-const need = l => Math.round(3 + l * 2.6 + l * l * .35);
+const need = l => Math.round(4 + l * 3 + l * l * .4);
 const pl = k => (run && run.pas[k]) || 0;
 const dmgMul = s => (1 + pl('pw') * .12) * (1 + (s === 'arcane' ? Math.max(0, ML('arcane') - 1) : ML(s)) * .1 + (EQ[s] || 0)) * (1 + ML('pw') * .05) * (1 + (EQ.dmg || 0));
 const cdMul = () => Math.pow(.94, pl('ha')) * (1 - ML('focus') * .04) * (1 - (EQ.cd || 0));
@@ -1292,7 +1292,7 @@ function startList() {
 function spawn(t, boss) {
   const T = ET[t], a = Math.random() * Math.PI * 2, w = run.wave - 1;
   const gb = gebiet(), hell = !boss && gb >= 3, tm = boss ? 1 : 1 + gb * .6;
-  const hm = 1.3 * (1 + w * .27 + w * w * .024) * Math.pow(1.06, Math.max(0, w - 20)) * (boss ? 1 + w * .05 : 1) * tm * (hell ? 1.25 : 1);
+  const hm = 1.3 * (1 + w * .31 + w * w * .032) * Math.pow(1.06, Math.max(0, w - 20)) * (boss ? 1 + w * .05 : 1) * tm * (hell ? 1.25 : 1);
   const e = {
     t, T, x: Math.cos(a) * R0, y: Math.sin(a) * R0, hp: T.hp * hm, mhp: T.hp * hm, spd: T.spd * rnd(.9, 1.1),
     dmg: T.dmg * (1 + w * .09) * (boss ? 1 : 1 + gb * .25), elite: hell ? 1 : 0, gb, r: T.boss ? Math.round(T.r * 1.3) : T.r, slow: 0, frz: 0, burn: 0, burnD: 0, flash: 0, atk: rnd(0, .5), an: Math.random() * 10, obT: 0, dead: 0

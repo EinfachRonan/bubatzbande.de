@@ -1759,7 +1759,7 @@ function updFall(dt) {
     }
   }
   if (F.t >= 1.7 && !F.ban) { F.ban = 1; banner('Die Krone ist gefallen', '…der König ist gestürzt', 1); banT = 9; snd('boss'); }
-  if (F.t >= 3.6 && !F.done) { F.done = 1; state = 'dead'; $('ban').style.opacity = 0; banT = 0; ov('ovDead'); }
+  if (F.t >= 3.6 && !F.done) { F.done = 1; state = 'dead'; $('ban').style.opacity = 0; banT = 0; ov('ovDead'); musPlay('hof'); }
 }
 function drawFall() {
   const F = FALL, K = F.K;
@@ -1781,7 +1781,7 @@ function hideHud() { $('hud').style.display = 'none'; $('bot').style.display = '
 /* ---------- Hub (Kampf · Markt · Königreich · Trophäen) ---------- */
 let tab = 'kampf', mSub = 'eq';
 function showMenu(t) {
-  FALL = null;
+  FALL = null; musPlay('hof');
   state = 'menu'; hideHud(); run = null; E = []; P = []; FX = []; C = [];
   if (t) tab = t;
   ov('ovHub'); renderHub();
@@ -2068,7 +2068,7 @@ $('pau').onclick = () => {
 $('bRes').onclick = () => { snd('tap'); state = 'play'; ov(null); };
 $('bGive').onclick = () => { if (!run) return; ov(null); run.hp = 0; state = 'play'; die(); };
 function start() {
-  FALL = null;
+  FALL = null; musStop();
   newRun(); state = 'play'; ov(null); showHud(); hudSpells(); hud();
   if (!M.seenHelp) { M.seenHelp = 1; save(); toast('👑 Der König zaubert von selbst – du wählst nur seine Mächte.'); }
 }
@@ -2097,26 +2097,33 @@ function say(t, onEnd) {
     speechSynthesis.speak(u);
   } catch (e) { onEnd && setTimeout(onEnd, 2500); }
 }
-// Mittelalter-Musik: Bordun + Laute + Rahmentrommel
-let MUS = null;
-function musicStart() {
-  au(); if (!AC || MUS) return; const V = vol(); if (V <= 0) return;
-  const g = AC.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(.5 * V, AC.currentTime + 1.5); g.connect(AC.destination);
-  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; lp.connect(g);
-  const dr = [73.42, 110].map(f => { const o = AC.createOscillator(), og = AC.createGain(); o.type = 'sawtooth'; o.frequency.value = f; og.gain.value = .045; o.connect(og).connect(lp); o.start(); return o; });
-  const mel = [62, 65, 67, 69, 67, 65, 64, 62, 60, 62, 64, 65, 64, 62, 60, 57]; let i = 0;
-  const pluck = (m, t, v) => { const f = 440 * Math.pow(2, (m - 69) / 12), o = AC.createOscillator(), o2 = AC.createOscillator(), e = AC.createGain(); o.type = 'triangle'; o2.type = 'square'; o.frequency.value = f; o2.frequency.value = f * 2.001;
-    const e2 = AC.createGain(); e2.gain.value = .12; o2.connect(e2).connect(e); o.connect(e).connect(g); e.gain.setValueAtTime(v, t); e.gain.exponentialRampToValueAtTime(.0001, t + .9); o.start(t); o2.start(t); o.stop(t + 1); o2.stop(t + 1); };
-  const drum = t => { if (!NOISE) noise(.01, 0); const s = AC.createBufferSource(), f = AC.createBiquadFilter(), e = AC.createGain(); s.buffer = NOISE; f.type = 'lowpass'; f.frequency.value = 220; e.gain.setValueAtTime(.5, t); e.gain.exponentialRampToValueAtTime(.0001, t + .25); s.connect(f).connect(e).connect(g); s.start(t); s.stop(t + .3); };
-  const step = () => { const t = AC.currentTime + .05; pluck(mel[i % mel.length], t, .16); if (i % 2 === 0) pluck(mel[(i + 4) % mel.length] - 12, t, .08); if (i % 4 === 0) drum(t); else if (i % 4 === 3) drum(t + .18); i++; };
-  const iv = setInterval(step, 360); step();
-  MUS = { g, dr, iv };
+// Hintergrundmusik: echte Mittelalter-Musik („The Old Tower Inn“ von RandomMind, CC0) – nahtlos geloopt
+const MUSF = { hof: 'musik/hof.mp3' }, MBUF = {}; let MUS = null, MWANT = null;
+async function musLoad(k) {
+  if (MBUF[k]) return MBUF[k]; au(); if (!AC) return null;
+  try {
+    const ab = await (await fetch(MUSF[k])).arrayBuffer(), buf = await new Promise((ok, no) => AC.decodeAudioData(ab, ok, no));
+    // Stille am Anfang/Ende (vom MP3) überspringen, damit die Schleife ohne Lücke läuft
+    const d = buf.getChannelData(0), th = .003; let a = 0, z = d.length - 1;
+    while (a < d.length && Math.abs(d[a]) < th) a++; while (z > a && Math.abs(d[z]) < th) z--;
+    return MBUF[k] = { buf, a: a / buf.sampleRate, z: (z + 1) / buf.sampleRate };
+  } catch (e) { return null; }
 }
-function musicStop() {
-  if (!MUS || !AC) return; const m = MUS; MUS = null; clearInterval(m.iv);
-  m.g.gain.cancelScheduledValues(AC.currentTime); m.g.gain.setValueAtTime(m.g.gain.value, AC.currentTime); m.g.gain.linearRampToValueAtTime(0, AC.currentTime + 1.2);
-  setTimeout(() => { m.dr.forEach(o => { try { o.stop(); } catch (e) {} }); }, 1400);
+async function musPlay(k) {
+  MWANT = k; if (MUS && MUS.k === k) return;
+  musFade(); const V = vol(); if (V <= 0) return;
+  const m = await musLoad(k); if (!m || MWANT !== k || (MUS && MUS.k === k)) return;
+  const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = m.buf; src.loop = true; src.loopStart = m.a; src.loopEnd = m.z;
+  g.gain.value = 0; g.gain.linearRampToValueAtTime(.5 * V, AC.currentTime + 1.5); src.connect(g).connect(AC.destination); src.start(0, m.a);
+  MUS = { k, src, g };
 }
+function musFade() {
+  if (!MUS || !AC) return; const m = MUS; MUS = null;
+  m.g.gain.cancelScheduledValues(AC.currentTime); m.g.gain.setValueAtTime(m.g.gain.value, AC.currentTime); m.g.gain.linearRampToValueAtTime(0, AC.currentTime + .9);
+  setTimeout(() => { try { m.src.stop(); } catch (e) {} }, 1000);
+}
+function musStop() { MWANT = null; musFade(); }
+const musicStart = () => musPlay('hof'), musicStop = () => {};
 function runIntro(fullStory) {
   const d = $('intro'); d.innerHTML = `<canvas id="inC"></canvas><div class="in-t" id="inT"><small>DIE BUBATZBANDE PRÄSENTIERT</small><h1>KÖNIGSGOLD</h1></div><div class="in-go" id="inGo">👑 TIPP AUF DIE KRONE</div>
     <div class="in-cap" id="inCap" style="display:none"><p id="inTx"></p><span>Tippen ▶</span></div><button class="in-sk" id="inSk" style="display:none">Überspringen ▶▶</button>`;
@@ -2232,7 +2239,7 @@ function loop(now) {
   if (!SHOT) requestAnimationFrame(loop);
 }
 addEventListener('resize', resize);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); try { BB.cloud && BB.cloud.flush(); } catch (e) {} if (state === 'play') $('pau').onclick(); } });
+document.addEventListener('visibilitychange', () => { try { if (AC) { if (document.hidden) AC.suspend(); else AC.resume(); } } catch (e) {} if (document.hidden) { save(); try { BB.cloud && BB.cloud.flush(); } catch (e) {} if (state === 'play') $('pau').onclick(); } });
 addEventListener('pointerdown', au, { once: true });
 
 resize(); load();

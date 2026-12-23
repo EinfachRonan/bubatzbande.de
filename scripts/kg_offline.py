@@ -11,6 +11,7 @@ import hashlib
 import json
 import pathlib
 import re
+import shutil
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'site' / 'thron' / 'index.html'
@@ -34,15 +35,19 @@ s = s.replace('</body>', "<script>if ('serviceWorker' in navigator) navigator.se
 
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / 'index.html').write_text(s, encoding='utf-8')
+# Musik mitnehmen
+if (ROOT / 'site' / 'thron' / 'musik').exists():
+    shutil.copytree(ROOT / 'site' / 'thron' / 'musik', OUT / 'musik', dirs_exist_ok=True)
+mus = sorted('musik/' + p.name for p in (OUT / 'musik').glob('*.mp3')) if (OUT / 'musik').exists() else []
 (OUT / 'manifest.webmanifest').write_text(json.dumps({
     'name': 'Königsgold', 'short_name': 'Königsgold', 'start_url': './', 'scope': './',
     'display': 'standalone', 'orientation': 'portrait', 'background_color': '#1d1820', 'theme_color': '#1d1820',
     'icons': [{'src': 'icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
               {'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png'}]
 }, ensure_ascii=False, indent=2), encoding='utf-8')
-ver = hashlib.sha1(s.encode()).hexdigest()[:10]
+ver = hashlib.sha1((s + ''.join(mus)).encode()).hexdigest()[:10]
 (OUT / 'sw.js').write_text(f"""// Offline-Speicher für Königsgold – Version {ver}
-const C = 'kg-{ver}', FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const C = 'kg-{ver}', FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'].concat({json.dumps(mus)});
 self.addEventListener('install', e => {{ e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); }});
 self.addEventListener('activate', e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); }});
 // Erst das Netz versuchen (für Updates), sonst aus dem Speicher – so läuft es auch ohne Internet

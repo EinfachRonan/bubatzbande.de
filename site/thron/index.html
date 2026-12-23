@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v2.3</title>
+<title>Königsgold · v2.4</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -64,7 +64,7 @@ button.it.em{cursor:pointer}
 #paper{display:grid;grid-template-columns:repeat(3,1fr);grid-template-areas:". krone ." "zepter robe amulett" "ring umhang stiefel";gap:5px}
 .inv{display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);gap:8px;width:100%;align-items:start}
 .inv .panel{padding:8px}
-#kingM{display:block;width:78px;margin:0 auto 6px;image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(0,0,0,.6))}
+#kingM{display:block;width:96px;margin:0 auto 6px;image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(0,0,0,.6))}
 .ps{min-width:0}
 .ps small{display:block;font:400 11px 'Lilita One',system-ui;color:#8a7a72;margin-top:1px;white-space:nowrap;overflow:hidden}
 #bag{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
@@ -287,14 +287,14 @@ body{background:#0f0c12}
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bIntro">📜 Geschichte ansehen</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v2.3 · Testphase</div>
+    <div class="ver">v2.4 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
     <div class="seg2" id="mSub"><button data-ms="eq">Ausrüstung</button><button data-ms="kg">König</button></div>
     <div id="m_eq" style="width:100%;display:flex;flex-direction:column;gap:10px">
       <div class="inv">
-        <div class="panel"><div class="ph">Angelegt</div><canvas id="kingM" width="26" height="28"></canvas><div id="paper"></div></div>
+        <div class="panel"><div class="ph">Angelegt</div><canvas id="kingM" width="38" height="42"></canvas><div id="paper"></div></div>
         <div class="panel"><div class="ph"><span id="bagT">Tasche</span></div><div id="bag"></div><div class="mini"><button id="bSellGrey"></button></div></div>
       </div>
       <div class="panel"><div class="merch"><small>„Feine Ware für den König! Tipp ein Teil an, um es zu kaufen.“</small></div>
@@ -352,7 +352,7 @@ body{background:#0f0c12}
 
 <script>
 'use strict';
-const VER = '2.3', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '2.4', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -363,24 +363,36 @@ const SHOT = /[?&]shot=1/.test(location.search);
 const PAL = {
   K: '#140c1c', Y: '#f5c542', y: '#a8771e', R: '#c8352c', r: '#7a1c1c', W: '#f2f2ee', w: '#a9b2c3', S: '#f2b48c', n: '#d0705a',
   P: '#5b2c8c', p: '#3a1a5c', G: '#ff3a4a', B: '#3a8cff', g: '#6fae4f', d: '#3f6b2f', b: '#3b5c9c', o: '#5a3a1e', u: '#9a7a8e', U: '#5e4258',
-  V: '#7a3aa0', E: '#ff3030', m: '#9be04a', e: '#ffe066', i: '#b8f0ff', c: '#1e2650'
+  V: '#7a3aa0', E: '#ff3030', m: '#9be04a', e: '#ffe066', i: '#b8f0ff', c: '#1e2650',
+  L: '#c8c4b4', j: '#8a5ab0', h: '#2a4070', f: '#d8cca8', F: '#a89c78', x: '#4a3a7a', X: '#7a5ab0', N: '#ff7a30', Q: '#8e8c9e', q: '#5c5a6c'
 };
 const mir = rows => rows.map(r => r + r.split('').reverse().join(''));
+const mirO = (half, over) => { const rows = mir(half).map(r => r.split('')); (over || []).forEach(([x, y, c]) => { while (rows.length <= y) rows.push([]); while (rows[y].length <= x) rows[y].push('.'); rows[y][x] = c; }); return rows.map(r => r.join('')); };
+const sword = (x, y0) => [[x, y0, 'W'], [x, y0 + 1, 'Q'], [x, y0 + 2, 'Q'], [x, y0 + 3, 'Q'], [x, y0 + 4, 'Q'], [x - 1, y0 + 5, 'y'], [x, y0 + 5, 'y'], [x + 1, y0 + 5, 'y'], [x, y0 + 6, 'o']];
+const SKH = ['...LWW', '..LWWW', '..WKKW', '..WKKW', '..WWWW', '...WKW', '....LW', '.LWWWW', 'L.WKWK', 'W.WWWW', '...WKW', '...LWW'];
 const SPR = {
-  king: [mir([
-    '...yYYYYYYY', '...YpppppPp', '...YppYpYpY', '...YppYYYYY', '...YppYYYYG', '...YpwWSSSS', '...YpWSSKSS', '...YpWSSSSn',
-    '...YpWWWWWW', '...YRWWWWWW', '..yYRWWWWWW', '.YyRRRWWWWW', '.YYRRRrWWWW', '.YyRRRRWWWw', '.yYRSRRrWWw', '..yRRRRRwWw',
-    '..YRRRRRRRw', '..YrRRRRRRR', '..YrrRRRRRR', '..YYYYYYYYY', '..yRRRRRRRR', '..yrrrrrrrr', '..YYYYYYYYY', '..yy.....yy'])],
-  skel: [mir(['..WWW', '.WWWW', '.WKWW', '.WWWW', '..WWK', '....W', '.WWWW', 'W.WKW', '..WWW', '..W..', '..W..']),
-         mir(['..WWW', '.WWWW', '.WKWW', '.WWWW', '..WWK', '....W', '.WWWW', 'W.WKW', '..WWW', '...W.', '...W.'])],
-  zomb: [['..ggg....', '.gggg....', '.ggKg....', '.gggg....', '..gg.....', '.bbbbggg.', '.bbbb....', '.bbbb....', '.oooo....', '.o..o....', '.o..o....'],
-         ['..ggg....', '.gggg....', '.ggKg....', '.gggg....', '..gg.....', '.bbbbggg.', '.bbbb....', '.bbbb....', '.oooo....', '..oo.....', '..oo.....']],
-  bat: [mir(['P....', 'PP..P', '.PPPP', '..PEP', '...P.']), mir(['.....', '...PP', 'PPPPP', '.P.EP', '...P.'])],
-  ghost: [mir(['..WWW', '.WWWW', 'WWKWW', 'WWKWW', 'WWWWW', 'WWWWW', 'WWWWW', 'WW.WW']), mir(['..WWW', '.WWWW', 'WWKWW', 'WWKWW', 'WWWWW', 'WWWWW', 'WWWWW', 'W.WWW'])],
-  ghoul: [['....uuu.....', '...uuuuu....', '...uKuKu....', '..uuuuuuu...', '.uuuuuuuuu..', 'uu.uuuuu.uu.', 'u..uuuuu..u.', '...UUUUU....', '...U...U....', '..UU...UU...'],
-          ['....uuu.....', '...uuuuu....', '...uKuKu....', '..uuuuuuu...', '.uuuuuuuuu..', 'uu.uuuuu.uu.', 'u..uuuuu..u.', '...UUUUU....', '....U.U.....', '...UU.UU....']],
-  boss: [mir(['...m..m.', '...mmmmm', '...WWWWW', '..WWWWWW', '..WEEWWW', '..WWWWWW', '...WKWKW', '....WWWW', '.VVVVVVV', 'VVVVpWWW', 'WVVVpWKW', 'W.VVpVVV', '..VVpVVV', '..VVVpVV', '..VVVVpV', '.VVVVVVV', '.VVVVVVV', '..W...W.']),
-         mir(['...m..m.', '...mmmmm', '...WWWWW', '..WWWWWW', '..WEEWWW', '..WWWWWW', '...WKWKW', '....WWWW', '.VVVVVVV', 'VVVVpWWW', 'WVVVpWKW', 'W.VVpVVV', '..VVpVVV', '..VVVpVV', '..VVVVpV', '.VVVVVVV', '.VVVVVVV', '...W..W.'])]
+  skel: [mirO([...SKH, '...W..', '...W..', '..LL..'], sword(12, 3)), mirO([...SKH, '....W.', '....W.', '...LL.'], sword(12, 4))],
+  zomb: [['...dggg.....', '..dggggg....', '..dggKgE....', '..dgggggg...', '...dgKKg....', '....gg......', '..hbbbbggggg', '..hbbbbb.ddg', '..hbbhbb....', '..hbbbbb....', '...oooo.....', '...oo.oo....', '...o...o....', '..dd...dd...'],
+         ['...dggg.....', '..dggggg....', '..dggKgE....', '..dgggggg...', '...dgKKg....', '....gg......', '..hbbbbggggg', '..hbbbbb.ddg', '..hbbhbb....', '..hbbbbb....', '...oooo.....', '...ooo.o....', '....oo......', '...dddd.....']],
+  bat: [mir(['j......', 'jj....P', 'jPj..PP', '.jPPPPP', '..PPPEP', '....PPP', '.....P.']), mir(['.......', '......P', '.....PP', 'jjPPPPP', 'jPP.PEP', 'j...PPP', '.....P.'])],
+  ghost: [mir(['...WWW', '..WWWW', '.WWWWW', '.WKKWW', '.WKKWW', '.WWWWK', 'WWWWWW', 'WWWWWW', 'iWWWWW', 'iWWWWW', 'iWiWWi', 'i...i.']),
+          mir(['...WWW', '..WWWW', '.WWWWW', '.WKKWW', '.WKKWW', '.WWWWK', 'WWWWWW', 'WWWWWW', 'iWWWWW', 'iWWWWW', 'WiWiWW', '.i..i.'])],
+  ghoul: [['.....uuuu.....', '....uuuuuu....', '...uuuuEuu....', '..uuuuuuuWW...', '.uuuuuuuu.....', 'uuUuuuuuuu....', 'u.UuuuuUuuuu..', '..UUuuuU..uuu.', '..UUUUUU......', '..UU..UU......', '.UU....UU.....', '.KK....KK.....'],
+          ['.....uuuu.....', '....uuuuuu....', '...uuuuEuu....', '..uuuuuuuWW...', '.uuuuuuuu.....', 'uuUuuuuuuu....', 'u.UuuuuUuuuu..', '..UUuuuU..uuu.', '..UUUUUU......', '...UU.UU......', '...UU.UU......', '...KKKK.......']],
+  knight: [mirO(['.....RR', '....qQQ', '...qQQQ', '...qKKQ', '...qQQQ', '....qQQ', '.qqQQQQ', 'qQQqQQY', 'qQ.QQQQ', 'qQ.yyyy', '...qQQQ', '...qQ.Q', '...qQ.Q', '..qqq.q'], [...sword(14, 2), [0, 7, 'b'], [0, 8, 'b'], [1, 7, 'h'], [1, 8, 'h'], [0, 9, 'b'], [1, 9, 'b']]),
+           mirO(['.....RR', '....qQQ', '...qQQQ', '...qKKQ', '...qQQQ', '....qQQ', '.qqQQQQ', 'qQQqQQY', 'qQ.QQQQ', 'qQ.yyyy', '...qQQQ', '....Q.Q', '....Q.Q', '...qq.q'], [...sword(14, 3), [0, 7, 'b'], [0, 8, 'b'], [1, 7, 'h'], [1, 8, 'h'], [0, 9, 'b'], [1, 9, 'b']])],
+  mummy: [mir(['..FfFf', '.FfffF', '.fFeFf', '.ffFff', '..fFff', '.FfffF', 'FfFfFf', 'f.fFff', 'f.ffFf', '..fFff', '..Ff.f', '..ff.f', '..FF.F']),
+          mir(['..FfFf', '.FfffF', '.fFeFf', '.ffFff', '..fFff', '.FfffF', 'FfFfFf', 'f.fFff', 'f.ffFf', '..fFff', '...f.f', '...f.f', '..FF.F'])],
+  wraith: [mir(['...xxx', '..xXXx', '.xXxxX', '.xXmxx', '.xXxxx', '..xXXx', '.xXXXX', 'xXXxXX', 'xXxXXX', '.xXXxX', '.xXxXx', '..xXxx', '..x.x.']),
+           mir(['...xxx', '..xXXx', '.xXxxX', '.xXmxx', '.xXxxx', '..xXXx', '.xXXXX', 'xXXxXX', 'xXxXXX', '.xXXxX', '.xXxXx', '..xXxx', '.x..x.'])],
+  golem: [mir(['.....LLLL', '....LWWWW', '....WKEWW', '....WWWWW', '.....WKWK', '..LLLWWWW', '.LWWWLWWW', 'LWWWW.WKW', 'LWWW..WWW', 'LWW...WKW', '.WW...WWW', '.WW..LWWW', '.LL..WWLW', '....LWW.W', '....WW..W', '...LWW..L', '...LLL...']),
+          mir(['.....LLLL', '....LWWWW', '....WKEWW', '....WWWWW', '.....WKWK', '..LLLWWWW', '.LWWWLWWW', 'LWWWW.WKW', 'LWWW..WWW', 'LWW...WKW', '.WW...WWW', '.WW..LWWW', '.LL..WWLW', '.....LW.W', '.....WW.W', '....LWW.L', '....LLL..'])],
+  necro: [mirO(['...xxx', '..xxxx', '.xxWWW', '.xWKKW', '.xWWWW', '..xWKW', '.VVVVV', 'VVVpVV', 'VVVpVV', '.VVpVV', '.VVpVV', '.VVVpV', 'VVVVVV', '.VVVVV', '..W..W'], [[12, 0, 'm'], [12, 1, 'e'], [13, 1, 'm'], [11, 1, 'm'], [12, 2, 'm'], ...[3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(y => [12, y, 'o'])]),
+          mirO(['...xxx', '..xxxx', '.xxWWW', '.xWKKW', '.xWWWW', '..xWKW', '.VVVVV', 'VVVpVV', 'VVVpVV', '.VVpVV', '.VVpVV', '.VVVpV', 'VVVVVV', '.VVVVV', '...WW.'], [[12, 0, 'e'], [12, 1, 'm'], [13, 1, 'e'], [11, 1, 'e'], [12, 2, 'm'], ...[3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(y => [12, y, 'o'])])],
+  hound: [['.........NN...', '........RRRN..', '.......RRReRR.', 'rrRRRRRRRRRRWW', '.rRRRRRRRRR...', '..RRRRRRRR....', '..RR....RR....', '.RR......RR...', '.KK......KK...'],
+          ['.........NN...', '........RRRN..', '.......RRReRR.', 'rrRRRRRRRRRRWW', '.rRRRRRRRRR...', '..RRRRRRRR....', '...RR..RR.....', '...RR.RR......', '...KK.KK......']],
+  boss: [mir(['...m..m..m', '...mmmmmmm', '...LWWWWWW', '..LWWWWWWW', '..WWEEWWWW', '..WWEEWWWW', '..WWWWWWWK', '...WWKWKWK', '....WWWWWW', '..VVVVVVVV', '.VVVVVpWWW', 'VVVVVVpWKW', 'WVVVVVpWWW', 'W.VVVVpWKW', 'W.VVVVVpVV', '..VVVVVpVV', '..VVVVVVpV', '.VVVVVVVVp', '.VVVVVVVVV', 'VVVVVVVVVV', 'VVVVVVVVVV', '..WW...WW.']),
+         mir(['...m..m..m', '...mmmmmmm', '...LWWWWWW', '..LWWWWWWW', '..WWEEWWWW', '..WWEEWWWW', '..WWWWWWWK', '...WWKWKWK', '....WWWWWW', '..VVVVVVVV', '.VVVVVpWWW', 'VVVVVVpWKW', 'WVVVVVpWWW', 'W.VVVVpWKW', 'W.VVVVVpVV', '..VVVVVpVV', '..VVVVVVpV', '.VVVVVVVVp', '.VVVVVVVVV', 'VVVVVVVVVV', 'VVVVVVVVVV', '...WW..WW.'])]
 };
 function mkSprite(rows, mode, pal) {
   const h = rows.length, w = Math.max(...rows.map(r => r.length));
@@ -410,47 +422,77 @@ function mixC(a, b, t) {
 }
 const SC = {};
 for (const k in SPR) SC[k] = SPR[k].map(f => ({ n: mkSprite(f), w: mkSprite(f, 'white'), i: mkSprite(f, 'ice'), f: mkSprite(f, 'fire') }));
+SC.king = [(() => { const r = kingRows({}), pl = kingPal({}); return { n: mkSprite(r, 0, pl), w: mkSprite(r, 'white', pl), i: mkSprite(r, 'ice', pl), f: mkSprite(r, 'fire', pl) }; })()];
 // Der König trägt, was angelegt ist – ohne Ausrüstung sitzt er im schlichten Kittel da
-const KROW = ['...yYYYYYYY', '...YpppppPp', '...YppCpCpC', '...YppCCCCC', '...YppCCCCG', '...YpwWSSSS', '...YpWSSKSS', '...YpWSSSSn',
-  '...YpWWWWWW', '...YRWWWWWW', '..yYRWWWWWW', '.YyRRRWWWWW', '.YYRRRrWWWW', '.YyRRRRWWWw', '.yYRSRRrWWw', '..yRRRRRwWw',
-  '..YRRRRRRRw', '..YrRRRRRRR', '..YrrRRRRRR', '..YYYYYYYYY', '..yRRRRRRRR', '..yrrrrrrrr', '..YYYYYYYYY', '..yy.......'];
+// Der König: 36×40 Pixel, Schicht für Schicht – jedes angelegte Teil sieht man an ihm
 const GEM = ['#c8ccd4', '#3a8cff', '#c050ff', '#ff3a4a'];
 const LOOK = {
   krone: [['#9aa0a8', '#5c6068'], ['#e0e6ee', '#8890a0'], ['#f5c542', '#a8771e'], ['#ffd84a', '#c87a10']],
   robe: [['#a89c84', '#6e6450'], ['#3a5ac8', '#22357a'], ['#7a3ac0', '#4a1e78'], ['#c8352c', '#7a1c1c']],
-  umhang: ['#6a6a72', '#3a8a4a', '#5a2a8c', '#1e3a8a'],
-  stiefel: ['#6a4a2a', '#3a3a48', '#5a2a6a', '#c89a2a']
+  umhang: [['#6a6a72', '#45454c'], ['#3a8a4a', '#24582e'], ['#5a2a8c', '#36184f'], ['#1e3a8a', '#10204e']],
+  stiefel: [['#6a4a2a', '#3e2a16'], ['#3a3a48', '#22222c'], ['#5a2a6a', '#36183e'], ['#c89a2a', '#7a5a12']]
 };
 function kingRows(eq) {
-  let R = KROW.map(r => r.split(''));
-  const set = (x, y, c) => { if (R[y] && x >= 0 && x < 11) R[y][x] = c; };
-  if (!eq.krone) { R[2] = '...Yppppppp'.split(''); R[3] = '...Yppppppw'.split(''); R[4] = '...YppwwWSS'.split(''); }
-  if (eq.umhang) { for (let y = 9; y <= 18; y++) { if (y >= 11) set(3, y, 'U'); set(4, y, 'U'); } set(4, 8, 'U'); set(5, 8, 'U'); }
-  let rows = R.map(r => r.join('')).map(r => r + r.split('').reverse().join('')).map(r => r.split(''));
-  const put = (x, y, c) => { if (rows[y] && x >= 0 && x < rows[y].length) rows[y][x] = c; };
-  if (!eq.robe) rows = rows.map((r, y) => r.map(c => c === 'R' ? 'T' : c === 'r' ? 't' : c));
-  if (eq.amulett) { put(9, 9, 'Y'); put(12, 9, 'Y'); put(10, 10, 'Y'); put(11, 10, 'Y'); put(10, 11, 'H'); put(11, 11, 'H'); }
-  if (eq.ring) put(4, 14, 'I');
-  // Füße bzw. Stiefel unter dem Thron
-  const ft = eq.stiefel ? 'B' : 'S';
-  [7, 8, 13, 14].forEach(x => put(x, 23, ft)); if (eq.stiefel) [7, 14].forEach(x => put(x, 22, 'B'));
-  if (eq.zepter) { [[17, 13], [18, 12], [18, 11], [19, 10], [19, 9], [20, 8], [20, 7]].forEach(([x, y]) => put(x, y, 'y')); [[20, 6], [19, 5], [20, 5], [21, 5], [20, 4]].forEach(([x, y]) => put(x, y, 'Z')); put(17, 14, 'S'); }
-  return rows.map(r => r.join(''));
+  const W = 36, H = 40, g = Array.from({ length: H }, () => Array(W).fill('.'));
+  const f = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (g[y] && x >= 0 && x < W) g[y][x] = c; };
+  const p = (x, y, c) => f(x, y, x, y, c);
+  // Thron
+  f(9, 4, 26, 30, 'Y'); f(11, 6, 24, 28, 'P'); f(12, 7, 23, 27, 'p'); f(17, 9, 18, 12, 'P'); f(16, 10, 19, 11, 'P');
+  f(16, 1, 19, 3, 'Y'); f(17, 2, 18, 2, 'X'); f(9, 2, 9, 3, 'Y'); f(26, 2, 26, 3, 'Y'); p(9, 1, 'y'); p(26, 1, 'y');
+  f(9, 30, 26, 30, 'y'); f(8, 30, 27, 32, 'Y'); f(8, 33, 27, 33, 'y'); f(9, 34, 10, 38, 'y'); f(25, 34, 26, 38, 'y');
+  f(5, 20, 10, 23, 'Y'); f(25, 20, 30, 23, 'Y'); f(5, 24, 10, 24, 'y'); f(25, 24, 30, 24, 'y'); f(6, 25, 7, 31, 'y'); f(28, 25, 29, 31, 'y');
+  // Umhang (hinter dem König)
+  if (eq.umhang) { f(10, 15, 25, 32, 'U'); f(10, 15, 10, 32, 'u'); f(25, 15, 25, 32, 'u'); f(11, 12, 12, 16, 'U'); f(23, 12, 24, 16, 'U'); p(11, 12, 'u'); p(24, 12, 'u'); }
+  const B = eq.robe ? 'R' : 'T', b = eq.robe ? 'r' : 't';
+  // Körper, Arme, Hände
+  f(12, 16, 23, 29, B); f(22, 16, 23, 29, b); f(10, 16, 12, 19, B); f(23, 16, 25, 19, b);
+  f(9, 20, 11, 21, 'S'); f(24, 20, 26, 21, 'S'); p(11, 21, 's'); p(26, 21, 's');
+  // Beine / langer Mantel
+  if (eq.robe) { f(12, 29, 23, 36, 'R'); f(21, 29, 23, 36, 'r'); f(12, 36, 23, 36, 'M'); f(12, 16, 23, 17, 'H'); [13, 16, 19, 22].forEach((x, i) => p(x, 16 + (i % 2), 'k')); f(10, 19, 12, 19, 'H'); f(23, 19, 25, 19, 'H'); p(11, 19, 'k'); p(24, 19, 'k'); f(12, 34, 23, 35, 'H'); [13, 16, 19, 22].forEach((x, i) => p(x, 34 + (i % 2), 'k')); }
+  else { f(12, 26, 23, 26, 't'); f(13, 30, 16, 36, 't'); f(19, 30, 22, 36, 't'); f(13, 29, 22, 29, 'T'); }
+  // Füße / Stiefel
+  if (eq.stiefel) { f(12, 36, 16, 38, 'B'); f(19, 36, 23, 38, 'B'); f(12, 38, 16, 38, 'b'); f(19, 38, 23, 38, 'b'); if (eq.stiefel.r >= 2) { f(12, 36, 16, 36, 'z'); f(19, 36, 23, 36, 'z'); } }
+  else { f(13, 37, 16, 38, 'S'); f(19, 37, 22, 38, 'S'); p(16, 38, 's'); p(22, 38, 's'); }
+  // Kopf
+  f(14, 8, 21, 14, 'S'); f(21, 8, 21, 14, 's'); f(13, 9, 13, 14, 'W'); f(22, 9, 22, 14, 'W');
+  f(15, 10, 16, 10, 'W'); f(19, 10, 20, 10, 'W'); p(15, 11, 'K'); p(20, 11, 'K'); f(17, 12, 18, 12, 'n');
+  if (!eq.krone) { f(14, 7, 21, 7, 'w'); p(13, 8, 'W'); p(22, 8, 'W'); f(15, 6, 20, 6, 'w'); }
+  // Bart
+  f(14, 13, 21, 14, 'W'); f(16, 14, 19, 14, 'w'); f(13, 15, 22, 18, 'W'); f(14, 19, 21, 21, 'W'); f(15, 22, 20, 23, 'W'); f(16, 24, 19, 24, 'W'); f(17, 25, 18, 25, 'W');
+  f(21, 15, 22, 18, 'w'); f(20, 19, 21, 21, 'w'); p(20, 22, 'w'); p(19, 24, 'w');
+  // Krone je nach Seltenheit
+  if (eq.krone) {
+    const r = eq.krone.r;
+    f(14, 6, 21, 7, 'C'); f(14, 7, 21, 7, 'c');
+    if (r === 0) { p(14, 5, 'C'); f(17, 5, 18, 5, 'C'); p(21, 5, 'C'); }
+    if (r === 1) { f(14, 4, 14, 5, 'C'); f(17, 3, 18, 5, 'C'); f(21, 4, 21, 5, 'C'); f(17, 6, 18, 6, 'G'); }
+    if (r >= 2) { f(14, 5, 21, 7, 'C'); f(14, 7, 21, 7, 'c'); f(14, 3, 14, 4, 'C'); f(16, 3, 16, 4, 'C'); f(17, 2, 18, 4, 'C'); f(19, 3, 19, 4, 'C'); f(21, 3, 21, 4, 'C'); p(15, 6, 'G'); f(17, 6, 18, 6, 'G'); p(20, 6, 'G'); }
+    if (r === 3) { f(15, 1, 15, 3, 'C'); f(20, 1, 20, 3, 'C'); f(16, 0, 19, 0, 'C'); f(17, 0, 18, 1, 'G'); p(14, 2, 'C'); p(21, 2, 'C'); }
+  }
+  // Amulett
+  if (eq.amulett) { f(14, 16, 14, 17, 'z'); f(21, 16, 21, 17, 'z'); p(15, 18, 'z'); p(20, 18, 'z'); f(16, 19, 19, 19, 'z'); f(17, 20, 18, 21, 'A'); if (eq.amulett.r >= 2) { p(16, 20, 'A'); p(19, 20, 'A'); } }
+  // Ring
+  if (eq.ring) { p(9, 20, 'I'); p(10, 20, 'I'); }
+  // Zepter in der rechten Hand
+  if (eq.zepter) { f(27, 7, 27, 24, 'z'); p(27, 24, 'y'); f(26, 4, 28, 6, 'Z'); p(27, 3, 'z'); f(26, 7, 28, 7, 'z'); if (eq.zepter.r >= 2) { p(25, 5, 'z'); p(29, 5, 'z'); } if (eq.zepter.r === 3) { p(27, 2, 'Z'); p(24, 4, 'z'); p(30, 4, 'z'); } }
+  return g.map(r => r.join(''));
 }
 function kingPal(eq) {
-  const o = { T: '#7a6a58', t: '#4e4236' };
-  if (eq.krone) { const l = LOOK.krone[eq.krone.r]; o.C = l[0]; o.G = GEM[eq.krone.r]; }
+  const o = { Y: '#f5c542', y: '#a8771e', P: '#5b2c8c', p: '#3a1a5c', X: '#ff3a4a', S: '#f2b48c', s: '#d89a72', K: '#140c1c', n: '#d0705a', W: '#f2f2ee', w: '#b8bcc8', T: '#7a6a58', t: '#4e4236', H: '#f6f2e8', k: '#1a1a1a', z: '#e8bc48', M: '#e8b84a' };
+  if (eq.krone) { const l = LOOK.krone[eq.krone.r]; o.C = l[0]; o.c = l[1]; o.G = GEM[eq.krone.r]; }
   if (eq.robe) { const l = LOOK.robe[eq.robe.r]; o.R = l[0]; o.r = l[1]; }
-  if (eq.umhang) o.U = LOOK.umhang[eq.umhang.r];
-  if (eq.stiefel) o.B = LOOK.stiefel[eq.stiefel.r];
-  if (eq.amulett) o.H = GEM[eq.amulett.r];
+  if (eq.umhang) { const l = LOOK.umhang[eq.umhang.r]; o.U = l[0]; o.u = l[1]; }
+  if (eq.stiefel) { const l = LOOK.stiefel[eq.stiefel.r]; o.B = l[0]; o.b = l[1]; }
+  if (eq.amulett) o.A = GEM[eq.amulett.r];
   if (eq.ring) o.I = GEM[eq.ring.r];
   if (eq.zepter) o.Z = GEM[eq.zepter.r];
   return o;
 }
+let KV = 0;
 function buildKing() {
   const eq = (typeof M !== 'undefined' && M.eq) || {}, rows = kingRows(eq), pal = kingPal(eq);
-  SC.king = [{ n: mkSprite(rows, 0, pal), w: mkSprite(rows, 'white', pal), i: mkSprite(rows, 'ice', pal), f: mkSprite(rows, 'fire', pal) }];
+  SC.king = [{ n: mkSprite(rows, 0, pal), w: mkSprite(rows, 'white', pal), i: mkSprite(rows, 'ice', pal), f: mkSprite(rows, 'fire', pal), v: ++KV }];
+  for (const k in GLOWC) delete GLOWC[k];
 }
 
 /* ---------- Gegner ---------- */
@@ -458,9 +500,15 @@ const ET = {
   skel:  { hp: 10, spd: 15, dmg: 3, xp: 1, gold: 1, r: 5, spr: 'skel' },
   zomb:  { hp: 20, spd: 9,  dmg: 5, xp: 2, gold: 1, r: 5, spr: 'zomb', flip: 1 },
   bat:   { hp: 6,  spd: 27, dmg: 2, xp: 1, gold: 1, r: 4, spr: 'bat', fly: 1 },
-  ghost: { hp: 15, spd: 12, dmg: 4, xp: 2, gold: 2, r: 5, spr: 'ghost', fly: 1, ghost: 1 },
-  ghoul: { hp: 65, spd: 10, dmg: 10, xp: 6, gold: 4, r: 6, spr: 'ghoul', flip: 1 },
-  boss:  { hp: 380, spd: 6, dmg: 14, xp: 45, gold: 50, r: 9, spr: 'boss', boss: 1 }
+  ghost: { hp: 15, spd: 12, dmg: 4, xp: 2, gold: 1, r: 5, spr: 'ghost', fly: 1, ghost: 1 },
+  ghoul: { hp: 65, spd: 10, dmg: 10, xp: 6, gold: 3, r: 6, spr: 'ghoul', flip: 1, n: 'Ghul' },
+  knight: { hp: 60, spd: 8, dmg: 9, xp: 5, gold: 2, r: 6, spr: 'knight', n: 'Skelettritter' },
+  mummy: { hp: 45, spd: 7, dmg: 7, xp: 4, gold: 2, r: 5, spr: 'mummy', n: 'Mumie', regen: 1 },
+  wraith: { hp: 24, spd: 22, dmg: 6, xp: 3, gold: 2, r: 5, spr: 'wraith', fly: 1, ghost: 1, n: 'Todesfee' },
+  golem: { hp: 260, spd: 5, dmg: 22, xp: 16, gold: 5, r: 9, spr: 'golem', n: 'Knochengolem' },
+  necro: { hp: 70, spd: 6, dmg: 8, xp: 8, gold: 4, r: 6, spr: 'necro', n: 'Nekromant', summon: 1 },
+  hound: { hp: 34, spd: 34, dmg: 7, xp: 3, gold: 2, r: 5, spr: 'hound', flip: 1, n: 'Höllenhund' },
+  boss:  { hp: 380, spd: 6, dmg: 14, xp: 45, gold: 30, r: 9, spr: 'boss', boss: 1 }
 };
 
 /* ---------- Zauber ---------- */
@@ -574,7 +622,7 @@ async function cloudLoad() {
 const ML = id => M.up[id] || 0;
 /* ---------- Königreich (dauerhafter Ausbau-Baum) ---------- */
 const BR = { ars: ['Arsenal', '#e0504a'], zit: ['Zitadelle', '#4a9cff'], sch: ['Schatzkammer', '#e8b84a'], mue: ['Münze', '#d8d8e6'], aka: ['Akademie', '#a868ff'], smi: ['Schmiede', '#36d0b0'] };
-const geo = (base, g) => l => Math.round(base * Math.pow(g, l));
+const geo = (base, g) => l => Math.round(base * 3 * Math.pow(g, l)); // alles ×3: Münzen gibt's 1 pro Untotem
 const KN = [
   { id: 'fire', b: 'ars', x: 330, y: 290, ic: '🔥', n: 'Feuerschule', max: 10, c: geo(30, 1.42), d: l => `+${l * 10} % Feuer-Schaden` },
   { id: 'frost', b: 'ars', x: 330, y: 380, ic: '❄️', n: 'Frostschule', max: 10, c: geo(30, 1.42), d: l => `+${l * 10} % Frost-Schaden, Kälte hält länger` },
@@ -587,7 +635,7 @@ const KN = [
   { id: 'armor', b: 'zit', x: 360, y: 680, ic: '🧱', n: 'Bollwerk', max: 5, c: geo(160, 1.6), req: ['wall'], d: l => `−${l * 4} % Schaden am Thron` },
   { id: 'gold', b: 'sch', x: 570, y: 380, ic: '💰', n: 'Königsschatz', max: 10, c: geo(40, 1.45), d: l => `+${l * 10} % Gold` },
   { id: 'boss', b: 'sch', x: 690, y: 300, ic: '💀', n: 'Kopfgeld', max: 3, c: geo(200, 1.8), req: ['gold'], d: l => `+${l * 25} % Gold vom Knochenfürsten, bessere Beute` },
-  { id: 'zins', b: 'sch', x: 690, y: 460, ic: '🏦', n: 'Zinsen', max: 5, c: geo(250, 1.7), req: ['gold'], d: l => `Nach jeder Runde +${l * 2} % Zinsen auf die Schatzkammer (max. ${l * 60} 🪙)` },
+  { id: 'zins', b: 'sch', x: 690, y: 460, ic: '🏦', n: 'Zinsen', max: 5, c: geo(250, 1.7), req: ['gold'], d: l => `Nach jeder Runde +${l * 2} % Zinsen auf die Schatzkammer (max. ${l * 180} 🪙)` },
   { id: 'wis', b: 'mue', x: 540, y: 560, ic: '📜', n: 'Hofgelehrte', max: 10, c: geo(35, 1.42), d: l => `+${l * 8} % Erfahrung` },
   { id: 'jest', b: 'mue', x: 540, y: 680, ic: '🃏', n: 'Hofnarr', max: 3, c: geo(60, 2.2), req: ['wis'], d: l => `${1 + l}× neu würfeln pro Runde` },
   { id: 'heir', b: 'mue', x: 660, y: 620, ic: '👑', n: 'Thronfolge', max: 3, k: 1, c: l => 2 + l * 2, req: ['wis'], d: l => `${1 + l} Startzauber gleichzeitig (welche: Startrecht im Zauber-Baum)` },
@@ -609,11 +657,11 @@ const SL = (k, id) => ((M.st || {})[k] || {})[id] || 0;
 const ST_N = [
   { id: 'd', x: 150, y: 36, ic: '💥', n: 'Macht', max: 5, c: geo(60, 1.5), d: l => `+${l * 15} % Schaden dieses Zaubers` },
   { id: 'c', x: 55, y: 122, ic: '⏱️', n: 'Tempo', max: 5, c: geo(90, 1.55), req: { d: 1 }, d: l => `−${l * 6} % Abklingzeit dieses Zaubers` },
-  { id: 'p', x: 245, y: 122, ic: '🍀', n: 'Gunst', max: 1, c: () => 160, req: { d: 1 }, d: l => 'Wird beim Aufstieg doppelt so oft angeboten' },
+  { id: 'p', x: 245, y: 122, ic: '🍀', n: 'Gunst', max: 1, c: () => 480, req: { d: 1 }, d: l => 'Wird beim Aufstieg doppelt so oft angeboten' },
   { id: 'u1', x: 150, y: 140, max: 3, c: geo(180, 1.7), req: { d: 2 }, uq: 0 },
   { id: 's', x: 55, y: 214, ic: '🚀', n: 'Frühstart', max: 2, c: geo(240, 2.4), req: { c: 2 }, d: l => `Startet mit Zauberstufe ${1 + l}, sobald du ihn wählst` },
   { id: 'o', x: 245, y: 214, ic: '⚡', n: 'Überladung', max: 5, c: geo(300, 1.6), req: { d: 3, p: 1 }, d: l => `+${l * 10} % Schaden – jede ${['', '5.', '4.', '4.', '3.', '3.'][l]} Wirkung doppelt` },
-  { id: 'u2', x: 150, y: 232, max: 1, c: () => 1500, req: { u1: 2 }, uq: 1 },
+  { id: 'u2', x: 150, y: 232, max: 1, c: () => 4500, req: { u1: 2 }, uq: 1 },
   { id: 'h', x: 55, y: 306, ic: '🏰', n: 'Startrecht', max: 1, k: 1, c: () => 2, req: { s: 1 }, d: l => 'Darf als Startzauber gewählt werden' },
   { id: 'm', x: 245, y: 306, ic: '👑', n: 'Meister', max: 1, k: 1, c: () => 4, req: { o: 1, u2: 1 }, d: l => 'Zauberstufe 6 möglich, +25 % Schaden' },
   { id: 'v', x: 150, y: 340, ic: '⚔️', n: 'Veteran', max: 10, c: geo(400, 1.45), req: { u2: 1 }, kill: l => [100, 250, 500, 1000, 2000, 3500, 5000, 7500, 10000, 15000][l], d: l => `+${l * 6} % Schaden – wächst nur mit Untoten, die dieser Zauber erledigt` },
@@ -706,7 +754,7 @@ function genItem(p, rMin = 0, slot) {
   return { id: Date.now().toString(36) + (ITEM_ID++), s, r, p, st };
 }
 const iName = it => INAME[it.s][it.r];
-const iPrice = it => Math.round((20 + it.p * 9) * [1, 2.2, 4.5, 9][it.r]);
+const iPrice = it => Math.round(3 * (20 + it.p * 9) * [1, 2.2, 4.5, 9][it.r]);
 const iSell = it => Math.max(1, Math.round(iPrice(it) * .3));
 const bagMax = () => 30 + ML('bag') * 15;
 function eqStats() {
@@ -831,9 +879,9 @@ function makeBg() {
   }
   // Teppich / Podest
   const ring = (r, c) => { x.fillStyle = c; x.beginPath(); x.arc(CX, CY, r, 0, Math.PI * 2); x.fill(); };
-  ring(34, '#0b0f24'); ring(32, '#3a2a6a'); ring(30, '#2a2052'); ring(24, '#332760');
+  ring(42, '#0b0f24'); ring(40, '#3a2a6a'); ring(38, '#2a2052'); ring(31, '#332760');
   x.fillStyle = '#6b3a2a';
-  for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2; x.fillRect(Math.round(CX + Math.cos(an) * 31) - 1, Math.round(CY + Math.sin(an) * 31) - 1, 2, 2); }
+  for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2; x.fillRect(Math.round(CX + Math.cos(an) * 39) - 1, Math.round(CY + Math.sin(an) * 39) - 1, 2, 2); }
   // Vignette
   const gr = x.createRadialGradient(CX, CY, Math.min(BW, BH) * .3, CX, CY, Math.max(BW, BH) * .75);
   gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,8,.7)');
@@ -888,10 +936,12 @@ function spawn(t, boss) {
     t, T, x: Math.cos(a) * R0, y: Math.sin(a) * R0, hp: T.hp * hm, mhp: T.hp * hm, spd: T.spd * rnd(.9, 1.1),
     dmg: T.dmg * (1 + w * .09), r: T.r, slow: 0, frz: 0, burn: 0, burnD: 0, flash: 0, atk: rnd(0, .5), an: Math.random() * 10, obT: 0, dead: 0
   };
-  E.push(e); return e;
+  E.push(e); if (T.n && run && !SHOT) { run.seenE = run.seenE || {}; if (!run.seenE[t]) { run.seenE[t] = 1; toast(`⚠ Neuer Gegner: ${T.n}`); } }
+  return e;
 }
 function waveType() {
-  const w = run.wave, pool = [['skel', 10], ['zomb', w >= 1 ? 6 : 0], ['bat', w >= 2 ? 5 : 0], ['ghost', w >= 4 ? 4 : 0], ['ghoul', w >= 6 ? 2 + w * .1 : 0]];
+  const w = run.wave, pool = [['skel', 10], ['zomb', 6], ['bat', w >= 2 ? 5 : 0], ['ghost', w >= 4 ? 4 : 0], ['ghoul', w >= 6 ? 2 + w * .1 : 0],
+    ['knight', w >= 8 ? 3 : 0], ['mummy', w >= 10 ? 3 : 0], ['wraith', w >= 12 ? 3 : 0], ['golem', w >= 15 ? 1 : 0], ['necro', w >= 18 ? 1.2 : 0], ['hound', w >= 20 ? 3 : 0]];
   let s = 0; pool.forEach(p => s += p[1]); let r = Math.random() * s;
   for (const p of pool) { if ((r -= p[1]) <= 0) return p[0]; }
   return 'skel';
@@ -901,7 +951,7 @@ function waveType() {
 const addFX = o => { if (!o.sk) o.sk = CUR; FX.push(o); };
 const addP = o => { if (!o.sk) o.sk = CUR; P.push(o); };
 // Abstand zum Thron als Ellipse (Thron ist höher als breit) – 1 = steht genau am Rand
-function thQ(e) { const nx = e.x / (13 + e.r), ny = e.y < 0 ? e.y / (21 + e.r + (e.T.fly ? 5 : 0)) : e.y / (11 + e.r); return Math.hypot(nx, ny); }
+function thQ(e) { const nx = e.x / (18 + e.r), ny = e.y < 0 ? e.y / (31 + e.r + (e.T.fly ? 5 : 0)) : e.y / (11 + e.r); return Math.hypot(nx, ny); }
 // Niemand darf in den König/Thron hineingeschoben werden (Sog, Tornado, Gedränge)
 function keepOut() { for (const e of E) { if (e.dead) continue; const q = thQ(e); if (q < 1) { if (q < .05) { const a = Math.random() * 6.28; e.x = Math.cos(a) * (14 + e.r); e.y = Math.sin(a) * (14 + e.r); } else { e.x /= q; e.y /= q; } } } }
 function hurt(e, d, s) {
@@ -914,10 +964,9 @@ function kill(e) {
   if (CUR && M.kc) M.kc[CUR] = (M.kc[CUR] || 0) + 1;
   e.dead = 1; run.kills++; DEAD.push({ s: e.T.spr, fr: Math.floor(e.an) % 2, x: e.x, y: e.y - (e.T.fly ? 5 : 0), t: .35, flip: e.T.flip ? e.x > 0 : false, boss: e.T.boss });
   if (e.t === 'skel') for (let i = 0; i < 4; i++) PT.push({ x: e.x + rnd(-3, 3), y: e.y - rnd(2, 8), vx: rnd(-35, 35), vy: rnd(-55, -15), t: rnd(.4, .7), c: '#f2f2ee' });
-  for (let i = 0; i < 6; i++) PT.push({ x: e.x, y: e.y - 4, vx: rnd(-30, 30), vy: rnd(-40, 5), t: rnd(.25, .5), c: e.T.ghost ? '#e8eef8' : e.t === 'zomb' ? '#6fae4f' : e.t === 'bat' ? '#7a3aa0' : '#d8d8d0' });
+  for (let i = 0; i < 6; i++) PT.push({ x: e.x, y: e.y - 4, vx: rnd(-30, 30), vy: rnd(-40, 5), t: rnd(.25, .5), c: { ghost: '#e8eef8', zomb: '#6fae4f', bat: '#7a3aa0', ghoul: '#9a7a8e', knight: '#8e8c9e', mummy: '#d8cca8', wraith: '#4a2a6a', necro: '#7a3aa0', hound: '#c8352c' }[e.t] || '#d8d8d0' });
   run.xp += e.T.xp * xpMul();
-  const gv = .3 * (e.T.gold + Math.floor(run.wave / 5)) * // weniger Gold: man soll grinden
-    (e.T.boss ? 1 + ML('boss') * .25 : 1) * (Math.random() < ML('midas') * .04 ? 3 : 1), n = Math.min(6, Math.ceil(gv));
+  const gv = (e.T.gold + Math.floor(run.wave / 10)) * (e.T.boss ? 1 + ML('boss') * .25 : 1) * (Math.random() < ML('midas') * .04 ? 3 : 1), n = Math.min(6, Math.ceil(gv));
   for (let i = 0; i < n; i++) C.push({ x: e.x, y: e.y, vx: rnd(-35, 35), vy: rnd(-45, -10), t: 0, v: gv / n });
   if (!e.T.boss && run.chests < 2 + run.wave * .6 && Math.random() < (e.t === 'ghoul' ? .035 : .005)) { run.chests++; C.push({ x: e.x, y: e.y, vx: rnd(-20, 20), vy: -50, t: -.5, v: 0, chest: 1 }); }
   if (e.T.boss) { shake = .5; snd('thunder'); run.crowns++; const it = genItem(run.wave * 1.6 + rnd(0, 3), ML('boss') >= 2 ? 2 : 1); run.loot.push(it); toast(`👑 Knochenfürst besiegt! +1 Krone · Beute: ${iName(it)}`); }
@@ -949,8 +998,8 @@ function densest(r) {
 function aoe(x, y, r, d, s, fx) {
   for (const e of E) if (!e.dead && (e.x - x) ** 2 + (e.y - y) ** 2 <= (r + e.r) ** 2) { hurt(e, d, s); if (fx) fx(e); }
 }
-const HX = 0, HY = -15; // Zauberhand des Königs
-const BMY = -4; // Mitte des Throns (Ursprung des Lichtstrahls)
+const HX = 0, HY = -20; // Zauberhand des Königs
+const BMY = -8; // Mitte des Throns (Ursprung des Lichtstrahls)
 function cast(k, lv) {
   const R = rng();
   if (k === 'fb') {
@@ -1102,6 +1151,8 @@ function update(dt) {
     if (e.dead) continue;
     e.flash -= dt; e.obT -= dt; e.lsT = (e.lsT || 0) - dt;
     if (e.burn > 0) { e.burn -= dt; e.hp -= e.burnD * dt; if (Math.random() < dt * 6) PT.push({ x: e.x + rnd(-3, 3), y: e.y - rnd(2, 9), vx: 0, vy: -18, t: .3, c: Math.random() < .5 ? '#ffb030' : '#ff5a20' }); if (e.hp <= 0) { kill(e); continue; } }
+    if (e.T.summon) { e.sum = (e.sum == null ? 3 : e.sum) - dt; if (e.sum <= 0 && E.length < 280) { e.sum = 5; for (let q = 0; q < 2; q++) { const z = spawn('skel'); z.x = e.x + rnd(-9, 9); z.y = e.y + rnd(-9, 9); } for (let q = 0; q < 8; q++) PT.push({ x: e.x + rnd(-8, 8), y: e.y, vx: 0, vy: -20, t: .4, c: '#9be04a' }); } }
+    if (e.T.regen && e.hp < e.mhp) e.hp = Math.min(e.mhp, e.hp + e.mhp * .02 * dt);
     if (e.frz > 0) { e.frz -= dt; continue; }
     if (e.slow > 0) e.slow -= dt;
     const dist = Math.hypot(e.x, e.y) || 1;
@@ -1366,10 +1417,22 @@ function draw() {
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(buf, 0, 0, BW * S, BH * S);
 }
+const GLOWC = {};
+function kingGlow(col) { // eingefärbte Silhouette des aktuellen Königs (wird beim Umziehen neu gebaut)
+  const src = SC.king[0].w, key = col + src.width + '_' + (SC.king[0].v || 0);
+  if (GLOWC[key]) return GLOWC[key];
+  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const x = c.getContext('2d');
+  x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height);
+  return GLOWC[key] = c;
+}
 function drawKing() {
   const hurtF = run && run.hp < run.mhp * .3 && Math.floor(tAll * 4) % 2;
   const bob = Math.round(Math.sin(tAll * 2) * .5);
-  if (CASTFX > 0) { b.globalAlpha = CASTFX / .22 * .5; b.fillStyle = CASTC; b.beginPath(); b.ellipse(0, -6, 15, 18, 0, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1; PT.push({ x: rnd(-8, 8), y: -14 + rnd(-4, 4), vx: rnd(-15, 15), vy: -25, t: .25, c: CASTC }); }
+  if (CASTFX > 0) { // Schein entlang der Kontur von König und Thron, in der Farbe des Zaubers
+    const sil = kingGlow(CASTC), a = CASTFX / .22, ox = -Math.round(sil.width / 2), oy = Math.round(8 - sil.height);
+    b.globalAlpha = .9 * a; for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) b.drawImage(sil, ox + dx, oy + dy);
+    b.globalAlpha = .4 * a; for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, -1], [-1, 1], [1, 1]]) b.drawImage(sil, ox + dx, oy + dy);
+    b.globalAlpha = 1; if (Math.random() < .5) PT.push({ x: rnd(-14, 14), y: rnd(-30, 4), vx: 0, vy: -18, t: .3, c: CASTC }); }
   spr('king', 0, 0, 8 + bob * 0, hurtF ? 'f' : 'n');
   // Zauberglanz über der Krone
   if (run && state === 'play' && Math.random() < .2) PT.push({ x: rnd(-6, 6), y: -22 + rnd(-2, 2), vx: 0, vy: -10, t: .3, c: pick(['#ffe066', '#b8f0ff', '#ff9040']) });
@@ -1468,7 +1531,7 @@ function die() {
   state = 'dead'; snd('dead');
   const g = Math.floor(run.gold), w = run.wave;
   const newBest = w > M.best;
-  const zins = ML('zins') ? Math.min(ML('zins') * 60, Math.floor(M.gold * ML('zins') * .02)) : 0;
+  const zins = ML('zins') ? Math.min(ML('zins') * 180, Math.floor(M.gold * ML('zins') * .02)) : 0;
   M.gold += g + zins; M.total += g; M.runs++; M.best = Math.max(M.best, w);
   M.kills = (M.kills || 0) + run.kills; M.bosses = (M.bosses || 0) + run.crowns; M.crowns = (M.crowns || 0) + run.crowns;
   const lost = [];
@@ -1537,7 +1600,7 @@ function renderMarkt() {
   $('m_eq').style.display = mSub === 'eq' ? '' : 'none'; $('m_kg').style.display = mSub === 'kg' ? '' : 'none';
   if (mSub === 'kg') { renderKoenig(); return; }
   $('paper').innerHTML = SLOTS.map(s => `<div class="ps" style="grid-area:${s}">${slotHTML(M.eq[s], `data-eq="${s}"`, s)}<small>${SLN[s]}</small></div>`).join('');
-  buildKing(); { const c = $('kingM'), x = c.getContext('2d'), k = SC.king[0].n; x.imageSmoothingEnabled = false; x.clearRect(0, 0, 26, 28); x.drawImage(k, 0, 0); }
+  buildKing(); { const c = $('kingM'), x = c.getContext('2d'), k = SC.king[0].n; x.imageSmoothingEnabled = false; x.clearRect(0, 0, 38, 42); x.drawImage(k, 0, 0); }
   $('bagT').textContent = `Tasche ${M.bag.length}/${bagMax()}`;
   const bm = bagMax(), cells = Math.max(16, Math.ceil(Math.min(bm, M.bag.length + 4) / 4) * 4);
   $('bag').innerHTML = Array.from({ length: cells }, (_, i) => M.bag[i] ? slotHTML(M.bag[i], `data-bag="${i}"`) : '<div class="it em"></div>').join('');

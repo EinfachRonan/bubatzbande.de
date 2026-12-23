@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v2.0</title>
+<title>Königsgold · v2.1</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -287,7 +287,7 @@ body{background:#0f0c12}
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bIntro">📜 Geschichte ansehen</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v2.0 · Testphase</div>
+    <div class="ver">v2.1 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -352,7 +352,7 @@ body{background:#0f0c12}
 
 <script>
 'use strict';
-const VER = '2.0', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '2.1', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -480,30 +480,30 @@ const SP = {
         cd: l => 5.2 - l * .35 },
   nv: { u: 10, n: 'Eissturm', s: 'frost', ic: '🌨️', d: 'Friert alle Untoten rund um den Thron ein.',
         up: ['', '', 'längeres Einfrieren', 'größerer Sturm', '+Schaden', 'öfter, länger'],
-        cd: l => 7.5 - l * .45 },
+        cd: l => 5.5 - l * .35 },
   dk: { u: 5, n: 'Donnerkeil', s: 'storm', ic: '🌩️', d: 'Blitze schlagen vom Himmel in die Horde.',
         up: ['', '', '+1 Blitz', '+Schaden', '+1 Blitz', '+Schaden, größer'],
-        cd: l => 3.3 - l * .2 },
+        cd: l => 2.6 - l * .15 },
   mt: { u: 16, n: 'Meteor', s: 'fire', ic: '☄️', d: 'Ein Meteor kracht in die dichteste Horde und hinterlässt Feuer.',
-        up: ['', '', '+Schaden', 'größerer Krater', '+Schaden', 'zwei Meteore'], need: 'star',
-        cd: l => 8.5 - l * .5 },
+        up: ['', '', '+Schaden', 'zwei Meteore', '+Schaden', 'drei Meteore'], need: 'star',
+        cd: l => 4.5 - l * .3 },
   ob: { u: 1, n: 'Arkane Kugeln', s: 'arcane', ic: '🔮', d: 'Magische Kugeln schwingen in Wellen um den Thron und treffen alles im Bereich.',
         up: ['', '', '+1 Kugel, weitere Wellen', '+Schaden, weitere Wellen', '+1 Kugel, weitere Wellen', '+2 Kugeln, schneller, weitere Wellen'], need: 'arcane',
         cd: () => 99 },
   gs: { u: 8, n: 'Giftwolke', s: 'poison', ic: '☠️', d: 'Eine grüne Wolke vergiftet und verlangsamt die dichteste Horde.',
-        up: ['', '', '+Schaden', 'größere Wolke', '+Schaden', 'hält doppelt so lange'], cd: l => 6.5 - l * .4 },
+        up: ['', '', '+Schaden', 'größere Wolke', '+Schaden', 'hält doppelt so lange'], cd: l => 4.2 - l * .25 },
   hk: { u: 13, n: 'Heiliger Hammer', s: 'holy', ic: '🔨', d: 'Ein Hammer fliegt hinaus und kommt zurück – trifft alles auf dem Weg.',
-        up: ['', '', '+Schaden', 'zwei Hämmer', '+Schaden, weiter', 'drei Hämmer'], cd: l => 2.4 - l * .1 },
+        up: ['', '', '+Schaden', 'zwei Hämmer', '+Schaden, weiter', 'drei Hämmer'], cd: l => 1.8 - l * .08 },
   gl: { u: 20, n: 'Gletscherspitzen', s: 'frost', ic: '🧊', d: 'Eisspitzen brechen unter den Untoten hervor und frieren sie fest.',
-        up: ['', '', '+2 Spitzen', '+Schaden', '+2 Spitzen', 'längeres Einfrieren, +Schaden'], cd: l => 5.2 - l * .3 },
+        up: ['', '', '+2 Spitzen', '+Schaden', '+2 Spitzen', 'längeres Einfrieren, +Schaden'], cd: l => 4.2 - l * .25 },
   ls: { u: 25, n: 'Lichtstrahl', s: 'holy', ic: '🔆', d: 'Ein heiliger Strahl kreist einmal um den Thron und brennt alles weg.',
         up: ['', '', '+Schaden', 'länger', '+Schaden', 'zwei Strahlen'], cd: l => 6.5 - l * .4 },
   ts: { u: 30, n: 'Tornado', s: 'storm', ic: '🌪️', d: 'Ein Wirbelsturm zieht durch die Horde und reißt sie mit.',
-        up: ['', '', '+Schaden', 'zwei Tornados', '+Schaden, größer', 'drei Tornados'], cd: l => 6.5 - l * .35 },
+        up: ['', '', '+Schaden', 'zwei Tornados', '+Schaden, größer', 'drei Tornados'], cd: l => 5 - l * .3 },
   vk: { u: 40, n: 'Vulkan', s: 'fire', ic: '🌋', d: 'Lava bricht unter mehreren Untoten aus und lässt brennende Pfützen zurück.',
-        up: ['', '', '+1 Ausbruch', '+Schaden', '+1 Ausbruch', '+Schaden, heißere Lava'], cd: l => 9 - l * .5 },
+        up: ['', '', '+1 Ausbruch', '+Schaden', '+1 Ausbruch', '+Schaden, heißere Lava'], cd: l => 4 - l * .25 },
   sw: { u: 50, n: 'Schwarzes Loch', s: 'arcane', ic: '🌀', d: 'Saugt die Horde an einen Punkt und zermalmt sie.',
-        up: ['', '', '+Schaden', 'größerer Sog', '+Schaden', 'hält länger, stärkerer Sog'], cd: l => 12 - l * .7 }
+        up: ['', '', '+Schaden', 'größerer Sog', '+Schaden', 'hält länger, stärkerer Sog'], cd: l => 6 - l * .4 }
 };
 const PA = {
   pw: { n: 'Zaubermacht', ic: '✨', d: l => '+12 % Schaden für alle Zauber' },
@@ -883,7 +883,7 @@ function startList() {
 
 function spawn(t, boss) {
   const T = ET[t], a = Math.random() * Math.PI * 2, w = run.wave - 1;
-  const hm = (1 + w * .24 + w * w * .018) * (boss ? 1 + w * .05 : 1);
+  const hm = (1 + w * .27 + w * w * .024) * Math.pow(1.06, Math.max(0, w - 20)) * (boss ? 1 + w * .05 : 1);
   const e = {
     t, T, x: Math.cos(a) * R0, y: Math.sin(a) * R0, hp: T.hp * hm, mhp: T.hp * hm, spd: T.spd * rnd(.9, 1.1),
     dmg: T.dmg * (1 + w * .09), r: T.r, slow: 0, frz: 0, burn: 0, burnD: 0, flash: 0, atk: rnd(0, .5), an: Math.random() * 10, obT: 0, dead: 0
@@ -991,57 +991,57 @@ function cast(k, lv) {
   }
   if (k === 'nv') {
     const r = (40 + lv * 5 + (lv >= 3 ? 10 : 0)) * (1 + U1('nv') * .15) * (E2('nv') ? 1.6 : 1); if (!nearest(1, r).length) return false;
-    const fz = (1.1 + (lv >= 2 ? .5 : 0) + (lv >= 5 ? .4 : 0) + E2('nv')) * frostT(), d = 6 + 4 * lv + (lv >= 4 ? 8 : 0);
+    const fz = (1.1 + (lv >= 2 ? .5 : 0) + (lv >= 5 ? .4 : 0) + E2('nv')) * frostT(), d = 10 + 6 * lv + (lv >= 4 ? 10 : 0);
     aoe(0, 0, r, d, 'frost', e => { if (!e.T.boss) e.frz = Math.max(e.frz, fz); else e.slow = Math.max(e.slow, fz); });
     addFX({ k: 'nova', r, t: .45, max: .45 }); snd('nova'); return true;
   }
   if (k === 'dk') {
-    const ts = randIn((1 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0) + U1('dk')) * (E2('dk') ? 2 : 1), R * 1.25); if (!ts.length) return false;
-    const d = 26 + 9 * (lv - 1) + (lv >= 3 ? 10 : 0), rad = lv >= 5 ? 20 : 14;
+    const ts = randIn((1 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0) + U1('dk')) * (E2('dk') ? 2 : 1), R); if (!ts.length) return false;
+    const d = 30 + 11 * (lv - 1) + (lv >= 3 ? 12 : 0), rad = lv >= 5 ? 20 : 14;
     ts.forEach(e => { const ex = e.x, ey = e.y; aoe(ex, ey, rad, d, 'storm'); addFX({ k: 'strike', x: ex, y: ey, t: .22, rad }); if (U2('dk')) { aoe(ex, ey, rad * 1.7, d * .4, 'storm'); addFX({ k: 'nova2', x: ex, y: ey, r: rad * 1.7, t: .3, max: .3 }); } });
     shake = Math.max(shake, .12); snd('thunder'); return true;
   }
   if (k === 'mt') {
-    const n = lv >= 5 ? 2 : 1; let ok = false;
+    const n = lv >= 5 ? 3 : lv >= 3 ? 2 : 1; let ok = false;
     for (let i = 0; i < n; i++) {
-      const c = densest(R * 1.2); if (!c) break; ok = true;
-      addFX({ k: 'meteor', x: c.x + rnd(-4, 4), y: c.y + rnd(-4, 4), t: .7 + i * .25, max: .7 + i * .25, r: (24 + (lv >= 3 ? 8 : 0)) * (1 + U1('mt') * .12), d: 70 + 30 * (lv - 1), dps: 8 + 4 * lv });
+      const c = i ? randIn(1, R)[0] : densest(R); if (!c) break; ok = true;
+      addFX({ k: 'meteor', x: c.x + rnd(-4, 4), y: c.y + rnd(-4, 4), t: .5 + i * .18, max: .5 + i * .18, r: (26 + (lv >= 3 ? 8 : 0)) * (1 + U1('mt') * .12), d: 90 + 40 * (lv - 1), dps: 10 + 5 * lv });
     }
-    if (ok && (U2('mt') || E2('mt'))) randIn((U2('mt') ? 2 : 0) + (E2('mt') ? 3 : 0), R * 1.2).forEach((e, i) => addFX({ k: 'meteor', x: e.x, y: e.y, t: .9 + i * .2, max: .9 + i * .2, r: 15, d: (70 + 30 * (lv - 1)) * .5, dps: 4 + 2 * lv }));
+    if (ok && (U2('mt') || E2('mt'))) randIn((U2('mt') ? 2 : 0) + (E2('mt') ? 3 : 0), R).forEach((e, i) => addFX({ k: 'meteor', x: e.x, y: e.y, t: .9 + i * .2, max: .9 + i * .2, r: 15, d: (90 + 40 * (lv - 1)) * .5, dps: 4 + 2 * lv }));
     return ok;
   }
   if (k === 'gs') {
     const c = densest(R); if (!c) return false;
-    const cr = (18 + (lv >= 3 ? 8 : 0) + lv * 2) * (1 + U1('gs') * .2) * (E2('gs') ? 1.3 : 1), cd2 = 8 + 5 * (lv - 1) + (lv >= 4 ? 5 : 0);
+    const cr = (22 + (lv >= 3 ? 8 : 0) + lv * 2) * (1 + U1('gs') * .2) * (E2('gs') ? 1.3 : 1), cd2 = 16 + 9 * (lv - 1) + (lv >= 4 ? 8 : 0);
     addFX({ k: 'cloud', x: c.x, y: c.y, r: cr, t: lv >= 5 ? 8 : 4, dps: cd2, tick: 0 });
     randIn((U2('gs') ? 1 : 0) + (E2('gs') ? 2 : 0), R).forEach(o => addFX({ k: 'cloud', x: o.x, y: o.y, r: cr * .8, t: lv >= 5 ? 8 : 4, dps: cd2, tick: 0 }));
     snd('nova'); return true;
   }
   if (k === 'hk') {
     const n = (lv >= 5 ? 3 : lv >= 3 ? 2 : 1) + U2('hk') + E2('hk') * 2, t = nearest(1, R)[0]; if (!t) return false;
-    const a0 = Math.atan2(t.y - HY, t.x - HX), d = 16 + 6 * (lv - 1) + (lv >= 4 ? 6 : 0), far = R * (lv >= 4 ? 1.05 : .9) * (1 + U1('hk') * .15) * (E2('hk') ? 1.2 : 1);
+    const a0 = Math.atan2(t.y - HY, t.x - HX), d = 20 + 8 * (lv - 1) + (lv >= 4 ? 8 : 0), far = R * (lv >= 4 ? 1 : .9) * (1 + U1('hk') * .15) * (E2('hk') ? 1.2 : 1);
     for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * .55; addP({ k: 'hk', x: HX, y: HY, vx: 0, vy: 0, life: 12, a, sp: 130, far, d, hit: new Set(), back: 0, rot: 0, s: 'holy' }); }
     snd('ring'); return true;
   }
   if (k === 'gl') {
     const ts = randIn(E2('gl') ? 24 : 4 + (lv >= 2 ? 2 : 0) + (lv >= 4 ? 2 : 0) + U1('gl') * 2, R); if (!ts.length) return false;
-    const d = 20 + 7 * (lv - 1) + (lv >= 5 ? 10 : 0), fz = ((lv >= 5 ? 1.4 : .8) + U2('gl')) * frostT();
+    const d = 24 + 9 * (lv - 1) + (lv >= 5 ? 12 : 0), fz = ((lv >= 5 ? 1.4 : .8) + U2('gl')) * frostT();
     ts.forEach((e, i) => addFX({ k: 'spike', x: e.x + rnd(-2, 2), y: e.y + rnd(-2, 2), t: .5 + i * .04, max: .5 + i * .04, d, fz, done: 0 }));
     snd('frost'); return true;
   }
   if (k === 'ls') {
     if (!nearest(1, R).length) return false;
-    addFX({ k: 'beam', a: Math.random() * 6.28, t: lv >= 3 ? 2.8 : 2.1, len: R * 1.05 * (1 + U1('ls') * .12) * (E2('ls') ? 1.25 : 1), d: 10 + 4 * (lv - 1) + (lv >= 4 ? 5 : 0), n: E2('ls') ? 4 : U2('ls') ? 3 : lv >= 5 ? 2 : 1, sp: Math.PI * 2 / (lv >= 3 ? 2.8 : 2.1) });
+    addFX({ k: 'beam', a: Math.random() * 6.28, t: lv >= 3 ? 2.8 : 2.1, len: R * (1 + U1('ls') * .12) * (E2('ls') ? 1.25 : 1), d: 10 + 4 * (lv - 1) + (lv >= 4 ? 5 : 0), n: E2('ls') ? 4 : U2('ls') ? 3 : lv >= 5 ? 2 : 1, sp: Math.PI * 2 / (lv >= 3 ? 2.8 : 2.1) });
     snd('nova'); return true;
   }
   if (k === 'ts') {
     const n = (lv >= 5 ? 3 : lv >= 2 ? 2 : 1) + U2('ts') + E2('ts') * 2; const ts = randIn(n, R); if (!ts.length) return false;
-    ts.forEach(e => { const a = Math.atan2(e.y, e.x); addFX({ k: 'torn', x: Math.cos(a) * 18, y: Math.sin(a) * 18, a, t: 4 + U1('ts'), r: (lv >= 4 ? 16 : 12) * (E2('ts') ? 1.5 : 1), d: (8 + 3 * (lv - 1) + (lv >= 4 ? 4 : 0)) * (E2('ts') ? 1.5 : 1), tick: 0 }); });
+    ts.forEach(e => { const a = Math.atan2(e.y, e.x); addFX({ k: 'torn', x: Math.cos(a) * 18, y: Math.sin(a) * 18, a, t: 4 + U1('ts'), r: (lv >= 4 ? 16 : 12) * (E2('ts') ? 1.5 : 1), d: (11 + 4 * (lv - 1) + (lv >= 4 ? 5 : 0)) * (E2('ts') ? 1.5 : 1), tick: 0 }); });
     snd('zap'); return true;
   }
   if (k === 'vk') {
-    const ts = randIn(E2('vk') ? 12 : 3 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0) + U1('vk'), R * 1.1); if (!ts.length) return false;
-    const d = 35 + 12 * (lv - 1) + (lv >= 3 ? 12 : 0), dps = 6 + 3 * lv + (lv >= 5 ? 8 : 0);
+    const ts = randIn(E2('vk') ? 12 : 3 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0) + U1('vk'), R); if (!ts.length) return false;
+    const d = 45 + 16 * (lv - 1) + (lv >= 3 ? 14 : 0), dps = 8 + 4 * lv + (lv >= 5 ? 10 : 0);
     ts.forEach(e => { aoe(e.x, e.y, 14, d, 'fire', q => { q.burn = 2; q.burnD = Math.max(q.burnD, 5); }); addFX({ k: 'boom', x: e.x, y: e.y, r: 14, t: .35, max: .35 }); addFX({ k: 'patch', x: e.x, y: e.y, r: U2('vk') ? 16 : 11, t: U2('vk') ? 5 : 2.5, dps, tick: 0 });
       for (let i = 0; i < 8; i++) PT.push({ x: e.x, y: e.y, vx: rnd(-40, 40), vy: rnd(-80, -30), t: .6, c: Math.random() < .5 ? '#ff6020' : '#3a1a10' }); });
     shake = Math.max(shake, .2); snd('thunder'); return true;
@@ -1049,7 +1049,7 @@ function cast(k, lv) {
   if (k === 'sw') {
     const c = densest(R); if (!c) return false;
     let hx = c.x, hy = c.y; const hd = Math.hypot(hx, hy) || 1; if (hd < 40) { hx = hx / hd * 40; hy = hy / hd * 40; } // nicht auf dem König
-    addFX({ k: 'hole', x: hx, y: hy, t: lv >= 5 ? 4.5 : 3, max: lv >= 5 ? 4.5 : 3, r: (40 + (lv >= 3 ? 12 : 0) + lv * 3) * (1 + U1('sw') * .25), d: 15 + 6 * (lv - 1) + (lv >= 4 ? 8 : 0), pull: (lv >= 5 ? 45 : 30) * (1 + U1('sw') * .25), imp: U2('sw') ? 2.5 : 1, tick: 0 });
+    addFX({ k: 'hole', x: hx, y: hy, t: lv >= 5 ? 4.5 : 3, max: lv >= 5 ? 4.5 : 3, r: (40 + (lv >= 3 ? 12 : 0) + lv * 3) * (1 + U1('sw') * .25), d: 44 + 15 * (lv - 1) + (lv >= 4 ? 18 : 0), pull: (lv >= 5 ? 50 : 36) * (1 + U1('sw') * .25), imp: U2('sw') ? 2.5 : 1, tick: 0 });
     if (E2('sw')) { const o = randIn(1, R)[0]; if (o) { let ox = o.x, oy = o.y; const od = Math.hypot(ox, oy) || 1; if (od < 40) { ox = ox / od * 40; oy = oy / od * 40; } addFX({ k: 'hole', x: ox, y: oy, t: 3, max: 3, r: 40 * (1 + U1('sw') * .25), d: 15 + 6 * (lv - 1), pull: 30, imp: U2('sw') ? 2.5 : 1, tick: 0 }); } }
     snd('boss'); return true;
   }
@@ -1171,7 +1171,7 @@ function update(dt) {
     } else if (f.k === 'patch') {
       f.tick -= dt; if (f.tick <= 0) { f.tick = .33; aoe(f.x, f.y, f.r, f.dps * .33, 'fire'); }
     } else if (f.k === 'cloud') {
-      f.tick -= dt; if (f.tick <= 0) { f.tick = .33; aoe(f.x, f.y, f.r, f.dps * .33, 'poison', e => e.slow = Math.max(e.slow, .5)); }
+      f.tick -= dt; if (f.tick <= 0) { f.tick = .33; aoe(f.x, f.y, f.r, f.dps * .33, 'poison', e => e.slow = Math.max(e.slow, .8)); }
     } else if (f.k === 'spike' && f.t <= .2 && !f.done) {
       f.done = 1; aoe(f.x, f.y, 9, f.d, 'frost', e => { if (!e.T.boss) e.frz = Math.max(e.frz, f.fz); else e.slow = Math.max(e.slow, f.fz); });
     } else if (f.k === 'beam') {

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v3.0</title>
+<title>Königsgold · v3.1</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -287,7 +287,7 @@ body{background:#0f0c12}
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bIntro">📜 Geschichte ansehen</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v3.0 · Testphase</div>
+    <div class="ver">v3.1 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -352,7 +352,7 @@ body{background:#0f0c12}
 
 <script>
 'use strict';
-const VER = '3.0', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '3.1', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -732,7 +732,7 @@ const ST_N = [
   { id: 's', x: 55, y: 214, ic: '🚀', n: 'Frühstart', max: 2, c: geo(240, 2.4), req: { c: 2 }, d: l => `Startet mit Zauberstufe ${1 + l}, sobald du ihn wählst` },
   { id: 'o', x: 245, y: 214, ic: '⚡', n: 'Überladung', max: 5, c: geo(300, 1.6), req: { d: 3, p: 1 }, d: l => `+${l * 10} % Schaden – jede ${['', '5.', '4.', '4.', '3.', '3.'][l]} Wirkung doppelt` },
   { id: 'u2', x: 150, y: 232, max: 1, c: () => 4500, req: { u1: 2 }, uq: 1 },
-  { id: 'h', x: 55, y: 306, ic: '🏰', n: 'Startrecht', max: 1, k: 1, c: () => 3, req: { d: 1 }, d: l => 'Darf als Startzauber gewählt werden' },
+  { id: 'h', x: 55, y: 306, ic: '🏰', n: 'Startrecht', max: 1, k: 1, c: () => 8, req: { d: 1 }, d: l => 'Darf als Startzauber gewählt werden – jedes weitere Startrecht kostet 6 👑 mehr' },
   { id: 'm', x: 245, y: 306, ic: '👑', n: 'Meister', max: 1, k: 1, c: () => 4, req: { o: 1, u2: 1 }, d: l => 'Zauberstufe 6 möglich, +25 % Schaden' },
   { id: 'v', x: 150, y: 340, ic: '⚔️', n: 'Veteran', max: 10, c: geo(400, 1.45), req: { u2: 1 }, kill: l => [100, 250, 500, 1000, 2000, 3500, 5000, 7500, 10000, 15000][l], d: l => `+${l * 6} % Schaden – wächst nur mit Untoten, die dieser Zauber erledigt` },
   { id: 'e', x: 150, y: 450, max: 1, k: 1, c: () => 12, req: { m: 1, v: 5 }, kill: () => 5000, evo: 1 },
@@ -747,7 +747,7 @@ const ST_N = [
 ];
 // Spätere Zauber sind teurer zu verbessern
 const spMul = k => 1 + ((SP[k] && SP[k].u || 1) - 1) * .06;
-const crownAdd = (k, id) => { const u = (SP[k] && SP[k].u) || 1; return id === 'h' ? Math.floor(u / 5) : id === 'm' ? Math.floor(u / 12) : id === 'e' ? Math.floor(u / 10) : id === 'x3' ? Math.floor(u / 12) : 0; };
+const crownAdd = (k, id) => { const u = (SP[k] && SP[k].u) || 1; return id === 'h' ? Math.floor(u / 3) + 6 * Object.keys(SP).filter(q => q !== 'fb' && SL(q, 'h')).length : id === 'm' ? Math.floor(u / 12) : id === 'e' ? Math.floor(u / 10) : id === 'x3' ? Math.floor(u / 12) : 0; };
 // Erwachen: nach langem Grinden wird der Zauber zu einer Spezial-Fähigkeit
 const EVO = {
   fb: ['🐦‍🔥', 'Phönixfeuer', 'Jede Explosion schleudert drei kleine Feuerbälle weiter'],

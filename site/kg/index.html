@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v3.2</title>
+<title>Königsgold · v3.3</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Königsgold">
@@ -248,6 +248,18 @@ body{background:#0f0c12}
 .seg button{background:var(--pnl);border-color:var(--edge);color:var(--ink)}
 #ovHelp .card,#ovPick .card{color:var(--ink)}
 .sb{background:#16110f}
+/* Mittelalter-Look: alles eckig wie Pixel-Steinblöcke */
+body *:not(#_){border-radius:0!important}
+#unl .ur:not(#_){border-radius:50%!important}
+.kn.spec{outline:2px solid var(--bc);outline-offset:3px}
+button,.panel,.card,.it,.kn,.chip,.stat div,.sp,.kbig,.verd,.sb{box-shadow:inset -3px -3px 0 rgba(0,0,0,.35),inset 3px 3px 0 rgba(255,255,255,.08)}
+img.pxe{height:1.15em;width:auto;vertical-align:-.2em;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
+.bil{width:min(360px,92vw);display:flex;flex-direction:column;gap:4px;margin:0 auto}
+#dStat .bil p{display:flex;align-items:center;gap:10px;margin:0;padding:6px 10px;background:#1c1416;border:3px solid #3a2e28;animation:tabIn .35s ease-out both}
+.bil p:nth-child(2){animation-delay:.08s!important}.bil p:nth-child(3){animation-delay:.16s!important}.bil p:nth-child(4){animation-delay:.24s!important}.bil p:nth-child(5){animation-delay:.32s!important}.bil p:nth-child(6){animation-delay:.4s!important}.bil p:nth-child(7){animation-delay:.48s!important}.bil p:nth-child(8){animation-delay:.56s!important}.bil p:nth-child(9){animation-delay:.64s!important}.bil p:nth-child(10){animation-delay:.72s!important}
+.bil i{font-style:normal;font-size:20px;width:26px;text-align:center}.bil span{flex:1;text-align:left;color:#c8b898;font-size:15px}.bil b{color:#ffd54a;font-size:17px}
+#dStat{display:block}
+.it span{white-space:nowrap}.it span img.pxe{height:.75em;vertical-align:0}.kn u img.pxe,.kn b img.pxe{height:.9em}
 </style>
 </head>
 <body>
@@ -293,7 +305,7 @@ body{background:#0f0c12}
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bIntro">📜 Geschichte ansehen</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v3.2 · Testphase</div>
+    <div class="ver">v3.3 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -359,7 +371,7 @@ body{background:#0f0c12}
 
 <script>
 'use strict';
-const VER = '3.2', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '3.3', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -903,6 +915,35 @@ function itemIcon(it) {
   }
   return ICACHE[key] = c.toDataURL();
 }
+// Alle Emojis werden zu kleinen 8-Bit-Bildern (gleicher Pixel-Stil wie das Spiel)
+const PXE = {}, EMO1 = /\p{Extended_Pictographic}/u, EMO = /\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?)*\uFE0F?/gu;
+function pxEmoji(e) {
+  if (PXE[e]) return PXE[e];
+  const N = 16, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '14px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.fillText(e, N / 2, N / 2 + 1);
+  const d = x.getImageData(0, 0, N, N), p = d.data, on = i => p[i * 4 + 3] > 110;
+  const o = x.createImageData(N + 2, N + 2), q = o.data, solid = [];
+  for (let i = 0; i < N * N; i++) solid[i] = on(i);
+  for (let y = -1; y <= N; y++) for (let xx = -1; xx <= N; xx++) {
+    const k = ((y + 1) * (N + 2) + xx + 1) * 4, i = y * N + xx, ins = y >= 0 && y < N && xx >= 0 && xx < N;
+    if (ins && solid[i]) { const a = p[i * 4 + 3] / 255; for (let ch = 0; ch < 3; ch++) q[k + ch] = Math.min(255, Math.round(p[i * 4 + ch] / a / 48) * 48 + 16); q[k + 3] = 255; }
+    else { const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const X = xx + dx, Y = y + dy; return X >= 0 && X < N && Y >= 0 && Y < N && solid[Y * N + X]; }); if (nb) { q[k] = 10; q[k + 1] = 6; q[k + 2] = 18; q[k + 3] = 255; } }
+  }
+  const c2 = document.createElement('canvas'); c2.width = c2.height = N + 2; c2.getContext('2d').putImageData(o, 0, 0);
+  return PXE[e] = c2.toDataURL();
+}
+function pixify(root) {
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => (n.parentNode && /^(SCRIPT|STYLE|TEXTAREA|INPUT|CANVAS)$/.test(n.parentNode.nodeName)) || !EMO1.test(n.nodeValue) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const list = []; let n; while ((n = tw.nextNode())) list.push(n);
+  for (const t of list) {
+    const f = document.createDocumentFragment(), str = t.nodeValue; let last = 0; EMO.lastIndex = 0; let m;
+    while ((m = EMO.exec(str))) { if (m.index > last) f.appendChild(document.createTextNode(str.slice(last, m.index))); const im = document.createElement('img'); im.className = 'pxe'; im.alt = m[0]; im.src = pxEmoji(m[0]); f.appendChild(im); last = m.index + m[0].length; }
+    if (last < str.length) f.appendChild(document.createTextNode(str.slice(last)));
+    t.parentNode.replaceChild(f, t);
+  }
+}
+let pxQ = false; new MutationObserver(() => { if (pxQ) return; pxQ = true; requestAnimationFrame(() => { pxQ = false; pixify(document.body); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+requestAnimationFrame(() => pixify(document.body));
 const iconImg = (k, cls) => `<img class="${cls || 'pi'}" src="${typeof k === 'object' ? itemIcon(k) : iconURL(k)}" alt="">`;
 
 /* ---------- Trophäen ---------- */
@@ -976,7 +1017,7 @@ function resize() {
   const dpr = Math.min(3, window.devicePixelRatio || 1), w = innerWidth, h = innerHeight;
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   cv.style.width = w + 'px'; cv.style.height = h + 'px';
-  S = Math.max(1, Math.min(cv.width, cv.height) / 235); // etwas weiter rausgezoomt (auch krumme Skalierung, damit jedes Handy gleich viel sieht)
+  S = Math.max(1, Math.min(cv.width, cv.height) / 258); // etwas weiter rausgezoomt (auch krumme Skalierung, damit jedes Handy gleich viel sieht)
   BW = Math.ceil(cv.width / S); BH = Math.ceil(cv.height / S);
   buf.width = BW * Z; buf.height = BH * Z;
   CX = Math.round(BW / 2); CY = Math.round(BH * (BH > BW ? .5 : .54));
@@ -1084,6 +1125,7 @@ function hurt(e, d, s) {
 }
 function kill(e) {
   if (CUR && M.kc) M.kc[CUR] = (M.kc[CUR] || 0) + 1;
+  if (run) { run.kcr = run.kcr || {}; if (CUR) run.kcr[CUR] = (run.kcr[CUR] || 0) + 1; run.kt = run.kt || {}; run.kt[e.t] = (run.kt[e.t] || 0) + 1; }
   e.dead = 1; run.kills++; DEAD.push({ s: e.T.spr, fr: Math.floor(e.an) % 2, x: e.x, y: e.y - (e.T.fly ? 5 : 0), t: .35, flip: e.T.flip ? e.x > 0 : false, boss: e.T.boss });
   if (e.t === 'skel') for (let i = 0; i < 4; i++) PT.push({ x: e.x + rnd(-3, 3), y: e.y - rnd(2, 8), vx: rnd(-35, 35), vy: rnd(-55, -15), t: rnd(.4, .7), c: '#f2f2ee' });
   for (let i = 0; i < 6; i++) PT.push({ x: e.x, y: e.y - 4, vx: rnd(-30, 30), vy: rnd(-40, 5), t: rnd(.25, .5), c: { ghost: '#e8eef8', zomb: '#6fae4f', bat: '#7a3aa0', ghoul: '#9a7a8e', knight: '#8e8c9e', mummy: '#d8cca8', wraith: '#4a2a6a', necro: '#7a3aa0', hound: '#c8352c' }[e.t] || '#d8d8d0' });
@@ -1722,7 +1764,16 @@ function die() {
   newShop(); save();
   try { if (window.BB && BB.record) BB.record('kr', w, { g, k: run.kills }); } catch (e) {}
   $('dSub').textContent = g > 0 ? '…aber er stirbt reich.' : '…und arm wie eine Kirchenmaus.';
-  $('dStat').innerHTML = `<div>Welle <b>${w}</b>${newBest ? ' ⭐' : ''}</div><div>Gold <b>+${fmt(g)}</b> 🪙</div><div>Untote <b>${fmt(run.kills)}</b></div><div>Stufe <b>${run.lvl}</b></div>${run.crowns ? `<div>Kronen <b>+${run.crowns}</b> 👑</div>` : ''}${zins ? `<div>Zinsen <b>+${fmt(zins)}</b> 🪙</div>` : ''}`;
+  { // Rundenbilanz
+    const mm = Math.floor(run.t / 60), ss = Math.floor(run.t % 60), kr = run.kcr || {}, best = Object.keys(kr).sort((a, b) => kr[b] - kr[a])[0];
+    const bosses = Object.keys(run.kt || {}).filter(t => ET[t] && ET[t].boss).reduce((a, t) => a + run.kt[t], 0);
+    const rows = [['🌊', 'Welle erreicht', w + (newBest ? ' ⭐ Rekord!' : '')], ['⏳', 'Überlebt', `${mm}:${String(ss).padStart(2, '0')} min`], ['💀', 'Untote besiegt', fmt(run.kills)],
+      ['👑', 'Bosse besiegt', bosses], ['🪙', 'Gold gesammelt', '+' + fmt(g)], ['📦', 'Beute gefunden', run.loot.length + ' Teile'], ['📜', 'Stufe erreicht', run.lvl]];
+    if (run.crowns) rows.push(['👑', 'Kronen verdient', '+' + run.crowns]);
+    if (zins) rows.push(['💰', 'Zinsen', '+' + fmt(zins)]);
+    if (best) rows.push([spIc(best), 'Bester Zauber', `${spName(best)} · ${fmt(kr[best])}`]);
+    $('dStat').innerHTML = `<div class="bil">${rows.map(r => `<p><i>${r[0]}</i><span>${r[1]}</span><b>${r[2]}</b></p>`).join('')}</div>`;
+  }
   $('dLoot').innerHTML = run.loot.length ? run.loot.map(it => `<div style="border-color:${RAR[it.r][1]}">${iconImg(it, 'pi')} ${iName(it)}</div>`).join('') + (lost.length ? '<div>Tasche voll – Beute verloren!</div>' : '') : (achOpen() ? '<div>🏆 Neue Trophäe abholen!</div>' : '');
   startFall();
 }

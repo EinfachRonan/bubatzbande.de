@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v3.6</title>
+<title>Königsgold · v3.7</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Königsgold">
@@ -325,7 +325,7 @@ img.pxe{height:1em;width:auto;vertical-align:-.12em;image-rendering:pixelated;im
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bIntro">📜 Geschichte ansehen</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v3.6 · Testphase</div>
+    <div class="ver">v3.7 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -391,7 +391,7 @@ img.pxe{height:1em;width:auto;vertical-align:-.12em;image-rendering:pixelated;im
 
 <script>
 'use strict';
-const VER = '3.6', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '3.7', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -443,7 +443,7 @@ function mkSprite(rows, mode, pal) {
   const x = c.getContext('2d');
   // Umriss
   const solid = (cx, cy) => cy >= 0 && cy < h && cx >= 0 && cx < (rows[cy] || '').length && rows[cy][cx] !== '.';
-  x.fillStyle = mode === 'white' ? '#ffffff' : '#0a0612';
+  x.fillStyle = mode === 'white' ? '#ffffff' : mode === 'hell' ? '#c8102a' : '#0a0612';
   for (let yy = -1; yy <= h; yy++) for (let xx = -1; xx <= w; xx++) {
     if (solid(xx, yy)) continue;
     if (solid(xx - 1, yy) || solid(xx + 1, yy) || solid(xx, yy - 1) || solid(xx, yy + 1)) x.fillRect(xx + 1, yy + 1, 1, 1);
@@ -454,6 +454,7 @@ function mkSprite(rows, mode, pal) {
     if (mode === 'white') col = '#ffffff';
     else if (mode === 'ice') col = mixC(col, '#8fe6ff', .55);
     else if (mode === 'fire') col = mixC(col, '#ff7a2a', .35);
+    else if (mode === 'hell') col = ch === 'E' || ch === 'e' ? '#ffe040' : mixC(col, '#3a0618', .55);
     x.fillStyle = col; x.fillRect(xx + 1, yy + 1, 1, 1);
   }
   return c;
@@ -464,7 +465,7 @@ function mixC(a, b, t) {
   return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
 }
 const SC = {};
-for (const k in SPR) SC[k] = SPR[k].map(f => ({ n: mkSprite(f), w: mkSprite(f, 'white'), i: mkSprite(f, 'ice'), f: mkSprite(f, 'fire') }));
+for (const k in SPR) SC[k] = SPR[k].map(f => ({ n: mkSprite(f), w: mkSprite(f, 'white'), i: mkSprite(f, 'ice'), f: mkSprite(f, 'fire'), h: mkSprite(f, 'hell') }));
 SC.king = [(() => { const r = kingRows({}), pl = kingPal({}); return { n: mkSprite(r, 0, pl), w: mkSprite(r, 'white', pl), i: mkSprite(r, 'ice', pl), f: mkSprite(r, 'fire', pl) }; })()];
 // Der König trägt, was angelegt ist – ohne Ausrüstung sitzt er im schlichten Kittel da
 // Der König: 36×40 Pixel, Schicht für Schicht – jedes angelegte Teil sieht man an ihm
@@ -1296,21 +1297,30 @@ function startList() {
 
 function spawn(t, boss) {
   const T = ET[t], a = Math.random() * Math.PI * 2, w = run.wave - 1;
-  const hm = 1.3 * (1 + w * .27 + w * w * .024) * Math.pow(1.06, Math.max(0, w - 20)) * (boss ? 1 + w * .05 : 1);
+  const gb = gebiet(), hell = !boss && gb >= 3, tm = boss ? 1 : 1 + gb * .6;
+  const hm = 1.3 * (1 + w * .27 + w * w * .024) * Math.pow(1.06, Math.max(0, w - 20)) * (boss ? 1 + w * .05 : 1) * tm * (hell ? 1.25 : 1);
   const e = {
     t, T, x: Math.cos(a) * R0, y: Math.sin(a) * R0, hp: T.hp * hm, mhp: T.hp * hm, spd: T.spd * rnd(.9, 1.1),
-    dmg: T.dmg * (1 + w * .09), r: T.boss ? Math.round(T.r * 1.3) : T.r, slow: 0, frz: 0, burn: 0, burnD: 0, flash: 0, atk: rnd(0, .5), an: Math.random() * 10, obT: 0, dead: 0
+    dmg: T.dmg * (1 + w * .09) * (boss ? 1 : 1 + gb * .25), elite: hell ? 1 : 0, gb, r: T.boss ? Math.round(T.r * 1.3) : T.r, slow: 0, frz: 0, burn: 0, burnD: 0, flash: 0, atk: rnd(0, .5), an: Math.random() * 10, obT: 0, dead: 0
   };
-  E.push(e); if (T.n && !T.boss && run && !SHOT) { run.seenE = run.seenE || {}; if (!run.seenE[t]) { run.seenE[t] = 1; toast(`⚠ Neuer Gegner: ${T.n}`); } }
+  E.push(e); if (T.n && !T.boss && run && !SHOT) { run.seenE = run.seenE || {}; const key = t + (hell ? '!' : ''); if (!run.seenE[key]) { run.seenE[key] = 1; toast(`⚠ Neuer Gegner: ${hell ? 'Verfluchter ' : ''}${T.n}`); } }
   return e;
 }
 const BOSSES = ['boss', 'bplague', 'bvamp', 'blich', 'bdrag']; // jede 5. Welle ein anderer Boss, danach wieder von vorn (stärker)
+// Alle 10 Wellen ein neues Gebiet: ganz andere Untote, deutlich zäher und stärker
+const GEBIETE = [
+  { n: 'Die Gruft', pool: w => [['skel', 10], ['zomb', 6], ['bat', w >= 2 ? 5 : 0], ['ghost', w >= 4 ? 4 : 0], ['ghoul', w >= 6 ? 2 : 0], ['knight', w >= 8 ? 2 : 0]] },
+  { n: 'Die Katakomben', pool: w => [['knight', 8], ['mummy', 7], ['wraith', 5], ['ghoul', 4], ['ghost', 3], ['golem', w >= 15 ? 1.2 : 0]] },
+  { n: 'Das Totenreich', pool: w => [['hound', 7], ['wraith', 5], ['knight', 5], ['mummy', 4], ['golem', 2], ['necro', 2]] },
+  { n: 'Der Höllenschlund', pool: w => [['hound', 6], ['knight', 6], ['wraith', 5], ['mummy', 5], ['ghoul', 4], ['golem', 2.5], ['necro', 2.5]], hell: 1 }
+];
+const gebiet = (w = run.wave) => Math.floor(Math.max(0, w - 1) / 10);
+const GEB = (w) => GEBIETE[Math.min(GEBIETE.length - 1, gebiet(w))];
 function waveType() {
-  const w = run.wave, pool = [['skel', 10], ['zomb', 6], ['bat', w >= 2 ? 5 : 0], ['ghost', w >= 4 ? 4 : 0], ['ghoul', w >= 6 ? 2 + w * .1 : 0],
-    ['knight', w >= 8 ? 3 : 0], ['mummy', w >= 10 ? 3 : 0], ['wraith', w >= 12 ? 3 : 0], ['golem', w >= 15 ? 1 : 0], ['necro', w >= 18 ? 1.2 : 0], ['hound', w >= 20 ? 3 : 0]];
+  const pool = GEB().pool(run.wave);
   let s = 0; pool.forEach(p => s += p[1]); let r = Math.random() * s;
   for (const p of pool) { if ((r -= p[1]) <= 0) return p[0]; }
-  return 'skel';
+  return pool[0][0];
 }
 
 /* ---------- Kampf ---------- */
@@ -1336,7 +1346,7 @@ function kill(e) {
   if (e.t === 'skel') for (let i = 0; i < 4; i++) PT.push({ x: e.x + rnd(-3, 3), y: e.y - rnd(2, 8), vx: rnd(-35, 35), vy: rnd(-55, -15), t: rnd(.4, .7), c: '#f2f2ee' });
   for (let i = 0; i < 6; i++) PT.push({ x: e.x, y: e.y - 4, vx: rnd(-30, 30), vy: rnd(-40, 5), t: rnd(.25, .5), c: { ghost: '#e8eef8', zomb: '#6fae4f', bat: '#7a3aa0', ghoul: '#9a7a8e', knight: '#8e8c9e', mummy: '#d8cca8', wraith: '#4a2a6a', necro: '#7a3aa0', hound: '#c8352c' }[e.t] || '#d8d8d0' });
   run.xp += e.T.xp * xpMul();
-  const gv = (e.T.gold + Math.floor(run.wave / 10)) * (CUR ? 1 + SL(CUR, 'g') * .15 : 1) * (e.T.boss ? 1 + ML('boss') * .25 : 1) * (Math.random() < ML('midas') * .04 ? 3 : 1), n = Math.min(6, Math.ceil(gv));
+  const gv = (e.T.gold + Math.floor(run.wave / 10) + (e.gb || 0) + (e.elite ? 1 : 0)) * (CUR ? 1 + SL(CUR, 'g') * .15 : 1) * (e.T.boss ? 1 + ML('boss') * .25 : 1) * (Math.random() < ML('midas') * .04 ? 3 : 1), n = Math.min(6, Math.ceil(gv));
   for (let i = 0; i < n; i++) C.push({ x: e.x, y: e.y, vx: rnd(-35, 35), vy: rnd(-45, -10), t: 0, v: gv / n });
   if (!e.T.boss && run.chests < 2 + run.wave * .6 && Math.random() < (e.t === 'ghoul' ? .035 : .005)) { run.chests++; C.push({ x: e.x, y: e.y, vx: rnd(-20, 20), vy: -50, t: -.5, v: 0, chest: 1 }); }
   if (e.T.boss) { shake = .5; snd('thunder'); run.crowns++; const it = genItem(run.wave * 1.6 + rnd(0, 3), ML('boss') >= 2 ? 2 : 1); run.loot.push(it); toast(`👑 ${e.T.n} besiegt! +1 Krone · Beute: ${iName(it)}`); if (!E.some(q => !q.dead && q.T.boss)) musPlay('kampf'); }
@@ -1485,6 +1495,7 @@ function update(dt) {
   if (run.wt >= WAVE_LEN) {
     run.wt = 0; run.wave++;
     if (run.wave % 5 === 0) { const bt = BOSSES[(run.wave / 5 - 1) % BOSSES.length]; banner('Welle ' + run.wave, '☠ ' + ET[bt].sub, 1); snd('boss'); spawn(bt, 1); musPlay('fest'); shake = .6; $('bossDim').style.opacity = 1; setTimeout(() => $('bossDim').style.opacity = 0, 2200); }
+    else if (run.wave > 1 && (run.wave - 1) % 10 === 0) { const G = GEB(); banner('Welle ' + run.wave, `⚔ Neues Gebiet: ${G.n} – zähere Untote!`, 1); snd('boss'); shake = .4; }
     else banner('Welle ' + run.wave);
   }
   // Spawnen
@@ -1705,7 +1716,7 @@ function draw() {
   L.sort((a, c) => a.y - c.y);
   for (const e of L) {
     if (e.king) { drawKing(); continue; }
-    const fr = Math.floor(e.an) % 2, mode = e.flash > 0 ? 'w' : e.frz > 0 ? 'i' : e.burn > 0 && Math.floor(tAll * 10) % 2 ? 'f' : e.slow > 0 ? 'i' : 'n';
+    const fr = Math.floor(e.an) % 2, mode = e.flash > 0 ? 'w' : e.frz > 0 ? 'i' : e.burn > 0 && Math.floor(tAll * 10) % 2 ? 'f' : e.slow > 0 ? 'i' : e.elite ? 'h' : 'n';
     let ox = 0, oy = 0;
     if (e.lunge > 0) { const d = Math.hypot(e.x, e.y) || 1; ox = -e.x / d * 2; oy = -e.y / d * 2; }
     const flip = e.T.flip ? e.x > 0 : false;

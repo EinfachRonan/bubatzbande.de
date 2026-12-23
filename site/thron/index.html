@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v2.7</title>
+<title>Königsgold · v2.8</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -95,7 +95,7 @@ button.it.em{cursor:pointer}
 .kbar{height:8px;border-radius:4px;background:#100c0b;border:2px solid #2a201a;overflow:hidden;margin:2px 0 4px}.kbar i{display:block;height:100%;background:linear-gradient(90deg,#c89a2a,#ffe066)}
 .sel{outline:3px solid #fff;outline-offset:2px}
 #treeS{position:relative}
-#tree{position:absolute;left:0;top:0;width:2200px;height:2200px;transform-origin:0 0}
+#tree{position:absolute;left:0;top:0;width:2600px;height:2600px;transform-origin:0 0}
 .zb{display:flex;gap:5px}.zb button{width:40px;height:34px;border:3px solid #2e2428;background:#1c161a;color:#e8d8b0;border-radius:6px;font:400 18px 'Lilita One',system-ui;cursor:pointer}
 .kn.root{width:68px;height:68px;margin:-4px 0 0 -4px;border-width:4px}.kn.root i{font-size:30px}
 .bl.sl2{font-size:13px;letter-spacing:.5px;transform:translate(-50%,0)}
@@ -287,7 +287,7 @@ body{background:#0f0c12}
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bIntro">📜 Geschichte ansehen</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v2.7 · Testphase</div>
+    <div class="ver">v2.8 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -352,7 +352,7 @@ body{background:#0f0c12}
 
 <script>
 'use strict';
-const VER = '2.7', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '2.8', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -465,32 +465,83 @@ function kingRows(eq, part) {
   // Bart
   f(14, 13, 21, 14, 'W'); f(16, 14, 19, 14, 'w'); f(13, 15, 22, 18, 'W'); f(14, 19, 21, 21, 'W'); f(15, 22, 20, 23, 'W'); f(16, 24, 19, 24, 'W'); f(17, 25, 18, 25, 'W');
   f(21, 15, 22, 18, 'w'); f(20, 19, 21, 21, 'w'); p(20, 22, 'w'); p(19, 24, 'w');
-  // Krone je nach Seltenheit
-  if (eq.krone) {
-    const r = eq.krone.r;
+  // Kopfbedeckung (Krone, Mützen, Helme …) – sieht aus wie im Laden
+  if (eq.krone) drawHead(f, p, eq.krone, 0, 0);
+  // Amulett
+  if (eq.amulett) { f(14, 16, 14, 17, 'z'); f(21, 16, 21, 17, 'z'); p(15, 18, 'z'); p(20, 18, 'z'); f(16, 19, 19, 19, 'z'); f(17, 20, 18, 21, 'A'); if (eq.amulett.r >= 2) { p(16, 20, 'A'); p(19, 20, 'A'); } }
+  // Ring
+  if (eq.ring) { p(9, 20, 'I'); p(10, 20, 'I'); }
+  // Zepter: steht in der rechten Hand, die Finger liegen um den Stab
+  if (eq.zepter) { const sc = (eq.zepter.v || 0) === 2 || eq.zepter.v === 3 ? 'O' : 'z'; f(26, 6, 26, 28, sc); p(26, 28, 'c' === sc ? 'y' : 'y'); drawStaffHead(f, p, eq.zepter, 0, 0); f(24, 19, 27, 21, 'S'); f(25, 22, 27, 22, 's'); p(27, 20, 's'); p(24, 21, 's'); }
+  return g.map(r => r.join(''));
+}
+// Aussehen der Ausrüstung: jede Art sieht anders aus (v = Variante, r = Seltenheit)
+const METAL = [['#9aa0a8', '#5c6068'], ['#e0e6ee', '#8890a0'], ['#f5c542', '#a8771e'], ['#ffd84a', '#c87a10']];
+const VAR = {
+  krone: [{ n: 'Krone' }, { n: 'Zackenkrone' }, { n: 'Narrenkappe', cl: ['#d8343c', '#3a6ad8'] }, { n: 'Zipfelmütze', cl: ['#c8352c', '#f6f2e8'] }, { n: 'Hörnerhelm' }, { n: 'Turban', cl: ['#f0e6d0', '#c8352c'] }, { n: 'Diadem' }, { n: 'Kochmütze', cl: ['#ffffff', '#c8ccd4'] }],
+  zepter: [{ n: 'Juwelzepter' }, { n: 'Kreuzzepter' }, { n: 'Kristallstab' }, { n: 'Totenkopfstab' }, { n: 'Dreizack' }, { n: 'Mondstab' }],
+  robe: [{ n: 'Purpurrobe', cl: ['#7a3ac0', '#4a1e78'] }, { n: 'Blutrobe', cl: ['#c8352c', '#7a1c1c'] }, { n: 'Meeresrobe', cl: ['#3a5ac8', '#22357a'] }, { n: 'Waldrobe', cl: ['#3a8a4a', '#24582e'] }, { n: 'Nachtrobe', cl: ['#34344a', '#1c1c28'] }, { n: 'Sonnenrobe', cl: ['#e0a020', '#9a6a10'] }, { n: 'Rosenrobe', cl: ['#e070a0', '#9a3a68'] }],
+  umhang: [{ n: 'Purpurumhang', cl: ['#5a2a8c', '#36184f'] }, { n: 'Jägerumhang', cl: ['#3a8a4a', '#24582e'] }, { n: 'Sternenumhang', cl: ['#1e3a8a', '#10204e'] }, { n: 'Feuerumhang', cl: ['#d8502c', '#8a2a14'] }, { n: 'Wolfsfell', cl: ['#8a8a92', '#55555c'] }],
+  stiefel: [{ n: 'Lederstiefel', cl: ['#6a4a2a', '#3e2a16'] }, { n: 'Eisenstiefel', cl: ['#8e8c9e', '#5c5a6c'] }, { n: 'Samtstiefel', cl: ['#5a2a6a', '#36183e'] }, { n: 'Goldstiefel', cl: ['#c89a2a', '#7a5a12'] }, { n: 'Drachenstiefel', cl: ['#3a8a4a', '#24582e'] }],
+  amulett: [{ n: 'Rubinamulett', g: '#ff3a4a' }, { n: 'Saphiramulett', g: '#3a8cff' }, { n: 'Smaragdamulett', g: '#3ad06a' }, { n: 'Amethystamulett', g: '#c050ff' }, { n: 'Bernsteinamulett', g: '#ffb020' }],
+  ring: [{ n: 'Rubinring', g: '#ff3a4a' }, { n: 'Saphirring', g: '#3a8cff' }, { n: 'Smaragdring', g: '#3ad06a' }, { n: 'Amethystring', g: '#c050ff' }, { n: 'Bernsteinring', g: '#ffb020' }]
+};
+const vOf = it => VAR[it.s] ? VAR[it.s][(it.v || 0) % VAR[it.s].length] : {};
+// Kopfbedeckung auf ein Raster zeichnen (ox/oy verschieben, damit es auch als Laden-Bild geht)
+function drawHead(f0, p0, it, ox, oy) {
+  const f = (a, b, c, d, ch) => f0(a + ox, b + oy, c + ox, d + oy, ch), p = (a, b, ch) => p0(a + ox, b + oy, ch), r = it.r, v = (it.v || 0) % VAR.krone.length;
+  if (v === 0) {
     f(14, 6, 21, 7, 'C'); f(14, 7, 21, 7, 'c');
     if (r === 0) { p(14, 5, 'C'); f(17, 5, 18, 5, 'C'); p(21, 5, 'C'); }
     if (r === 1) { f(14, 4, 14, 5, 'C'); f(17, 3, 18, 5, 'C'); f(21, 4, 21, 5, 'C'); f(17, 6, 18, 6, 'G'); }
     if (r >= 2) { f(14, 5, 21, 7, 'C'); f(14, 7, 21, 7, 'c'); f(14, 3, 14, 4, 'C'); f(16, 3, 16, 4, 'C'); f(17, 2, 18, 4, 'C'); f(19, 3, 19, 4, 'C'); f(21, 3, 21, 4, 'C'); p(15, 6, 'G'); f(17, 6, 18, 6, 'G'); p(20, 6, 'G'); }
     if (r === 3) { f(15, 1, 15, 3, 'C'); f(20, 1, 20, 3, 'C'); f(16, 0, 19, 0, 'C'); f(17, 0, 18, 1, 'G'); p(14, 2, 'C'); p(21, 2, 'C'); }
+  } else if (v === 1) { // Zackenkrone
+    f(14, 6, 21, 7, 'C'); f(14, 7, 21, 7, 'c'); f(14, 3, 14, 5, 'C'); f(16, 1, 16, 5, 'C'); f(17, 4, 18, 5, 'C'); f(19, 1, 19, 5, 'C'); f(21, 3, 21, 5, 'C');
+    p(16, 0, 'G'); p(19, 0, 'G'); f(17, 6, 18, 6, 'G'); if (r >= 2) { p(14, 2, 'G'); p(21, 2, 'G'); }
+  } else if (v === 2) { // Narrenkappe mit Glöckchen
+    f(14, 5, 17, 7, 'C'); f(18, 5, 21, 7, 'D'); f(14, 7, 21, 7, 'c');
+    f(12, 3, 14, 5, 'C'); p(11, 4, 'C'); p(11, 5, 'C'); p(10, 6, 'C'); p(10, 7, 'G');
+    f(21, 3, 23, 5, 'D'); p(24, 4, 'D'); p(24, 5, 'D'); p(25, 6, 'D'); p(25, 7, 'G');
+    f(17, 2, 18, 4, 'D'); f(16, 3, 16, 4, 'C'); p(17, 1, 'D'); p(18, 0, 'G');
+  } else if (v === 3) { // Zipfelmütze
+    f(14, 5, 21, 7, 'C'); f(14, 7, 21, 7, 'D'); f(15, 3, 20, 4, 'C'); f(17, 1, 20, 2, 'C'); f(20, 0, 22, 0, 'C'); p(23, 1, 'C'); p(24, 2, 'C'); f(24, 3, 25, 4, 'D'); if (r >= 2) p(16, 6, 'G');
+  } else if (v === 4) { // Hörnerhelm
+    f(15, 3, 20, 3, 'C'); f(14, 4, 21, 7, 'C'); f(14, 7, 21, 7, 'c'); f(17, 3, 18, 7, 'c'); p(15, 6, 'G'); p(20, 6, 'G');
+    p(13, 5, 'D'); f(11, 3, 12, 4, 'D'); p(11, 2, 'D'); p(10, 1, 'D'); p(22, 5, 'D'); f(23, 3, 24, 4, 'D'); p(24, 2, 'D'); p(25, 1, 'D');
+  } else if (v === 5) { // Turban mit Feder
+    f(13, 4, 22, 7, 'C'); f(13, 5, 22, 5, 'c'); f(14, 3, 21, 3, 'C'); f(17, 4, 18, 6, 'G'); p(17, 3, 'G'); f(20, 0, 20, 2, 'D'); p(21, 0, 'D'); p(19, 1, 'D');
+  } else if (v === 6) { // Diadem
+    f(14, 6, 21, 6, 'w'); f(15, 5, 20, 5, 'w'); f(13, 7, 22, 7, 'C'); f(16, 6, 19, 6, 'C'); f(17, 5, 18, 5, 'C'); f(17, 4, 18, 4, 'G'); if (r >= 2) { p(14, 6, 'G'); p(21, 6, 'G'); }
+  } else { // Kochmütze
+    f(14, 5, 21, 7, 'C'); f(14, 7, 21, 7, 'D'); f(13, 1, 22, 4, 'C'); f(15, 0, 20, 0, 'C'); p(15, 2, 'D'); p(18, 1, 'D'); p(20, 3, 'D'); if (r >= 2) p(17, 6, 'G');
   }
-  // Amulett
-  if (eq.amulett) { f(14, 16, 14, 17, 'z'); f(21, 16, 21, 17, 'z'); p(15, 18, 'z'); p(20, 18, 'z'); f(16, 19, 19, 19, 'z'); f(17, 20, 18, 21, 'A'); if (eq.amulett.r >= 2) { p(16, 20, 'A'); p(19, 20, 'A'); } }
-  // Ring
-  if (eq.ring) { p(9, 20, 'I'); p(10, 20, 'I'); }
-  // Zepter in der rechten Hand
-  if (eq.zepter) { f(27, 7, 27, 24, 'z'); p(27, 24, 'y'); f(26, 4, 28, 6, 'Z'); p(27, 3, 'z'); f(26, 7, 28, 7, 'z'); if (eq.zepter.r >= 2) { p(25, 5, 'z'); p(29, 5, 'z'); } if (eq.zepter.r === 3) { p(27, 2, 'Z'); p(24, 4, 'z'); p(30, 4, 'z'); } }
-  return g.map(r => r.join(''));
+}
+// Zepter-Kopf (oben am Stab bei x = 26)
+function drawStaffHead(f0, p0, it, ox, oy) {
+  const f = (a, b, c, d, ch) => f0(a + ox, b + oy, c + ox, d + oy, ch), p = (a, b, ch) => p0(a + ox, b + oy, ch), r = it.r, v = (it.v || 0) % VAR.zepter.length;
+  if (v === 0) { f(25, 3, 27, 5, 'Z'); p(26, 2, 'z'); f(25, 6, 27, 6, 'z'); p(25, 3, 'e'); if (r >= 2) { p(24, 4, 'z'); p(28, 4, 'z'); } if (r === 3) p(26, 1, 'Z'); }
+  else if (v === 1) { f(26, 0, 26, 6, 'z'); f(24, 2, 28, 2, 'z'); p(26, 2, 'Z'); if (r >= 2) { p(23, 2, 'Z'); p(29, 2, 'Z'); } }
+  else if (v === 2) { p(26, 0, 'Z'); f(25, 1, 27, 4, 'Z'); p(26, 5, 'Z'); p(25, 1, 'e'); p(26, 2, 'e'); if (r >= 2) { p(24, 3, 'Z'); p(28, 2, 'Z'); } }
+  else if (v === 3) { f(25, 2, 27, 4, 'W'); p(24, 3, 'W'); p(28, 3, 'W'); p(25, 3, 'Z'); p(27, 3, 'Z'); f(25, 5, 27, 5, 'W'); p(26, 5, 'K'); }
+  else if (v === 4) { f(24, 1, 24, 4, 'z'); f(26, 0, 26, 4, 'z'); f(28, 1, 28, 4, 'z'); f(24, 5, 28, 5, 'z'); p(26, 6, 'Z'); p(24, 0, 'e'); p(28, 0, 'e'); }
+  else { f(25, 1, 26, 1, 'Z'); p(24, 2, 'Z'); p(24, 3, 'Z'); p(24, 4, 'Z'); f(25, 5, 26, 5, 'Z'); p(27, 3, 'e'); f(25, 6, 27, 6, 'z'); }
+}
+function itemPal(it) {
+  const o = { e: '#ffffff', K: '#140c1c', W: '#f2f2ee', w: '#b8bcc8', z: '#e8bc48', y: '#a8771e' }, m = METAL[it.r], va = vOf(it);
+  if (it.s === 'krone') { const cloth = va.cl; o.C = cloth ? cloth[0] : m[0]; o.c = cloth ? m[0] : m[1]; o.D = cloth ? cloth[1] : '#e8e0c8'; o.G = GEM[it.r]; if (!cloth && it.v === 4) o.D = '#e8e0c8'; }
+  if (it.s === 'zepter') { o.Z = GEM[it.r]; o.z = m[0]; o.y = m[1]; }
+  return o;
 }
 function kingPal(eq) {
   const o = { Y: '#f5c542', y: '#a8771e', P: '#5b2c8c', p: '#3a1a5c', X: '#ff3a4a', S: '#f2b48c', s: '#d89a72', K: '#140c1c', n: '#d0705a', W: '#f2f2ee', w: '#b8bcc8', T: '#7a6a58', t: '#4e4236', H: '#f6f2e8', k: '#1a1a1a', z: '#e8bc48', M: '#e8b84a' };
-  if (eq.krone) { const l = LOOK.krone[eq.krone.r]; o.C = l[0]; o.c = l[1]; o.G = GEM[eq.krone.r]; }
-  if (eq.robe) { const l = LOOK.robe[eq.robe.r]; o.R = l[0]; o.r = l[1]; }
-  if (eq.umhang) { const l = LOOK.umhang[eq.umhang.r]; o.U = l[0]; o.u = l[1]; }
-  if (eq.stiefel) { const l = LOOK.stiefel[eq.stiefel.r]; o.B = l[0]; o.b = l[1]; }
-  if (eq.amulett) o.A = GEM[eq.amulett.r];
-  if (eq.ring) o.I = GEM[eq.ring.r];
-  if (eq.zepter) o.Z = GEM[eq.zepter.r];
+  if (eq.krone) { const q = itemPal(eq.krone); o.C = q.C; o.c = q.c; o.D = q.D; o.G = q.G; }
+  if (eq.robe) { const l = vOf(eq.robe).cl; o.R = l[0]; o.r = l[1]; if (eq.robe.r < 2) { o.H = mixC(l[0], '#ffffff', .25); o.k = l[1]; } }
+  if (eq.umhang) { const l = vOf(eq.umhang).cl; o.U = l[0]; o.u = l[1]; }
+  if (eq.stiefel) { const l = vOf(eq.stiefel).cl; o.B = l[0]; o.b = l[1]; }
+  if (eq.amulett) { o.A = vOf(eq.amulett).g; }
+  if (eq.ring) { o.I = vOf(eq.ring).g; }
+  if (eq.zepter) { const q = itemPal(eq.zepter); o.Z = q.Z; o.e = '#ffffff'; if (eq.zepter.r >= 2) o.z = METAL[eq.zepter.r][0]; }
   return o;
 }
 let KV = 0;
@@ -498,8 +549,8 @@ let KV = 0;
 function kingParts() {
   const eq = (typeof M !== 'undefined' && M.eq) || {}, eqC = Object.assign({}, eq, { krone: eq.krone || { r: 2 } });
   const T = kingRows(eq, 'throne'), F = kingRows(eqC), pal = kingPal(eqC);
-  const body = F.map((r, y) => r.split('').map((ch, x) => ('Cc'.includes(ch) || ch === 'G' && y < 8) ? '.' : (T[y][x] !== '.' && T[y][x] === ch) ? '.' : ch).join(''));
-  const crown = F.map((r, y) => r.split('').map(ch => ('Cc'.includes(ch) || ch === 'G' && y < 8) ? ch : '.').join(''));
+  const body = F.map((r, y) => r.split('').map((ch, x) => ('CcDG'.includes(ch) && y < 9) ? '.' : (T[y][x] !== '.' && T[y][x] === ch) ? '.' : ch).join(''));
+  const crown = F.map((r, y) => r.split('').map(ch => ('CcDG'.includes(ch) && y < 9) ? ch : '.').join(''));
   const trim = rows => { const ys = rows.map((r, i) => /[^.]/.test(r) ? i : -1).filter(i => i >= 0); return rows.slice(ys[0], ys[ys.length - 1] + 1); };
   return { throne: mkSprite(T, 0, pal), body: mkSprite(body, 0, pal), crown: mkSprite(trim(crown), 0, pal), H: F.length };
 }
@@ -507,6 +558,7 @@ function buildKing() {
   const eq = (typeof M !== 'undefined' && M.eq) || {}, rows = kingRows(eq), pal = kingPal(eq);
   SC.king = [{ n: mkSprite(rows, 0, pal), w: mkSprite(rows, 'white', pal), i: mkSprite(rows, 'ice', pal), f: mkSprite(rows, 'fire', pal), v: ++KV }];
   for (const k in GLOWC) delete GLOWC[k];
+  if (eq.zepter) { HX = 8; HY = -30; } else { HX = 0; HY = -20; }
 }
 
 /* ---------- Gegner ---------- */
@@ -680,11 +732,22 @@ const ST_N = [
   { id: 's', x: 55, y: 214, ic: '🚀', n: 'Frühstart', max: 2, c: geo(240, 2.4), req: { c: 2 }, d: l => `Startet mit Zauberstufe ${1 + l}, sobald du ihn wählst` },
   { id: 'o', x: 245, y: 214, ic: '⚡', n: 'Überladung', max: 5, c: geo(300, 1.6), req: { d: 3, p: 1 }, d: l => `+${l * 10} % Schaden – jede ${['', '5.', '4.', '4.', '3.', '3.'][l]} Wirkung doppelt` },
   { id: 'u2', x: 150, y: 232, max: 1, c: () => 4500, req: { u1: 2 }, uq: 1 },
-  { id: 'h', x: 55, y: 306, ic: '🏰', n: 'Startrecht', max: 1, k: 1, c: () => 2, req: { s: 1 }, d: l => 'Darf als Startzauber gewählt werden' },
+  { id: 'h', x: 55, y: 306, ic: '🏰', n: 'Startrecht', max: 1, k: 1, c: () => 1, req: { d: 1 }, d: l => 'Darf als Startzauber gewählt werden' },
   { id: 'm', x: 245, y: 306, ic: '👑', n: 'Meister', max: 1, k: 1, c: () => 4, req: { o: 1, u2: 1 }, d: l => 'Zauberstufe 6 möglich, +25 % Schaden' },
   { id: 'v', x: 150, y: 340, ic: '⚔️', n: 'Veteran', max: 10, c: geo(400, 1.45), req: { u2: 1 }, kill: l => [100, 250, 500, 1000, 2000, 3500, 5000, 7500, 10000, 15000][l], d: l => `+${l * 6} % Schaden – wächst nur mit Untoten, die dieser Zauber erledigt` },
-  { id: 'e', x: 150, y: 450, max: 1, k: 1, c: () => 12, req: { m: 1, v: 5 }, kill: () => 5000, evo: 1 }
+  { id: 'e', x: 150, y: 450, max: 1, k: 1, c: () => 12, req: { m: 1, v: 5 }, kill: () => 5000, evo: 1 },
+  // Weg der Vervielfachung (links außen)
+  { id: 'x1', ic: '👥', n: 'Doppelwirkung', max: 3, c: geo(350, 1.8), req: { c: 2 }, d: l => `${l * 10} % Chance, dass der Zauber sofort ein zweites Mal wirkt` },
+  { id: 'x2', ic: '🎯', n: 'Salve', max: 2, c: geo(2500, 2.2), req: { x1: 3, u1: 1 }, d: l => `+${l * 15} % Chance auf Doppelwirkung, und ab und zu sogar ein dritter Wurf` },
+  { id: 'x3', ic: '🌟', n: 'Sternensalve', max: 1, k: 1, c: () => 6, req: { x2: 2, m: 1 }, d: () => 'Jede Doppelwirkung bringt einen weiteren Wurf mit – Zauber wirken fast immer doppelt' },
+  // Weg der Präzision (rechts außen)
+  { id: 'k', ic: '🗡️', n: 'Präzision', max: 5, c: geo(250, 1.6), req: { p: 1 }, d: l => `+${l * 5} % Chance auf doppelten Schaden (nur dieser Zauber)` },
+  { id: 'g', ic: '💰', n: 'Beutezauber', max: 3, c: geo(700, 1.9), req: { k: 2 }, d: l => `Untote, die dieser Zauber erledigt, geben +${l * 15} % Gold` },
+  { id: 'q', ic: '☠️', n: 'Todesstoß', max: 3, c: geo(3000, 2), req: { k: 5, o: 2 }, d: l => `Trifft er Untote unter ${l * 6} % Leben, sterben sie sofort (keine Bosse)` }
 ];
+// Spätere Zauber sind teurer zu verbessern
+const spMul = k => 1 + ((SP[k] && SP[k].u || 1) - 1) * .06;
+const crownAdd = (k, id) => { const u = (SP[k] && SP[k].u) || 1; return id === 'h' ? Math.floor(u / 15) : id === 'm' ? Math.floor(u / 12) : id === 'e' ? Math.floor(u / 10) : id === 'x3' ? Math.floor(u / 12) : 0; };
 // Erwachen: nach langem Grinden wird der Zauber zu einer Spezial-Fähigkeit
 const EVO = {
   fb: ['🐦‍🔥', 'Phönixfeuer', 'Jede Explosion schleudert drei kleine Feuerbälle weiter'],
@@ -723,7 +786,9 @@ const SPU = {
   sw: [['🧲', 'Ereignishorizont', l => `+${l * 25} % Sog und Größe`], ['💥', 'Implosion', () => 'Explosion am Ende 2,5× so stark']],
   ob: [['🔮', 'Mehr Kugeln', l => `+${l} Kugel${l > 1 ? 'n' : ''}`], ['🛡️', 'Wirbel', () => 'Kugeln treffen doppelt so oft']]
 };
-const stNode = (k, n) => n.evo ? Object.assign({}, n, { ic: EVO[k][0], n: 'Erwachen: ' + EVO[k][1], d: () => EVO[k][2], spec: 1, big: 1 }) : n.uq == null ? n : Object.assign({}, n, { ic: SPU[k][n.uq][0], n: SPU[k][n.uq][1], d: SPU[k][n.uq][2], spec: 1 });
+const stNode = (k, n) => stCost(k, stNode0(k, n));
+const stCost = (k, n) => Object.assign({}, n, { c: n.k ? l => n.c(l) + crownAdd(k, n.id) : l => Math.round(n.c(l) * spMul(k) / 10) * 10 });
+const stNode0 = (k, n) => n.evo ? Object.assign({}, n, { ic: EVO[k][0], n: 'Erwachen: ' + EVO[k][1], d: () => EVO[k][2], spec: 1, big: 1 }) : n.uq == null ? n : Object.assign({}, n, { ic: SPU[k][n.uq][0], n: SPU[k][n.uq][1], d: SPU[k][n.uq][2], spec: 1 });
 const U1 = k => SL(k, 'u1'), U2 = k => SL(k, 'u2');
 const stReq = (k, n) => !n.req || Object.entries(n.req).every(([r, v]) => SL(k, r) >= v);
 let CUR = null; // welcher Zauber trifft gerade (für Zauber-Baum-Boni)
@@ -769,9 +834,9 @@ function genItem(p, rMin = 0, slot) {
   const st = [[main, statVal(main, p, r)]];
   const pool = ['gold', 'xp', 'regen', 'crit', 'dmg', 'hp'].filter(k => k !== main);
   for (let i = 0; i < r; i++) { const k = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; st.push([k, statVal(k, p, r, 1)]); }
-  return { id: Date.now().toString(36) + (ITEM_ID++), s, r, p, st };
+  return { id: Date.now().toString(36) + (ITEM_ID++), s, r, p, st, v: Math.floor(Math.random() * VAR[s].length) };
 }
-const iName = it => INAME[it.s][it.r];
+const iName = it => { const n = vOf(it).n || INAME[it.s][it.r]; return it.r === 3 ? n + ' der Ahnen' : it.r === 2 ? 'Runen-' + n : n; };
 const iPrice = it => Math.round(3 * (20 + it.p * 9) * [1, 2.2, 4.5, 9][it.r]);
 const iSell = it => Math.max(1, Math.round(iPrice(it) * .3));
 const bagMax = () => 30 + ML('bag') * 15;
@@ -803,7 +868,28 @@ function iconURL(k) {
   if (ICACHE[k]) return ICACHE[k];
   const c = mkSprite(ISPR[k]); return ICACHE[k] = c.toDataURL();
 }
-const iconImg = (k, cls) => `<img class="${cls || 'pi'}" src="${iconURL(k)}" alt="">`;
+function itemIcon(it) {
+  const key = it.s + it.r + '_' + (it.v || 0); if (ICACHE[key]) return ICACHE[key];
+  let c;
+  if (it.s === 'krone' || it.s === 'zepter') {
+    const N = 16, g = Array.from({ length: N }, () => Array(N).fill('.'));
+    const f = (x0, y0, x1, y1, ch) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (g[y] && x >= 0 && x < N) g[y][x] = ch; }, p = (x, y, ch) => f(x, y, x, y, ch);
+    if (it.s === 'krone') drawHead(f, p, it, -10, 3);
+    else { const sc = (it.v || 0) === 2 || it.v === 3 ? 'O' : 'z'; for (let i = 0; i < 9; i++) p(8 - i, 7 + i, sc); p(8, 7, sc); drawStaffHead(f, p, it, -16, 0); }
+    const rows = g.map(r => r.join('')), ys = rows.map((r, i) => /[^.]/.test(r) ? i : -1).filter(i => i >= 0);
+    c = mkSprite(rows.slice(ys[0], ys[ys.length - 1] + 1), 0, itemPal(it));
+  } else {
+    const va = vOf(it), m = METAL[it.r], pal = {};
+    if (it.s === 'robe') { pal.R = va.cl[0]; pal.W = it.r >= 2 ? '#f6f2e8' : va.cl[1]; }
+    if (it.s === 'umhang') { pal.P = va.cl[0]; pal.p = va.cl[1]; }
+    if (it.s === 'stiefel') { pal.O = va.cl[0]; pal.o = va.cl[1]; pal.y = m[0]; }
+    if (it.s === 'amulett') { pal.G = va.g; pal.Y = m[0]; pal.y = m[1]; }
+    if (it.s === 'ring') { pal.B = va.g; pal.Y = m[0]; }
+    c = mkSprite(ISPR[it.s], 0, pal);
+  }
+  return ICACHE[key] = c.toDataURL();
+}
+const iconImg = (k, cls) => `<img class="${cls || 'pi'}" src="${typeof k === 'object' ? itemIcon(k) : iconURL(k)}" alt="">`;
 
 /* ---------- Trophäen ---------- */
 const ACH = [
@@ -976,7 +1062,8 @@ function thQ(e) { const nx = e.x / (18 + e.r), ny = e.y < 0 ? e.y / (31 + e.r + 
 function keepOut() { for (const e of E) { if (e.dead) continue; const q = thQ(e); if (q < 1) { if (q < .05) { const a = Math.random() * 6.28; e.x = Math.cos(a) * (14 + e.r); e.y = Math.sin(a) * (14 + e.r); } else { e.x /= q; e.y /= q; } } } }
 function hurt(e, d, s) {
   if (e.dead) return;
-  e.hp -= d * dmgMul(s) * spDmg(CUR) * (e.frz > 0 && SL('nv', 'u2') ? 1.3 : 1) * (Math.random() < critC() ? 2 : 1); e.flash = .07;
+  e.hp -= d * dmgMul(s) * spDmg(CUR) * (e.frz > 0 && SL('nv', 'u2') ? 1.3 : 1) * (Math.random() < critC() + (CUR ? SL(CUR, 'k') * .05 : 0) ? 2 : 1); e.flash = .07;
+  if (CUR && e.hp > 0 && !e.T.boss && SL(CUR, 'q') && e.hp < e.mhp * SL(CUR, 'q') * .06) e.hp = 0;
   if (e.hp > 0 && ML('exec') && !e.T.boss && e.hp < e.mhp * ML('exec') * .05) e.hp = 0;
   if (e.hp <= 0) kill(e);
 }
@@ -986,7 +1073,7 @@ function kill(e) {
   if (e.t === 'skel') for (let i = 0; i < 4; i++) PT.push({ x: e.x + rnd(-3, 3), y: e.y - rnd(2, 8), vx: rnd(-35, 35), vy: rnd(-55, -15), t: rnd(.4, .7), c: '#f2f2ee' });
   for (let i = 0; i < 6; i++) PT.push({ x: e.x, y: e.y - 4, vx: rnd(-30, 30), vy: rnd(-40, 5), t: rnd(.25, .5), c: { ghost: '#e8eef8', zomb: '#6fae4f', bat: '#7a3aa0', ghoul: '#9a7a8e', knight: '#8e8c9e', mummy: '#d8cca8', wraith: '#4a2a6a', necro: '#7a3aa0', hound: '#c8352c' }[e.t] || '#d8d8d0' });
   run.xp += e.T.xp * xpMul();
-  const gv = (e.T.gold + Math.floor(run.wave / 10)) * (e.T.boss ? 1 + ML('boss') * .25 : 1) * (Math.random() < ML('midas') * .04 ? 3 : 1), n = Math.min(6, Math.ceil(gv));
+  const gv = (e.T.gold + Math.floor(run.wave / 10)) * (CUR ? 1 + SL(CUR, 'g') * .15 : 1) * (e.T.boss ? 1 + ML('boss') * .25 : 1) * (Math.random() < ML('midas') * .04 ? 3 : 1), n = Math.min(6, Math.ceil(gv));
   for (let i = 0; i < n; i++) C.push({ x: e.x, y: e.y, vx: rnd(-35, 35), vy: rnd(-45, -10), t: 0, v: gv / n });
   if (!e.T.boss && run.chests < 2 + run.wave * .6 && Math.random() < (e.t === 'ghoul' ? .035 : .005)) { run.chests++; C.push({ x: e.x, y: e.y, vx: rnd(-20, 20), vy: -50, t: -.5, v: 0, chest: 1 }); }
   if (e.T.boss) { shake = .5; snd('thunder'); run.crowns++; const it = genItem(run.wave * 1.6 + rnd(0, 3), ML('boss') >= 2 ? 2 : 1); run.loot.push(it); toast(`👑 ${e.T.n} besiegt! +1 Krone · Beute: ${iName(it)}`); }
@@ -1018,7 +1105,7 @@ function densest(r) {
 function aoe(x, y, r, d, s, fx) {
   for (const e of E) if (!e.dead && (e.x - x) ** 2 + (e.y - y) ** 2 <= (r + e.r) ** 2) { hurt(e, d, s); if (fx) fx(e); }
 }
-const HX = 0, HY = -20; // Zauberhand des Königs
+let HX = 0, HY = -20; // Zauberhand des Königs – mit Zepter kommt alles aus der Zepterspitze
 const BMY = -8; // Mitte des Throns (Ursprung des Lichtstrahls)
 function cast(k, lv) {
   const R = rng();
@@ -1152,7 +1239,7 @@ function update(dt) {
   for (const k in run.sp) {
     const s = run.sp[k]; if (k === 'ob') continue;
     s.cd -= dt;
-    if (s.cd <= 0) { CUR = k; const ov = SL(k, 'o') && ((s.n = (s.n || 0) + 1) % [0, 5, 4, 4, 3, 3][SL(k, 'o')] === 0); const ok = cast(k, s.lv); if (ok && ov) cast(k, s.lv); CUR = null; if (ok) { CASTFX = .22; CASTC = { fire: '#ff7a30', frost: '#8fe6ff', storm: '#ffe860', arcane: '#c080ff', poison: '#8ae04a', holy: '#fff2a0' }[SP[k].s]; } if (ok) { s.cd = s.max = Math.max(.25, SP[k].cd(s.lv) * cdm * spCd(k)); s.rdy = 0; } else { s.cd = .15; s.rdy = 1; } }
+    if (s.cd <= 0) { CUR = k; const ov = SL(k, 'o') && ((s.n = (s.n || 0) + 1) % [0, 5, 4, 4, 3, 3][SL(k, 'o')] === 0); const ok = cast(k, s.lv); if (ok && ov) cast(k, s.lv); if (ok) { const ch = SL(k, 'x1') * .1 + SL(k, 'x2') * .15 + SL(k, 'x3') * .3; if (Math.random() < ch) { cast(k, s.lv); if (SL(k, 'x3') || (SL(k, 'x2') && Math.random() < .3)) cast(k, s.lv); } } CUR = null; if (ok) { CASTFX = .22; CASTC = { fire: '#ff7a30', frost: '#8fe6ff', storm: '#ffe860', arcane: '#c080ff', poison: '#8ae04a', holy: '#fff2a0' }[SP[k].s]; } if (ok) { s.cd = s.max = Math.max(.25, SP[k].cd(s.lv) * cdm * spCd(k)); s.rdy = 0; } else { s.cd = .15; s.rdy = 1; } }
   }
   // Arkane Kugeln
   if (run.sp.ob) {
@@ -1510,6 +1597,7 @@ function drawKing() {
     b.globalAlpha = .4 * a; for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, -1], [-1, 1], [1, 1]]) b.drawImage(sil, ox + dx, oy + dy);
     b.globalAlpha = 1; if (Math.random() < .5) PT.push({ x: rnd(-14, 14), y: rnd(-30, 4), vx: 0, vy: -18, t: .3, c: CASTC }); }
   spr('king', 0, 0, 8 + bob * 0, hurtF ? 'f' : 'n');
+  if (CASTFX > 0 && M.eq && M.eq.zepter) { const a = CASTFX / .22; glow(HX, HY, 5 * a + 2, CASTC, .5 * a); glow(HX, HY, 2, '#ffffff', a); }
   // Zauberglanz über der Krone
   if (run && state === 'play' && Math.random() < .2) PT.push({ x: rnd(-6, 6), y: -22 + rnd(-2, 2), vx: 0, vy: -10, t: .3, c: pick(['#ffe066', '#b8f0ff', '#ff9040']) });
 }
@@ -1616,7 +1704,7 @@ function die() {
   try { if (window.BB && BB.record) BB.record('kr', w, { g, k: run.kills }); } catch (e) {}
   $('dSub').textContent = g > 0 ? '…aber er stirbt reich.' : '…und arm wie eine Kirchenmaus.';
   $('dStat').innerHTML = `<div>Welle <b>${w}</b>${newBest ? ' ⭐' : ''}</div><div>Gold <b>+${fmt(g)}</b> 🪙</div><div>Untote <b>${fmt(run.kills)}</b></div><div>Stufe <b>${run.lvl}</b></div>${run.crowns ? `<div>Kronen <b>+${run.crowns}</b> 👑</div>` : ''}${zins ? `<div>Zinsen <b>+${fmt(zins)}</b> 🪙</div>` : ''}`;
-  $('dLoot').innerHTML = run.loot.length ? run.loot.map(it => `<div style="border-color:${RAR[it.r][1]}">${iconImg(it.s, 'pi')} ${iName(it)}</div>`).join('') + (lost.length ? '<div>Tasche voll – Beute verloren!</div>' : '') : (achOpen() ? '<div>🏆 Neue Trophäe abholen!</div>' : '');
+  $('dLoot').innerHTML = run.loot.length ? run.loot.map(it => `<div style="border-color:${RAR[it.r][1]}">${iconImg(it, 'pi')} ${iName(it)}</div>`).join('') + (lost.length ? '<div>Tasche voll – Beute verloren!</div>' : '') : (achOpen() ? '<div>🏆 Neue Trophäe abholen!</div>' : '');
   startFall();
 }
 // Niederlage: alles räumt sich weg, der König wird vom Thron geschleudert, die Krone fällt
@@ -1718,7 +1806,7 @@ const iScore = it => it ? it.st.reduce((a, [k, v]) => a + v * (SW[k] || 0), 0) :
 const cmpTo = it => { const c = M.eq[it.s]; if (!c) return 1; if (c === it) return 0; const d = iScore(it) - iScore(c); return Math.abs(d) < 1e-4 ? 0 : d > 0 ? 1 : -1; };
 const cmpBadge = it => { const v = cmpTo(it); return v > 0 ? '<b class="cmpA up">▲</b>' : v < 0 ? '<b class="cmpA dn">▼</b>' : ''; };
 const slotHTML = (it, attr, empty) => it
-  ? `<button class="it" style="--rc:${RAR[it.r][1]}" ${attr}>${iconImg(it.s)}${/data-(bag|shop)/.test(attr) ? cmpBadge(it) : ''}<span>⚙${it.p}</span></button>`
+  ? `<button class="it" style="--rc:${RAR[it.r][1]}" ${attr}>${iconImg(it)}${/data-(bag|shop)/.test(attr) ? cmpBadge(it) : ''}<span>⚙${it.p}</span></button>`
   : `<button class="it em" ${attr}>${empty ? iconImg(empty, 'pi ghost') : ''}</button>`;
 function renderMarkt() {
   document.querySelectorAll('#mSub [data-ms]').forEach(b => b.classList.toggle('on', b.dataset.ms === mSub));
@@ -1731,7 +1819,7 @@ function renderMarkt() {
   $('bag').innerHTML = Array.from({ length: cells }, (_, i) => M.bag[i] ? slotHTML(M.bag[i], `data-bag="${i}"`) : '<div class="it em"></div>').join('');
   $('shopL').innerHTML = M.shop.map((it, i) => `<div class="sh">${slotHTML(it, `data-shop="${i}"`)}<b class="${M.gold >= iPrice(it) ? '' : 'no'}">${fmt(iPrice(it))} 🪙</b></div>`).join('') || '<div class="hint">Ausverkauft – nach der nächsten Runde gibt\'s neue Ware.</div>';
   $('bBuyBack').style.display = M.sold ? '' : 'none';
-  if (M.sold) $('bBuyBack').innerHTML = `${iconImg(M.sold.s)} Zurückkaufen · ${fmt(iSell(M.sold))} 🪙`;
+  if (M.sold) $('bBuyBack').innerHTML = `${iconImg(M.sold)} Zurückkaufen · ${fmt(iSell(M.sold))} 🪙`;
   const greys = M.bag.filter(i => i.r === 0).length;
   $('bSellGrey').style.display = greys ? '' : 'none';
   $('bSellGrey').textContent = `Alle Grauen verkaufen (${greys})`;
@@ -1802,10 +1890,11 @@ $('bBuyBack').onclick = e => { e.stopPropagation(); const it = M.sold; if (!it) 
 $('bRestock').onclick = e => { e.stopPropagation(); if ((M.crowns || 0) < 1) { toast('Du brauchst 1 👑 Krone'); return; } M.crowns--; newShop(); snd('buy'); save(); renderHub(); };
 // Königreich
 /* ---------- EIN großer Skilltree: Königreich in der Mitte, jeder Zauber als eigener Ast außen herum ---------- */
-const TW = 2200, TC = 1100, RING = 495, SR0 = 560;
+const TW = 2600, TC = 1300, RING = 495, SR0 = 660;
 const kpos = n => ({ x: n.x - KC.x + TC, y: n.y - KC.y + TC });
 // lokale Lage der Zauber-Knoten im Ast (f = nach außen, s = seitlich)
-const STL = { d: [0, 0], c: [95, -64], p: [95, 64], u1: [125, 0], s: [190, -64], o: [190, 64], u2: [222, 0], h: [285, -64], m: [285, 64], v: [322, 0], e: [425, 0] };
+const STL = { d: [0, 0], h: [10, -128], c: [95, -64], p: [95, 64], u1: [125, 0], s: [190, -64], o: [190, 64], u2: [222, 0], m: [285, 64], v: [322, 0], e: [425, 0],
+  x1: [175, -150], x2: [270, -140], x3: [370, -110], k: [175, 150], g: [270, 140], q: [370, 110] };
 const SPC = { fire: '#e0504a', frost: '#4ab8e0', storm: '#e8d040', arcane: '#a868ff', poison: '#6ad040', holy: '#ffe080' };
 const spOrder = () => Object.keys(SP).sort((a, b) => (SP[a].u || 1) - (SP[b].u || 1));
 function spAng(k) { const L = spOrder(), i = L.indexOf(k); return -Math.PI / 2 + i / L.length * Math.PI * 2; }

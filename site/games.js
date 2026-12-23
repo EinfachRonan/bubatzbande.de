@@ -16,7 +16,7 @@ const GAMES = [
 ];
 // Geheim-Spiele: erscheinen nur, wenn per „Code eingeben“ freigeschaltet (mit Konto im Profil, sonst auf diesem Gerät)
 const SECRET = [
-  { k: 'kr', url: 'thron/', name: 'Königsgold', img: 'thron/key.jpg', pos: '50% 50%', text: 'Wie King Dies Rich: Der König zaubert Feuer, Frost und Blitz in die Untoten-Horde. Er stirbt – aber reich. Und nochmal.', tag: 'Testphase · v2.7', sec: 1, cls: 'xl' },
+  { k: 'kr', url: 'thron/', name: 'Königsgold', img: 'thron/key.jpg', pos: '50% 50%', text: 'Wie King Dies Rich: Der König zaubert Feuer, Frost und Blitz in die Untoten-Horde. Er stirbt – aber reich. Und nochmal.', tag: 'Testphase · v2.8', sec: 1, cls: 'xl' },
   { k: 'wk', url: 'werk/', name: 'Bandenwerk', img: 'werk/key.jpg', pos: '50% 50%', text: 'Wie Factorio: Erz bohren, Öfen befeuern, Bänder und Greifarme verlegen, forschen – automatisier alles und starte die Bande-Rakete.', tag: 'Testphase · v0.1', sec: 1, cls: 'xl' },
   { k: 'ol', url: 'oel/', name: 'Ölrausch', img: 'oel/key.jpg', pos: '50% 50%', text: 'Wie Turmoil: Land ersteigern, Öl suchen, Rohre ziehen – und schneller abpumpen als die gierige Konkurrenz. Die Wagen liefern von selbst.', tag: 'Testphase · v0.2', sec: 1, cls: 'xl' },
   { k: 'kg', url: 'kugel/', name: 'Kugel-Kracher', img: 'kugel/key.jpg', pos: '50% 50%', text: 'Wie Zuma: Kanone in der Mitte, die Bande als Kugeln – drei Gleiche platzen, stopp die Kette vor dem Loch.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
@@ -29,7 +29,7 @@ const SECRET = [
   { k: 'kt', url: 'titanen/', name: 'Kräuter-Titanen', img: 'titanen/key.jpg', pos: '50% 70%', text: 'Tap-Kampf wie Tap Titans: Kobold tippen, Bande anheuern, Bosse vor Ablauf der Zeit legen.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
   { k: 'hl', url: 'hoehlenlauf/', name: 'Höhlenlauf', img: 'hoehlenlauf/key.jpg', pos: '50% 45%', text: 'Taverne, Begleiter, Energiekerne – kämpf dich durch die Höhle.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
   { k: 'hw', url: 'wacht/', name: 'Höhlenwacht', img: 'wacht/key.jpg', pos: '50% 0%', text: 'Idle-Auto-Battler: die Bande kämpft allein, du grindest Beute, schmiedest und ziehst dich in die Taverne zurück.', tag: 'Testphase · v6.5', sec: 1, cls: 'xl' },
-  { k: 'ks', url: 'schenke/', name: 'Kräuterschenke', img: 'schenke/key.jpg', pos: '50% 40%', text: 'Monster jagen, grillen, brauen, Gäste bewirten – bau Garten, Braustube, Team und lange Tafeln aus.', tag: 'Testphase · v2.7', sec: 1, cls: 'xl' },
+  { k: 'ks', url: 'schenke/', name: 'Kräuterschenke', img: 'schenke/key.jpg', pos: '50% 40%', text: 'Monster jagen, grillen, brauen, Gäste bewirten – bau Garten, Braustube, Team und lange Tafeln aus.', tag: 'Testphase · v2.8', sec: 1, cls: 'xl' },
 ];
 // Marios eigene Spiele (Ordner site/m-*): Liste erzeugt die Mario-Schleuse. Beta = nur per Code, freigeben für alle macht Ronan in mario-frei.json
 let MARIO = [], MFREI = [];

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v3.3</title>
+<title>Königsgold · v3.4</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -247,7 +247,7 @@ body *:not(#_){border-radius:0!important}
 #unl .ur:not(#_){border-radius:50%!important}
 .kn.spec{outline:2px solid var(--bc);outline-offset:3px}
 button,.panel,.card,.it,.kn,.chip,.stat div,.sp,.kbig,.verd,.sb{box-shadow:inset -3px -3px 0 rgba(0,0,0,.35),inset 3px 3px 0 rgba(255,255,255,.08)}
-img.pxe{height:1.15em;width:auto;vertical-align:-.2em;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
+img.pxe{height:1em;width:auto;vertical-align:-.12em;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
 .bil{width:min(360px,92vw);display:flex;flex-direction:column;gap:4px;margin:0 auto}
 #dStat .bil p{display:flex;align-items:center;gap:10px;margin:0;padding:6px 10px;background:#1c1416;border:3px solid #3a2e28;animation:tabIn .35s ease-out both}
 .bil p:nth-child(2){animation-delay:.08s!important}.bil p:nth-child(3){animation-delay:.16s!important}.bil p:nth-child(4){animation-delay:.24s!important}.bil p:nth-child(5){animation-delay:.32s!important}.bil p:nth-child(6){animation-delay:.4s!important}.bil p:nth-child(7){animation-delay:.48s!important}.bil p:nth-child(8){animation-delay:.56s!important}.bil p:nth-child(9){animation-delay:.64s!important}.bil p:nth-child(10){animation-delay:.72s!important}
@@ -299,7 +299,7 @@ img.pxe{height:1.15em;width:auto;vertical-align:-.2em;image-rendering:pixelated;
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bIntro">📜 Geschichte ansehen</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v3.3 · Testphase</div>
+    <div class="ver">v3.4 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -365,7 +365,7 @@ img.pxe{height:1.15em;width:auto;vertical-align:-.2em;image-rendering:pixelated;
 
 <script>
 'use strict';
-const VER = '3.3', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '3.4', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -911,27 +911,105 @@ function itemIcon(it) {
 }
 // Alle Emojis werden zu kleinen 8-Bit-Bildern (gleicher Pixel-Stil wie das Spiel)
 const PXE = {}, EMO1 = /\p{Extended_Pictographic}/u, EMO = /\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?)*\uFE0F?/gu;
+// Handgezeichnete 8-Bit-Symbole statt Emojis
+const ICO = {
+  coin: ['..yyyyy..', '.yYYYYYy.', 'yYYeYYYYy', 'yYeYYYYYy', 'yYYYYYYYy', 'yYYYYYYYy', 'yYYYYYYyy', '.yYYYYyy.', '..yyyyy..'],
+  crown: ['Y...Y...Y', 'YY.YYY.YY', 'YYYYYYYYY', 'YRYYBYYRY', 'YYYYYYYYY', 'yyyyyyyyy'],
+  swords: ['Q........Q', '.W......W.', '..W....W..', '...W..W...', '....WW....', '....WW....', '...W..W...', '.yY....Yy.', '.o......o.', 'o........o'],
+  stall: ['RWRWRWRWRW', 'RWRWRWRWRW', '.o......o.', '.o.YYe..o.', '.oOOOOOOo.', '.oO....Oo.', '.oOOOOOOo.'],
+  tree: ['...gggg...', '..gmggdg..', '.gmgggggd.', '.ggggdggd.', '..gdggdd..', '....oo....', '....oo....', '...oooo...'],
+  trophy: ['.YYYYYYYY.', 'YYYeYYYYYY', 'Y.YeYYYY.Y', '.YYYYYYYy.', '..yYYYYy..', '....Yy....', '....Yy....', '..YYYYYY..', '..oooooo..'],
+  home: ['....R.....', '...RRR....', '..RRRRR...', '.RRRRRRR..', '.LLLLLLL..', '.LQLLoLL..', '.LQLLoLL..', '.LLLLoLL..'],
+  pause: ['WW..WW', 'WW..WW', 'WW..WW', 'WW..WW', 'WW..WW', 'WW..WW'],
+  play: ['W.....', 'WW....', 'WWW...', 'WWWW..', 'WWW...', 'WW....', 'W.....'],
+  fire: ['....R....', '...RR..R.', '..RNR.RR.', '.RRNNRNR.', '.RNNeNNRR', 'RNNeeeNNR', 'RNeeWeeNR', '.RNeeeNR.', '..RRRRR..'],
+  snow: ['....i....', '.i..W..i.', '..i.W.i..', '...WWW...', 'iWWWWWWWi', '...WWW...', '..i.W.i..', '.i..W..i.', '....i....'],
+  bolt: ['.....YY.', '....YY..', '...YY...', '..YYYYY.', '....YY..', '...YY...', '..YY....', '.Y......'],
+  ring: ['..RRRR..', '.RNeeNR.', 'RNe..eNR', 'Re....eR', 'Re....eR', 'RNe..eNR', '.RNeeNR.', '..RRRR..'],
+  blizzard: ['..wwww....', '.wWWWWw...', 'wWWWWWWww.', 'wWWWWWWWWw', '.wwwwwwww.', '..i..i..i.', '.i..i..i..', '...i..i...'],
+  storm: ['..qqqq....', '.qQQQQq...', 'qQQQQQQqq.', 'qQQQQQQQQq', '.qqqYqqqq.', '...YY.....', '..YYYY....', '....Y.....', '...Y......'],
+  meteor: ['........N', '......NN.', '....NNe..', '..NNe....', '.oOo.....', 'oOOOo....', 'oOoOo....', '.ooo.....'],
+  orb: ['..PPPP..', '.PjjPPP.', 'PjWjPPPP', 'PjjPPPPP', 'PPPPPPPP', '.PPPPPP.', '..yYYy..', '.yYYYYy.'],
+  skull: ['..WWWWW..', '.WWWWWWW.', '.WKKWKKW.', '.WKKWKKW.', '.WWWKWWW.', '..WWWWW..', '..W.W.W..'],
+  poison: ['..mmmmm..', '.mggggmm.', '.mKKgKKg.', '.mKKgKKg.', '.mggKggg.', '..ggggg..', '..g.g.g..'],
+  hammer: ['.QQQQQQ.', '.QWWWWQ.', '.QQQQQQ.', '....o...', '....o...', '....o...', '....o...', '...yYy..'],
+  ice: ['....i.....', '...iWi....', '...iWi..i.', '..iiWii.Wi', '.i.iWi.iWi', '.iiiWiiiWi', 'iiiiiiiiii'],
+  sun: ['Y...Y...Y', '.Y.YYY.Y.', '..YeeeY..', '.YeeWeeY.', 'YYeWWWeYY', '.YeeWeeY.', '..YeeeY..', '.Y.YYY.Y.', 'Y...Y...Y'],
+  tornado: ['wWWWWWWWw', '.wWWWWWw.', '..wWWWWw.', '...wWWw..', '....wWw..', '....wW...', '.....w...'],
+  volcano: ['....N.N...', '...N.e.N..', '....eNe...', '...qNNq...', '..qqNqqq..', '.qqqqqNqq.', 'qqqqqqqqqq'],
+  vortex: ['.jjjjjj.', 'j......j', 'j.PPPP.j', 'j.P..P.j', 'j.P.KP.j', 'j.P..PPj', 'j.PPP...', '.jjjjjjj'],
+  star: ['....Y....', '....Y....', '...YeY...', 'YYYYeYYYY', '.YYeeeYY.', '..YeeeY..', '.YY.Y.YY.', '.Y.....Y.'],
+  sparkle: ['..Y.....', '.YeY....', '..Y..Y..', '.....Y..', '...YYeYY', '.....Y..', '.Y...Y..', 'YeY.....', '.Y......'],
+  hourglass: ['yYYYYYy', '.WeeeW.', '..WeW..', '...e...', '..W.W..', '.WeeeW.', 'yYYYYYy'],
+  eye: ['..WWWWW..', '.WWBBBWW.', 'WWBBKBBWW', '.WWBBBWW.', '..WWWWW..'],
+  bag: ['...yy....', '....y....', '..oOOOo..', '.oOOYOOo.', 'oOOYYYOOo', 'oOOOYOOOo', 'oOOYYYOOo', '.ooooooo.'],
+  shield: ['QQQQQQQQ', 'QBBBBYYQ', 'QBBBBYYQ', 'QBBBBYYQ', '.QBBYYQ.', '..QBYQ..', '...QQ...'],
+  heart: ['.gg.gg.', 'gmggggg', 'ggggggg', '.ggggg.', '..ggg..', '...g...'],
+  scroll: ['oFFFFFFo', '.ffffff.', '.fqqqff.', '.ffffff.', '.fqqqqf.', '.ffffff.', 'oFFFFFFo'],
+  book: ['oooo.oooo', 'offf.fffo', 'ofqf.fqfo', 'offf.fffo', 'ofqf.fqfo', 'offfofffo', 'ooooooooo'],
+  boom: ['N...e...N', '.N.NeN.N.', '..NeeeN..', 'NNeeWeeNN', '..NeeeN..', '.N.NeN.N.', 'N...e...N'],
+  clover: ['.gg.gg.', 'gmgggmg', '.ggggg.', 'gmgggmg', '.gg.gg.', '...d...', '..d....'],
+  arrow: ['...g...', '..ggg..', '.ggggg.', 'ggggggg', '..ggg..', '..ggg..', '..ggg..'],
+  castle: ['L.L...L.L', 'LLL...LLL', 'LQL.L.LQL', 'LLLLLLLLL', 'LLLQQQLLL', 'LLLQKQLLL', 'LLLQKQLLL'],
+  blood: ['...R...', '..RRR..', '.RRRRR.', 'RRnRRRR', 'RnRRRRr', 'RRRRRRr', '.RRRrr.'],
+  twins: ['.SS...SS.', 'SSSS.SSSS', 'SSSS.SSSS', '.SS...SS.', 'BBBB.RRRR', 'BBBBBRRRR'],
+  target: ['..RRRR..', '.RWWWWR.', 'RWRRRRWR', 'RWRWWRWR', 'RWRWWRWR', 'RWRRRRWR', '.RWWWWR.', '..RRRR..'],
+  dagger: ['........W', '.......WQ', '......WQ.', '.....WQ..', '..y.WQ...', '...yQ....', '..oyy....', '.oo..y...', 'oo.......'],
+  axe: ['..QQQ...', '.QWWQo..', 'QWWWQo..', 'QWWQ.o..', '.QQ..o..', '.....o..', '.....o..'],
+  trident: ['Y..Y..Y', 'Y..Y..Y', 'YY.Y.YY', '.YYYYY.', '...Y...', '...Y...', '...y...'],
+  lock: ['..qqq..', '.q...q.', '.q...q.', 'YYYYYYY', 'YYYKYYY', 'YYYKYYY', 'yyyyyyy'],
+  question: ['.WWWW.', 'W....W', '....W.', '...W..', '...W..', '......', '...W..'],
+  check: ['gggggggg', 'g......g', 'g.....Wg', 'g....W.g', 'gW..W..g', 'g.WW...g', 'g......g', 'gggggggg'],
+  cross: ['R.....R', '.R...R.', '..R.R..', '...R...', '..R.R..', '.R...R.', 'R.....R'],
+  warn: ['...Y...', '..YKY..', '..YKY..', '.YYKYY.', '.YYYYY.', 'YYYKYYY', 'YYYYYYY'],
+  gear: ['..Q.Q..', '.QQQQQ.', 'QQQ.QQQ', '.Q...Q.', 'QQQ.QQQ', '.QQQQQ.', '..Q.Q..'],
+  dice: ['wwwwwww', 'wKWWWKw', 'wWWWWWw', 'wWWKWWw', 'wWWWWWw', 'wKWWWKw', 'wwwwwww'],
+  refresh: ['..BBBB.', '.B....B', 'B...BBB', 'B......', '......B', 'BBB...B', 'B....B.', '.BBBB..'],
+  up: ['...Y...', '..YYY..', '.YYYYY.', '...Y...', 'o..Y..o', 'o.....o', 'ooooooo'],
+  down: ['...Y...', '...Y...', '.YYYYY.', '..YYY..', 'o..Y..o', 'o.....o', 'ooooooo'],
+  box: ['OOOOOOOO', 'OooOOooO', 'OOOOOOOO', 'oOOyyOOo', 'oOOOOOOo', 'oooooooo'],
+  meat: ['..oooo.', '.oOOOOo', 'oOOOOOo', 'oOOOOo.', '.ooOo..', '...W...', '..WW...', '.W.W...'],
+  wave: ['...BBB...', '..BWWBB..', '.B...BBB.', 'B..BBBBBB', 'BBBBBBBBB'],
+  cloud: ['..WWWW...', '.WWWWWW..', 'WWWWWWWWW', 'wwwwwwwww'],
+  wind: ['WWWWWW..', '......W.', '.WWWWW..', '........', 'WWWWWWWW', '.......W'],
+  chain: ['.QQ.....', 'Q..Q....', '.QQ.QQ..', '...Q..Q.', '....QQ..'],
+  gem: ['.BBBBB.', 'BiBBBiB', 'BBBBBBB', '.BBBBB.', '..BBB..', '...B...'],
+  fountain: ['...B...', '..B.B..', '.B...B.', 'LLLLLLL', '.LBBBL.', '.LLLLL.'],
+  wall: ['rRRRrRRR', 'RRRRRRRR', 'RRrRRRrR', 'RRRRRRRR', 'rRRRrRRR'],
+  coins: ['.yyyy..', 'yYYYYy.', '.yyyy..', 'yYYYYy.', '.yyyy..', 'yYYYYy.'],
+  card: ['WWWWWW', 'WR..RW', 'W.RR.W', 'W.RR.W', 'WR..RW', 'WWWWWW'],
+  cactus: ['...g...', '.g.g...', '.ggg.g.', '...ggg.', '...g...', '...g...'],
+  hand: ['.Y.Y.Y.', '.Y.Y.Y.', 'YYYYYYY', 'YYYYYYY', '.YYYYY.', '..YYY..'],
+  pack: ['..oo..', '.oOOo.', 'oOOOOo', 'oOyyOo', 'oOOOOo', 'oooooo'],
+  phoenix: ['N.......N', 'NN.....NN', '.NNeRNNN.', '..NeeRN..', '...ReR...', '...NRN...', '..N.N.N..'],
+  lava: ['..N.N...', 'NNNNNNNN', 'NeNNeNNN', 'NNNeNNeN'],
+  beam: ['Y.......', '.YY.....', '..WWY...', '...WWWY.', '....YYWW'],
+  anvil: ['qqqqqqq.', '.qQQQQqq', '..qqqq..', '..qqqq..', '.qqqqqq.']
+};
+const EMAP = {
+  '🪙': 'coin', '👑': 'crown', '⚔': 'swords', '🏪': 'stall', '🌳': 'tree', '🏆': 'trophy', '🏠': 'home', '⏸': 'pause', '▶': 'play',
+  '🔥': 'fire', '❄': 'snow', '⚡': 'bolt', '⭕': 'ring', '🌨': 'blizzard', '🌩': 'storm', '⛈': 'storm', '☄': 'meteor', '🌠': 'meteor',
+  '🔮': 'orb', '☠': 'poison', '☣': 'poison', '💀': 'skull', '🔨': 'hammer', '🧊': 'ice', '🗻': 'ice', '🏔': 'ice', '🥶': 'snow',
+  '🔆': 'sun', '☀': 'sun', '🌞': 'sun', '🌪': 'tornado', '🌋': 'volcano', '🌀': 'vortex', '🌌': 'vortex', '🪐': 'orb', '🧲': 'vortex', '🕳': 'vortex',
+  '✨': 'sparkle', '🌟': 'star', '⭐': 'star', '✳': 'sparkle', '💫': 'sparkle', '✦': 'sparkle',
+  '⏳': 'hourglass', '⏱': 'hourglass', '👁': 'eye', '💰': 'bag', '🛡': 'shield', '💚': 'heart', '📜': 'scroll', '📖': 'book',
+  '💥': 'boom', '💣': 'boom', '🍀': 'clover', '🚀': 'arrow', '🏰': 'castle', '🩸': 'blood', '👥': 'twins', '🎯': 'target',
+  '🗡': 'dagger', '🪓': 'axe', '⚒': 'anvil', '🔱': 'trident', '🔒': 'lock', '❔': 'question', '✅': 'check', '✓': 'check', '❌': 'cross', '⚠': 'warn',
+  '⚙': 'gear', '🎲': 'dice', '🔄': 'refresh', '🔁': 'refresh', '📤': 'up', '📥': 'down', '📦': 'box', '🍗': 'meat', '🌊': 'wave',
+  '☁': 'cloud', '🌬': 'wind', '🔗': 'chain', '💎': 'gem', '⛲': 'fountain', '🧱': 'wall', '🏦': 'coins', '🃏': 'card', '🌵': 'cactus',
+  '✋': 'hand', '🎒': 'pack', '🐦‍🔥': 'phoenix', '🟧': 'lava', '📏': 'beam'
+};
 function pxEmoji(e) {
-  if (PXE[e]) return PXE[e];
-  const N = 16, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
-  x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '14px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.fillText(e, N / 2, N / 2 + 1);
-  const d = x.getImageData(0, 0, N, N), p = d.data, on = i => p[i * 4 + 3] > 110;
-  const o = x.createImageData(N + 2, N + 2), q = o.data, solid = [];
-  for (let i = 0; i < N * N; i++) solid[i] = on(i);
-  for (let y = -1; y <= N; y++) for (let xx = -1; xx <= N; xx++) {
-    const k = ((y + 1) * (N + 2) + xx + 1) * 4, i = y * N + xx, ins = y >= 0 && y < N && xx >= 0 && xx < N;
-    if (ins && solid[i]) { const a = p[i * 4 + 3] / 255; for (let ch = 0; ch < 3; ch++) q[k + ch] = Math.min(255, Math.round(p[i * 4 + ch] / a / 48) * 48 + 16); q[k + 3] = 255; }
-    else { const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const X = xx + dx, Y = y + dy; return X >= 0 && X < N && Y >= 0 && Y < N && solid[Y * N + X]; }); if (nb) { q[k] = 10; q[k + 1] = 6; q[k + 2] = 18; q[k + 3] = 255; } }
-  }
-  const c2 = document.createElement('canvas'); c2.width = c2.height = N + 2; c2.getContext('2d').putImageData(o, 0, 0);
-  return PXE[e] = c2.toDataURL();
+  if (e in PXE) return PXE[e];
+  const n = EMAP[e.replace(/\uFE0F/g, '')] || EMAP[e.replace(/\uFE0F/g, '').replace(/\u200D.*/, '')];
+  return PXE[e] = n && ICO[n] ? mkSprite(ICO[n]).toDataURL() : null;
 }
 function pixify(root) {
   const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => (n.parentNode && /^(SCRIPT|STYLE|TEXTAREA|INPUT|CANVAS)$/.test(n.parentNode.nodeName)) || !EMO1.test(n.nodeValue) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   const list = []; let n; while ((n = tw.nextNode())) list.push(n);
   for (const t of list) {
     const f = document.createDocumentFragment(), str = t.nodeValue; let last = 0; EMO.lastIndex = 0; let m;
-    while ((m = EMO.exec(str))) { if (m.index > last) f.appendChild(document.createTextNode(str.slice(last, m.index))); const im = document.createElement('img'); im.className = 'pxe'; im.alt = m[0]; im.src = pxEmoji(m[0]); f.appendChild(im); last = m.index + m[0].length; }
+    while ((m = EMO.exec(str))) { if (m.index > last) f.appendChild(document.createTextNode(str.slice(last, m.index))); const src = pxEmoji(m[0]); if (src) { const im = document.createElement('img'); im.className = 'pxe'; im.alt = ''; im.src = src; f.appendChild(im); } last = m.index + m[0].length; }
     if (last < str.length) f.appendChild(document.createTextNode(str.slice(last)));
     t.parentNode.replaceChild(f, t);
   }

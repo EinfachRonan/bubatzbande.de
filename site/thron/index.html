@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v1.6</title>
+<title>Königsgold · v1.7</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -88,7 +88,8 @@ button.it.em{cursor:pointer}
 .spc i{font-style:normal;font-size:28px}.spc small{color:#8a7a72;font-size:11px}
 .spc.lk{opacity:.45;cursor:default}.spc.can{border-color:#4ce07a}
 .spc b{font-weight:400;color:#ffe08a;font-size:12px}
-.stt{position:relative;width:300px;height:330px;margin:0 auto}
+.stt{position:relative;width:300px;height:360px;margin:0 auto}
+.kn.spec{border-radius:50%}
 .stt .kn{transform:scale(.92)}
 .sel{outline:3px solid #fff;outline-offset:2px}
 #tree{position:relative;width:880px;height:850px}
@@ -157,17 +158,27 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
 .seg button{font:400 16px 'Lilita One',system-ui;padding:8px 12px;border-radius:12px;border:3px solid #0a0d1c;background:#2b3260;color:#fff;cursor:pointer}
 .seg button.on{background:linear-gradient(#ffe17a,#f5b42a);color:#3b2400}
 .seg button:disabled{opacity:.4}
-#unl{position:fixed;left:50%;top:38%;z-index:40;transform:translate(-50%,-50%);display:none;flex-direction:column;align-items:center;pointer-events:none;text-align:center;width:300px}
-#unl.on{display:flex;animation:unlIn 2.3s ease-out forwards}
-#unl.on::before{content:'';position:absolute;left:-150vw;top:-150vh;width:400vw;height:400vh;background:rgba(5,6,16,.62);z-index:-1}
-#unl .ur{position:absolute;top:-40px;width:220px;height:220px;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,90,.55) 0 12deg,transparent 12deg 30deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);animation:unlSpin 2.3s linear}
-#unl .ui{position:relative;font-size:84px;line-height:1;filter:drop-shadow(0 0 18px #ffd54a) drop-shadow(0 6px 0 #000);animation:unlPop .6s cubic-bezier(.2,1.6,.4,1)}
-#unl .ut{position:relative;margin-top:14px;font-size:20px;color:#fff;letter-spacing:2px;text-transform:uppercase;text-shadow:2px 2px 0 #000}
-#unl .un{position:relative;font-size:38px;color:#ffd54a;text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000}
-#unl .us{position:relative;font-size:14px;color:#c8d0ff;text-shadow:1px 1px 0 #000}
-@keyframes unlIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}20%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
-@keyframes unlPop{0%{transform:scale(0) rotate(-30deg)}100%{transform:scale(1) rotate(0)}}
-@keyframes unlSpin{to{transform:rotate(120deg)}}
+#unl{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;padding:20px;--uc:#ffd54a}
+#unl.on{display:flex;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--uc) 35%,transparent),rgba(5,6,16,.82) 60%);animation:unlBg .3s ease-out}
+#unl.tap{pointer-events:auto;cursor:pointer}
+#unl .uflash{position:fixed;inset:0;background:#fff;animation:unlFlash .45s ease-out forwards;pointer-events:none}
+#unl .ur{position:absolute;left:50%;top:42%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--uc) 70%,transparent) 0 10deg,transparent 10deg 24deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 66%);mask:radial-gradient(circle,#000 18%,transparent 66%);animation:unlSpin 8s linear infinite}
+#unl .ur.r2{width:360px;height:360px;margin:-180px 0 0 -180px;background:repeating-conic-gradient(rgba(255,255,255,.5) 0 4deg,transparent 4deg 30deg);animation:unlSpin 5s linear infinite reverse}
+#unl .ui{position:relative;font-size:110px;line-height:1;filter:drop-shadow(0 0 22px var(--uc)) drop-shadow(0 0 40px var(--uc)) drop-shadow(0 6px 0 #000);animation:unlPop .7s cubic-bezier(.2,1.7,.4,1),unlFloat 2s .7s ease-in-out infinite}
+#unl .ut{position:relative;margin-top:16px;font-size:18px;color:#fff;letter-spacing:2px;text-transform:uppercase;text-shadow:2px 2px 0 #000;animation:unlIn .5s .2s both}
+#unl .un{position:relative;font-size:46px;color:var(--uc);text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,0 0 18px var(--uc);animation:unlZoom .6s .3s cubic-bezier(.2,1.5,.4,1) both}
+#unl .ud{position:relative;max-width:340px;margin-top:10px;padding:10px 14px;border:3px solid var(--uc);border-radius:12px;background:rgba(10,10,26,.85);font-size:17px;line-height:1.3;color:#fff;animation:unlIn .5s .55s both}
+#unl .us{position:relative;margin-top:8px;font-size:14px;color:#c8d0ff;text-shadow:1px 1px 0 #000;animation:unlIn .5s .7s both}
+#unl .utap{position:relative;margin-top:18px;font-size:14px;color:#ffe08a;opacity:0}#unl.tap .utap{animation:inBlink 1.2s infinite;opacity:1}
+#unl .uconf{position:absolute;left:50%;top:42%;width:6px;height:6px;animation:unlConf 1.2s ease-out both}
+@keyframes unlBg{from{opacity:0}}
+@keyframes unlFlash{0%{opacity:.9}100%{opacity:0}}
+@keyframes unlPop{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes unlFloat{50%{transform:translateY(-8px) scale(1.04)}}
+@keyframes unlZoom{0%{transform:scale(2.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes unlIn{0%{transform:translateY(16px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes unlConf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+@keyframes unlSpin{to{transform:rotate(360deg)}}
 #intro{position:fixed;inset:0;z-index:60;display:none;background:#000;font-family:'Lilita One',system-ui}
 #intro.on{display:block}#intro.out{opacity:0;transition:opacity .6s}
 #inC{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
@@ -248,7 +259,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bIntro">📜 Geschichte ansehen</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v1.6 · Testphase</div>
+    <div class="ver">v1.7 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -314,7 +325,7 @@ h2{margin:0;font-weight:400;font-size:32px;color:#ffd54a;text-shadow:3px 3px 0 #
 
 <script>
 'use strict';
-const VER = '1.6', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '1.7', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -485,10 +496,19 @@ function unlockFX(k) { if (M.seenSp[k]) return; M.seenSp[k] = 1; save(); UNQ.pus
 function nextUnlock() {
   const k = UNQ.shift(); if (!k) { unBusy = false; return; } unBusy = true;
   const z = SP[k], el = $('unl'); $('ban').style.opacity = 0; banT = 0;
-  el.innerHTML = `<div class="ur"></div><div class="ui">${z.ic}</div><div class="ut">Neuer Zauber – für immer!</div><div class="un">${z.n}</div><div class="us">${SCH[z.s]} · ab jetzt in jeder Runde dabei${run && run.lvl % 10 === 0 && run.lvl <= 50 ? ' · +1 Zauberplatz' : ''}</div>`;
+  const col = { fire: '#ff7a30', frost: '#8fe6ff', storm: '#ffe860', arcane: '#c080ff', poison: '#8ae04a', holy: '#fff2a0' }[z.s];
+  el.style.setProperty('--uc', col);
+  el.innerHTML = `<div class="uflash"></div><div class="ur"></div><div class="ur r2"></div><div class="ui">${z.ic}</div><div class="ut">✦ Neuer Zauber – für immer! ✦</div><div class="un">${z.n}</div>
+    <div class="ud">${z.d}</div><div class="us">${SCH[z.s]} · ab jetzt in jeder Runde dabei${run && run.lvl % 10 === 0 && run.lvl <= 50 ? ' · +1 Zauberplatz' : ''}</div><div class="utap">Tippen zum Weiterspielen</div>`;
+  for (let i = 0; i < 26; i++) { const c = document.createElement('i'); c.className = 'uconf'; const a = Math.random() * 6.28, r = 120 + Math.random() * 140;
+    c.style.cssText = `--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r}px;background:${i % 3 ? col : '#ffd54a'};animation-delay:${.25 + Math.random() * .2}s`; el.appendChild(c); }
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
-  [784, 988, 1175, 1568].forEach((f, i) => tone(f, .18, 'triangle', .05, 0, i * .09)); noise(.5, .04, 6000);
-  setTimeout(() => { el.classList.remove('on'); setTimeout(nextUnlock, 250); }, 2300);
+  // Fanfare
+  [[523, 0], [659, .12], [784, .24], [1047, .4], [784, .62], [1047, .74]].forEach(([f, t]) => { tone(f, .3, 'square', .05, 0, t); tone(f / 2, .35, 'triangle', .05, 0, t); });
+  noise(.6, .06, 7000); shake = .3;
+  let closed = false; const close = () => { if (closed) return; closed = true; el.classList.remove('on'); el.onclick = null; setTimeout(nextUnlock, 250); };
+  setTimeout(() => { el.onclick = close; el.classList.add('tap'); }, 1100);
+  setTimeout(close, 6000);
 }
 
 /* ---------- Spielstand ---------- */
@@ -535,7 +555,7 @@ const KN = [
   { id: 'zins', b: 'sch', x: 690, y: 460, ic: '🏦', n: 'Zinsen', max: 5, c: geo(250, 1.7), req: ['gold'], d: l => `Nach jeder Runde +${l * 2} % Zinsen auf die Schatzkammer (max. ${l * 60} 🪙)` },
   { id: 'wis', b: 'mue', x: 540, y: 560, ic: '📜', n: 'Hofgelehrte', max: 10, c: geo(35, 1.42), d: l => `+${l * 8} % Erfahrung` },
   { id: 'jest', b: 'mue', x: 540, y: 680, ic: '🃏', n: 'Hofnarr', max: 3, c: geo(60, 2.2), req: ['wis'], d: l => `${1 + l}× neu würfeln pro Runde` },
-  { id: 'heir', b: 'mue', x: 660, y: 620, ic: '👑', n: 'Thronfolge', max: 3, k: 1, c: l => 2 + l * 2, req: ['wis'], d: l => `${1 + l} Startzauber gleichzeitig wählbar` },
+  { id: 'heir', b: 'mue', x: 660, y: 620, ic: '👑', n: 'Thronfolge', max: 3, k: 1, c: l => 2 + l * 2, req: ['wis'], d: l => `${1 + l} Startzauber gleichzeitig (welche: Startrecht im Zauber-Baum)` },
   { id: 'arcane', b: 'aka', x: 450, y: 250, ic: '🔮', n: 'Arkane Akademie', max: 6, c: geo(140, 1.6), d: l => l ? `Arkane Kugeln frei · +${(l - 1) * 10} % Arkan-Schaden` : 'Schaltet „Arkane Kugeln“ frei' },
   { id: 'focus', b: 'aka', x: 450, y: 135, ic: '⏳', n: 'Hofmagier', max: 5, c: geo(220, 1.6), req: ['arcane'], d: l => `−${l * 4} % Abklingzeit aller Zauber` },
   { id: 'shop', b: 'smi', x: 590, y: 230, ic: '🏪', n: 'Händlerstand', max: 2, c: geo(150, 2.5), d: l => `${4 + l} Teile im Markt` },
@@ -550,15 +570,38 @@ const KN = [
 const KC = { x: 450, y: 390 };
 const knReq = n => !n.req || (n.any ? n.req.some(r => ML(r)) : n.req.every(r => ML(r)));
 // Jeder Zauber hat seinen eigenen Baum. Knoten erscheinen erst, wenn der Vorgänger gebaut ist.
+const SL = (k, id) => ((M.st || {})[k] || {})[id] || 0;
 const ST_N = [
   { id: 'd', x: 150, y: 36, ic: '💥', n: 'Macht', max: 5, c: geo(60, 1.5), d: l => `+${l * 15} % Schaden dieses Zaubers` },
-  { id: 'c', x: 62, y: 120, ic: '⏱️', n: 'Tempo', max: 5, c: geo(90, 1.55), req: { d: 1 }, d: l => `−${l * 6} % Abklingzeit dieses Zaubers` },
-  { id: 'p', x: 238, y: 120, ic: '🍀', n: 'Gunst', max: 1, c: () => 160, req: { d: 1 }, d: l => 'Wird beim Aufstieg doppelt so oft angeboten' },
-  { id: 's', x: 62, y: 204, ic: '🚀', n: 'Frühstart', max: 2, c: geo(240, 2.4), req: { c: 2 }, d: l => `Startet mit Zauberstufe ${1 + l}, sobald du ihn wählst` },
-  { id: 'o', x: 238, y: 204, ic: '🔥', n: 'Überladung', max: 5, c: geo(300, 1.6), req: { d: 3, p: 1 }, d: l => `+${l * 10} % Schaden – jeder ${['', '5.', '4.', '4.', '3.', '3.'][l]} Wirkung doppelt` },
-  { id: 'm', x: 150, y: 286, ic: '👑', n: 'Meister', max: 1, k: 1, c: () => 4, req: { s: 1, o: 1 }, d: l => 'Zauberstufe 6 möglich, +25 % Schaden' }
+  { id: 'c', x: 55, y: 122, ic: '⏱️', n: 'Tempo', max: 5, c: geo(90, 1.55), req: { d: 1 }, d: l => `−${l * 6} % Abklingzeit dieses Zaubers` },
+  { id: 'p', x: 245, y: 122, ic: '🍀', n: 'Gunst', max: 1, c: () => 160, req: { d: 1 }, d: l => 'Wird beim Aufstieg doppelt so oft angeboten' },
+  { id: 'u1', x: 150, y: 140, max: 3, c: geo(180, 1.7), req: { d: 2 }, uq: 0 },
+  { id: 's', x: 55, y: 214, ic: '🚀', n: 'Frühstart', max: 2, c: geo(240, 2.4), req: { c: 2 }, d: l => `Startet mit Zauberstufe ${1 + l}, sobald du ihn wählst` },
+  { id: 'o', x: 245, y: 214, ic: '⚡', n: 'Überladung', max: 5, c: geo(300, 1.6), req: { d: 3, p: 1 }, d: l => `+${l * 10} % Schaden – jede ${['', '5.', '4.', '4.', '3.', '3.'][l]} Wirkung doppelt` },
+  { id: 'u2', x: 150, y: 232, max: 1, c: () => 1500, req: { u1: 2 }, uq: 1 },
+  { id: 'h', x: 55, y: 306, ic: '🏰', n: 'Startrecht', max: 1, k: 1, c: () => 2, req: { s: 1 }, d: l => 'Darf als Startzauber gewählt werden' },
+  { id: 'm', x: 245, y: 306, ic: '👑', n: 'Meister', max: 1, k: 1, c: () => 4, req: { o: 1, u2: 1 }, d: l => 'Zauberstufe 6 möglich, +25 % Schaden' }
 ];
-const SL = (k, id) => ((M.st || {})[k] || {})[id] || 0;
+// Eigene Upgrades je Zauber (u1 = 3 Stufen, u2 = Spezialfähigkeit)
+const SPU = {
+  fb: [['💣', 'Großbrand', l => `+${l * 15} % Explosionsradius`], ['🔥', 'Inferno', () => 'Brand macht doppelten Schaden']],
+  fs: [['🗡️', 'Durchbohren', l => `+${l} Durchschlag`], ['🧊', 'Eiszeit', () => '25 % Chance, Getroffene kurz einzufrieren']],
+  ch: [['🔗', 'Weite Kette', l => `+${l} Sprung${l > 1 ? 'e' : ''}`], ['💫', 'Überspannung', () => '20 % Chance zu betäuben']],
+  rg: [['⭕', 'Weiter Ring', l => `+${l * 12} % Ring-Größe`], ['🔁', 'Doppelring', () => 'Ein zweiter Ring folgt dem ersten']],
+  nv: [['🌬️', 'Kältewelle', l => `+${l * 15} % Sturm-Größe`], ['💎', 'Splitterbruch', () => 'Eingefrorene nehmen +30 % Schaden von ALLEN Zaubern']],
+  dk: [['🌩️', 'Gewitter', l => `+${l} Blitz${l > 1 ? 'e' : ''}`], ['💥', 'Nachbeben', () => 'Jeder Einschlag erzeugt eine Schockwelle']],
+  gs: [['☁️', 'Dichte Schwaden', l => `+${l * 20} % Wolken-Größe`], ['☣️', 'Seuche', () => 'Zwei Wolken gleichzeitig']],
+  hk: [['🎯', 'Weiter Wurf', l => `+${l * 15} % Wurfweite`], ['🔨', 'Doppelschlag', () => '+1 Hammer']],
+  mt: [['🕳️', 'Großer Krater', l => `+${l * 12} % Einschlag-Größe`], ['☄️', 'Meteorschauer', () => '+2 kleine Meteore']],
+  gl: [['❄️', 'Eisfeld', l => `+${l * 2} Spitzen`], ['🥶', 'Permafrost', () => 'Friert 1 Sekunde länger ein']],
+  ls: [['📏', 'Langer Strahl', l => `+${l * 12} % Strahl-Länge`], ['✳️', 'Dreifachstrahl', () => 'Drei Strahlen gleichzeitig']],
+  ts: [['⏳', 'Sturmwanderer', l => `Tornado lebt ${l} s länger`], ['🌪️', 'Zwillingssturm', () => '+1 Tornado']],
+  vk: [['🌋', 'Ausbruchskette', l => `+${l} Ausbruch`], ['🟧', 'Lavastrom', () => 'Lava-Pfützen doppelt so lang und größer']],
+  sw: [['🧲', 'Ereignishorizont', l => `+${l * 25} % Sog und Größe`], ['💥', 'Implosion', () => 'Explosion am Ende 2,5× so stark']],
+  ob: [['🔮', 'Mehr Kugeln', l => `+${l} Kugel${l > 1 ? 'n' : ''}`], ['🛡️', 'Wirbel', () => 'Kugeln treffen doppelt so oft']]
+};
+const stNode = (k, n) => n.uq == null ? n : Object.assign({}, n, { ic: SPU[k][n.uq][0], n: SPU[k][n.uq][1], d: SPU[k][n.uq][2], spec: 1 });
+const U1 = k => SL(k, 'u1'), U2 = k => SL(k, 'u2');
 const stReq = (k, n) => !n.req || Object.entries(n.req).every(([r, v]) => SL(k, r) >= v);
 let CUR = null; // welcher Zauber trifft gerade (für Zauber-Baum-Boni)
 function spDmg(k) { if (!k || !SP[k]) return 1; return (1 + SL(k, 'd') * .15 + SL(k, 'o') * .1 + SL(k, 'm') * .25); }
@@ -774,7 +817,7 @@ const critC = () => ML('crit') * .04 + (EQ.crit || 0);
 const frostT = () => 1 + ML('frost') * .05;
 // Startzauber: alle schon freigeschalteten Zauber, so viele wie Thronfolge erlaubt
 const startMax = () => 1 + ML('heir');
-const canStart = k => !!SP[k] && ((SP[k].u || 1) <= 1 || M.seenSp[k]) && !(SP[k].need && !ML(SP[k].need));
+const canStart = k => !!SP[k] && (k === 'fb' || SL(k, 'h') > 0) && ((SP[k].u || 1) <= 1 || M.seenSp[k]) && !(SP[k].need && !ML(SP[k].need));
 function startList() {
   let L = (Array.isArray(M.starts) ? M.starts : [M.start || 'fb']).filter(canStart);
   L = [...new Set(L)].slice(0, startMax()); if (!L.length) L = ['fb'];
@@ -806,7 +849,7 @@ function thQ(e) { const nx = e.x / (13 + e.r), ny = e.y < 0 ? e.y / (21 + e.r + 
 function keepOut() { for (const e of E) { if (e.dead) continue; const q = thQ(e); if (q < 1) { if (q < .05) { const a = Math.random() * 6.28; e.x = Math.cos(a) * (14 + e.r); e.y = Math.sin(a) * (14 + e.r); } else { e.x /= q; e.y /= q; } } } }
 function hurt(e, d, s) {
   if (e.dead) return;
-  e.hp -= d * dmgMul(s) * spDmg(CUR) * (Math.random() < critC() ? 2 : 1); e.flash = .07;
+  e.hp -= d * dmgMul(s) * spDmg(CUR) * (e.frz > 0 && SL('nv', 'u2') ? 1.3 : 1) * (Math.random() < critC() ? 2 : 1); e.flash = .07;
   if (e.hp > 0 && ML('exec') && !e.T.boss && e.hp < e.mhp * ML('exec') * .05) e.hp = 0;
   if (e.hp <= 0) kill(e);
 }
@@ -853,91 +896,97 @@ function cast(k, lv) {
   const R = rng();
   if (k === 'fb') {
     const ts = nearest(lv >= 5 ? 3 : lv >= 3 ? 2 : 1, R); if (!ts.length) return false;
-    const d = 14 + 5 * (lv - 1), rad = lv >= 4 ? 15 : 11;
-    ts.forEach(e => { const a = Math.atan2(e.y - HY, e.x - HX); addP({ k: 'fb', x: HX, y: HY, vx: Math.cos(a) * 135, vy: Math.sin(a) * 135, d, rad, life: 1.6, s: 'fire' }); });
+    const d = 14 + 5 * (lv - 1), rad = (lv >= 4 ? 15 : 11) * (1 + U1('fb') * .15);
+    ts.forEach(e => { const a = Math.atan2(e.y - HY, e.x - HX); addP({ k: 'fb', x: HX, y: HY, vx: Math.cos(a) * 135, vy: Math.sin(a) * 135, d, rad, bm: U2('fb') ? 2 : 1, life: 1.6, s: 'fire' }); });
     snd('fire'); return true;
   }
   if (k === 'fs') {
     const ts = randIn(lv >= 5 ? 3 : lv >= 3 ? 2 : 1, R); if (!ts.length) return false;
-    const d = 7 + 3.5 * (lv - 1), pierce = 1 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0);
-    ts.forEach(e => { const a = Math.atan2(e.y - HY, e.x - HX); addP({ k: 'fs', x: HX, y: HY, vx: Math.cos(a) * 175, vy: Math.sin(a) * 175, d, pierce, hit: new Set(), life: 1.4, s: 'frost', a }); });
+    const d = 7 + 3.5 * (lv - 1), pierce = 1 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0) + U1('fs'), fz = U2('fs');
+    ts.forEach(e => { const a = Math.atan2(e.y - HY, e.x - HX); addP({ k: 'fs', x: HX, y: HY, vx: Math.cos(a) * 175, vy: Math.sin(a) * 175, d, pierce, fz, hit: new Set(), life: 1.4, s: 'frost', a }); });
     snd('frost'); return true;
   }
   if (k === 'ch') {
     const first = nearest(1, R)[0]; if (!first) return false;
-    const jumps = 2 + [0, 0, 1, 2, 3, 5, 7][Math.min(6, lv)] + Math.floor(ML('storm') / 3), d = 11 + 4 * (lv - 1) + (lv >= 4 ? 4 : 0);
+    const stun = q => { if (U2('ch') && !q.T.boss && Math.random() < .2) q.frz = Math.max(q.frz, .45); };
+    const jumps = 2 + [0, 0, 1, 2, 3, 5, 7][Math.min(6, lv)] + Math.floor(ML('storm') / 3) + U1('ch'), d = 11 + 4 * (lv - 1) + (lv >= 4 ? 4 : 0);
     const hit = new Set([first]), pts = [[HX, HY], [first.x, first.y - 4]]; let cur = first;
-    hurt(first, d, 'storm');
+    hurt(first, d, 'storm'); stun(first);
     for (let j = 0; j < jumps; j++) {
       let nx = null, nd = 46 * 46;
       for (const e of E) if (!e.dead && !hit.has(e)) { const q = (e.x - cur.x) ** 2 + (e.y - cur.y) ** 2; if (q < nd) { nd = q; nx = e; } }
-      if (!nx) break; hit.add(nx); pts.push([nx.x, nx.y - 4]); hurt(nx, d * .9, 'storm'); cur = nx;
+      if (!nx) break; hit.add(nx); pts.push([nx.x, nx.y - 4]); hurt(nx, d * .9, 'storm'); stun(nx); cur = nx;
     }
     addFX({ k: 'bolt', pts, t: .14 }); snd('zap'); return true;
   }
   if (k === 'rg') {
     if (!nearest(1, R * .85).length) return false;
-    addFX({ k: 'ring', r: 6, max: (52 + lv * 10 + (lv >= 3 ? 12 : 0)) * (1 + pl('wb') * .12), d: 14 + 6 * (lv - 1) + (lv >= 4 ? 6 : 0), hit: new Set(), burn: lv >= 5 ? 3 : 1.6 });
+    const rmax = (52 + lv * 10 + (lv >= 3 ? 12 : 0)) * (1 + pl('wb') * .12) * (1 + U1('rg') * .12), rd = 14 + 6 * (lv - 1) + (lv >= 4 ? 6 : 0);
+    addFX({ k: 'ring', r: 6, max: rmax, d: rd, hit: new Set(), burn: lv >= 5 ? 3 : 1.6 });
+    if (U2('rg')) addFX({ k: 'ring', r: -20, max: rmax, d: rd * .8, hit: new Set(), burn: 1.6 });
     snd('ring'); return true;
   }
   if (k === 'nv') {
-    const r = 40 + lv * 5 + (lv >= 3 ? 10 : 0); if (!nearest(1, r).length) return false;
+    const r = (40 + lv * 5 + (lv >= 3 ? 10 : 0)) * (1 + U1('nv') * .15); if (!nearest(1, r).length) return false;
     const fz = (1.1 + (lv >= 2 ? .5 : 0) + (lv >= 5 ? .4 : 0)) * frostT(), d = 6 + 4 * lv + (lv >= 4 ? 8 : 0);
     aoe(0, 0, r, d, 'frost', e => { if (!e.T.boss) e.frz = Math.max(e.frz, fz); else e.slow = Math.max(e.slow, fz); });
     addFX({ k: 'nova', r, t: .45, max: .45 }); snd('nova'); return true;
   }
   if (k === 'dk') {
-    const ts = randIn(1 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0), R * 1.25); if (!ts.length) return false;
+    const ts = randIn(1 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0) + U1('dk'), R * 1.25); if (!ts.length) return false;
     const d = 26 + 9 * (lv - 1) + (lv >= 3 ? 10 : 0), rad = lv >= 5 ? 20 : 14;
-    ts.forEach(e => { aoe(e.x, e.y, rad, d, 'storm'); addFX({ k: 'strike', x: e.x, y: e.y, t: .22, rad }); });
+    ts.forEach(e => { const ex = e.x, ey = e.y; aoe(ex, ey, rad, d, 'storm'); addFX({ k: 'strike', x: ex, y: ey, t: .22, rad }); if (U2('dk')) { aoe(ex, ey, rad * 1.7, d * .4, 'storm'); addFX({ k: 'nova2', x: ex, y: ey, r: rad * 1.7, t: .3, max: .3 }); } });
     shake = Math.max(shake, .12); snd('thunder'); return true;
   }
   if (k === 'mt') {
     const n = lv >= 5 ? 2 : 1; let ok = false;
     for (let i = 0; i < n; i++) {
       const c = densest(R * 1.2); if (!c) break; ok = true;
-      addFX({ k: 'meteor', x: c.x + rnd(-4, 4), y: c.y + rnd(-4, 4), t: .7 + i * .25, max: .7 + i * .25, r: 24 + (lv >= 3 ? 8 : 0), d: 70 + 30 * (lv - 1), dps: 8 + 4 * lv });
+      addFX({ k: 'meteor', x: c.x + rnd(-4, 4), y: c.y + rnd(-4, 4), t: .7 + i * .25, max: .7 + i * .25, r: (24 + (lv >= 3 ? 8 : 0)) * (1 + U1('mt') * .12), d: 70 + 30 * (lv - 1), dps: 8 + 4 * lv });
     }
+    if (ok && U2('mt')) randIn(2, R * 1.2).forEach((e, i) => addFX({ k: 'meteor', x: e.x, y: e.y, t: .9 + i * .2, max: .9 + i * .2, r: 15, d: (70 + 30 * (lv - 1)) * .5, dps: 4 + 2 * lv }));
     return ok;
   }
   if (k === 'gs') {
     const c = densest(R); if (!c) return false;
-    addFX({ k: 'cloud', x: c.x, y: c.y, r: 18 + (lv >= 3 ? 8 : 0) + lv * 2, t: lv >= 5 ? 8 : 4, dps: 8 + 5 * (lv - 1) + (lv >= 4 ? 5 : 0), tick: 0 });
+    const cr = (18 + (lv >= 3 ? 8 : 0) + lv * 2) * (1 + U1('gs') * .2), cd2 = 8 + 5 * (lv - 1) + (lv >= 4 ? 5 : 0);
+    addFX({ k: 'cloud', x: c.x, y: c.y, r: cr, t: lv >= 5 ? 8 : 4, dps: cd2, tick: 0 });
+    if (U2('gs')) { const o = randIn(1, R)[0]; if (o) addFX({ k: 'cloud', x: o.x, y: o.y, r: cr * .8, t: lv >= 5 ? 8 : 4, dps: cd2, tick: 0 }); }
     snd('nova'); return true;
   }
   if (k === 'hk') {
-    const n = lv >= 5 ? 3 : lv >= 3 ? 2 : 1, t = nearest(1, R)[0]; if (!t) return false;
-    const a0 = Math.atan2(t.y - HY, t.x - HX), d = 16 + 6 * (lv - 1) + (lv >= 4 ? 6 : 0), far = R * (lv >= 4 ? 1.05 : .9);
+    const n = (lv >= 5 ? 3 : lv >= 3 ? 2 : 1) + U2('hk'), t = nearest(1, R)[0]; if (!t) return false;
+    const a0 = Math.atan2(t.y - HY, t.x - HX), d = 16 + 6 * (lv - 1) + (lv >= 4 ? 6 : 0), far = R * (lv >= 4 ? 1.05 : .9) * (1 + U1('hk') * .15);
     for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * .55; addP({ k: 'hk', x: HX, y: HY, vx: 0, vy: 0, life: 12, a, sp: 130, far, d, hit: new Set(), back: 0, rot: 0, s: 'holy' }); }
     snd('ring'); return true;
   }
   if (k === 'gl') {
-    const ts = randIn(4 + (lv >= 2 ? 2 : 0) + (lv >= 4 ? 2 : 0), R); if (!ts.length) return false;
-    const d = 20 + 7 * (lv - 1) + (lv >= 5 ? 10 : 0), fz = (lv >= 5 ? 1.4 : .8) * frostT();
+    const ts = randIn(4 + (lv >= 2 ? 2 : 0) + (lv >= 4 ? 2 : 0) + U1('gl') * 2, R); if (!ts.length) return false;
+    const d = 20 + 7 * (lv - 1) + (lv >= 5 ? 10 : 0), fz = ((lv >= 5 ? 1.4 : .8) + U2('gl')) * frostT();
     ts.forEach((e, i) => addFX({ k: 'spike', x: e.x + rnd(-2, 2), y: e.y + rnd(-2, 2), t: .5 + i * .04, max: .5 + i * .04, d, fz, done: 0 }));
     snd('frost'); return true;
   }
   if (k === 'ls') {
     if (!nearest(1, R).length) return false;
-    addFX({ k: 'beam', a: Math.random() * 6.28, t: lv >= 3 ? 2.8 : 2.1, len: R * 1.05, d: 10 + 4 * (lv - 1) + (lv >= 4 ? 5 : 0), n: lv >= 5 ? 2 : 1, sp: Math.PI * 2 / (lv >= 3 ? 2.8 : 2.1) });
+    addFX({ k: 'beam', a: Math.random() * 6.28, t: lv >= 3 ? 2.8 : 2.1, len: R * 1.05 * (1 + U1('ls') * .12), d: 10 + 4 * (lv - 1) + (lv >= 4 ? 5 : 0), n: U2('ls') ? 3 : lv >= 5 ? 2 : 1, sp: Math.PI * 2 / (lv >= 3 ? 2.8 : 2.1) });
     snd('nova'); return true;
   }
   if (k === 'ts') {
-    const n = lv >= 5 ? 3 : lv >= 2 ? 2 : 1; const ts = randIn(n, R); if (!ts.length) return false;
-    ts.forEach(e => { const a = Math.atan2(e.y, e.x); addFX({ k: 'torn', x: Math.cos(a) * 18, y: Math.sin(a) * 18, a, t: 4, r: lv >= 4 ? 16 : 12, d: 8 + 3 * (lv - 1) + (lv >= 4 ? 4 : 0), tick: 0 }); });
+    const n = (lv >= 5 ? 3 : lv >= 2 ? 2 : 1) + U2('ts'); const ts = randIn(n, R); if (!ts.length) return false;
+    ts.forEach(e => { const a = Math.atan2(e.y, e.x); addFX({ k: 'torn', x: Math.cos(a) * 18, y: Math.sin(a) * 18, a, t: 4 + U1('ts'), r: lv >= 4 ? 16 : 12, d: 8 + 3 * (lv - 1) + (lv >= 4 ? 4 : 0), tick: 0 }); });
     snd('zap'); return true;
   }
   if (k === 'vk') {
-    const ts = randIn(3 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0), R * 1.1); if (!ts.length) return false;
+    const ts = randIn(3 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0) + U1('vk'), R * 1.1); if (!ts.length) return false;
     const d = 35 + 12 * (lv - 1) + (lv >= 3 ? 12 : 0), dps = 6 + 3 * lv + (lv >= 5 ? 8 : 0);
-    ts.forEach(e => { aoe(e.x, e.y, 14, d, 'fire', q => { q.burn = 2; q.burnD = Math.max(q.burnD, 5); }); addFX({ k: 'boom', x: e.x, y: e.y, r: 14, t: .35, max: .35 }); addFX({ k: 'patch', x: e.x, y: e.y, r: 11, t: 2.5, dps, tick: 0 });
+    ts.forEach(e => { aoe(e.x, e.y, 14, d, 'fire', q => { q.burn = 2; q.burnD = Math.max(q.burnD, 5); }); addFX({ k: 'boom', x: e.x, y: e.y, r: 14, t: .35, max: .35 }); addFX({ k: 'patch', x: e.x, y: e.y, r: U2('vk') ? 16 : 11, t: U2('vk') ? 5 : 2.5, dps, tick: 0 });
       for (let i = 0; i < 8; i++) PT.push({ x: e.x, y: e.y, vx: rnd(-40, 40), vy: rnd(-80, -30), t: .6, c: Math.random() < .5 ? '#ff6020' : '#3a1a10' }); });
     shake = Math.max(shake, .2); snd('thunder'); return true;
   }
   if (k === 'sw') {
     const c = densest(R); if (!c) return false;
     let hx = c.x, hy = c.y; const hd = Math.hypot(hx, hy) || 1; if (hd < 40) { hx = hx / hd * 40; hy = hy / hd * 40; } // nicht auf dem König
-    addFX({ k: 'hole', x: hx, y: hy, t: lv >= 5 ? 4.5 : 3, max: lv >= 5 ? 4.5 : 3, r: 40 + (lv >= 3 ? 12 : 0) + lv * 3, d: 15 + 6 * (lv - 1) + (lv >= 4 ? 8 : 0), pull: lv >= 5 ? 45 : 30, tick: 0 });
+    addFX({ k: 'hole', x: hx, y: hy, t: lv >= 5 ? 4.5 : 3, max: lv >= 5 ? 4.5 : 3, r: (40 + (lv >= 3 ? 12 : 0) + lv * 3) * (1 + U1('sw') * .25), d: 15 + 6 * (lv - 1) + (lv >= 4 ? 8 : 0), pull: (lv >= 5 ? 45 : 30) * (1 + U1('sw') * .25), imp: U2('sw') ? 2.5 : 1, tick: 0 });
     snd('boss'); return true;
   }
   return false;
@@ -973,12 +1022,12 @@ function update(dt) {
   }
   // Arkane Kugeln
   if (run.sp.ob) {
-    const lv = run.sp.ob.lv, n = 2 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0) + (lv >= 5 ? 2 : 0), orr = orbR(lv);
+    const lv = run.sp.ob.lv, n = 2 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0) + (lv >= 5 ? 2 : 0) + U1('ob'), orr = orbR(lv);
     run.orbW = (lv >= 5 ? 3.6 : 2.6) / Math.max(.6, cdm); run.orbA += dt * run.orbW; run.orbT += dt;
     const d = 6 + 3 * (lv - 1) + (lv >= 3 ? 3 : 0); CUR = 'ob';
     for (let i = 0; i < n; i++) {
       const [ox, oy] = orbPos(i, n, orr);
-      for (const e of E) if (!e.dead && e.obT <= 0 && (e.x - ox) ** 2 + (e.y - 3 - oy) ** 2 < (e.r + 4) ** 2) { hurt(e, d, 'arcane'); e.obT = .45; }
+      for (const e of E) if (!e.dead && e.obT <= 0 && (e.x - ox) ** 2 + (e.y - 3 - oy) ** 2 < (e.r + 4) ** 2) { hurt(e, d, 'arcane'); e.obT = U2('ob') ? .22 : .45; }
     }
     CUR = null;
   }
@@ -1023,12 +1072,12 @@ function update(dt) {
       if (!boom) for (const e of E) if (!e.dead && (e.x - p.x) ** 2 + (e.y - 4 - p.y) ** 2 < (e.r + 2) ** 2) { boom = true; break; }
       if (boom) {
         p.dead = 1; addFX({ k: 'boom', x: p.x, y: p.y, r: p.rad, t: .25, max: .25 });
-        aoe(p.x, p.y, p.rad, p.d, 'fire', e => { e.burn = 2; e.burnD = Math.max(e.burnD, p.d * .18); });
+        aoe(p.x, p.y, p.rad, p.d, 'fire', e => { e.burn = 2; e.burnD = Math.max(e.burnD, p.d * .18 * (p.bm || 1)); });
         snd('boom');
       }
     } else if (p.k === 'fs') {
       for (const e of E) if (!e.dead && !p.hit.has(e) && (e.x - p.x) ** 2 + (e.y - 4 - p.y) ** 2 < (e.r + 2) ** 2) {
-        p.hit.add(e); hurt(e, p.d, 'frost'); e.slow = Math.max(e.slow, 1.6 * frostT());
+        p.hit.add(e); hurt(e, p.d, 'frost'); e.slow = Math.max(e.slow, 1.6 * frostT()); if (p.fz && !e.T.boss && Math.random() < .25) e.frz = Math.max(e.frz, .7);
         for (let i = 0; i < 3; i++) PT.push({ x: p.x, y: p.y, vx: rnd(-25, 25), vy: rnd(-25, 25), t: .25, c: '#b8f0ff' });
         if (--p.pierce < 0) { p.dead = 1; break; }
       }
@@ -1063,7 +1112,7 @@ function update(dt) {
     } else if (f.k === 'beam') {
       f.a += f.sp * dt;
       for (let j = 0; j < f.n; j++) {
-        const a = f.a + j * Math.PI, cx = Math.cos(a), cy = Math.sin(a);
+        const a = f.a + j * Math.PI * 2 / f.n, cx = Math.cos(a), cy = Math.sin(a);
         for (const e of E) { if (e.dead || e.lsT > 0) continue; const ex = e.x, ey = e.y - 4 - BMY, along = ex * cx + ey * cy; if (along < 0 || along > f.len) continue; if (Math.abs(ex * cy - ey * cx) < e.r + 4) { hurt(e, f.d, 'holy'); e.lsT = .3; } }
       }
     } else if (f.k === 'torn') {
@@ -1073,7 +1122,7 @@ function update(dt) {
     } else if (f.k === 'hole') {
       f.tick -= dt; const tick = f.tick <= 0; if (tick) f.tick = .3;
       for (const e of E) { if (e.dead) continue; const dx = f.x - e.x, dy = f.y - e.y, q = dx * dx + dy * dy; if (q < f.r * f.r) { const l = Math.sqrt(q) || 1; if (l > 3) { const pp = f.pull * (e.T.boss ? .3 : 1) * dt; e.x += dx / l * pp; e.y += dy / l * pp; } if (tick) hurt(e, f.d * .3, 'arcane'); } }
-      if (f.t <= 0) { aoe(f.x, f.y, f.r * .5, f.d * 2, 'arcane'); addFX({ k: 'nova2', x: f.x, y: f.y, r: f.r * .6, t: .35, max: .35 }); snd('boom'); }
+      if (f.t <= 0) { aoe(f.x, f.y, f.r * .5, f.d * 2 * (f.imp || 1), 'arcane'); addFX({ k: 'nova2', x: f.x, y: f.y, r: f.r * .6, t: .35, max: .35 }); snd('boom'); }
     }
   }
   CUR = null; keepOut();
@@ -1125,7 +1174,7 @@ function draw() {
   // Lichtstrahl: aus der Thronmitte, im Hintergrund unter Untoten und König
   for (const f of FX) if (f.k === 'beam') {
     for (let j = 0; j < f.n; j++) {
-      const a = f.a + j * Math.PI, ex = Math.cos(a) * f.len, ey = BMY + Math.sin(a) * f.len;
+      const a = f.a + j * Math.PI * 2 / f.n, ex = Math.cos(a) * f.len, ey = BMY + Math.sin(a) * f.len;
       b.globalAlpha = .28; b.strokeStyle = '#fff2a0'; b.lineWidth = 9; b.beginPath(); b.moveTo(0, BMY); b.lineTo(ex, ey); b.stroke();
       b.globalAlpha = .6; b.lineWidth = 4; b.beginPath(); b.moveTo(0, BMY); b.lineTo(ex, ey); b.stroke();
       b.globalAlpha = 1; b.strokeStyle = '#ffffff'; b.lineWidth = 2; b.beginPath(); b.moveTo(0, BMY); b.lineTo(ex, ey); b.stroke();
@@ -1167,7 +1216,7 @@ function draw() {
   }
   // Arkane Kugeln
   if (run && run.sp.ob) {
-    const lv = run.sp.ob.lv, n = 2 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0) + (lv >= 5 ? 2 : 0), orr = orbR(lv);
+    const lv = run.sp.ob.lv, n = 2 + (lv >= 2 ? 1 : 0) + (lv >= 4 ? 1 : 0) + (lv >= 5 ? 2 : 0) + U1('ob'), orr = orbR(lv);
     for (let i = 0; i < n; i++) {
       for (let k = 1; k <= 4; k++) { const [tx, ty] = orbPos(i, n, orr, -k * .045); b.globalAlpha = .45 - k * .09; px(tx - 1, ty - 1, 3, 3, '#9a40ff'); }
       b.globalAlpha = 1;
@@ -1202,7 +1251,7 @@ function draw() {
       });
       b.stroke();
       f.pts.forEach(p => px(p[0] - 1, p[1] - 1, 3, 3, '#e8fbff'));
-    } else if (f.k === 'ring') {
+    } else if (f.k === 'ring' && f.r > 0) {
       b.globalAlpha = .9; b.strokeStyle = '#ff7a20'; b.lineWidth = 3; b.beginPath(); b.ellipse(0, 0, f.r, f.r * .85, 0, 0, Math.PI * 2); b.stroke();
       b.strokeStyle = '#ffe070'; b.lineWidth = 1; b.beginPath(); b.ellipse(0, 0, f.r, f.r * .85, 0, 0, Math.PI * 2); b.stroke(); b.globalAlpha = 1;
     } else if (f.k === 'nova') {
@@ -1391,7 +1440,7 @@ function renderKampf() {
   $('mStat').innerHTML = `<div>Beste Welle <b>${M.best || '–'}</b></div><div>Runden <b>${M.runs || 0}</b></div>`;
   M.starts = startList();
   const av = Object.keys(SP).filter(canStart);
-  $('startSel').innerHTML = `<div class="sub" style="font-size:15px;margin-bottom:6px">Startzauber ${M.starts.length}/${startMax()}${ML('heir') < 3 ? ' <small style="color:#9aa6e0">(mehr mit 👑 Thronfolge)</small>' : ''}</div><div class="seg" style="flex-wrap:wrap;max-width:420px">` +
+  $('startSel').innerHTML = `<div class="sub" style="font-size:15px;margin-bottom:6px">Startzauber ${M.starts.length}/${startMax()}${ML('heir') < 3 ? ' <small style="color:#9aa6e0">(mehr Plätze mit 👑 Thronfolge)</small>' : ''}</div><div style="font-size:12px;color:#9aa6e0;margin:-2px 0 6px">Weitere Startzauber: im Zauber-Baum „🏰 Startrecht“ freischalten</div><div class="seg" style="flex-wrap:wrap;max-width:420px">` +
     av.map(k => `<button data-st="${k}" class="${M.starts.includes(k) ? 'on' : ''}">${SP[k].ic} ${SP[k].n}</button>`).join('') + '</div>';
   drawPortrait();
 }
@@ -1512,18 +1561,18 @@ function renderSpGrid() {
 $('spGrid').onclick = e => { const t = e.target.closest('[data-sp]'); if (!t) return; snd('tap'); spTree(t.dataset.sp); };
 function spTree(k, sel) {
   const z = SP[k]; M.st = M.st || {}; const col = { fire: '#e0504a', frost: '#4ab8e0', storm: '#e8d040', arcane: '#a868ff', poison: '#6ad040', holy: '#ffe080' }[z.s];
-  const vis = ST_N.filter(n => stReq(k, n));
+  const vis = ST_N.filter(n => stReq(k, n)).map(n => stNode(k, n));
   let svg = '';
-  vis.forEach(n => { if (!n.req) return; Object.keys(n.req).forEach(r => { const p = ST_N.find(x => x.id === r); svg += `<line x1="${p.x}" y1="${p.y}" x2="${n.x}" y2="${n.y}" stroke="${col}" stroke-width="4" opacity=".8"/>`; }); });
+  vis.forEach(n => { if (!n.req) return; Object.keys(n.req).forEach(r => { const p = ST_N.find(x => x.id === r); if (!vis.find(v => v.id === r)) return; svg += `<line x1="${p.x}" y1="${p.y}" x2="${n.x}" y2="${n.y}" stroke="${col}" stroke-width="4" opacity=".8"/>`; }); });
   const nodes = vis.map(n => { const l = SL(k, n.id), max = l >= n.max, c = n.c(l), can = !max && (n.k ? M.crowns >= c : M.gold >= c);
-    return `<button class="kn ${max ? 'max' : l ? 'got' : 'av'} ${can ? 'can' : ''} ${sel === n.id ? 'sel' : ''}" data-st="${n.id}" style="left:${n.x - 30}px;top:${n.y - 30}px;--bc:${col}"><i>${n.ic}</i><u>${Array.from({ length: n.max }, (_, i) => `<s class="${i < l ? 'on' : ''}"></s>`).join('')}</u><span>${max ? 'MAX' : fmt(c) + ' ' + (n.k ? '👑' : '🪙')}</span></button>`; }).join('');
-  const N = sel && ST_N.find(n => n.id === sel);
+    return `<button class="kn ${n.spec ? 'spec' : ''} ${max ? 'max' : l ? 'got' : 'av'} ${can ? 'can' : ''} ${sel === n.id ? 'sel' : ''}" data-st="${n.id}" style="left:${n.x - 30}px;top:${n.y - 30}px;--bc:${col}"><i>${n.ic}</i><u>${Array.from({ length: n.max }, (_, i) => `<s class="${i < l ? 'on' : ''}"></s>`).join('')}</u><span>${max ? 'MAX' : fmt(c) + ' ' + (n.k ? '👑' : '🪙')}</span></button>`; }).join('');
+  const N0 = sel && ST_N.find(n => n.id === sel), N = N0 && stNode(k, N0);
   let det = '<div class="hint" style="text-align:center">Tipp einen Knoten an. Neue Knoten erscheinen, wenn du ihre Vorgänger ausbaust.</div>';
   if (N) { const l = SL(k, N.id), max = l >= N.max, c = N.c(l), have = N.k ? M.crowns : M.gold;
-    det = `<div class="sls"><div class="sl"><span>${N.ic} ${N.n} · ${l}/${N.max}</span></div><div class="sl"><span>Jetzt</span><b>${l ? N.d(l) : '–'}</b></div>${max ? '' : `<div class="sl"><span>Nächste</span><b style="color:#9fe39f">${N.d(l + 1)}</b></div>`}</div>
+    det = `<div class="sls"><div class="sl"><span>${N.ic} ${N.n} · ${l}/${N.max}${N.spec ? ' · <b style="color:#ffd54a">nur für diesen Zauber</b>' : ''}</span></div><div class="sl"><span>Jetzt</span><b>${l ? N.d(l) : '–'}</b></div>${max ? '' : `<div class="sl"><span>Nächste</span><b style="color:#9fe39f">${N.d(l + 1)}</b></div>`}</div>
       ${max ? '' : `<button class="btn" data-a="stb" ${have >= c ? '' : 'disabled'}>Ausbauen · ${fmt(c)} ${N.k ? '👑' : '🪙'}</button>`}`; }
   $('sheet').innerHTML = `<div class="sb" style="max-height:92vh;overflow-y:auto;touch-action:pan-y"><div class="sh1"><div class="kbig" style="--bc:${col}">${z.ic}</div><div><b>${z.n}</b><small>${SCH[z.s]} · 🪙 ${fmt(M.gold)} · 👑 ${M.crowns}</small></div></div>
-    <div class="stt"><svg width="300" height="330" style="position:absolute;inset:0">${svg}</svg>${nodes}</div>${det}<div class="sbt"><button class="btn b2 sm" data-a="x">Schließen</button></div></div>`;
+    <div class="stt"><svg width="300" height="360" style="position:absolute;inset:0">${svg}</svg>${nodes}</div>${det}<div class="sbt"><button class="btn b2 sm" data-a="x">Schließen</button></div></div>`;
   $('sheet').classList.add('on');
   $('sheet').onclick = e => {
     if (e.target === $('sheet')) { closeSheet(); renderHub(); return; }

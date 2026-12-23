@@ -1854,7 +1854,7 @@ let hurtT = 0, GBUMP = 0;
 function hurtFlash() { const h = $('hurt'); h.style.transition = 'none'; h.style.opacity = .55; void h.offsetWidth; h.style.transition = 'opacity .35s'; clearTimeout(hurtT); hurtT = setTimeout(() => h.style.opacity = 0, 60); }
 let toastT = null;
 function toast(t) { $('toast').innerHTML = `<div>${t}</div>`; clearTimeout(toastT); toastT = setTimeout(() => $('toast').innerHTML = '', 2200); }
-const ov = id => { document.querySelectorAll('.ov').forEach(o => o.classList.toggle('on', o.id === id)); };
+const ov = id => { try { closeSheet(); } catch (e) {} document.querySelectorAll('.ov').forEach(o => o.classList.toggle('on', o.id === id)); };
 
 /* ---------- Stufenaufstieg ---------- */
 let offers = [];
@@ -1990,6 +1990,7 @@ function hideHud() { $('hud').style.display = 'none'; $('bot').style.display = '
 /* ---------- Hub (Kampf · Markt · Königreich · Trophäen) ---------- */
 let tab = 'kampf', mSub = 'eq';
 function showMenu(t) {
+  try { closeSheet(); } catch (e) {}
   FALL = null; musPlay('hof');
   state = 'menu'; hideHud(); run = null; E = []; P = []; FX = []; C = [];
   if (t) tab = t;

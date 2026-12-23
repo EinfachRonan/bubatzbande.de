@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v2.4</title>
+<title>Königsgold · v2.5</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -287,7 +287,7 @@ body{background:#0f0c12}
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bIntro">📜 Geschichte ansehen</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v2.4 · Testphase</div>
+    <div class="ver">v2.5 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -352,7 +352,7 @@ body{background:#0f0c12}
 
 <script>
 'use strict';
-const VER = '2.4', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '2.5', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -392,7 +392,11 @@ const SPR = {
   hound: [['.........NN...', '........RRRN..', '.......RRReRR.', 'rrRRRRRRRRRRWW', '.rRRRRRRRRR...', '..RRRRRRRR....', '..RR....RR....', '.RR......RR...', '.KK......KK...'],
           ['.........NN...', '........RRRN..', '.......RRReRR.', 'rrRRRRRRRRRRWW', '.rRRRRRRRRR...', '..RRRRRRRR....', '...RR..RR.....', '...RR.RR......', '...KK.KK......']],
   boss: [mir(['...m..m..m', '...mmmmmmm', '...LWWWWWW', '..LWWWWWWW', '..WWEEWWWW', '..WWEEWWWW', '..WWWWWWWK', '...WWKWKWK', '....WWWWWW', '..VVVVVVVV', '.VVVVVpWWW', 'VVVVVVpWKW', 'WVVVVVpWWW', 'W.VVVVpWKW', 'W.VVVVVpVV', '..VVVVVpVV', '..VVVVVVpV', '.VVVVVVVVp', '.VVVVVVVVV', 'VVVVVVVVVV', 'VVVVVVVVVV', '..WW...WW.']),
-         mir(['...m..m..m', '...mmmmmmm', '...LWWWWWW', '..LWWWWWWW', '..WWEEWWWW', '..WWEEWWWW', '..WWWWWWWK', '...WWKWKWK', '....WWWWWW', '..VVVVVVVV', '.VVVVVpWWW', 'VVVVVVpWKW', 'WVVVVVpWWW', 'W.VVVVpWKW', 'W.VVVVVpVV', '..VVVVVpVV', '..VVVVVVpV', '.VVVVVVVVp', '.VVVVVVVVV', 'VVVVVVVVVV', 'VVVVVVVVVV', '...WW..WW.'])]
+         mir(['...m..m..m', '...mmmmmmm', '...LWWWWWW', '..LWWWWWWW', '..WWEEWWWW', '..WWEEWWWW', '..WWWWWWWK', '...WWKWKWK', '....WWWWWW', '..VVVVVVVV', '.VVVVVpWWW', 'VVVVVVpWKW', 'WVVVVVpWWW', 'W.VVVVpWKW', 'W.VVVVVpVV', '..VVVVVpVV', '..VVVVVVpV', '.VVVVVVVVp', '.VVVVVVVVV', 'VVVVVVVVVV', 'VVVVVVVVVV', '...WW..WW.'])],
+  bplague: [mir(['.......m.e.', '.......mmmm', '......dgggg', '.....dggggg', '.....ggEEgg', '.....gggggg', '.....dgKgKg', '......ggggg', '...dddggggg', '..dggggmggg', '.dgggggggmg', 'dggggggggmm', 'dggmgggggmm', 'gggggmggggm', 'gggggggmggm', '.ggggggggmm', '.dggggmgggg', '..ggggggggg', '..dgggggggg', '...ooo.oooo', '...oo...ooo', '..ddd...ddd']), mir(['.......m.e.', '.......mmmm', '......dgggg', '.....dggggg', '.....ggEEgg', '.....gggggg', '.....dgKgKg', '......ggggg', '...dddggggg', '..dggggmggg', '.dgggggggmg', 'dggggggggmm', 'dggmgggggmm', 'gggggmggggm', 'gggggggmggm', '.ggggggggmm', '.dggggmgggg', '..ggggggggg', '..dgggggggg', '...ooo.oooo', '..ddd...ddd', '...ooo.oooo'])],
+  bvamp: [mir(['.........KK.', '........Kww.', '.......KwSSS', '.......KSSSS', '...K...KSESE', '..KK...KSSSS', '.KrK....SWSW', 'KrrrK...SSSS', 'KrrrrKKKRRRW', 'KrrrrrKKRRWW', '.KrrrrrKRRRW', '..KKrrrKRRRR', '....KrrKRRRR', '......KKRRRR', '.......KRRRR', '.......KRRRR', '......KKRRRR', '......KrrRRR', '......Krr.RR', '......Kr...R']), mir(['.........KK.', '........Kww.', '.......KwSSS', '.......KSSSS', '...K...KSESE', '..KK...KSSSS', '.KrK....SWSW', 'KrrrK...SSSS', 'Krrrr.KKRRRW', 'KrrrrrKKRRWW', '.KrrrrrKRRRW', '..KKrrrKRRRR', '....KrrKRRRR', '......KKRRRR', '.......KRRRR', '.......KRRRR', '......KKRRRR', '......KrrRRR', '......Krr.RR', '......Kr...R'])],
+  blich: [mir(['.......e.e.e', '.......eeeee', '......hhhhhh', '.....hhhhhhh', '.....hhWWWWW', '.....hhWiWWi', '.....hhWWWWW', '......hWKWKW', '.....hhhWWWW', '....hhhhhhhh', '...hhhhiihhh', '..hhhhhhiihh', '.WW.hhhhiihh', '.WW.hhhhhihh', '..W.hhhhhhih', '....hhhhhhhh', '...hhhhhhhhh', '...hhhhhhhhh', '..hhhhhhhhhh', '..hhh.hhh.hh']), mir(['.......e.e.e', '.......eeeee', '......hhhhhh', '.....hhhhhhh', '.....hhWWWWW', '.....hhWiWWi', '.....hhWWWWW', '......hWKWKW', '.....hhhWWWW', '....hhhhhhhh', '...hhhhiihhh', '..hhhhhhiihh', '.WW.hhhhiihh', '.WW.hhhhhihh', '..W.hhhhhhih', '....hhhhhhhh', '...hhhhhhhhh', '...hhhhhhhhh', '...hh.hhh.hh', '..hhh.hhh.hh'])],
+  bdrag: [mir(['.....W.......', '.....WW......', '....WLLW.....', '...WLLLWW....', '..WLLLLLW.WWW', '.WLLLLLLLWLLW', 'WLLWWWWLLLLEL', 'WLWwwwwWLLLLL', 'WWw.....WLLLL', '.W.......WWLW', '.........WLWK', '........WLLWW', '.......WLLLLL', '......WLLwLLL', '.....WLLwLLLL', '....WLLwLLLLL', '....WLwLLLLLL', '.....WLLLLLLL', '......WWW.WW.', '.....WW...WW.']), mir(['.....W.......', '.....WW......', '....WLLW.....', '...WLLLWW....', '..WLLLLLW.WWW', '.WLLLLLLLWLLW', 'WLLWWWWLLLLEL', 'WLWwwwwWLLLLL', 'WWw.....WLLLL', '.W.......WWLW', '.........WLWK', '........WLLWW', '.......WLLLLL', '......WLLwLLL', '.....WLLwLLLL', '....WLLwLLLLL', '....WLwLLLLLL', '.....WLLLLLLL', '......WWW.WW.', '.....WW...WW.'])]
 };
 function mkSprite(rows, mode, pal) {
   const h = rows.length, w = Math.max(...rows.map(r => r.length));
@@ -508,7 +512,11 @@ const ET = {
   golem: { hp: 260, spd: 5, dmg: 22, xp: 16, gold: 5, r: 9, spr: 'golem', n: 'Knochengolem' },
   necro: { hp: 70, spd: 6, dmg: 8, xp: 8, gold: 4, r: 6, spr: 'necro', n: 'Nekromant', summon: 1 },
   hound: { hp: 34, spd: 34, dmg: 7, xp: 3, gold: 2, r: 5, spr: 'hound', flip: 1, n: 'Höllenhund' },
-  boss:  { hp: 380, spd: 6, dmg: 14, xp: 45, gold: 30, r: 9, spr: 'boss', boss: 1 }
+  boss:  { hp: 380, spd: 6, dmg: 14, xp: 45, gold: 30, r: 9, spr: 'boss', boss: 1, n: 'Knochenfürst', sub: 'Der Knochenfürst kommt!' },
+  bplague: { hp: 520, spd: 5, dmg: 16, xp: 60, gold: 40, r: 10, spr: 'bplague', boss: 1, n: 'Seuchenkönig', sub: 'Der Seuchenkönig wankt heran!', summon: 1, sumT: 'zomb', sumN: 3, sumCd: 6, regen: 1 },
+  bvamp: { hp: 420, spd: 11, dmg: 15, xp: 70, gold: 45, r: 10, spr: 'bvamp', boss: 1, fly: 1, n: 'Vampirfürst', sub: 'Der Vampirfürst erhebt sich!', summon: 1, sumT: 'bat', sumN: 4, sumCd: 5, leech: 1 },
+  blich: { hp: 480, spd: 6, dmg: 18, xp: 80, gold: 50, r: 10, spr: 'blich', boss: 1, n: 'Lich', sub: 'Der Lich beschwört die Toten!', summon: 1, sumT: 'knight', sumN: 2, sumCd: 6, blink: 1 },
+  bdrag: { hp: 900, spd: 4, dmg: 26, xp: 120, gold: 70, r: 12, spr: 'bdrag', boss: 1, n: 'Knochendrache', sub: 'Der Knochendrache erwacht!', summon: 1, sumT: 'hound', sumN: 3, sumCd: 7 }
 };
 
 /* ---------- Zauber ---------- */
@@ -857,7 +865,7 @@ function resize() {
   const dpr = Math.min(3, window.devicePixelRatio || 1), w = innerWidth, h = innerHeight;
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   cv.style.width = w + 'px'; cv.style.height = h + 'px';
-  S = Math.max(1, Math.floor(Math.min(cv.width, cv.height) / 165));
+  S = Math.max(1, Math.min(cv.width, cv.height) / 192); // etwas weiter rausgezoomt (auch krumme Skalierung, damit jedes Handy gleich viel sieht)
   BW = Math.ceil(cv.width / S); BH = Math.ceil(cv.height / S);
   buf.width = BW; buf.height = BH;
   CX = Math.round(BW / 2); CY = Math.round(BH * (BH > BW ? .5 : .54));
@@ -936,9 +944,10 @@ function spawn(t, boss) {
     t, T, x: Math.cos(a) * R0, y: Math.sin(a) * R0, hp: T.hp * hm, mhp: T.hp * hm, spd: T.spd * rnd(.9, 1.1),
     dmg: T.dmg * (1 + w * .09), r: T.r, slow: 0, frz: 0, burn: 0, burnD: 0, flash: 0, atk: rnd(0, .5), an: Math.random() * 10, obT: 0, dead: 0
   };
-  E.push(e); if (T.n && run && !SHOT) { run.seenE = run.seenE || {}; if (!run.seenE[t]) { run.seenE[t] = 1; toast(`⚠ Neuer Gegner: ${T.n}`); } }
+  E.push(e); if (T.n && !T.boss && run && !SHOT) { run.seenE = run.seenE || {}; if (!run.seenE[t]) { run.seenE[t] = 1; toast(`⚠ Neuer Gegner: ${T.n}`); } }
   return e;
 }
+const BOSSES = ['boss', 'bplague', 'bvamp', 'blich', 'bdrag']; // jede 5. Welle ein anderer Boss, danach wieder von vorn (stärker)
 function waveType() {
   const w = run.wave, pool = [['skel', 10], ['zomb', 6], ['bat', w >= 2 ? 5 : 0], ['ghost', w >= 4 ? 4 : 0], ['ghoul', w >= 6 ? 2 + w * .1 : 0],
     ['knight', w >= 8 ? 3 : 0], ['mummy', w >= 10 ? 3 : 0], ['wraith', w >= 12 ? 3 : 0], ['golem', w >= 15 ? 1 : 0], ['necro', w >= 18 ? 1.2 : 0], ['hound', w >= 20 ? 3 : 0]];
@@ -969,7 +978,7 @@ function kill(e) {
   const gv = (e.T.gold + Math.floor(run.wave / 10)) * (e.T.boss ? 1 + ML('boss') * .25 : 1) * (Math.random() < ML('midas') * .04 ? 3 : 1), n = Math.min(6, Math.ceil(gv));
   for (let i = 0; i < n; i++) C.push({ x: e.x, y: e.y, vx: rnd(-35, 35), vy: rnd(-45, -10), t: 0, v: gv / n });
   if (!e.T.boss && run.chests < 2 + run.wave * .6 && Math.random() < (e.t === 'ghoul' ? .035 : .005)) { run.chests++; C.push({ x: e.x, y: e.y, vx: rnd(-20, 20), vy: -50, t: -.5, v: 0, chest: 1 }); }
-  if (e.T.boss) { shake = .5; snd('thunder'); run.crowns++; const it = genItem(run.wave * 1.6 + rnd(0, 3), ML('boss') >= 2 ? 2 : 1); run.loot.push(it); toast(`👑 Knochenfürst besiegt! +1 Krone · Beute: ${iName(it)}`); }
+  if (e.T.boss) { shake = .5; snd('thunder'); run.crowns++; const it = genItem(run.wave * 1.6 + rnd(0, 3), ML('boss') >= 2 ? 2 : 1); run.loot.push(it); toast(`👑 ${e.T.n} besiegt! +1 Krone · Beute: ${iName(it)}`); }
   else snd('die');
   while (run.xp >= need(run.lvl)) { run.xp -= need(run.lvl); run.lvl++; run.pend++; LVFX = .7; lvPop('STUFE ' + run.lvl); for (const k in SP) if ((SP[k].u || 1) <= run.lvl && SP[k].u > 1 && !M.seenSp[k] && !(SP[k].need && !ML(SP[k].need))) unlockFX(k); }
 }
@@ -1112,7 +1121,7 @@ function update(dt) {
   for (const q of DEAD) q.t -= dt; DEAD = DEAD.filter(q => q.t > 0);
   if (run.wt >= WAVE_LEN) {
     run.wt = 0; run.wave++;
-    if (run.wave % 5 === 0) { banner('Welle ' + run.wave, '☠ Der Knochenfürst kommt!', 1); snd('boss'); spawn('boss', 1); shake = .6; $('bossDim').style.opacity = 1; setTimeout(() => $('bossDim').style.opacity = 0, 2200); }
+    if (run.wave % 5 === 0) { const bt = BOSSES[(run.wave / 5 - 1) % BOSSES.length]; banner('Welle ' + run.wave, '☠ ' + ET[bt].sub, 1); snd('boss'); spawn(bt, 1); shake = .6; $('bossDim').style.opacity = 1; setTimeout(() => $('bossDim').style.opacity = 0, 2200); }
     else banner('Welle ' + run.wave);
   }
   // Spawnen
@@ -1151,8 +1160,9 @@ function update(dt) {
     if (e.dead) continue;
     e.flash -= dt; e.obT -= dt; e.lsT = (e.lsT || 0) - dt;
     if (e.burn > 0) { e.burn -= dt; e.hp -= e.burnD * dt; if (Math.random() < dt * 6) PT.push({ x: e.x + rnd(-3, 3), y: e.y - rnd(2, 9), vx: 0, vy: -18, t: .3, c: Math.random() < .5 ? '#ffb030' : '#ff5a20' }); if (e.hp <= 0) { kill(e); continue; } }
-    if (e.T.summon) { e.sum = (e.sum == null ? 3 : e.sum) - dt; if (e.sum <= 0 && E.length < 280) { e.sum = 5; for (let q = 0; q < 2; q++) { const z = spawn('skel'); z.x = e.x + rnd(-9, 9); z.y = e.y + rnd(-9, 9); } for (let q = 0; q < 8; q++) PT.push({ x: e.x + rnd(-8, 8), y: e.y, vx: 0, vy: -20, t: .4, c: '#9be04a' }); } }
-    if (e.T.regen && e.hp < e.mhp) e.hp = Math.min(e.mhp, e.hp + e.mhp * .02 * dt);
+    if (e.T.summon) { e.sum = (e.sum == null ? 3 : e.sum) - dt; if (e.sum <= 0 && E.length < 280) { e.sum = e.T.sumCd || 5; for (let q = 0; q < (e.T.sumN || 2); q++) { const z = spawn(e.T.sumT || 'skel'); z.x = e.x + rnd(-9, 9); z.y = e.y + rnd(-9, 9); } for (let q = 0; q < 8; q++) PT.push({ x: e.x + rnd(-8, 8), y: e.y, vx: 0, vy: -20, t: .4, c: '#9be04a' }); } }
+    if (e.T.regen && e.hp < e.mhp) e.hp = Math.min(e.mhp, e.hp + e.mhp * (e.T.boss ? .006 : .02) * dt);
+    if (e.T.blink) { e.bl = (e.bl == null ? 5 : e.bl) - dt; if (e.bl <= 0) { e.bl = 6; const d = Math.hypot(e.x, e.y); if (d > 60) { for (let q = 0; q < 10; q++) PT.push({ x: e.x + rnd(-8, 8), y: e.y + rnd(-10, 4), vx: 0, vy: -15, t: .4, c: '#b8f0ff' }); const k = (d - 25) / d; e.x -= e.x * k * .5; e.y -= e.y * k * .5; } } }
     if (e.frz > 0) { e.frz -= dt; continue; }
     if (e.slow > 0) e.slow -= dt;
     const dist = Math.hypot(e.x, e.y) || 1;
@@ -1163,7 +1173,7 @@ function update(dt) {
       e.an += dt * (e.spd / 8);
     } else {
       e.atk -= dt;
-      if (e.atk <= 0) { e.atk = 1; run.hp -= e.dmg * (1 - armor()); atkHit = 1; e.lunge = .15; if (ML('thorn')) { e.hp -= ML('thorn') * 8 * (1 + run.wave * .1); e.flash = .07; if (e.hp <= 0) { kill(e); continue; } } }
+      if (e.atk <= 0) { e.atk = 1; run.hp -= e.dmg * (1 - armor()); atkHit = 1; e.lunge = .15; if (e.T.leech) e.hp = Math.min(e.mhp, e.hp + e.mhp * .04); if (ML('thorn')) { e.hp -= ML('thorn') * 8 * (1 + run.wave * .1); e.flash = .07; if (e.hp <= 0) { kill(e); continue; } } }
     }
     if (e.lunge > 0) e.lunge -= dt;
   }

@@ -459,7 +459,7 @@ function nextUnlock() {
 }
 
 /* ---------- Spielstand ---------- */
-const EPOCH = 2; // hochzählen = alle Spielstände zurücksetzen
+const EPOCH = 3; // hochzählen = alle Spielstände zurücksetzen
 let M = { ep: EPOCH, gold: 0, best: 0, runs: 0, total: 0, up: {}, start: 'fb', t: 0, v: 1, seenSp: {}, crowns: 0, kills: 0, bosses: 0, eq: {}, bag: [], shop: null, ach: {}, sold: null };
 function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v && j.ep === EPOCH) M = Object.assign(M, j, { up: Object.assign({}, j.up || {}) }); } catch (e) {} fixM(); }
 function fixM() { M.ep = EPOCH; M.seenSp = M.seenSp || {}; M.st = M.st || {}; M.eq = M.eq || {}; M.bag = M.bag || []; M.ach = M.ach || {}; M.crowns = M.crowns || 0; if (!Array.isArray(M.shop)) newShop(); }

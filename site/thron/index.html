@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v1.8</title>
+<title>Königsgold · v2.0</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -34,7 +34,7 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;backgro
 #xpw{height:18px;border-radius:9px;background:#0b0f22;border:3px solid #0a0d1c;overflow:hidden;position:relative}
 #xpb{height:100%;width:0;background:linear-gradient(#7fe0ff,#2f8be0)}
 #xpt{position:absolute;inset:0;font-size:12px;line-height:12px;text-align:center;text-shadow:1px 1px 0 #000}
-#ban{position:absolute;left:0;right:0;top:34%;z-index:6;text-align:center;pointer-events:none;font-size:40px;color:#ffd54a;text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;opacity:0;transition:opacity .3s}
+#ban{position:absolute;left:0;right:0;top:20%;z-index:6;text-align:center;pointer-events:none;font-size:40px;color:#ffd54a;text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;opacity:0;transition:opacity .3s}
 #ban small{display:block;font-size:18px;color:#fff}
 /* Hub */
 .hub{background:#0f0c12!important;justify-content:flex-start!important;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px)!important;gap:8px!important;font-family:'Lilita One',system-ui;touch-action:pan-y}
@@ -81,7 +81,7 @@ button.it.em{cursor:pointer}
 .mini button img{width:20px;image-rendering:pixelated}
 .hint{font:400 13px 'Lilita One',system-ui;color:#8a7a72}
 #kgL div{display:flex;justify-content:space-between;padding:7px 4px;border-bottom:2px solid #241a16;font:400 15px 'Lilita One',system-ui;color:#c8b8a8}#kgL b{color:#ffe08a}
-#treeW{width:100%;height:calc(100vh - 240px);height:calc(100dvh - 240px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;touch-action:pan-x pan-y;border:3px solid #241a16;border-radius:4px;background:radial-gradient(circle at 50% 50%,#2a1a1a,#0f0c12 70%)}
+#treeW{width:100%;height:calc(100vh - 210px);height:calc(100dvh - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;touch-action:pan-x pan-y;border:3px solid #241a16;border-radius:4px;background:radial-gradient(circle at 50% 50%,#2a1a1a,#0f0c12 70%)}
 #spGrid{display:none}
 #spGrid .sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .spc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:3px solid #3a2e28;background:#1c1416;border-radius:6px;color:#e8d8b0;font:400 13px 'Lilita One',system-ui;cursor:pointer;position:relative}
@@ -94,7 +94,11 @@ button.it.em{cursor:pointer}
 .stt .kn{transform:scale(.92)}
 .kbar{height:8px;border-radius:4px;background:#100c0b;border:2px solid #2a201a;overflow:hidden;margin:2px 0 4px}.kbar i{display:block;height:100%;background:linear-gradient(90deg,#c89a2a,#ffe066)}
 .sel{outline:3px solid #fff;outline-offset:2px}
-#tree{position:relative;width:880px;height:850px}
+#treeS{position:relative}
+#tree{position:absolute;left:0;top:0;width:2200px;height:2200px;transform-origin:0 0}
+.zb{display:flex;gap:5px}.zb button{width:40px;height:34px;border:3px solid #2e2428;background:#1c161a;color:#e8d8b0;border-radius:6px;font:400 18px 'Lilita One',system-ui;cursor:pointer}
+.kn.root{width:68px;height:68px;margin:-4px 0 0 -4px;border-width:4px}.kn.root i{font-size:30px}
+.bl.sl2{font-size:13px;letter-spacing:.5px;transform:translate(-50%,0)}
 .castle{position:absolute;width:132px;image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(0,0,0,.6));pointer-events:none}
 .bl{position:absolute;transform:translateX(-50%);font:400 15px 'Lilita One',system-ui;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;text-shadow:2px 2px 0 #000}
 .kn{position:absolute;width:60px;height:60px;border:3px solid var(--bc);background:#1c1416;border-radius:6px;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 #000;color:#fff}
@@ -266,7 +270,7 @@ body{background:#0f0c12}
     <div id="nav">
       <button data-tab="kampf"><i>⚔️</i><span>Kampf</span></button>
       <button data-tab="markt"><i>🏪</i><span>Markt</span></button>
-      <button data-tab="reich"><i>🏰</i><span>Königreich</span></button>
+      <button data-tab="reich"><i>🌳</i><span>Skilltree</span></button>
       <button data-tab="troph"><i>🏆</i><span>Trophäen</span><b id="achDot"></b></button>
     </div>
     <div class="cur" style="width:auto;max-width:none"><button id="bHome" aria-label="Startseite">🏠</button></div>
@@ -283,7 +287,7 @@ body{background:#0f0c12}
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bIntro">📜 Geschichte ansehen</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v1.8 · Testphase</div>
+    <div class="ver">v2.0 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -301,10 +305,9 @@ body{background:#0f0c12}
   </div>
 
   <div class="tabc" id="t_reich">
-    <div class="seg2" id="rSub"><button data-rs="reich">Königreich</button><button data-rs="zauber">Zauber-Bäume</button></div>
-    <div id="spGrid" class="panel"></div>
-    <div class="ph" id="rhH" style="width:100%;margin:0"><span id="rhT"></span><span class="hint">Neue Bauten erscheinen, wenn du ihre Vorgänger baust</span></div>
-    <div id="treeW"><div id="tree"></div></div>
+    <div class="ph" id="rhH" style="width:100%;margin:0"><span id="rhT"></span><span class="zb"><button id="zOut">−</button><button id="zHome">🏰</button><button id="zIn">+</button></span></div>
+    <div class="hint" style="width:100%;text-align:left;margin-top:-6px">Burg in der Mitte, außen herum jeder Zauber als eigener Ast. Neues erscheint, wenn du den Bau davor hast.</div>
+    <div id="treeW"><div id="treeS"><div id="tree"></div></div></div>
   </div>
 
   <div class="tabc" id="t_troph"><div class="panel"><div class="ph">Trophäen</div><div id="achL"></div></div></div>
@@ -331,7 +334,7 @@ body{background:#0f0c12}
   <div class="stat" id="dStat"></div>
   <button class="btn" id="bAgain">↻ Nochmal</button>
   <div id="dLoot" class="stat"></div>
-  <button class="btn b2" id="bDReich">🏰 Königreich</button>
+  <button class="btn b2" id="bDReich">🌳 Skilltree</button>
   <button class="btn b2" id="bDMarkt">🏪 Markt</button>
   <button class="btn b2 sm" id="bDMenu">Menü</button>
 </div>
@@ -342,14 +345,14 @@ body{background:#0f0c12}
     <div class="card"><div class="ic">👑</div><div><b>Der König zaubert selbst</b><small>Du musst nichts tippen: Der König wirft seine Zauber automatisch auf die Untoten in Reichweite.</small></div></div>
     <div class="card"><div class="ic">⭐</div><div><b>Stufe für Stufe</b><small>Erledigte Untote geben Erfahrung. Bei jeder neuen Stufe wählst du einen neuen Zauber, ein Zauber-Upgrade oder eine Gabe.</small></div></div>
     <div class="card"><div class="ic">🪙</div><div><b>Er stirbt reich</b><small>Irgendwann fällt der Thron. Das gesammelte Gold bleibt in der Schatzkammer.</small></div></div>
-    <div class="card"><div class="ic">🏰</div><div><b>Königreich &amp; Markt</b><small>Mit dem Gold baust du dein Königreich aus und kaufst Ausrüstung. Untote lassen manchmal Kisten 📦 mit Ausrüstung fallen, der Knochenfürst Kronen 👑 und Beute. Was der König anhat, sieht man an ihm.</small></div></div>
+    <div class="card"><div class="ic">🌳</div><div><b>Skilltree &amp; Markt</b><small>Mit Gold und Kronen baust du den Skilltree aus – Burg in der Mitte, jeder Zauber als eigener Ast – und kaufst Ausrüstung. Untote lassen manchmal Kisten 📦 mit Ausrüstung fallen, der Knochenfürst Kronen 👑 und Beute. Was der König anhat, sieht man an ihm.</small></div></div>
   </div>
   <button class="btn" id="bHelpX">Verstanden</button>
 </div>
 
 <script>
 'use strict';
-const VER = '1.8', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '2.0', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -862,7 +865,7 @@ const orbR = lv => (36 + lv * 7) * (1 + pl('wb') * .12);
 function orbPos(i, n, orr, dt0 = 0) {
   const t = run.orbT + dt0, a = run.orbA + dt0 * run.orbW + i / n * Math.PI * 2;
   const r = 20 + (orr - 20) * (.5 + .5 * Math.sin(t * 2.2 + i * 2.4));
-  return [Math.cos(a) * r, Math.sin(a) * r * .8 - 4];
+  return [Math.cos(a) * r, Math.sin(a) * r - 4];
 }
 const goldMul = () => (1 + pl('gi') * .15) * (1 + ML('gold') * .1) * (1 + (EQ.gold || 0));
 const xpMul = () => (1 + pl('ws') * .15) * (1 + ML('wis') * .08) * (1 + (EQ.xp || 0));
@@ -1230,8 +1233,8 @@ function draw() {
   b.setTransform(1, 0, 0, 1, CX + sx, CY + sy);
   // Feuerfelder
   for (const f of FX) if (f.k === 'patch') {
-    b.globalAlpha = Math.min(1, f.t) * .35; b.fillStyle = '#ff5a1a'; b.beginPath(); b.ellipse(0 + f.x, f.y, f.r, f.r * .7, 0, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
-    if (Math.random() < .5) PT.push({ x: f.x + rnd(-f.r, f.r) * .8, y: f.y + rnd(-f.r, f.r) * .5, vx: 0, vy: -20, t: .35, c: Math.random() < .5 ? '#ffd040' : '#ff6a20' });
+    b.globalAlpha = Math.min(1, f.t) * .35; b.fillStyle = '#ff5a1a'; b.beginPath(); b.arc(f.x, f.y, f.r, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
+    if (Math.random() < .5) PT.push({ x: f.x + rnd(-f.r, f.r) * .7, y: f.y + rnd(-f.r, f.r) * .7, vx: 0, vy: -20, t: .35, c: Math.random() < .5 ? '#ffd040' : '#ff6a20' });
   }
   // Lichtstrahl: aus der Thronmitte, im Hintergrund unter Untoten und König
   for (const f of FX) if (f.k === 'beam') {
@@ -1259,7 +1262,7 @@ function draw() {
   for (const q of DEAD) { const k = q.t / .35, f = SC[q.s][q.fr % SC[q.s].length].w, w = Math.max(1, Math.round(f.width * (.5 + .5 * k))), h = Math.max(1, Math.round(f.height * k));
     b.globalAlpha = k * .9; b.save(); b.translate(Math.round(q.x), Math.round(q.y - (1 - k) * 6)); if (q.flip) b.scale(-1, 1); b.drawImage(f, -Math.round(w / 2), -h, w, h); b.restore(); b.globalAlpha = 1; }
   // Stufenaufstieg: goldener Ring
-  if (LVFX > 0) { const k = 1 - LVFX / .7; b.globalAlpha = 1 - k; b.strokeStyle = '#ffe066'; b.lineWidth = 3; b.beginPath(); b.ellipse(0, 0, 10 + k * 90, (10 + k * 90) * .8, 0, 0, Math.PI * 2); b.stroke(); b.strokeStyle = '#7fe0ff'; b.lineWidth = 1; b.beginPath(); b.ellipse(0, 0, 6 + k * 70, (6 + k * 70) * .8, 0, 0, Math.PI * 2); b.stroke(); b.globalAlpha = 1; }
+  if (LVFX > 0) { const k = 1 - LVFX / .7; b.globalAlpha = 1 - k; b.strokeStyle = '#ffe066'; b.lineWidth = 3; b.beginPath(); b.arc(0, 0, 10 + k * 90, 0, Math.PI * 2); b.stroke(); b.strokeStyle = '#7fe0ff'; b.lineWidth = 1; b.beginPath(); b.arc(0, 0, 6 + k * 70, 0, Math.PI * 2); b.stroke(); b.globalAlpha = 1; }
   // Gegner + König nach y sortiert
   const L = E.slice(); L.push({ king: 1, y: 6 });
   L.sort((a, c) => a.y - c.y);
@@ -1314,8 +1317,8 @@ function draw() {
       b.stroke();
       f.pts.forEach(p => px(p[0] - 1, p[1] - 1, 3, 3, '#e8fbff'));
     } else if (f.k === 'ring' && f.r > 0) {
-      b.globalAlpha = .9; b.strokeStyle = '#ff7a20'; b.lineWidth = 3; b.beginPath(); b.ellipse(0, 0, f.r, f.r * .85, 0, 0, Math.PI * 2); b.stroke();
-      b.strokeStyle = '#ffe070'; b.lineWidth = 1; b.beginPath(); b.ellipse(0, 0, f.r, f.r * .85, 0, 0, Math.PI * 2); b.stroke(); b.globalAlpha = 1;
+      b.globalAlpha = .9; b.strokeStyle = '#ff7a20'; b.lineWidth = 3; b.beginPath(); b.arc(0, 0, f.r, 0, Math.PI * 2); b.stroke();
+      b.strokeStyle = '#ffe070'; b.lineWidth = 1; b.beginPath(); b.arc(0, 0, f.r, 0, Math.PI * 2); b.stroke(); b.globalAlpha = 1;
     } else if (f.k === 'nova') {
       const k = 1 - f.t / f.max; b.globalAlpha = (1 - k) * .55; b.fillStyle = '#bff2ff'; b.beginPath(); b.arc(0, 0, f.r * Math.min(1, k * 3), 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
       if (Math.random() < .8) for (let i = 0; i < 4; i++) { const a = Math.random() * 6.28, r = Math.random() * f.r; PT.push({ x: Math.cos(a) * r, y: Math.sin(a) * r, vx: 0, vy: 10, t: .3, c: '#ffffff' }); }
@@ -1330,9 +1333,9 @@ function draw() {
       for (let i = 0; i < 6; i++) px(mx + i * 3, my - i * 5, 4 - i * .5, 4 - i * .5, i < 2 ? '#ffd040' : '#ff5a1a');
       px(mx - 3, my - 3, 7, 7, '#5a2a10'); px(mx - 2, my - 2, 4, 4, '#ff8030');
     } else if (f.k === 'cloud') {
-      b.globalAlpha = Math.min(1, f.t) * .3; b.fillStyle = '#6ad040'; b.beginPath(); b.ellipse(f.x, f.y, f.r, f.r * .7, 0, 0, Math.PI * 2); b.fill();
-      b.fillStyle = '#3a8a20'; b.beginPath(); b.ellipse(f.x + Math.sin(tAll * 2) * 3, f.y, f.r * .6, f.r * .4, 0, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
-      if (Math.random() < .6) PT.push({ x: f.x + rnd(-f.r, f.r) * .8, y: f.y + rnd(-f.r, f.r) * .5, vx: 0, vy: -10, t: .4, c: Math.random() < .5 ? '#9be04a' : '#4a9a2a' });
+      b.globalAlpha = Math.min(1, f.t) * .3; b.fillStyle = '#6ad040'; b.beginPath(); b.arc(f.x, f.y, f.r, 0, Math.PI * 2); b.fill();
+      b.fillStyle = '#3a8a20'; b.beginPath(); b.arc(f.x + Math.sin(tAll * 2) * 3, f.y, f.r * .55, 0, Math.PI * 2); b.fill(); b.globalAlpha = 1;
+      if (Math.random() < .6) PT.push({ x: f.x + rnd(-f.r, f.r) * .7, y: f.y + rnd(-f.r, f.r) * .7, vx: 0, vy: -10, t: .4, c: Math.random() < .5 ? '#9be04a' : '#4a9a2a' });
     } else if (f.k === 'spike') {
       const k = Math.max(0, Math.min(1, (f.max - f.t) / .15)), h = Math.round(16 * k), fade = Math.min(1, f.t / .12);
       b.globalAlpha = fade;
@@ -1502,13 +1505,13 @@ function renderKampf() {
   $('mStat').innerHTML = `<div>Beste Welle <b>${M.best || '–'}</b></div><div>Runden <b>${M.runs || 0}</b></div>`;
   M.starts = startList();
   const av = Object.keys(SP).filter(canStart);
-  $('startSel').innerHTML = `<div class="sub" style="font-size:15px;margin-bottom:6px">Startzauber ${M.starts.length}/${startMax()}${ML('heir') < 3 ? ' <small style="color:#9aa6e0">(mehr Plätze mit 👑 Thronfolge)</small>' : ''}</div><div style="font-size:12px;color:#9aa6e0;margin:-2px 0 6px">Weitere Startzauber: im Zauber-Baum „🏰 Startrecht“ freischalten</div><div class="seg" style="flex-wrap:wrap;max-width:420px">` +
+  $('startSel').innerHTML = `<div class="sub" style="font-size:15px;margin-bottom:6px">Startzauber ${M.starts.length}/${startMax()}${ML('heir') < 3 ? ' <small style="color:#9aa6e0">(mehr Plätze mit 👑 Thronfolge)</small>' : ''}</div><div style="font-size:12px;color:#9aa6e0;margin:-2px 0 6px">Weitere Startzauber: im Skilltree am Ast des Zaubers „🏰 Startrecht“ freischalten</div><div class="seg" style="flex-wrap:wrap;max-width:420px">` +
     av.map(k => `<button data-st="${k}" class="${M.starts.includes(k) ? 'on' : ''}">${spIc(k)} ${spName(k)}</button>`).join('') +
     Object.keys(SP).filter(k => !canStart(k) && ((SP[k].u || 1) <= 1 || M.seenSp[k]) && !(SP[k].need && !ML(SP[k].need))).map(k => `<button data-lk="${k}" style="opacity:.5">🔒 ${SP[k].ic} ${SP[k].n}</button>`).join('') + '</div>';
   drawPortrait();
 }
 $('startSel').onclick = e => {
-  const lk = e.target.closest('[data-lk]'); if (lk) { snd('tap'); toast('🏰 Startrecht im Zauber-Baum freischalten'); spTree(lk.dataset.lk, SL(lk.dataset.lk, 's') ? 'h' : 'd'); return; }
+  const lk = e.target.closest('[data-lk]'); if (lk) { snd('tap'); toast('🏰 Startrecht im Ast des Zaubers freischalten'); const kk = lk.dataset.lk, tgt = ST_N.filter(n => stReq(kk, n) && SL(kk, n.id) < n.max).map(n => n.id); openSpellBranch(kk, stReq(kk, ST_N.find(n => n.id === 'h')) ? 'h' : tgt.includes('c') ? 'c' : tgt.includes('s') ? 's' : 'd'); return; }
   const t = e.target.closest('[data-st]'); if (!t || t.disabled) return; const k = t.dataset.st; let L = startList();
   if (L.includes(k)) { if (L.length > 1) L = L.filter(x => x !== k); }
   else { L.push(k); if (L.length > startMax()) L.shift(); }
@@ -1609,71 +1612,98 @@ $('bSellGrey').onclick = e => { e.stopPropagation(); let g = 0; M.bag = M.bag.fi
 $('bBuyBack').onclick = e => { e.stopPropagation(); const it = M.sold; if (!it) return; const c = iSell(it); if (M.gold < c) { toast('Nicht genug Gold'); return; } if (M.bag.length >= bagMax()) { toast('Tasche voll'); return; } M.gold -= c; M.bag.push(it); M.sold = null; snd('buy'); save(); renderHub(); };
 $('bRestock').onclick = e => { e.stopPropagation(); if ((M.crowns || 0) < 1) { toast('Du brauchst 1 👑 Krone'); return; } M.crowns--; newShop(); snd('buy'); save(); renderHub(); };
 // Königreich
-let treeScrolled = false;
-let rSub = 'reich';
-$('rSub').onclick = e => { const b = e.target.closest('[data-rs]'); if (!b) return; snd('tap'); rSub = b.dataset.rs; renderReich(); };
-function renderSpGrid() {
-  const L = Object.entries(SP).sort((a, b) => (a[1].u || 1) - (b[1].u || 1));
-  $('spGrid').innerHTML = `<div class="ph">Zauber-Bäume <span class="hint">Tipp einen Zauber an</span></div><div class="sg">` + L.map(([k, z]) => {
-    const seen = (z.u || 1) <= 1 || M.seenSp[k], lockM = z.need && !ML(z.need);
-    if (!seen) return `<div class="spc lk"><i>❔</i>???<small>noch nicht entdeckt</small></div>`;
-    const tot = ST_N.reduce((a, n) => a + SL(k, n.id), 0), all = ST_N.reduce((a, n) => a + n.max, 0);
-    const can = ST_N.some(n => stReq(k, n) && SL(k, n.id) < n.max && (n.k ? M.crowns >= n.c(SL(k, n.id)) : M.gold >= n.c(SL(k, n.id))));
-    return `<button class="spc ${lockM ? 'lk' : ''} ${can && !lockM ? 'can' : ''} ${E2(k) ? 'evo' : ''}" ${lockM ? '' : `data-sp="${k}"`}><i>${spIc(k)}</i>${spName(k)}<b>${tot}/${all}</b>${lockM ? '<small>🔒 Bau fehlt</small>' : ''}</button>`;
-  }).join('') + '</div>';
+/* ---------- EIN großer Skilltree: Königreich in der Mitte, jeder Zauber als eigener Ast außen herum ---------- */
+const TW = 2200, TC = 1100, RING = 495, SR0 = 560;
+const kpos = n => ({ x: n.x - KC.x + TC, y: n.y - KC.y + TC });
+// lokale Lage der Zauber-Knoten im Ast (f = nach außen, s = seitlich)
+const STL = { d: [0, 0], c: [95, -64], p: [95, 64], u1: [125, 0], s: [190, -64], o: [190, 64], u2: [222, 0], h: [285, -64], m: [285, 64], v: [322, 0], e: [425, 0] };
+const SPC = { fire: '#e0504a', frost: '#4ab8e0', storm: '#e8d040', arcane: '#a868ff', poison: '#6ad040', holy: '#ffe080' };
+const spOrder = () => Object.keys(SP).sort((a, b) => (SP[a].u || 1) - (SP[b].u || 1));
+function spAng(k) { const L = spOrder(), i = L.indexOf(k); return -Math.PI / 2 + i / L.length * Math.PI * 2; }
+function stPos(k, id) { const a = spAng(k), [f, sd] = STL[id], r = SR0 + f; return { x: TC + Math.cos(a) * r - Math.sin(a) * sd, y: TC + Math.sin(a) * r + Math.cos(a) * sd }; }
+const spSeen = k => ((SP[k].u || 1) <= 1 || M.seenSp[k]);
+const spOpen = k => spSeen(k) && !(SP[k].need && !ML(SP[k].need));
+let treeScrolled = false, TZ = Math.min(1, Math.max(.55, innerWidth / 560));
+function treeZoom(z) {
+  const w = $('treeW'), cx = (w.scrollLeft + w.clientWidth / 2) / TZ, cy = (w.scrollTop + w.clientHeight / 2) / TZ;
+  TZ = Math.max(.35, Math.min(1.3, z)); $('treeS').style.width = $('treeS').style.height = TW * TZ + 'px'; $('tree').style.transform = `scale(${TZ})`;
+  w.scrollLeft = cx * TZ - w.clientWidth / 2; w.scrollTop = cy * TZ - w.clientHeight / 2;
 }
-$('spGrid').onclick = e => { const t = e.target.closest('[data-sp]'); if (!t) return; snd('tap'); spTree(t.dataset.sp); };
-function spTree(k, sel) {
-  const z = SP[k]; M.st = M.st || {}; const col = { fire: '#e0504a', frost: '#4ab8e0', storm: '#e8d040', arcane: '#a868ff', poison: '#6ad040', holy: '#ffe080' }[z.s];
-  const vis = ST_N.filter(n => stReq(k, n)).map(n => stNode(k, n));
-  let svg = '';
-  vis.forEach(n => { if (!n.req) return; Object.keys(n.req).forEach(r => { const p = ST_N.find(x => x.id === r); if (!vis.find(v => v.id === r)) return; svg += `<line x1="${p.x}" y1="${p.y}" x2="${n.x}" y2="${n.y}" stroke="${col}" stroke-width="4" opacity=".8"/>`; }); });
-  const kc = (M.kc || {})[k] || 0;
-  const nodes = vis.map(n => { const l = SL(k, n.id), max = l >= n.max, c = n.c(l), can = !max && (n.k ? M.crowns >= c : M.gold >= c) && (!n.kill || kc >= n.kill(l));
-    return `<button class="kn ${n.spec ? 'spec' : ''} ${n.big ? 'big' : ''} ${max ? 'max' : l ? 'got' : 'av'} ${can ? 'can' : ''} ${sel === n.id ? 'sel' : ''}" data-st="${n.id}" style="left:${n.x - 30}px;top:${n.y - 30}px;--bc:${col}"><i>${n.ic}</i><u>${Array.from({ length: n.max }, (_, i) => `<s class="${i < l ? 'on' : ''}"></s>`).join('')}</u><span>${max ? 'MAX' : fmt(c) + ' ' + (n.k ? '👑' : '🪙')}</span></button>`; }).join('');
-  const N0 = sel && ST_N.find(n => n.id === sel), N = N0 && stNode(k, N0);
-  let det = '<div class="hint" style="text-align:center">Tipp einen Knoten an. Neue Knoten erscheinen, wenn du ihre Vorgänger ausbaust.</div>';
-  if (N) { const l = SL(k, N.id), max = l >= N.max, c = N.c(l), have = N.k ? M.crowns : M.gold, nk = N.kill && !max ? N.kill(l) : 0, kOk = kc >= nk;
-    det = `<div class="sls"><div class="sl"><span>${N.ic} ${N.n} · ${l}/${N.max}${N.spec ? ' · <b style="color:#ffd54a">nur für diesen Zauber</b>' : ''}</span></div><div class="sl"><span>Jetzt</span><b>${l ? N.d(l) : '–'}</b></div>${max ? '' : `<div class="sl"><span>Nächste</span><b style="color:#9fe39f">${N.d(l + 1)}</b></div>`}${nk ? `<div class="sl"><span>⚔️ Untote mit ${SP[k].n}</span><b style="color:${kOk ? '#4ce07a' : '#ff8a8a'}">${fmt(kc)} / ${fmt(nk)}</b></div><div class="kbar"><i style="width:${Math.min(100, kc / nk * 100)}%"></i></div>` : ''}</div>
-      ${max ? '' : `<button class="btn" data-a="stb" ${have >= c && kOk ? '' : 'disabled'}>${kOk ? 'Ausbauen' : 'Noch mehr Untote erledigen'} · ${fmt(c)} ${N.k ? '👑' : '🪙'}</button>`}`; }
-  $('sheet').innerHTML = `<div class="sb" style="max-height:92vh;overflow-y:auto;touch-action:pan-y"><div class="sh1"><div class="kbig" style="--bc:${col}">${spIc(k)}</div><div><b>${spName(k)}</b><small>${SCH[z.s]} · 🪙 ${fmt(M.gold)} · 👑 ${M.crowns} · ⚔️ ${fmt(kc)} erledigt</small></div></div>
-    <div class="stt"><svg width="300" height="500" style="position:absolute;inset:0">${svg}</svg>${nodes}</div>${det}<div class="sbt"><button class="btn b2 sm" data-a="x">Schließen</button></div></div>`;
+function treeGo(x, y) { const w = $('treeW'); requestAnimationFrame(() => { w.scrollLeft = x * TZ - w.clientWidth / 2; w.scrollTop = y * TZ - w.clientHeight / 2; }); }
+function renderReich() {
+  const spT = Object.keys(SP).reduce((a, k) => a + ST_N.reduce((b, n) => b + SL(k, n.id), 0), 0), spA = Object.keys(SP).length * ST_N.reduce((b, n) => b + n.max, 0);
+  $('rhT').textContent = `🏰 ${knBuilt()} / ${knTotal()} · ✨ ${spT} / ${spA}`;
+  let svg = `<circle cx="${TC}" cy="${TC}" r="${RING}" fill="none" stroke="#6a5226" stroke-width="5" stroke-dasharray="14 10" opacity=".7"/>`;
+  // Königreich
+  const pos = id => id === 'castle' ? { x: TC, y: TC } : kpos(KN.find(n => n.id === id));
+  for (const n of KN) {
+    if (!knReq(n)) continue;
+    const par = n.req ? pos(n.any ? (n.req.find(r => ML(r)) || n.req[0]) : n.req[0]) : { x: TC, y: TC }, me = kpos(n), mx = (par.x + me.x) / 2;
+    svg += `<path d="M${par.x} ${par.y} H${mx} V${me.y} H${me.x}" stroke="${BR[n.b][1]}" stroke-width="4" fill="none" opacity=".85"/>`;
+  }
+  let html = Object.entries({ ars: [215, 200], zit: [150, 715], sch: [690, 230], mue: [660, 700], aka: [450, 60], smi: [710, 80] })
+    .map(([b, [x, y]]) => `<div class="bl" style="left:${x - KC.x + TC}px;top:${y - KC.y + TC}px;color:${BR[b][1]}">${BR[b][0]}</div>`).join('');
+  html += `<img class="castle" src="${iconURL('castle')}" style="left:${TC - 66}px;top:${TC - 46}px" alt="">`;
+  html += KN.filter(knReq).map(n => {
+    const l = ML(n.id), max = l >= n.max, col = BR[n.b][1], c = n.c(l), cur = n.k ? '👑' : '🪙', p = kpos(n);
+    const can = !max && (n.k ? (M.crowns || 0) >= c : M.gold >= c);
+    return `<button class="kn ${max ? 'max' : l ? 'got' : 'av'} ${can ? 'can' : ''}" data-kn="${n.id}" style="left:${p.x - 30}px;top:${p.y - 30}px;--bc:${col}">
+      <i>${n.ic}</i><u>${Array.from({ length: Math.min(n.max, 10) }, (_, i) => `<s class="${i < l ? 'on' : ''}"></s>`).join('')}</u><span>${max ? 'MAX' : fmt(c) + ' ' + cur}</span></button>`;
+  }).join('');
+  // Zauber-Äste
+  for (const k of Object.keys(SP)) {
+    const a = spAng(k), col = SPC[SP[k].s], root = stPos(k, 'd'), rx = TC + Math.cos(a) * RING, ry = TC + Math.sin(a) * RING;
+    if (!spOpen(k)) {
+      svg += `<line x1="${rx}" y1="${ry}" x2="${root.x}" y2="${root.y}" stroke="#3a3036" stroke-width="3"/>`;
+      html += `<button class="kn lock" data-sl="${k}" style="left:${root.x - 30}px;top:${root.y - 30}px;--bc:#3a3036"><i>${spSeen(k) ? SP[k].ic : '❔'}</i><span>${spSeen(k) ? '🔒 Bau fehlt' : '???'}</span></button>`;
+      continue;
+    }
+    svg += `<line x1="${rx}" y1="${ry}" x2="${root.x}" y2="${root.y}" stroke="${col}" stroke-width="4" opacity=".8"/>`;
+    const lp = stPos(k, 'd'); html += `<div class="bl sl2" style="left:${TC + Math.cos(a) * (SR0 - 52)}px;top:${TC + Math.sin(a) * (SR0 - 52) - 9}px;color:${col}">${spName(k)}</div>`;
+    const kc = (M.kc || {})[k] || 0;
+    for (const n0 of ST_N) {
+      if (!stReq(k, n0)) continue;
+      const n = stNode(k, n0), p = stPos(k, n.id);
+      if (n.req) Object.keys(n.req).forEach(r => { const q = stPos(k, r); svg += `<line x1="${q.x}" y1="${q.y}" x2="${p.x}" y2="${p.y}" stroke="${col}" stroke-width="4" opacity=".8"/>`; });
+      const l = SL(k, n.id), max = l >= n.max, c = n.c(l), can = !max && (n.k ? M.crowns >= c : M.gold >= c) && (!n.kill || kc >= n.kill(l));
+      const ic = n.id === 'd' ? spIc(k) : n.ic;
+      html += `<button class="kn ${n.spec ? 'spec' : ''} ${n.big ? 'big' : ''} ${n.id === 'd' ? 'root' : ''} ${max ? 'max' : l ? 'got' : 'av'} ${can ? 'can' : ''}" data-sp="${k}" data-st="${n.id}" style="left:${p.x - 30}px;top:${p.y - 30}px;--bc:${col}"><i>${ic}</i><u>${Array.from({ length: n.max }, (_, i) => `<s class="${i < l ? 'on' : ''}"></s>`).join('')}</u><span>${max ? 'MAX' : fmt(c) + ' ' + (n.k ? '👑' : '🪙')}</span></button>`;
+    }
+  }
+  $('tree').innerHTML = `<svg width="${TW}" height="${TW}" style="position:absolute;inset:0">${svg}</svg>${html}`;
+  $('treeS').style.width = $('treeS').style.height = TW * TZ + 'px'; $('tree').style.transform = `scale(${TZ})`;
+  if (!treeScrolled) { treeScrolled = true; treeGo(TC, TC); }
+}
+$('tree').onclick = e => {
+  const t = e.target.closest('[data-kn],[data-st],[data-sl]'); if (!t) return; snd('tap');
+  if (t.dataset.kn) knSheet(t.dataset.kn);
+  else if (t.dataset.st) stSheet(t.dataset.sp, t.dataset.st);
+  else { const k = t.dataset.sl; toast(spSeen(k) ? `🔒 Erst „${SP[k].need === 'star' ? 'Sternwarte' : 'Arkane Akademie'}“ im Königreich bauen` : '❔ Diesen Zauber hast du noch nicht entdeckt'); }
+};
+$('zIn').onclick = () => treeZoom(TZ * 1.25); $('zOut').onclick = () => treeZoom(TZ / 1.25); $('zHome').onclick = () => treeGo(TC, TC);
+function openSpellBranch(k, id) { showMenu('reich'); const p = stPos(k, id || 'd'); treeGo(p.x, p.y); stSheet(k, id || 'd'); }
+function stSheet(k, id) {
+  const z = SP[k], col = SPC[z.s], N0 = ST_N.find(n => n.id === id), N = stNode(k, N0), kc = (M.kc || {})[k] || 0;
+  const l = SL(k, id), max = l >= N.max, c = N.c(l), have = N.k ? M.crowns : M.gold, ok = stReq(k, N0), nk = N.kill && !max ? N.kill(l) : 0, kOk = kc >= nk;
+  const nm = id === 'd' ? 'Macht' : N.n, ic = id === 'd' ? '💥' : N.ic;
+  $('sheet').innerHTML = `<div class="sb">
+    <div class="sh1"><div class="kbig" style="--bc:${col}">${spIc(k)}</div><div><b>${ic} ${nm}</b><small style="color:${col}">${spName(k)} · Stufe ${l}/${N.max} · 🪙 ${fmt(M.gold)} · 👑 ${M.crowns} · ⚔️ ${fmt(kc)}</small></div></div>
+    <div class="sls">${N.spec ? '<div class="sl"><span style="color:#ffd54a">nur für diesen Zauber</span></div>' : ''}<div class="sl"><span>Jetzt</span><b>${l ? N.d(l) : '–'}</b></div>${max ? '' : `<div class="sl"><span>Nächste</span><b style="color:#9fe39f">${N.d(l + 1)}</b></div>`}
+      ${nk ? `<div class="sl"><span>⚔️ Untote mit ${z.n}</span><b style="color:${kOk ? '#4ce07a' : '#ff8a8a'}">${fmt(kc)} / ${fmt(nk)}</b></div><div class="kbar"><i style="width:${Math.min(100, kc / nk * 100)}%"></i></div>` : ''}</div>
+    <div class="sbt">${max ? '' : `<button class="btn" data-a="stb" ${ok && have >= c && kOk ? '' : 'disabled'}>${kOk ? 'Ausbauen' : 'Noch mehr Untote erledigen'} · ${fmt(c)} ${N.k ? '👑' : '🪙'}</button>`}<button class="btn b2 sm" data-a="x">Schließen</button></div></div>`;
   $('sheet').classList.add('on');
   $('sheet').onclick = e => {
-    if (e.target === $('sheet')) { closeSheet(); renderHub(); return; }
-    const n = e.target.closest('[data-st]'); if (n) { snd('tap'); spTree(k, n.dataset.st); return; }
+    if (e.target === $('sheet')) { closeSheet(); return; }
     const a = e.target.closest('[data-a]'); if (!a || a.disabled) return;
-    if (a.dataset.a === 'x') { closeSheet(); renderHub(); return; }
-    if (a.dataset.a === 'stb' && N) { const l = SL(k, N.id), c = N.c(l); if (N.kill && kc < N.kill(l)) return; if (N.k) M.crowns -= c; else M.gold -= c; M.st[k] = M.st[k] || {}; M.st[k][N.id] = l + 1; snd('buy'); save(); if (N0.evo) { evoFX(k); } spTree(k, N.id); }
+    if (a.dataset.a === 'x') { closeSheet(); return; }
+    if (a.dataset.a === 'stb') {
+      if (N.kill && kc < N.kill(l)) return; if (N.k) M.crowns -= c; else M.gold -= c;
+      M.st = M.st || {}; M.st[k] = M.st[k] || {}; M.st[k][id] = l + 1; snd('buy'); save(); renderHub();
+      const el = document.querySelector(`[data-sp="${k}"][data-st="${id}"]`); if (el) el.classList.add('pop');
+      if (N0.evo) evoFX(k); stSheet(k, id);
+    }
   };
 }
-function renderReich() {
-  document.querySelectorAll('#rSub [data-rs]').forEach(b => b.classList.toggle('on', b.dataset.rs === rSub));
-  const zz = rSub === 'zauber'; $('spGrid').style.display = zz ? 'block' : 'none'; $('treeW').style.display = zz ? 'none' : ''; $('rhH').style.display = zz ? 'none' : '';
-  if (zz) { renderSpGrid(); return; }
-  $('rhT').textContent = `${knBuilt()} / ${knTotal()} gebaut`;
-  const pos = id => id === 'castle' ? KC : KN.find(n => n.id === id);
-  let svg = '';
-  for (const n of KN) {
-    if (!knReq(n)) continue; // noch geheim
-    const par = n.req ? pos(n.any ? (n.req.find(r => ML(r)) || n.req[0]) : n.req[0]) : KC, col = BR[n.b][1], lit = true;
-    const mx = (par.x + n.x) / 2;
-    svg += `<path d="M${par.x} ${par.y} H${mx} V${n.y} H${n.x}" stroke="${lit ? col : '#3a3036'}" stroke-width="${lit ? 4 : 3}" fill="none" opacity="${lit ? .85 : 1}"/>`;
-  }
-  const labels = Object.entries({ ars: [215, 200], zit: [150, 715], sch: [690, 230], mue: [660, 700], aka: [450, 60], smi: [710, 80] })
-    .map(([b, [x, y]]) => `<div class="bl" style="left:${x}px;top:${y}px;color:${BR[b][1]}">${BR[b][0]}</div>`).join('');
-  $('tree').innerHTML = `<svg width="880" height="850" style="position:absolute;inset:0">${svg}</svg>${labels}
-    <img class="castle" src="${iconURL('castle')}" style="left:${KC.x - 66}px;top:${KC.y - 46}px" alt="">` +
-    KN.filter(knReq).map(n => {
-      const l = ML(n.id), max = l >= n.max, ok = knReq(n), col = BR[n.b][1], c = n.c(l), cur = n.k ? '👑' : '🪙';
-      const can = ok && !max && (n.k ? (M.crowns || 0) >= c : M.gold >= c);
-      return `<button class="kn ${max ? 'max' : ok ? (l ? 'got' : 'av') : 'lock'} ${can ? 'can' : ''}" data-kn="${n.id}" style="left:${n.x - 30}px;top:${n.y - 30}px;--bc:${col}">
-        <i>${n.ic}</i><u>${Array.from({ length: Math.min(n.max, 10) }, (_, i) => `<s class="${i < l ? 'on' : ''}"></s>`).join('')}</u>
-        <span>${max ? 'MAX' : ok ? fmt(c) + ' ' + cur : '🔒'}</span></button>`;
-    }).join('');
-  if (!treeScrolled) { const w = $('treeW'); requestAnimationFrame(() => { w.scrollLeft = KC.x - w.clientWidth / 2; w.scrollTop = KC.y - w.clientHeight / 2; }); treeScrolled = true; }
-}
-$('tree').onclick = e => { const t = e.target.closest('[data-kn]'); if (!t) return; snd('tap'); knSheet(t.dataset.kn); };
 function knSheet(id) {
   const n = KN.find(x => x.id === id), l = ML(n.id), ok = knReq(n), max = l >= n.max, c = n.c(l), cur = n.k ? '👑' : '🪙';
   const have = n.k ? (M.crowns || 0) : M.gold;
@@ -1796,7 +1826,7 @@ function runIntro(fullStory) {
   const draw = T => {
     l.imageSmoothingEnabled = false;
     if (scene === 'title') {
-      sky('#0b0f2a', '#2a1a3a'); starsD(T); moon(LW * .8, LH * .15);
+      sky('#0b0f2a', '#2a1a3a'); starsD(T); moon(LW * .8, LH * .34);
       l.fillStyle = '#0a0812'; l.fillRect(0, LH * .78, LW, LH);
       big(castleC, LW / 2, LH * .8, 4); torch(LW / 2 - 40, LH * .7, T); torch(LW / 2 + 40, LH * .7, T);
       const cy = LH * .52 + Math.sin(T * 2) * 2 + crownHit * crownHit * 60, s = 3 + crownHit * 2;

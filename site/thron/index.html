@@ -1085,7 +1085,7 @@ function kill(e) {
   const gv = (e.T.gold + Math.floor(run.wave / 10)) * (CUR ? 1 + SL(CUR, 'g') * .15 : 1) * (e.T.boss ? 1 + ML('boss') * .25 : 1) * (Math.random() < ML('midas') * .04 ? 3 : 1), n = Math.min(6, Math.ceil(gv));
   for (let i = 0; i < n; i++) C.push({ x: e.x, y: e.y, vx: rnd(-35, 35), vy: rnd(-45, -10), t: 0, v: gv / n });
   if (!e.T.boss && run.chests < 2 + run.wave * .6 && Math.random() < (e.t === 'ghoul' ? .035 : .005)) { run.chests++; C.push({ x: e.x, y: e.y, vx: rnd(-20, 20), vy: -50, t: -.5, v: 0, chest: 1 }); }
-  if (e.T.boss) { shake = .5; snd('thunder'); run.crowns++; const it = genItem(run.wave * 1.6 + rnd(0, 3), ML('boss') >= 2 ? 2 : 1); run.loot.push(it); toast(`👑 ${e.T.n} besiegt! +1 Krone · Beute: ${iName(it)}`); }
+  if (e.T.boss) { shake = .5; snd('thunder'); run.crowns++; const it = genItem(run.wave * 1.6 + rnd(0, 3), ML('boss') >= 2 ? 2 : 1); run.loot.push(it); toast(`👑 ${e.T.n} besiegt! +1 Krone · Beute: ${iName(it)}`); if (!E.some(q => !q.dead && q.T.boss)) musPlay('kampf'); }
   else snd('die');
   while (run.xp >= need(run.lvl)) { run.xp -= need(run.lvl); run.lvl++; run.pend++; LVFX = .7; lvPop('STUFE ' + run.lvl); for (const k in SP) if ((SP[k].u || 1) <= run.lvl && SP[k].u > 1 && !M.seenSp[k] && !(SP[k].need && !ML(SP[k].need))) unlockFX(k); }
 }
@@ -1228,7 +1228,7 @@ function update(dt) {
   for (const q of DEAD) q.t -= dt; DEAD = DEAD.filter(q => q.t > 0);
   if (run.wt >= WAVE_LEN) {
     run.wt = 0; run.wave++;
-    if (run.wave % 5 === 0) { const bt = BOSSES[(run.wave / 5 - 1) % BOSSES.length]; banner('Welle ' + run.wave, '☠ ' + ET[bt].sub, 1); snd('boss'); spawn(bt, 1); shake = .6; $('bossDim').style.opacity = 1; setTimeout(() => $('bossDim').style.opacity = 0, 2200); }
+    if (run.wave % 5 === 0) { const bt = BOSSES[(run.wave / 5 - 1) % BOSSES.length]; banner('Welle ' + run.wave, '☠ ' + ET[bt].sub, 1); snd('boss'); spawn(bt, 1); musPlay('fest'); shake = .6; $('bossDim').style.opacity = 1; setTimeout(() => $('bossDim').style.opacity = 0, 2200); }
     else banner('Welle ' + run.wave);
   }
   // Spawnen
@@ -2091,8 +2091,8 @@ function say(t, onEnd) {
     speechSynthesis.speak(u);
   } catch (e) { onEnd && setTimeout(onEnd, 2500); }
 }
-// Hintergrundmusik: echte Mittelalter-Musik von RandomMind (CC0): „The Old Tower Inn“ in der Lobby, „Minstrel Dance“ im Kampf – nahtlos geloopt
-const MUSF = { hof: 'musik/hof.mp3', kampf: 'musik/kampf.mp3' }, MBUF = {}; let MUS = null, MWANT = null;
+// Hintergrundmusik: echte Mittelalter-Musik von RandomMind (CC0): „The Old Tower Inn“ in der Lobby, „Minstrel Dance“ im Kampf, „Kings Feast“ beim Boss – nahtlos geloopt
+const MUSF = { hof: 'musik/hof.mp3', kampf: 'musik/kampf.mp3', fest: 'musik/fest.mp3' }, MBUF = {}; let MUS = null, MWANT = null;
 async function musLoad(k) {
   if (MBUF[k]) return MBUF[k]; au(); if (!AC) return null;
   try {
@@ -2108,7 +2108,7 @@ async function musPlay(k) {
   musFade(); const V = vol(); if (V <= 0) return;
   const m = await musLoad(k); if (!m || MWANT !== k || (MUS && MUS.k === k)) return;
   const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = m.buf; src.loop = true; src.loopStart = m.a; src.loopEnd = m.z;
-  g.gain.value = 0; g.gain.linearRampToValueAtTime((k === 'kampf' ? .38 : .5) * V, AC.currentTime + 1.5); src.connect(g).connect(AC.destination); src.start(0, m.a);
+  g.gain.value = 0; g.gain.linearRampToValueAtTime((k === 'hof' ? .5 : .4) * V, AC.currentTime + 1.5); src.connect(g).connect(AC.destination); src.start(0, m.a);
   MUS = { k, src, g };
 }
 function musFade() {

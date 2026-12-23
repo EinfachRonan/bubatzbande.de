@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v3.8</title>
+<title>Königsgold · v3.9</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Königsgold">
@@ -272,6 +272,7 @@ img.pxe{height:1em;width:auto;vertical-align:-.12em;image-rendering:pixelated;im
 #hpw::before{content:'';position:absolute;left:4px;top:50%;width:12px;height:11px;margin-top:-6px;z-index:2;background:var(--heart) center/contain no-repeat;image-rendering:pixelated}
 #hpt{padding-left:10px}
 .sp{background:linear-gradient(#2a2016,#16110c)!important}
+#spd{font-family:'Lilita One',sans-serif;font-size:15px;color:#c8b898;min-width:44px}#spd.on{color:#1a1008;background:linear-gradient(#ffd54a,#e8a020)!important;border-color:#8a5a12!important}/* TESTPHASE */
 #gold{min-width:74px;display:flex;align-items:center;justify-content:center;gap:5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Aufstiegs-Karten wie Pergament-Urkunden */
 #pkC .card{background:linear-gradient(#efdcae,#d6b97f)!important;border:3px solid #6a4a22!important;outline:3px solid #1a1008;color:#2a1a0a!important;box-shadow:0 4px 0 #0a0608,inset 0 0 0 2px rgba(255,250,230,.35)!important}
@@ -287,6 +288,7 @@ img.pxe{height:1em;width:auto;vertical-align:-.12em;image-rendering:pixelated;im
 <div id="hud">
   <div class="row">
     <button id="pau" aria-label="Pause">⏸</button>
+    <button id="spd" aria-label="Doppelte Geschwindigkeit">×2</button><!-- TESTPHASE: später wieder raus -->
     <div class="chip" id="wave">Welle 1 <small id="wt"></small></div>
     <div class="chip gold" id="gold">🪙 <span id="goldN">0</span></div>
   </div>
@@ -325,7 +327,7 @@ img.pxe{height:1em;width:auto;vertical-align:-.12em;image-rendering:pixelated;im
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bIntro">📜 Geschichte ansehen</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v3.8 · Testphase</div>
+    <div class="ver">v3.9 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -391,7 +393,7 @@ img.pxe{height:1em;width:auto;vertical-align:-.12em;image-rendering:pixelated;im
 
 <script>
 'use strict';
-const VER = '3.8', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '3.9', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -2649,6 +2651,7 @@ function renderTroph() {
 }
 $('achL').onclick = e => { const b = e.target.closest('[data-ach]'); if (!b) return; const a = ACH.find(x => x.id === b.dataset.ach); if (M.ach[a.id] || !a.ok()) return; M.ach[a.id] = 1; M.crowns = (M.crowns || 0) + a.k; snd('lvl'); save(); renderHub(); };
 $('bPlay').onclick = () => { au(); snd('tap'); start(); };
+$('spd').onclick = e => { e.stopPropagation(); SPEED2 = !SPEED2; $('spd').classList.toggle('on', SPEED2); snd('tap'); }; // TESTPHASE
 // Spielstand als Code sichern / einfügen (wichtig für die Offline-App)
 $('bExp').onclick = async () => {
   save(); const code = 'KG1:' + btoa(unescape(encodeURIComponent(JSON.stringify(M))));
@@ -2846,12 +2849,14 @@ function runIntro(fullStory) {
 $('bIntro').onclick = () => { au(); snd('tap'); runIntro(true); };
 /* ---------- Schleife ---------- */
 let last = performance.now(), hudAcc = 0;
+// TESTPHASE: doppelte Geschwindigkeit (später wieder raus)
+let SPEED2 = false;
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; tAll += dt;
   if (shake > 0) shake -= dt;
   if (banT > 0) { banT -= dt; if (banT <= 0) $('ban').style.opacity = 0; }
   if (state === 'play' && run && unBusy) { /* Freischalt-Animation läuft: Spiel kurz anhalten */ }
-  else if (state === 'play' && run) { update(dt); hudAcc += dt; if (hudAcc > .05) { hudAcc = 0; hud(); } }
+  else if (state === 'play' && run) { update(dt); if (SPEED2) { update(dt); } /* TESTPHASE ×2 */ hudAcc += dt; if (hudAcc > .05) { hudAcc = 0; hud(); } }
   else if (state === 'fall') { updFall(dt); for (const p of PT) { p.x += p.vx * dt; p.y += p.vy * dt; p.t -= dt; } PT = PT.filter(p => p.t > 0); }
   else if (state === 'dead' || state === 'menu') {
     for (const p of PT) { p.x += p.vx * dt; p.y += p.vy * dt; p.t -= dt; } PT = PT.filter(p => p.t > 0);

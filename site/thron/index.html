@@ -970,7 +970,7 @@ function resize() {
   const dpr = Math.min(3, window.devicePixelRatio || 1), w = innerWidth, h = innerHeight;
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   cv.style.width = w + 'px'; cv.style.height = h + 'px';
-  S = Math.max(1, Math.min(cv.width, cv.height) / 215); // etwas weiter rausgezoomt (auch krumme Skalierung, damit jedes Handy gleich viel sieht)
+  S = Math.max(1, Math.min(cv.width, cv.height) / 235); // etwas weiter rausgezoomt (auch krumme Skalierung, damit jedes Handy gleich viel sieht)
   BW = Math.ceil(cv.width / S); BH = Math.ceil(cv.height / S);
   buf.width = BW * Z; buf.height = BH * Z;
   CX = Math.round(BW / 2); CY = Math.round(BH * (BH > BW ? .5 : .54));

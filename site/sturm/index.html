@@ -81,9 +81,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .home{color:#fff;padding:12px;text-shadow:0 1px 3px #000}
 .plain{background:none;text-decoration:underline;font:700 16px Nunito,sans-serif;padding:12px}
 </style>
-<div class="ov" id="start"><h1>Bubatz-<span>Sturm</span></h1><p id="sub"></p><button class="go" id="play">Losstürmen</button><div id="v">Version 0.2</div><a class="home" href="../">Zur Startseite</a></div>
+<div class="ov" id="start"><h1>Bubatz-<span>Sturm</span></h1><p id="sub"></p><button class="go" id="play">Losstürmen</button><div id="v">Version 0.3</div><a class="home" href="../">Zur Startseite</a></div>
 <div class="ov dim" id="win" hidden><h2>Festung geknackt!</h2><p>Such dir einen Bonus aus. Der bleibt für immer.</p><div id="perks"></div></div>
-<div class="ov dim" id="lose" hidden><h2>Lager gefallen</h2><p>Die Blechmänner haben dein Lager überrannt. Tipp: Lass immer ein paar Kobolde auf dem Platz und bau einen Wachturm.</p><button class="go" id="again">Nochmal</button></div>
+<div class="ov dim" id="lose" hidden><h2 id="loseH"></h2><p id="loseP"></p><button class="go" id="again">Sofort nochmal</button><p id="loseN"></p></div>
 <div class="ov dim" id="paused" hidden><h2>Pause</h2><button class="go" id="resume">Weiter</button><button class="plain" id="restart">Level neu starten</button><a class="home" href="../">Zur Startseite</a></div>
 
 <script src="three.min.js"></script>
@@ -311,13 +311,13 @@ function slots(){let i=0;const w=6;for(const u of units)if(u.st==='form'&&!u.tea
 function recruit(t,x,z){const u=mk(t,x,z,0);if(t==='cap')return u;u.dmg*=(1+.12*perk('dmg'))*(1+.2*(squad.up||0));slots();return u}
 function puff(x,y,z,n,c,v=3,s=.16){for(let i=0;i<n&&bits.length<250;i++)bits.push({x,y,z,vx:rnd(-v,v),vy:rnd(v*.5,v*1.6),vz:rnd(-v,v),l:rnd(.35,.8),s:rnd(s*.6,s*1.3),c:Array.isArray(c)?c[i%c.length]:c})}
 function drop(x,z,n,r=1.2){while(n>0){const v=n>60?5:n>24?2:1;n-=v;if(coins.length>=380){coins[0].v+=v;continue}const a=rnd(PI*2),d=rnd(.3,r);coins.push({x,z,y:.6,tx:clamp(x+Math.cos(a)*d,-9.6,9.6),tz:z+Math.sin(a)*d,vy:rnd(4,7),v,a:rnd(6),f:0,age:0})}}
-function hit(u,d){if(u.hp<=0||u.t==='ftu')return;u.hp-=d;u.fl=1;u.hot=4;if(u===cap)hurt=Math.min(1,hurt+.35);if(u.team&&u.st==='hold'&&u.speed)u.st='mad';if(u.hp<=0)die(u)}
+function hit(u,d){if(u.hp<=0||u.t==='ftu')return;if((u===cap||u===camp)&&(endT>0||mode!=='play')||u===hq&&mode!=='play')return;u.hp-=d;u.fl=1;u.hot=4;if(u===cap)hurt=Math.min(1,hurt+.35);if(u.team&&u.st==='hold'&&u.speed)u.st='mad';if(u.hp<=0)die(u)}
 function die(u){u.dead=1;const big=u.r>.8;puff(u.x,.8,u.z,big?26:9,u.team?['#d4452c','#8b949c','#ffcf4a','#59626a']:['#48a83e','#fff0cf','#8a5a34'],big?5:3,big?.28:.15);sfx(big?'boom':'pop');if(big)rings.push({x:u.x,z:u.z,t:0,s:u===hq?11:4.5});if(big)shake=Math.max(shake,u===hq?1.4:.4);
  if(u.team&&u.gold){const g=u.gold*(1+.15*perk('coin'))*(1+(L-1)*.08);drop(u.x,u.z+(u===hq?4:0),Math.floor(g)+(rnd()<g%1?1:0),u===hq?5:big?2.2:1)}
  if(u.b){scene.remove(u.b.m);blds=blds.filter(b=>b!==u.b)}
- if(u===cap){capDead=3;buzz(120);up();const l=Math.floor(gold/2);gold-=l;drop(u.x,u.z,l,2);}
+ if(u===cap&&mode==='play'){capDead=99;mode='lost';endT=1.3;lostCap=true;up();buzz(120);shake=.6;say('Käpt’n k. o.!');sfx('lose')}
  if(u===hq){endT=2.6;for(const e of units)if(e.team&&!e.dead&&e!==hq){e.gold=0;e.hp=0;die(e)}say('Sieg!');sfx('win')}
- if(u===camp){endT=1.6;mode='lost';sfx('lose')}}
+ if(u===camp&&mode==='play'){endT=1.6;mode='lost';lostCap=false;up();sfx('lose')}}
 function fire(u,t){u.cd=u.rate*rnd(.9,1.1);shoot(u,t);const x=u===cap?(squad.cap>=4?2:squad.cap>=2?1:0):0;if(x){const o=units.filter(e=>e.team&&!e.dead&&e!==t&&gap(u,e)<=u.range).slice(0,x);for(let i=0;i<x;i++)shoot(u,o[i]||t,(i?1:-1)*.35)}}
 function shoot(u,t,off=0){const a=u.hy,h=u.t==='tur'?.95:u.t==='ftu'?2.2:u.t==='hq'?3.6:u.r>1?1.2:.68,l=u.t==='hq'?2.4:u.r>.8?1.4:.9;const x=u.x-Math.sin(a)*l+Math.cos(a)*off,z=u.z-Math.cos(a)*l-Math.sin(a)*off;if(flash.length<40)flash.push({x,y:h,z,t:.06,s:u.spl?.42:.2});
  const lob=u.t==='mor',d=Math.hypot(t.x-x,t.z-z);shots.push({x,y:h,z,x0:x,y0:h,z0:z,t,tx:t.x,tz:t.z,k:0,T:lob?.95:Math.max(.05,d/(u.spl?13:19)),lob,dmg:u.dmg,spl:u.spl,team:u.team,s:lob?.24:u.spl?.22:.13,c:u.team?'#ff5a2a':lob?'#a24fb0':u===cap?'#ffd23c':'#8be04e'});
@@ -336,11 +336,10 @@ function buy(p){p.lv++;p.paid=0;p.cool=.8;p.acc=0;buzz(40);rings.push({x:p.x,z:p
  if(p.id==='cap'){cap.dmg*=1.35;cap.max*=1.28;cap.hp=cap.max;cap.rate*=.9;cap.range+=.25}
  if(tutor===1)tutor=2}
 function step(dt){time+=dt;
- if(endT>0){endT-=dt;if(endT<=0){if(mode==='lost'){$('lose').hidden=false}else won();return}}
+ if(endT>0){endT-=dt;if(endT<=0){if(mode==='lost')lost();else won();return}}
  /* Käpt'n */
  let ix=stick.x,iz=stick.y;const il=Math.hypot(ix,iz);
- if(capDead>0){capDead-=dt;if(capDead<=0&&mode==='play'){cap.dead=0;cap.hp=cap.max;cap.x=0;cap.z=18.5;cap.ry=0;cap.tg=null;units.push(cap);rings.push({x:0,z:18.5,t:0,s:4});puff(0,.6,18.5,14,'#ffc02e');say('Weiter geht’s!')}}
- else{cap.mv=il>.15?il:0;if(cap.mv){const s=cap.speed*(1+.08*perk('run'))*Math.min(1,il)*dt;cap.x=clamp(cap.x+ix/il*s,-9.8,9.8);cap.z=clamp(cap.z+iz/il*s,hq.z+2,25);cap.ry=turn(cap.ry,Math.atan2(-ix,-iz),Math.min(1,dt*14));if(!tutor)tutor=1}
+ if(!capDead){cap.mv=il>.15?il:0;if(cap.mv){const s=cap.speed*(1+.08*perk('run'))*Math.min(1,il)*dt;cap.x=clamp(cap.x+ix/il*s,-9.8,9.8);cap.z=clamp(cap.z+iz/il*s,hq.z+2,25);cap.ry=turn(cap.ry,Math.atan2(-ix,-iz),Math.min(1,dt*14));if(!tutor)tutor=1}
   cap.hot=(cap.hot||0)-dt;if(cap.hot<0)cap.hp=Math.min(cap.max,cap.hp+cap.max*.12*dt)}
  /* Einheiten */
  for(const u of units){if(u.dead)continue;u.cd-=dt;u.tt-=dt;u.fl=Math.max(0,u.fl-dt*6);u.rec=Math.max(0,(u.rec||0)-dt*7);u.sc=Math.min(1,u.sc+dt*3);
@@ -385,9 +384,12 @@ function step(dt){time+=dt;
  /* Überfälle */
  raidT-=dt;if(raidT<=0){wave++;raidT=Math.max(12,25-L);const n=Math.min(20,2+L+(wave>>1));for(let i=0;i<n;i++)mk('tin',rnd(-6,6),hq.z+5+rnd(2),1,{st:'raid'});if(L>4&&wave%3===0)mk('tan',0,hq.z+6,1,{st:'raid'});say('Überfall!');sfx('alarm')}
 }
+let lostCap=false,loseT=0;
+function lost(){$('loseH').textContent=lostCap?'Käpt’n gefallen':'Lager gefallen';$('loseP').textContent=lostCap?'Tipp: Bleib hinter deiner Truppe. Ohne Treffer heilt der Käpt’n nach vier Sekunden von selbst.':'Die Blechmänner haben dein Lager überrannt. Tipp: Lass immer ein paar Kobolde auf dem Platz und bau einen Wachturm.';
+ let n=4;const f=()=>{if(document.hidden)return;if(--n<=0)begin();else $('loseN').textContent='Level '+L+' startet neu in '+n+' …'};clearInterval(loseT);$('lose').hidden=false;f();loseT=setInterval(f,1000)}
 function won(){mode='won';save.lvl=L+1;save.pend=1;store();try{if(window.BB&&BB.record)BB.record('sm',L,{l:L})}catch(e){}offer()}
 function offer(){const o=PERKS.filter(p=>!p[3]||perk(p[0])<p[3]).sort(()=>rnd()-.5).slice(0,3),el=$('perks');el.textContent='';
- for(const[k,n,d]of o){const b=document.createElement('button'),s=document.createElement('small');b.textContent=n+(perk(k)?' '+(perk(k)+1):'');s.textContent=d;b.append(s);b.onclick=()=>{save.perks[k]=perk(k)+1;save.pend=0;store();$('win').hidden=true;sfx('build');begin()};el.append(b)}$('win').hidden=false}
+ for(const[k,n,d]of o){const b=document.createElement('button'),s=document.createElement('small');b.textContent=n+(perk(k)?' '+(perk(k)+1):'');s.textContent=d;b.append(s);tap(b,()=>{if(!save.pend)return;save.perks[k]=perk(k)+1;save.pend=0;store();$('win').hidden=true;sfx('build');begin()});el.append(b)}$('win').hidden=false}
 let sayT=0;function say(t){$('big').textContent=t;$('big').style.opacity=1;sayT=1.3}
 
 /* ---------- Zeichnen ---------- */
@@ -419,14 +421,14 @@ function draw(dt){
  for(const p of pads){const vis=p.lv<p.max;p.m.visible=vis;if(vis){p.draw();const can=p.open&&(p.c?gold>=p.cost-p.paid:free()>=capa()*.8),q=(p.open?3:2.5)*(p.on?1.09:1)*(1+Math.sin(p.pop*PI)*.25)*(can&&!p.on?1+Math.sin(time*5)*.03:1);p.m.scale.set(q,q*1.2,1)}}
  for(const k in I)I[k].end();bars.count=bn;bn=0;bars.instanceMatrix.needsUpdate=true;bars.instanceColor.needsUpdate=true;
  /* Kamera */
- let fz=cap.z,fx=cap.x;if(mode==='menu'){fz=8;fx=Math.sin(time*.3)*2}else if(endT>0&&mode==='play'){fz=hq.z+5;fx=0}else if(mode==='lost')fz=camp.z-3;else if(capDead>0){fz=16;fx=0}
- camZ+=(fz-camZ)*Math.min(1,dt*(endT>0||capDead>0?3:7));camX+=(fx*.85-camX)*Math.min(1,dt*6);shake=Math.max(0,shake-dt*2);const sx=rnd(-shake,shake)*.35;
+ let fz=cap.z,fx=cap.x;if(mode==='menu'){fz=8;fx=Math.sin(time*.3)*2}else if(endT>0&&mode==='play'){fz=hq.z+5;fx=0}else if(mode==='lost'&&!lostCap)fz=camp.z-3;
+ camZ+=(fz-camZ)*Math.min(1,dt*(endT>0?3:7));camX+=(fx*.85-camX)*Math.min(1,dt*6);shake=Math.max(0,shake-dt*2);const sx=rnd(-shake,shake)*.35;
  cam.position.set(camX+sx,dist*.78,camZ-2.6+dist*.63);cam.lookAt(camX+sx,0,camZ-2.6);
  sun.position.set(camX-11,26,camZ+3);sun.target.position.set(camX,0,camZ-5);
  hurt=Math.max(0,hurt-dt*1.6);$('hurt').style.opacity=hurt*.7;
  if(sayT>0&&(sayT-=dt)<=0)$('big').style.opacity=0;
  const left=units.reduce((a,u)=>a+(u.team&&u.st!=='raid'?Math.min(u.hp,u.max):0),0),pr=Math.round(clamp(1-left/total,0,1)*100),fr=free(),cp=capa();
- const tip=capDead>0?'Käpt’n k. o.! Zurück in '+Math.ceil(capDead)+' … Alles Gebaute bleibt, die Hälfte der Münzen liegt noch vorne.':camp.hp<camp.max*.45?'Dein Lager wird angegriffen!':tutor<4&&L===1?(tutor===3&&(flyT+=dt)>7?(tutor=4,''):tutor===2&&fr<8?'Sammel erst ein paar Kobolde':top3[tutor]):fr>=cp?'Platz voll: ab zum Angriff!':'';
+ const tip=mode==='lost'?'':cap.hp<cap.max*.35?'Käpt’n ist fast k. o. – zieh dich zurück!':camp.hp<camp.max*.45?'Dein Lager wird angegriffen!':tutor<4&&L===1?(tutor===3&&(flyT+=dt)>7?(tutor=4,''):tutor===2&&fr<8?'Sammel erst ein paar Kobolde':top3[tutor]):fr>=cp?'Platz voll: ab zum Angriff!':'';
  const np=mode==='play'&&!capDead&&pads.find(p=>p.near);let iS='',no=false;
  if(np){if(!np.open){iS='Kauf zuerst: '+np.need;no=true}else if(!np.c){iS=np.used?'Attacke läuft':fr?'Stehen bleiben zum Losschicken':'Noch keine Kobolde auf dem Platz';no=!fr&&!np.used}else{const m=np.cost-np.paid-gold;no=m>0;iS=no?`Dir fehlen noch ${m} Münzen`:'Stehen bleiben zum Kaufen'}}
  const ik=np?[np.id,np.lv,iS].join():'';if(ik!==infoK){infoK=ik;$('info').hidden=!np;if(np){$('iN').textContent=np.n+(np.max>1&&np.c?` ${np.lv} → ${np.lv+1}`:'');$('iD').textContent=INFO[np.id](np.lv);$('iS').textContent=iS;$('info').className=no?'no':''}}
@@ -435,6 +437,7 @@ function draw(dt){
  ren.render(scene,cam)}
 
 /* ---------- Steuerung ---------- */
+let tapT=0;const tap=(el,f)=>{let id=null;el.addEventListener('pointerdown',e=>{id=e.pointerId;e.stopPropagation()});el.addEventListener('pointerup',e=>{if(e.pointerId!==id)return;id=null;const b=el.getBoundingClientRect();if(e.clientX<b.left-12||e.clientX>b.right+12||e.clientY<b.top-12||e.clientY>b.bottom+12)return;e.preventDefault();if(performance.now()-tapT<250)return;tapT=performance.now();f()});el.addEventListener('pointercancel',()=>id=null);el.addEventListener('click',e=>{e.preventDefault();if(performance.now()-tapT<600)return;tapT=performance.now();f()})};
 let pid=null,ox=0,oy=0;const cv=$('c'),keys={};
 cv.addEventListener('pointerdown',e=>{if(mode!=='play'||pid!==null)return;audio();pid=e.pointerId;ox=e.clientX;oy=e.clientY;try{cv.setPointerCapture(pid)}catch(_){}Object.assign($('stick').style,{left:ox+'px',top:oy+'px'});$('knob').style.transform='';$('stick').hidden=false});
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;let x=e.clientX-ox,y=e.clientY-oy;const d=Math.hypot(x,y),m=44;if(d>m){x*=m/d;y*=m/d}$('knob').style.transform=`translate(${x}px,${y}px)`;stick.x=x/m;stick.y=y/m});
@@ -444,12 +447,12 @@ const kb=()=>{if(pid!==null)return;const k=(...a)=>a.some(c=>keys[c])?1:0;let x=
 addEventListener('keydown',e=>{keys[e.code]=1;kb()});addEventListener('keyup',e=>{keys[e.code]=0;kb()});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;kb()});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 const icon=()=>$('mute').innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z"/>'+(save.mute?'<path d="M16 9.500l5 5M21 9.500l-5 5"/>':'<path d="M15.500 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/>')+'</svg>';icon();
-$('mute').onclick=()=>{audio();save.mute=!save.mute;store();icon();vols()};
-function pause(){if(mode==='play'&&!endT>0){mode='pause';up();$('paused').hidden=false}}
-$('pause').onclick=pause;$('back').onclick=retreat;document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(ac)ac.suspend()}else if(ac)ac.resume()});
-$('resume').onclick=()=>{$('paused').hidden=true;mode='play'};
-function begin(){for(const i of['start','win','lose','paused'])$(i).hidden=true;load();mode='play';$('hud').hidden=false;hk='';say(WORLDS[(L-1)%4].n)}
-$('play').onclick=()=>{audio();if(save.pend){$('start').hidden=true;mode='won';offer()}else begin()};$('again').onclick=begin;$('restart').onclick=begin;
+tap($('mute'),()=>{audio();save.mute=!save.mute;store();icon();vols()});
+function pause(){if(mode==='play'&&!(endT>0)){mode='pause';up();$('paused').hidden=false}}
+tap($('pause'),pause);tap($('back'),retreat);document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(ac)ac.suspend()}else if(ac)ac.resume()});
+tap($('resume'),()=>{audio();$('paused').hidden=true;mode='play'});
+function begin(){clearInterval(loseT);up();for(const i of['start','win','lose','paused'])$(i).hidden=true;load();mode='play';$('hud').hidden=false;hk='';say(WORLDS[(L-1)%4].n)}
+tap($('play'),()=>{audio();if(save.pend){$('start').hidden=true;mode='won';offer()}else begin()});tap($('again'),begin);tap($('restart'),begin);for(const a of document.querySelectorAll('.home'))tap(a,()=>{try{window.BB&&BB.cloud&&BB.cloud.flush()}catch(e){}location.href=a.href});
 
 /* ---------- Start ---------- */
 const subT=()=>$('sub').textContent=L>1?`Weiter bei Level ${L}: ${WORLDS[(L-1)%4].n}`:'Sammel deine Kobolde und stürm die Blechfestung';

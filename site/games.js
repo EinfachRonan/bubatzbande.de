@@ -16,6 +16,7 @@ const GAMES = [
 ];
 // Geheim-Spiele: erscheinen nur, wenn per „Code eingeben“ freigeschaltet (mit Konto im Profil, sonst auf diesem Gerät)
 const SECRET = [
+  { k: 'sm', url: 'sturm/', name: 'Bubatz-Sturm', img: 'sturm/key.jpg', pos: '50% 50%', text: 'Lager ausbauen, Kobolde sammeln und die Festung der Blechmänner stürmen – mit Käpt’n, Wachtürmen und Pilzpanzern.', tag: 'Testphase · v0.2', sec: 1, cls: 'xl' },
   { k: 'kr', url: 'thron/', name: 'Königsgold', img: 'thron/key.jpg', pos: '50% 50%', text: 'Wie King Dies Rich: Der König zaubert Feuer, Frost und Blitz in die Untoten-Horde. Er stirbt – aber reich. Und nochmal.', tag: 'Testphase · v3.9', sec: 1, cls: 'xl' },
   { k: 'wk', url: 'werk/', name: 'Bandenwerk', img: 'werk/key.jpg', pos: '50% 50%', text: 'Wie Factorio: Erz bohren, Öfen befeuern, Bänder und Greifarme verlegen, forschen – automatisier alles und starte die Bande-Rakete.', tag: 'Testphase · v0.1', sec: 1, cls: 'xl' },
   { k: 'ol', url: 'oel/', name: 'Ölrausch', img: 'oel/key.jpg', pos: '50% 50%', text: 'Wie Turmoil: Land ersteigern, Öl suchen, Rohre ziehen – und schneller abpumpen als die gierige Konkurrenz. Die Wagen liefern von selbst.', tag: 'Testphase · v0.2', sec: 1, cls: 'xl' },

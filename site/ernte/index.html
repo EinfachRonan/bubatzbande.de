@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ERNTEZEIT – Zombie-Shooter (v1.5)</title>
+<title>ERNTEZEIT – Zombie-Shooter (v1.6)</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -192,7 +192,7 @@ body.touch #ammo{top:56px}
 </style>
 </head>
 <body>
-<div class="ver">ERNTEZEIT · v1.5</div>
+<div class="ver">ERNTEZEIT · v1.6</div>
 <div id="scope" class="hud"></div><div id="scopehint" class="hud"><span id="zoomt">4×</span> · MAUSRAD Zoom · SHIFT Atem anhalten<div class="bb"><div id="brb" style="width:100%"></div></div></div>
 <div id="cross" class="hud"><i class="h" id="cl"></i><i class="h" id="cr"></i><i class="v" id="ct"></i><i class="v" id="cb"></i><i class="d"></i></div>
 <div id="hitm" class="hud"><i class="h l"></i><i class="h r"></i><i class="v t"></i><i class="v b"></i></div>
@@ -1094,8 +1094,22 @@ function hurtZombie(z,dmg,part,dir,knock=0,by){
   if(z.kind==='boss')$('bossb').style.width=Math.max(0,z.hp/z.maxhp*100)+'%';
   if(z.hp<=0)killZombie(z,isHead,dir,true,by);
 }
+function deathPose(Q,t,fd,sd){const cl=x=>Math.max(0,Math.min(1,x));const a=cl(t/.3),b=cl((t-.2)/.55),e=b*b,s=cl((t-.75)/.45),bo=Math.sin(s*Math.PI)*(1-s)*.08,f=fd>0,ea=a*a*(3-2*a);
+  const L=(x,y,k)=>x+(y-x)*k;
+  Q.body.rotation.x=fd*(1.5*e-bo);Q.body.rotation.z=sd*.18*e;Q.body.rotation.y=sd*.25*e;
+  Q.body.position.y=(f?-.42:-.22)*ea*(1-e)+(f?.1:.13)*e+bo*.3;Q.body.position.z=(f?.12:-.05)*ea*(1-e);
+  Q.torso.rotation.x=L(L(.15,f?.5:.35,ea),f?.12:-.08,e);Q.torso.rotation.z=sd*.15*ea;
+  Q.head.rotation.x=L(L(-.1,.75,ea),f?.35:-.45,e);Q.head.rotation.y=sd*.55*e;Q.head.rotation.z=sd*.2*ea;
+  if(Q.legs[0]){Q.legs[0].rotation.x=f?L(0,-.25,ea)+e*.15:-.3*ea*(1-e)+.15*e;Q.legs[0].rotation.z=-.08*e;}
+  if(Q.legs[1]){Q.legs[1].rotation.x=f?L(0,-.15,ea)+e*.1:-.15*ea*(1-e)+.05*e;Q.legs[1].rotation.z=.12*e;}
+  if(Q.knees&&Q.knees.length){Q.knees[0].rotation.x=L(L(.1,f?1.7:1.1,ea),f?.35:.5,e);Q.knees[1].rotation.x=L(L(.1,f?1.6:.9,ea),f?.2:.25,e);}
+  if(Q.arms[0]){Q.arms[0].rotation.x=L(L(-1.3,-.4,ea),f?-2.7:-2.5,e);Q.arms[0].rotation.z=L(0,.55,e);}
+  if(Q.arms[1]){Q.arms[1].rotation.x=L(L(-1.2,-.3,ea),f?-2.4:-.6,e);Q.arms[1].rotation.z=L(0,-.7,e);}
+  if(Q.elbows&&Q.elbows.length){Q.elbows[0].rotation.x=L(-.3,-.15,ea)-.6*e;Q.elbows[1].rotation.x=L(-.3,-.1,ea)-.3*e;}
+  if(t>1.3){const tw=Math.max(0,Math.sin(t*23))*Math.max(0,1-(t-1.3)/1.2)*.06;if(Q.arms[1])Q.arms[1].rotation.x+=tw;Q.head.rotation.y+=tw*.5;}}
 function killZombie(z,isHead,dir,byPlayer,by){
-  if(z.dead)return;z.dead=true;z.deadT=0;z.fallDir=Math.random()<.5?1:-1;rebuildHits();
+  if(z.dead)return;z.dead=true;z.deadT=0;z.fallDir=Math.random()<.5?1:-1;z.fside=Math.random()<.5?1:-1;
+  z.fdir=-1;if(dir&&dir.isVector3){const fw=new THREE.Vector3(Math.sin(z.g.rotation.y),0,Math.cos(z.g.rotation.y));z.fdir=dir.dot(fw)>0?1:-1;}if(Math.random()<.25)z.fdir=1;rebuildHits();
   if(byPlayer&&by==='g'){const melee=z.lastBy&&z.lastBy.m;const pts=(z.score+(isHead?50:0))*ptsMul();const gold=Math.round(((z.gold||50)+(isHead?30:0)+(melee?40:0))*(z.lastBy&&z.lastBy.s&&!melee?1.25:1)*ptsMul());
     netEv({t:'kill',g:gold,p:pts,h:isHead?1:0,m:melee?1:0});if(z.kind==='boss')spawnPU(z.g.position.clone().add(new THREE.Vector3(2,0,0)),'maxammo');else if(Math.random()<.035&&pups.length<2)spawnPU(z.g.position);if(Math.random()<.13)drop('ammo',z.g.position);else if(Math.random()<.08)drop('med',z.g.position);}
   else if(byPlayer){kills++;const melee=W().melee;if(melee)P.meleeKills++;
@@ -1900,7 +1914,7 @@ function updZombie(z,dt){
   const gp=z.g.position;
   if(z.dead){z.deadT+=dt;
     if(z.kind==='boss'){if(Math.random()<.4)FX.exhaust(gp.clone().setY(3));if(z.deadT>20){z.remove=true;}return;}
-    const t=Math.min(1,z.deadT/.7);if(z.kind==='dog'){z.body.rotation.z=z.fallDir*Math.PI/2*t*t;}else if(z.crawl){z.body.rotation.x=1.45;}else{z.body.rotation.x=-z.fallDir*Math.PI/2*(t*t);z.body.position.y=Math.sin(t*Math.PI)*.15;}
+    const t=Math.min(1,z.deadT/.7);if(z.kind==='dog'){z.body.rotation.z=z.fallDir*Math.PI/2*t*t;}else if(z.crawl){z.body.rotation.x=1.45;}else if(z.knees&&z.knees.length){deathPose(z,z.deadT,z.fdir,z.fside);}else{z.body.rotation.x=-z.fallDir*Math.PI/2*(t*t);z.body.position.y=Math.sin(t*Math.PI)*.15;}
     if(z.gush>0){z.gush-=dt;if(z.head)FX.gush(z.head.getWorldPosition(tv));}
     if(z.deadT>6){gp.y-=dt*.5;if(z.deadT>8)z.remove=true;}return;}
   if(z.rise>0){z.rise-=dt;gp.y=Math.min(0,gp.y+dt*1.9*z.s/1.8);if(Math.random()<.3)FX.dirt(gp.clone().setY(.05));z.body.rotation.x=-.4*(z.rise/1.8);return;}

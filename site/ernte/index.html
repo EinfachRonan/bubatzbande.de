@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ERNTEZEIT – Zombie-Shooter (v1.3)</title>
+<title>ERNTEZEIT – Zombie-Shooter (v1.4)</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -192,7 +192,7 @@ body.touch #ammo{top:56px}
 </style>
 </head>
 <body>
-<div class="ver">ERNTEZEIT · v1.3</div>
+<div class="ver">ERNTEZEIT · v1.4</div>
 <div id="scope" class="hud"></div><div id="scopehint" class="hud"><span id="zoomt">4×</span> · MAUSRAD Zoom · SHIFT Atem anhalten<div class="bb"><div id="brb" style="width:100%"></div></div></div>
 <div id="cross" class="hud"><i class="h" id="cl"></i><i class="h" id="cr"></i><i class="v" id="ct"></i><i class="v" id="cb"></i><i class="d"></i></div>
 <div id="hitm" class="hud"><i class="h l"></i><i class="h r"></i><i class="v t"></i><i class="v b"></i></div>
@@ -254,6 +254,7 @@ body.touch #ammo{top:56px}
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -985,7 +986,20 @@ function newZ(kind){const t=ZT[kind];const g=new THREE.Group(),body=new THREE.Gr
     phase:rand(0,6),atk:rand(.5,2),stagger:0,dead:false,deadT:0,groanT:rand(1,6),side:Math.random()<.5?1:-1,stuck:0,detour:0,flinch:0,headFl:0,held:0,rise:0,ranged:t.ranged,strafe:0,gold:t.gold,limbs:{},lost:{},legsLost:0,lastGold:-9};
   z.limbHP={legL:z.maxhp*.42,legR:z.maxhp*.42,armL:z.maxhp*.32,armR:z.maxhp*.32};
   return z;}
+// ---------- Zombie-Bauer aus Blender (zombie-bauer.glb): Teile mit Drehpunkten, Abtrennen bleibt möglich ----------
+let ZMOD=null;
+try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('zombie-bauer.glb',g=>{const P={};for(const n of ['torso','head','armL','armR','legL','legR','hat']){const o=g.scene.getObjectByName(n);if(!o)return;o.position.set(0,0,0);o.rotation.set(0,0,0);o.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=true;}});P[n]=o;}ZMOD=P;},undefined,()=>{});}catch(e){}
+function buildZM(z){const kind=z.kind,s=z.s,body=z.body,mats=new Map();
+  const cl=n=>{const o=ZMOD[n].clone(true);o.traverse(c=>{if(c.isMesh){if(!mats.has(c.material))mats.set(c.material,c.material.clone());c.material=mats.get(c.material);}});o.scale.setScalar(s);return o;};
+  for(const sx of [-1,1]){const lg=new THREE.Group();lg.position.set(sx*.13*s,.92*s,0);body.add(lg);lg.add(cl(sx<0?'legL':'legR'));z.legs.push(lg);const ln=sx<0?'legL':'legR';z.limbs[ln]=lg;hitbox(lg,.22*s,.95*s,.26*s,0,-.46*s,0,z,ln);}
+  const torso=new THREE.Group();torso.position.y=.92*s;body.add(torso);z.torso=torso;torso.add(cl('torso'));
+  [[-1,-.19,.49,.135],[1,.185,.505,.13]].forEach(([sx,x,y,zz])=>{const a=new THREE.Group();a.position.set(x*s,y*s,zz*s);torso.add(a);a.add(cl(sx<0?'armL':'armR'));a.rotation.x=-1.35+rand(-.2,.2);z.arms.push(a);const an=sx<0?'armL':'armR';z.limbs[an]=a;hitbox(a,.14*s,.85*s,.15*s,0,-.42*s,0,z,an);});
+  const head=new THREE.Group();head.position.set(0,.585*s,.19*s);torso.add(head);z.head=head;head.add(cl('head'));if(Math.random()<.7)head.add(cl('hat'));head.rotation.z=rand(-.25,.25);
+  z.mats=[...mats.values()].filter(m=>!(m.emissive&&m.emissive.r>.5));
+  hitbox(torso,.5*s,.8*s,.42*s,0,.3*s,.07*s,z,'body');hitbox(head,.3*s,.36*s,.32*s,0,.15*s,0,z,'head');
+  if(kind==='crawler'){detachLimb(z,'legL',true);detachLimb(z,'legR',true);}}
 function makeHumanoid(z){
+  if(ZMOD&&(z.kind==='shambler'||z.kind==='crawler')){buildZM(z);return;}
   const kind=z.kind,s=z.s,g=z.g,body=z.body;
   const skin=STD({color:kind==='spitter'?0x7a9a50:pick(skinCols),roughness:.85});
   const shirt=kind==='thrower'?STD({color:pick([0x6a3a5a,0x3a4a6a,0x5a4a3a]),roughness:.95}):STD({map:pick(plaids),roughness:.95});

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ERNTEZEIT – Zombie-Shooter (v1.2)</title>
+<title>ERNTEZEIT – Zombie-Shooter (v1.3)</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -23,7 +23,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:Bar
 canvas{display:block}
 .hud{position:fixed;pointer-events:none;z-index:5;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #cross{left:50%;top:50%;width:0;height:0}
-#cross i{position:absolute;background:rgba(255,255,255,.85);box-shadow:0 0 2px #000}
+#cross i{position:absolute;background:rgba(255,255,255,.85);box-shadow:0 0 2px #000}#cross.tgt i{background:#ff3b2e}.tOnly{display:none}body.touch .tOnly{display:block;margin-top:10px}.sensL{display:inline-flex;align-items:center;gap:8px;font-family:Oswald;letter-spacing:1px;margin-top:10px}.sensR{width:140px;accent-color:#f3c64b}
 #cross .h{width:9px;height:2px;top:-1px}#cross .v{width:2px;height:9px;left:-1px}
 #cross .d{width:2px;height:2px;left:-1px;top:-1px}
 #hitm{left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%) rotate(45deg);opacity:0}
@@ -172,19 +172,19 @@ body.touch #scorelbl{display:none}body.touch #score{font-size:20px}body.touch #m
 body.touch #health{left:14px;top:60px;bottom:auto}body.touch #hpnum{font-size:24px;gap:6px}body.touch #hpnum span.cr{transform:scale(.7)}
 body.touch .bar,body.touch #stam{width:120px}body.touch #health .bar{margin-top:4px}body.touch #inv{font-size:12px;gap:8px;margin-top:5px}body.touch #inv .k{display:none}
 body.touch #ammo{right:14px;top:58px;bottom:auto}body.touch #wname{font-size:11px;letter-spacing:1px}body.touch #watt{display:none}
-body.touch #mag{font-size:28px}body.touch #mag small{font-size:14px}body.touch #slots{display:none}
+body.touch #mag{font-size:28px}body.touch #mag small{font-size:14px}body.touch #slots{display:flex;position:fixed;left:50%;bottom:10px;transform:translateX(-50%);gap:8px}body.touch #slots span{font-size:13px;padding:9px 14px;min-width:84px;text-align:center}
 body.touch #boss{top:36px;width:300px}body.touch #boss .n{font-size:12px}
-body.touch #prompt{top:auto;bottom:24px;font-size:13px;padding:4px 10px}body.touch #reload{top:58%}
+body.touch #prompt{top:auto;bottom:62px;font-size:13px;padding:4px 10px}body.touch #reload{top:58%}
 body.touch #scopehint{display:none}body.touch #pu{top:36px;font-size:15px}body.touch #perks span{width:24px;height:24px;font-size:13px}body.touch #perks{margin-top:4px}
 body.touch #shop{right:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:90vh;z-index:9;padding:8px 12px}
 body.touch #shop h2{font-size:18px}body.touch #shop .it{padding:4px 6px;margin-top:3px}body.touch #shop .it .tx{font-size:11px}body.touch #shop .it .tx b{font-size:13px}body.touch #shop .ft{display:none}
 body.touch #slot{top:44px;width:min(400px,58vw);z-index:9;padding:5px 8px 6px}body.touch #slot .st{font-size:12px;margin-bottom:3px}
 body.touch #slot .win{height:78px}body.touch #slot .sc img{height:44px}body.touch #slot .sc .ic{font-size:30px;line-height:44px}body.touch #slot .sc b{font-size:10px}body.touch #slot .res{font-size:14px;min-height:18px;margin-top:3px}
 body.touch .tb{width:56px;height:56px;font-size:10px}
-body.touch #joy{left:26px;bottom:24px;width:130px;height:130px}body.touch #knob{left:40px;top:40px;width:50px;height:50px}
-body.touch #tSpr{left:170px;bottom:28px}
-body.touch #tJump{right:24px;bottom:16px}body.touch #tSw{right:90px;bottom:16px}body.touch #tUse{right:156px;bottom:16px}
-body.touch #tFire{right:22px;bottom:86px;width:84px;height:84px;font-size:13px}body.touch #tAim{right:118px;bottom:118px}body.touch #tRel{right:184px;bottom:84px}
+body.touch #joy{left:34px;bottom:30px;width:130px;height:130px;opacity:.55;transition:opacity .15s}body.touch #joy.act{opacity:1;bottom:auto}body.touch #joy.locked{opacity:.9;border-color:#f3c64b}body.touch #knob{left:40px;top:40px;width:50px;height:50px}
+#jlock{position:absolute;left:50%;top:-74px;transform:translateX(-50%);font-size:20px;width:40px;height:40px;border-radius:50%;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.3)}#joy.act #jlock{display:flex}#jlock.on{background:rgba(243,198,75,.55);border-color:#f3c64b}
+body.touch #tJump{right:150px;bottom:28px;width:60px;height:60px}body.touch #tFireL{left:30px;top:44%;width:62px;height:62px}body.touch #tUse{right:236px;bottom:110px;width:70px;height:70px;border-color:#f3c64b;font-size:12px}.tb.hid{display:none}
+body.touch #tFire{right:42px;bottom:64px;width:92px;height:92px;font-size:14px;border-width:3px}body.touch #tAim{right:150px;bottom:128px;width:62px;height:62px}body.touch #tRel{right:30px;bottom:172px;width:50px;height:50px}
 body.touch #tFs{right:206px;top:8px;width:40px;height:40px;bottom:auto;font-size:16px}body.touch #tPause{right:14px;top:8px;width:40px;height:40px;bottom:auto}body.touch #tShop{right:62px;top:8px;width:40px;height:40px}
 body.touch #tTrap{right:110px;top:8px;width:40px;height:40px}body.touch #tBuild{right:158px;top:8px;width:40px;height:40px}
 body.touch #ammo{top:56px}
@@ -192,7 +192,7 @@ body.touch #ammo{top:56px}
 </style>
 </head>
 <body>
-<div class="ver">ERNTEZEIT · v1.2</div>
+<div class="ver">ERNTEZEIT · v1.3</div>
 <div id="scope" class="hud"></div><div id="scopehint" class="hud"><span id="zoomt">4×</span> · MAUSRAD Zoom · SHIFT Atem anhalten<div class="bb"><div id="brb" style="width:100%"></div></div></div>
 <div id="cross" class="hud"><i class="h" id="cl"></i><i class="h" id="cr"></i><i class="v" id="ct"></i><i class="v" id="cb"></i><i class="d"></i></div>
 <div id="hitm" class="hud"><i class="h l"></i><i class="h r"></i><i class="v t"></i><i class="v b"></i></div>
@@ -213,10 +213,10 @@ body.touch #ammo{top:56px}
 <div id="slot"><div class="st" id="slott">WAFFEN-AUTOMAT</div><div class="win" id="slotwin"><div class="reel" id="reel"></div><div class="mk"></div></div><div class="res" id="slotres"></div></div>
 
 <div id="touch">
-  <div id="joy"><div id="knob"></div></div>
-  <div class="tb" id="tFire" data-b="fire">FEUER</div><div class="tb" id="tAim" data-b="aim">ZIELEN</div><div class="tb" id="tRel" data-b="reload">LADEN</div>
-  <div class="tb" id="tJump" data-b="jump">SPRUNG</div><div class="tb" id="tSw" data-b="switch">WAFFE</div><div class="tb" id="tUse" data-b="use">NUTZEN</div>
-  <div class="tb" id="tSpr" data-b="sprint">SPRINT</div><div class="tb" id="tBuild" data-b="build">🪵</div><div class="tb" id="tTrap" data-b="trap">🪤</div>
+  <div id="joy"><div id="jlock">🔒</div><div id="knob"></div></div>
+  <div class="tb" id="tFire" data-b="fire">FEUER</div><div class="tb" id="tFireL" data-b="fire">FEUER</div><div class="tb" id="tAim" data-b="aim">ZIELEN</div><div class="tb" id="tRel" data-b="reload">LADEN</div>
+  <div class="tb" id="tJump" data-b="jump">SPRUNG</div><div class="tb" id="tUse" data-b="use">NUTZEN</div>
+  <div class="tb" id="tBuild" data-b="build">🪵</div><div class="tb" id="tTrap" data-b="trap">🪤</div>
   <div class="tb" id="tShop" data-b="shop">🪙</div><div class="tb" id="tPause" data-b="pause">II</div><div class="tb" id="tFs" data-b="fs">⛶</div>
 </div>
 
@@ -240,7 +240,7 @@ body.touch #ammo{top:56px}
   </div>
   <div id="note"></div>
 </div></div>
-<div id="pause" class="screen hide"><div class="card"><div class="big" id="pauseT">PAUSE</div><div id="pauseN" style="opacity:.75;margin:4px 0 6px"></div><br><button class="btn" id="resume">WEITER</button><br><button class="btn2 fsB" type="button">⛶ VOLLBILD</button> <button class="btn2 fsB2 gfxB" type="button">GRAFIK</button><br><br><button class="btn" id="quit" style="background:#444;font-size:15px;padding:10px 30px">ZUM MENÜ</button></div></div>
+<div id="pause" class="screen hide"><div class="card"><div class="big" id="pauseT">PAUSE</div><div id="pauseN" style="opacity:.75;margin:4px 0 6px"></div><br><button class="btn" id="resume">WEITER</button><br><button class="btn2 fsB" type="button">⛶ VOLLBILD</button> <button class="btn2 fsB2 gfxB" type="button">GRAFIK</button><div class="tOnly"><button class="btn2 fsB2 afB" type="button">AUTO-FEUER</button> <label class="sensL">BLICK-TEMPO <input class="sensR" type="range" min="1" max="10" step="1"> <b class="sensV">5</b></label></div><br><button class="btn" id="quit" style="background:#444;font-size:15px;padding:10px 30px">ZUM MENÜ</button></div></div>
 <div id="fsHint" hidden><div class="card"><h3>VOLLBILD AUFS IPHONE</h3>
   Safari lässt auf dem iPhone kein echtes Vollbild zu. Als App vom Home-Bildschirm läuft Erntezeit aber komplett ohne Leisten:
   <ol><li>Unten auf <b>Teilen</b> tippen (Kästchen mit Pfeil ⬆)</li><li><b>„Zum Home-Bildschirm“</b> wählen</li><li>Erntezeit über das neue Symbol starten</li></ol>
@@ -883,26 +883,59 @@ function lock(){if(!useLock)return;try{const r=renderer.domElement.requestPointe
 
 // ---- touch ----
 const T={jx:0,jy:0,joyId:null,lookId:null,lx:0,ly:0,sprint:false,use:false};
+// ---------- Handy-Steuerung im Stil von CoD Mobile ----------
+// Joystick erscheint dort, wo der linke Daumen aufsetzt · ganz nach vorne = Sprint · weiter hoch = Sprint-Sperre
+// Feuer-Knopf rechts (und links), beim Halten gleichzeitig umsehen · Zielhilfe · Auto-Feuer · Blick-Tempo einstellbar
+let TS={auto:true,sens:5};try{const o=JSON.parse(localStorage.getItem('ernte_touch')||'{}');if(typeof o.auto==='boolean')TS.auto=o.auto;if(o.sens>=1&&o.sens<=10)TS.sens=o.sens;}catch(e){}
+const saveTS=()=>{try{localStorage.setItem('ernte_touch',JSON.stringify(TS));}catch(e){}};
 if(IS_TOUCH){$('touch').classList.add('on');document.body.classList.add('touch');
-  const joy=$('joy'),knob=$('knob');
+  const joy=$('joy'),knob=$('knob'),lockI=$('jlock'),tz=$('touch'),JR=58;T.fireHeld=false;T.lock=false;T.slow=false;T.hit=false;
   const btn=(b,down)=>{if(b==='fs'){if(!down)toggleFS();return;}if(b==='use')T.use=down;if(state!=='play')return;const el=document.querySelector(`[data-b="${b}"]`);
-    if(b==='fire'){mouseL=down;if(down&&!shopOpen)attack(true);el.classList.toggle('on',down);return;}
+    if(b==='fire'){T.fireHeld=down;mouseL=down||(T.hit&&TS.auto&&W().auto);if(down&&!shopOpen)attack(true);document.querySelectorAll('[data-b="fire"]').forEach(x=>x.classList.toggle('on',down));return;}
     if(!down)return;
-    if(b==='aim'){mouseR=!mouseR;el.classList.toggle('on',mouseR);}if(b==='reload')startReload();if(b==='jump')jumpQ=true;if(b==='switch')cycleWeapon(1);if(b==='use')interact();
-    if(b==='sprint'){T.sprint=!T.sprint;el.classList.toggle('on',T.sprint);}if(b==='build')placeBarricade();if(b==='trap')placeTrap();if(b==='shop'){if(intermission())toggleShop();else readyUp();}if(b==='pause')pauseGame();};
-  const tz=$('touch');
+    if(b==='aim'){mouseR=!mouseR;el.classList.toggle('on',mouseR);if(mouseR){T.lock=false;T.sprint=false;aimSnap();}}if(b==='reload')startReload();if(b==='jump')jumpQ=true;if(b==='use')interact();
+    if(b==='build')placeBarricade();if(b==='trap')placeTrap();if(b==='shop'){if(intermission())toggleShop();else readyUp();}if(b==='pause')pauseGame();};
+  const joyHome=()=>{joy.style.left=joy.style.top='';joy.classList.remove('act');};
+  const inSlot=(x,y)=>{for(const n of [1,2,3]){const r=$('s'+n).getBoundingClientRect();if(r.width&&x>=r.left-4&&x<=r.right+4&&y>=r.top-6&&y<=r.bottom+6)return n;}return 0;};
   tz.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches){const b=t.target.closest&&t.target.closest('[data-b]');
-    if(b){b.dataset.tid=t.identifier;btn(b.dataset.b,true);continue;}
-    if(t.clientX<innerWidth*.4&&T.joyId===null){T.joyId=t.identifier;const r=joy.getBoundingClientRect();T.jcx=r.left+r.width/2;T.jcy=r.top+r.height/2;}
+    if(b){b.dataset.tid=t.identifier;btn(b.dataset.b,true);if(b.dataset.b==='fire'&&T.lookId===null){T.lookId=t.identifier;T.lx=t.clientX;T.ly=t.clientY;}continue;}
+    const sl=inSlot(t.clientX,t.clientY);if(sl){if(state==='play')switchTo(sl);continue;}
+    if(t.clientX<innerWidth*.45&&t.clientY>innerHeight*.22&&T.joyId===null){T.joyId=t.identifier;T.lock=false;T.sprint=false;
+      T.jcx=clamp(t.clientX,JR+12,innerWidth*.45);T.jcy=clamp(t.clientY,JR+60,innerHeight-JR-8);joy.style.left=(T.jcx-65)+'px';joy.style.top=(T.jcy-65)+'px';joy.classList.add('act');}
     else if(T.lookId===null){T.lookId=t.identifier;T.lx=t.clientX;T.ly=t.clientY;}}},{passive:false});
   tz.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){
-    if(t.identifier===T.joyId){let dx=t.clientX-T.jcx,dy=t.clientY-T.jcy;const l=Math.hypot(dx,dy),m=60;if(l>m){dx*=m/l;dy*=m/l;}T.jx=dx/m;T.jy=dy/m;knob.style.transform=`translate(${dx}px,${dy}px)`;}
-    if(t.identifier===T.lookId){if(state==='play')look(t.clientX-T.lx,t.clientY-T.ly,.0048);T.lx=t.clientX;T.ly=t.clientY;}}},{passive:false});
-  const end=e=>{for(const t of e.changedTouches){if(t.identifier===T.joyId){T.joyId=null;T.jx=T.jy=0;knob.style.transform='';}if(t.identifier===T.lookId)T.lookId=null;
+    if(t.identifier===T.joyId){let dx=t.clientX-T.jcx,dy=t.clientY-T.jcy;const raw=dy;const l=Math.hypot(dx,dy);if(l>JR){dx*=JR/l;dy*=JR/l;}T.jx=dx/JR;T.jy=dy/JR;
+      const lz=raw<-JR*1.7&&Math.abs(t.clientX-T.jcx)<JR*.8;T.lz=lz;lockI.classList.toggle('on',lz);T.sprint=T.jy<-.88||lz;knob.style.transform=`translate(${dx}px,${dy}px)`;}
+    if(t.identifier===T.lookId){if(state==='play')look(t.clientX-T.lx,t.clientY-T.ly,.0048*(TS.sens/5)*(T.slow?.5:1));T.lx=t.clientX;T.ly=t.clientY;}}},{passive:false});
+  const end=e=>{for(const t of e.changedTouches){if(t.identifier===T.joyId){T.joyId=null;
+      if(T.lz){T.lock=true;T.jx=0;T.jy=-1;T.sprint=true;knob.style.transform=`translate(0px,${-JR}px)`;joy.classList.add('locked');}else{T.jx=T.jy=0;T.sprint=false;knob.style.transform='';joy.classList.remove('locked');}
+      T.lz=false;lockI.classList.remove('on');joyHome();}
+    if(t.identifier===T.lookId)T.lookId=null;
     document.querySelectorAll('[data-b]').forEach(b=>{if(b.dataset.tid==String(t.identifier)){delete b.dataset.tid;btn(b.dataset.b,false);}});}};
   tz.addEventListener('touchend',end);tz.addEventListener('touchcancel',end);
-  $('note').textContent='Handy-Steuerung: links laufen, rechts wischen zum Umsehen.';
+  $('note').textContent='Handy-Steuerung wie CoD Mobile: links irgendwo laufen (ganz nach vorne = Sprint, weiter hoch = Sprint-Sperre), rechts wischen zum Umsehen, Feuer-Knopf halten und dabei zielen.';
 }
+// Zielhilfe: beim Anvisieren kurz auf den nächsten Zombie ziehen
+function aimSnap(){if(!IS_TOUCH)return;let best=null,bd=.17;camera.getWorldDirection(_tv1);
+  for(const z of zombies){if(z.dead||z.rise>0)continue;_tv2.copy(z.g.position);_tv2.y+=1.25;_tv2.sub(camera.position);const d=_tv2.length();if(d>45||d<1)continue;const a=Math.acos(clamp(_tv2.dot(_tv1)/d,-1,1));if(a<bd){bd=a;best=_tv2.clone();}}
+  if(best){T.snap={yaw:Math.atan2(-best.x,-best.z),pitch:Math.atan2(best.y,Math.hypot(best.x,best.z)),t:.16};}}
+const _tv1=new THREE.Vector3(),_tv2=new THREE.Vector3(),_trc=new THREE.Raycaster(),_tc0=new THREE.Vector2(0,0);let _tAcc=0,_tLast=0;
+// pro Frame (Handy): Zielhilfe, Auto-Feuer, Sprint-Sperre, Kontext-Knöpfe
+window.__tt=()=>{if(!IS_TOUCH)return;const now=performance.now(),dt=Math.min(.1,(now-_tLast)/1000);_tLast=now;
+  if(T.snap&&state==='play'){const k=Math.min(1,dt/T.snap.t);let dy=T.snap.yaw-P.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));P.yaw+=dy*k*.9;P.pitch+=(T.snap.pitch-P.pitch)*k*.9;T.snap.t-=dt;if(T.snap.t<=0)T.snap=null;}
+  _tAcc+=dt;if(_tAcc>.08){_tAcc=0;T.hit=false;T.slow=false;
+    if(state==='play'&&!shopOpen&&hitMeshes.length){_trc.setFromCamera(_tc0,camera);const w=W();_trc.far=w.melee?(w.range||2)+.4:55;
+      const hs=_trc.intersectObjects(solids.concat(hitMeshes),false);if(hs.length){const o=hs[0].object;if(o.userData&&o.userData.z&&!o.userData.z.dead){T.hit=true;T.slow=true;}}
+      if(!T.hit){_trc.far=60;const hs2=_trc.intersectObjects(hitMeshes,false);if(hs2.length)T.slow=hs2[0].distance<40;}}}
+  $('cross').classList.toggle('tgt',T.hit);
+  if(state==='play'){const w=W();if(TS.auto&&T.hit&&P.reloading<=0){if(w.auto||w.saw)mouseL=true;else attack(true);}else if(!T.fireHeld)mouseL=false;
+    if(T.lock&&T.joyId===null){T.jy=-1;T.jx=0;T.sprint=!mouseR;if(mouseR){T.lock=false;T.jy=0;$('knob').style.transform='';$('joy').classList.remove('locked');}}}
+  const pv=+$('prompt').style.opacity>0;$('tUse').classList.toggle('hid',!pv);
+  $('tAim').classList.toggle('on',mouseR);};
+document.querySelectorAll('.afB').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();TS.auto=!TS.auto;saveTS();tsUI();}));
+document.querySelectorAll('.sensR').forEach(r=>r.addEventListener('input',e=>{TS.sens=+r.value;saveTS();tsUI();}));
+function tsUI(){document.querySelectorAll('.afB').forEach(b=>b.textContent='AUTO-FEUER: '+(TS.auto?'AN':'AUS'));document.querySelectorAll('.sensR').forEach(r=>{r.value=TS.sens;});document.querySelectorAll('.sensV').forEach(v=>v.textContent=TS.sens);}
+tsUI();
 
 const W=()=>WD[P.slots[P.cur]];
 function giveWeapon(id){const d=WD[id];if(!d.melee&&!P.ammo[id])P.ammo[id]={mag:magOf(id),res:d.reserve};if(id==='chainsaw'&&P.fuel<=0)P.fuel=100;P.slots[d.slot]=id;}
@@ -1932,7 +1965,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta
     renderer.setRenderTarget(scopeRT);renderer.render(scene,scopeCam);renderer.setRenderTarget(null);viewRoot.visible=true;rain.visible=rainAmt>.02;}
   lensMat.uniforms.dark.value=1-clamp((P.ads-.55)/.4,0,1);
   sky.position.copy(camera.position);pMat.uniforms.scale.value=innerHeight*.6*(72/camera.fov);
-  GFX.render();}
+  if(window.__tt)window.__tt();GFX.render();}
 // ================= GRAFIK: PBR · Procedural Instancing · Planar-Spiegelung · Bloom · Volumetrisches Licht · Color-Grading =================
 const GFX=(()=>{
 const R=renderer,isGL2=R.capabilities.isWebGL2;

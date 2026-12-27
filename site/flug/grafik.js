@@ -9,14 +9,14 @@ const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0xffffff,.0016);
 const camera=new THREE.PerspectiveCamera(62,1,.3,2600);
 const sun=new THREE.DirectionalLight(0xffffff,2);sun.castShadow=true;sun.shadow.bias=-.0006;sun.shadow.normalBias=.35;scene.add(sun,sun.target);
 {const c=sun.shadow.camera;c.left=-95;c.right=95;c.top=95;c.bottom=-95;c.near=10;c.far=620;}
-const G={uTime:{value:0},uSD:{value:new V3(0,1,0)},uSC:{value:new THREE.Color()},uNight:{value:0},uW:{value:0}};
+const G={uTime:{value:0},uSD:{value:new V3(0,1,0)},uSC:{value:new THREE.Color()},uNight:{value:0},uW:{value:0},uPl:{value:new V3(0,-999,0)}};
 
 // ---------- Material-Bausteine: Farbe+Rauheit+Metall stecken in den Vertexfarben ----------
 const NOISE=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=vn(p)*a;p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}\n`;
 function patch(m,o){o=o||{};m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,G,o.u||{});
-  let v='varying vec3 vWP;uniform float uTime;\n'+(o.vh||'')+'\n'+sh.vertexShader,f='varying vec3 vWP;uniform float uTime,uNight,uW;uniform vec3 uSD,uSC;\n'+(o.fh||'')+'\n'+sh.fragmentShader;
+  let v='varying vec3 vWP;uniform float uTime;\n'+(o.vh||'')+'\n'+sh.vertexShader,f='varying vec3 vWP;uniform float uTime,uNight,uW;uniform vec3 uSD,uSC,uPl;\n'+(o.fh||'')+'\n'+sh.fragmentShader;
   if(o.vc)v=v.replace('#include <color_vertex>','vColor=vec4(color.rgb*color.rgb,color.a);\n#ifdef USE_INSTANCING_COLOR\nvColor.rgb*=instanceColor.rgb;\n#endif');
   if(o.vs)v=v.replace('#include <begin_vertex>','#include <begin_vertex>\n'+o.vs);
   if(o.vn)v=v.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n'+o.vn);
@@ -27,6 +27,9 @@ vWP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
 vWP=(modelMatrix*vec4(transformed,1.)).xyz;
 #endif
 `+(o.ve||''));
+  // Was zwischen Kamera und Flugzeug gerät, wird gerastert ausgeblendet
+  if(!o.fest)f=f.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+{vec3 pa=uPl-cameraPosition;float pd=length(pa);pa/=pd;vec3 q=vWP-cameraPosition;float pt=dot(q,pa);if(pt<pd-5.6&&uPl.y>-900.){float la=length(q-pa*max(pt,0.));float kk=smoothstep(3.6,6.,la);if(kk<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}}`);
   if(o.vc)f=f.replace('#include <color_fragment>','diffuseColor.rgb*=vColor.rgb;').replace('#include <roughnessmap_fragment>','float mt=step(.5,vColor.a);float roughnessFactor=clamp(mix(vColor.a/.49,(vColor.a-.51)/.49,mt),.04,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=mt;')
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=uNight*(1.-mt)*step(roughnessFactor,.12)*step(.25,vColor.r-vColor.b)*vec3(1.,.62,.24)*4.;'+(o.em||''));
   if(o.fc)f=f.replace('#include <color_fragment>',o.fc).replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;').replace('#include <metalnessmap_fragment>','float metalnessFactor=gM;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gE;');

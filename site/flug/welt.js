@@ -35,7 +35,7 @@ const bodenFS=[`// Hof
  vec2 p=vWP.xz;float n=fb(p*.07),n2=fb(p*.9);float sl=normalize(vNW).y;float k=smoothstep(.62,.8,sl+(n-.5)*.35);vec3 rk=mix(vec3(.07,.08,.1),vec3(.17,.18,.21),n2);vec3 c=mix(rk,vec3(.78,.85,.95)*(.86+.16*n2),k);vec3 gE=vec3(0.);float gM=0.;float gR=mix(.9,.55,k);float gB=mix(n2*1.6,n2*.28,k);
  float sp=step(.992,h21(floor(p*5.)))*k*(1.-smoothstep(20.,90.,length(vWP-cameraPosition)));gE+=vec3(.5,.7,1.)*sp*pow(max(0.,sin(uTime*1.5+h21(floor(p*5.)+3.)*40.)),8.)*1.2;
  float rv=abs(p.x+sin(p.y*.009)*26.+sin(p.y*.023)*8.)+fb(p*.14)*6.;float ic=(1.-smoothstep(9.,11.,rv))*step(vWP.y,3.5)*step(60.,-p.y);c=mix(c,mix(vec3(.05,.14,.22),vec3(.3,.45,.55),pow(n,2.)),ic);gR=mix(gR,.08,ic);gB*=1.-ic;diffuseColor.rgb=c;`];
-const bodenM=bodenFS.map((fs,i)=>std({color:0xffffff},{key:'b'+i,vh:'varying vec3 vNW;',fh:'varying vec3 vNW;float gWa=0.;'+NOISE,vs:'vNW=normal;',fc:fs,fn:`#include <normal_fragment_maps>
+const bodenM=bodenFS.map((fs,i)=>std({color:0xffffff},{key:'b'+i,fest:1,vh:'varying vec3 vNW;',fh:'varying vec3 vNW;float gWa=0.;'+NOISE,vs:'vNW=normal;',fc:fs,fn:`#include <normal_fragment_maps>
  {vec3 dx=dFdx(vWP),dy=dFdy(vWP);float hx=dFdx(gB),hy=dFdy(gB);float fdd=1.-smoothstep(15.,110.,length(vWP-cameraPosition));vec3 nw=normalize(vNW);vec3 ga=cross(dy,nw),gc=cross(nw,dx);float dt=dot(dx,ga);vec3 g=sign(dt)*(hx*ga+hy*gc);nw=normalize(abs(dt)*nw-g*fdd*.9);
  if(gWa>.5){float w1=vn(vWP.xz*.35+uTime*.5)+vn(vWP.zx*.9-uTime*.7)*.5;float w2=vn(vWP.zx*.35-uTime*.4)+vn(vWP.xz*.9+uTime*.6)*.5;nw=normalize(vec3((w1-.75)*.16,1.,(w2-.75)*.16));}normal=normalize((viewMatrix*vec4(nw,0.)).xyz);}`}));
 bodenM.forEach(m=>m.extensions={derivatives:true});
@@ -62,7 +62,7 @@ const hausM=std({color:0xffffff},{key:'haus',vh:'varying vec3 vLP;varying vec3 v
   c*=.55+.45*smoothstep(0.,14.,hh);}diffuseColor.rgb=c;`});
 hausM.extensions={derivatives:true};
 // ---------- Zimmerwände ----------
-const wandM=std({color:0xffffff,side:THREE.DoubleSide},{key:'wand',fh:NOISE,fc:`vec3 gE=vec3(0.);float gM=0.,gR=.85;vec3 c;float y=vWP.y,z=vWP.z;
+const wandM=std({color:0xffffff,side:THREE.DoubleSide},{key:'wand',fest:1,fh:NOISE,fc:`vec3 gE=vec3(0.);float gM=0.,gR=.85;vec3 c;float y=vWP.y,z=vWP.z;
  if(y>116.){c=vec3(.93,.84,.78);}else{vec2 g=vec2(z/16.+.5*mod(floor(y/16.),2.),y/16.);vec2 f=fract(g)-.5;float a=atan(f.y,f.x);float st=smoothstep(.02,.0,length(f)-.13*(1.+.45*cos(a*5.+1.57+h21(floor(g))*6.)));c=mix(vec3(.36,.56,.74),vec3(.95,.86,.55),st);c*=.95+.08*sin(z*.8);
   c=mix(vec3(.86,.82,.74),c,step(31.,y));c*=mix(1.,.82+.18*step(.05,fract(z/6.)),step(y,31.));c=mix(c,vec3(.95,.92,.86),smoothstep(1.4,1.2,abs(y-31.)));c=mix(c,vec3(.95,.92,.86),step(y,6.));
   float wz=mod(z,170.)-85.;if(vWP.x>0.){vec2 w=vec2(abs(wz),abs(y-66.));float fr=step(w.x,33.)*step(w.y,27.),gl=step(w.x,30.)*step(w.y,24.)*step(1.1,w.x)*step(1.1,abs(y-66.));c=mix(c,vec3(.96,.94,.9),fr);if(gl>.5){vec2 q=vec2(z,y)*.03;float cl=smoothstep(.45,.75,fb(q*1.4+uTime*.01));c=vec3(0.);gE=mix(vec3(.45,.95,1.9),vec3(2.4,2.3,2.2),cl)*1.1;}}
@@ -96,7 +96,7 @@ function ladeWelt(i,L,seed){
   const river=(x,z)=>{const v=((-z+Math.sin(x*.018)*26+260)%720+720)%720-360;return Math.abs(v)<30;};
   if(i===0){
     for(let z=-130;z>-far;z-=rr(150,230)){ // Höfe
-      const sx=r()<.5?-1:1,x=sx*rr(18,46),ry=rr(-.3,.3)+(r()<.5?Math.PI/2:0);if(river(x,z)||z<-L+60&&z>-L-60)continue;put('scheune',x,z,1.15,ry);bx(x,z,6.6,9.9,0,13,ry);const x2=x+sx*rr(15,20);put('silo',x2,z+rr(-8,8),1.1,rr(0,6));cy(x2,z,3,0,17);
+      const sx=r()<.5?-1:1,x=sx*rr(18,46),ry=rr(-.3,.3)+(r()<.5?Math.PI/2:0);if(river(x,z)||z<-L+60&&z>-L-60)continue;put('scheune',x,z,1.15,ry);bx(x,z,6.6,9.9,0,13,ry);const x2=x+sx*rr(15,20),z2=z+rr(-8,8);put('silo',x2,z2,1.1,rr(0,6));cy(x2,z2,2.8,0,17);
       const hz=z-rr(24,34);if(!river(-sx*20,hz)){const hx=x-sx*rr(-4,20);put('haus1',hx,hz,1.1,rr(0,6));cy(hx,hz,5.4,0,10);}for(let k=0;k<5;k++){const bx_=x+rr(-26,26),bz=z+rr(-28,28);if(free(bx_,bz,2)&&!river(bx_,bz))put('ballen',bx_,bz,rr(.9,1.1),rr(0,6));}}
     for(let z=-260;z>-far;z-=rr(170,320)){const x=(r()<.5?-1:1)*rr(6,40);if(river(x,z)||!free(x,z,10))continue;const s=rr(1.7,2.2);put('muehle',x,z,s,0);cy(x,z,2.6*s,0,16*s);W.dyn.push({n:'fluegelrad',x,y:13.2*s,z:z+3.6*s,s,rad:1,sp:rr(.5,.9)});col.push({t:0,x,z:z+3.6*s,r:6.6*s,y0:13.2*s-6.6*s,y1:13.2*s+6.6*s,thin:1.2});}
     for(let z=-60;z>-far;z-=5.5){for(let k=0;k<2;k++){const near=r()<.24,x=(r()<.5?-1:1)*(near?rr(9,62):rr(66,330)),zz=z+rr(-3,3);if(river(x,zz)||!free(x,zz,4))continue;const n=pick(['baum1','baum1','baum2','baum2','baum3']),s=rr(.85,1.45);put(n,x,zz,s,rr(0,6),{sy:rr(.9,1.15),dy:-.4});if(near)cy(x,zz,(n==='baum2'?2.4:3.2)*s,0,(n==='baum2'?15:11.5)*s,1);}}
@@ -104,10 +104,10 @@ function ladeWelt(i,L,seed){
   }
   if(i===1){const P=46,F=[0xb8a68e,0xd8cbb4,0x9a6a50,0x8a94a0,0xc9b7a4,0x6f7d8c,0xe2d8c6,0xa87f5e];
     for(let bz=-1;bz>-far/P;bz--){const zc=(bz+.5)*P,sh=((Math.floor(zc/(P*6))%2)+2)%2*P*.5;for(let k=-7;k<=7;k++){const xc=k*P-sh;if(Math.abs(xc)>320)continue;const ax=Math.abs(xc);if(Math.abs(zc+L)<40&&ax<60)continue;if(zc>-90&&ax<50)continue;const sg=((Math.floor(-zc/P)%6)+6)%6;if((sg===5||sg===0)&&ax<62){for(let q=0;q<5;q++)put(pick(['baum1','baum3','baum2']),xc+rr(-13,13),zc+rr(-13,13),rr(.55,.85),rr(0,6));continue;}
-      let h=ax<75?(r()<(ax<40?.16:.3)?rr(62,130):rr(9,22)):rr(40,190);if(ax<12)h=r()<.2?rr(60,110):rr(9,22);if(zc>-300)h=Math.min(h,ax<60?26:80);const c=new THREE.Color(pick(F)).convertSRGBToLinear();const w=rr(23,31),d=rr(23,31);
+      let h=ax<75?(r()<(ax<40?.1:.3)?rr(62,130):rr(9,22)):rr(40,190);if(ax<12)h=r()<.08?rr(60,110):rr(9,22);if(zc>-560)h=Math.min(h,ax<60?22:80);const c=new THREE.Color(pick(F)).convertSRGBToLinear();const w=rr(23,31),d=rr(23,31);
       const seg=h>60&&r()<.7?3:1;let y=0,ww=w,dd=d;for(let q=0;q<seg;q++){const hh=seg===1?h:h*[.5,.32,.18][q];(B.haus=B.haus||[]).push({x:xc,y:y+hh/2,z:zc,ry:0,s:1,sv:[ww,hh,dd],c});if(ax<82)bx(xc,zc,ww/2,dd/2,y,y+hh);y+=hh;ww*=.76;dd*=.76;}
-      if(h>90&&r()<.6)put('mast',xc,zc,.9,0,{y});else if(h<50){const q=r();if(q<.35){put('wasserturm',xc+rr(-6,6),zc+rr(-6,6),.9,rr(0,6),{y});if(ax<82)cy(xc,zc,3.5,y,y+13);}else for(let a=0;a<3;a++)put('klima',xc+rr(-8,8),zc+rr(-8,8),rr(.8,1.3),(r()*4|0)*Math.PI/2,{y});}}}
-    for(let z=-420;z>-far;z-=rr(230,420)){const s=(r()<.5?-1:1),x=s*rr(30,55);if(!free(x,z,2)&&Math.abs(z+L)<60)continue;put('kran',x,z,1.25,s>0?Math.PI+rr(-.4,.4):rr(-.4,.4));cy(x,z,1.8,0,84);}
+      if(h>90&&r()<.6)put('mast',xc,zc,.9,0,{y});else if(h<50){const q=r();if(q<(ax<62?.14:.35)){const tx=xc+rr(-6,6),tz=zc+rr(-6,6);put('wasserturm',tx,tz,.9,rr(0,6),{y});if(ax<82)cy(tx,tz,3,y,y+12);}else for(let a=0;a<3;a++)put('klima',xc+rr(-8,8),zc+rr(-8,8),rr(.8,1.3),(r()*4|0)*Math.PI/2,{y});}}}
+    for(let z=-420;z>-far;z-=rr(230,420)){const s=(r()<.5?-1:1),x=s*rr(30,55);if(!free(x,z,3)||Math.abs(z+L)<60)continue;put('kran',x,z,1.25,s>0?Math.PI+rr(-.4,.4):rr(-.4,.4));cy(x,z,1.8,0,84);}
     for(let z=-60;z>-far;z-=23){for(const s of[-1,1]){const x=s*(38+rr(-1,1));}}
   }
   if(i===2){
@@ -126,11 +126,13 @@ function ladeWelt(i,L,seed){
   if(i!==2){for(let z=-100;z>-far-600;z-=rr(26,60)){const x=(r()<.5?-1:1)*rr(80,520),y=rr(i===1?120:62,190);put(pick(['wolke1','wolke2']),x,z,rr(1.3,3.4),rr(-.5,.5),{y,sy:rr(.8,1.1)});}}
   col.sort((a,b)=>b.z-a.z);W.col=col;
   const hit=(x,y,z,m)=>{for(const c of col){if(Math.abs(c.z-z)>c.r+m)continue;if(y>c.y1+m||y<c.y0-m)continue;if(Math.hypot(c.x-x,c.z-z)<c.r+m)return true;}return y<hoehe(i,x,z)+4;};
+  // freie Bahn voraus? (nichts Hohes auf den nächsten Metern)
+  const klar=(x,z,len,top)=>{for(const c of col)if(!c.soft&&c.y1>top&&c.z<z+5&&c.z>z-len&&Math.abs(c.x-x)<(c.hx||c.r)+6)return false;return true;};
   // Münzspuren
   W.coins=[];W.rings=[];W.therm=[];W.cans=[];
   for(let z=-45;z>-L+30;){const n=6+(r()*6|0);const lo=z>-260;let x=lo?rr(-10,10):rr(-46,46),y=lo?lerp(20,9,clamp(-z/260,0,1))+rr(-2,8):rr(9,54),dx=rr(-1.4,1.4),am=rr(-7,9);const T=[];for(let k=0;k<n;k++){const zz=z-k*6.5,xx=clamp(x+dx*k,-56,56),yy=y+Math.sin(k/(n-1)*Math.PI)*am;if(!hit(xx,yy,zz,2.2))T.push({x:xx,y:yy,z:zz,on:1});}if(T.length>n*.6)W.coins.push(...T);z-=lo?rr(26,44):rr(30,62);}
-  for(let z=-230;z>-L+80;z-=rr(240,430)){for(let q=0;q<8;q++){const x=rr(-40,40),y=rr(14,48);if(!hit(x,y,z,8)&&!hit(x,y,z-22,5)){W.rings.push({x,y,z,on:1});break;}}}
-  for(let z=-330;z>-L+100;z-=rr(420,760)){for(let q=0;q<8;q++){const x=rr(-38,38);if(free(x,z,10)){W.therm.push({x,z,y:hoehe(i,x,z),r:10});break;}}}
+  for(let z=-230;z>-L+80;z-=rr(240,430)){for(let q=0;q<8;q++){const x=rr(-40,40),y=rr(14,48);if(!hit(x,y,z,8)&&!hit(x,y,z-22,5)&&(q>5||klar(x,z,130,y-4))){W.rings.push({x,y,z,on:1});break;}}}
+  for(let z=-330;z>-L+100;z-=rr(420,760)){for(let q=0;q<8;q++){const x=rr(-38,38);if(free(x,z,10)&&klar(x,z,170,45)){W.therm.push({x,z,y:hoehe(i,x,z),r:10});break;}}}
   for(let z=-520;z>-L+60;z-=rr(620,980)){for(let q=0;q<8;q++){const x=rr(-42,42),y=rr(12,44);if(!hit(x,y,z,3)){W.cans.push({x,y,z,on:1});break;}}}
   // Instancing-Fenster anlegen
   const add=(n,arr,g,m,sh)=>{arr.sort((a,b)=>b.z-a.z);let cap=1,lo=0;for(let k=0;k<arr.length;k++){while(arr[lo].z-arr[k].z>VIEW+240)lo++;cap=Math.max(cap,k-lo+1);}const im=new THREE.InstancedMesh(g,m,cap);im.frustumCulled=false;im.castShadow=sh;im.receiveShadow=sh;im.count=0;if(arr[0]&&arr[0].c)im.setColorAt(0,arr[0].c);W.g.add(im);W.inst.push({im,arr,n});return im;};

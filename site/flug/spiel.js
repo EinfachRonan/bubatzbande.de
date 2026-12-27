@@ -197,6 +197,7 @@ function tick(raw){const t=G.uTime.value=((performance.now()-T0)/1000)+(window._
   evoT=Math.max(0,evoT-raw*2.6);planeIn.scale.setScalar(1+Math.sin(evoT*Math.PI)*.16);
   band(...(mode==='menu'||mode==='zieh'?[F.x,F.y-.3,F.z-PA.I.L*.44+zugV().k*1.2]:[0,DECK+5+Math.sin(tm*26)*3*Math.exp(-tm*3),-1.2+Math.cos(tm*26)*6*Math.exp(-tm*3)]));if(F.z<-260)basis.visible=false;
   const spin=mode==='flug'&&F.thr?1:mode==='sieg'?1:0;if(PA.prop){PA.prop.rotation.z+=dt*(spin?34:mode==='flug'?F.v*.25:1.2);PROPM.uniforms.a.value+=((spin?1:0)-PROPM.uniforms.a.value)*Math.min(1,dt*6);PA.disk.visible=PROPM.uniforms.a.value>.02&&!F.dead;}
+  if(mode==='menu'||mode==='zieh')G.uPl.value.y=-999;else G.uPl.value.set(F.x,F.y,F.z);
   schal(t,mode==='flug'?F.v:mode==='zieh'?6:9);
   if(mode==='flug'&&!F.dead&&F.thr&&PA.jets&&Math.random()<.9)for(const j of PA.jets){j.getWorldPosition(_x);funk.emit({x:_x.x,y:_x.y,z:_x.z+1.1,vz:rand(4,10),l:.12,s:rand(.7,1.1),r:1,g:.5,b:.2,a:1.3});}
   if(mode==='flug'&&F.hp===1&&F.P&&F.P.hp>1&&!F.dead&&Math.random()<.4)rauch.emit({x:F.x,y:F.y+.3,z:F.z+1,vy:1,vz:3,l:1,s:.8,gs:3,r:.15,g:.15,b:.15,a:.4});

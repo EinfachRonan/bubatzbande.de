@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ERNTEZEIT – Zombie-Shooter (v1.8)</title>
+<title>ERNTEZEIT – Zombie-Shooter (v1.9)</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -193,7 +193,7 @@ body.ingame,body.ingame *{cursor:none!important}
 </style>
 </head>
 <body>
-<div class="ver">ERNTEZEIT · v1.8</div>
+<div class="ver">ERNTEZEIT · v1.9</div>
 <div id="scope" class="hud"></div><div id="scopehint" class="hud"><span id="zoomt">4×</span> · MAUSRAD Zoom · SHIFT Atem anhalten<div class="bb"><div id="brb" style="width:100%"></div></div></div>
 <div id="cross" class="hud"><i class="h" id="cl"></i><i class="h" id="cr"></i><i class="v" id="ct"></i><i class="v" id="cb"></i><i class="d"></i></div>
 <div id="hitm" class="hud"><i class="h l"></i><i class="h r"></i><i class="v t"></i><i class="v b"></i></div>
@@ -999,7 +999,7 @@ try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('zombie-bauer.glb',g=>{const
 let ZSK=null;const MAXSK=IS_TOUCH?8:16;
 try{if(THREE.GLTFLoader&&THREE.SkeletonUtils){const tl=new THREE.TextureLoader(),tx=(u,c)=>{const t=tl.load(u);t.flipY=false;t.anisotropy=4;if(c)t.encoding=THREE.sRGBEncoding;return t;};
   const orm=tx('zb-orm.jpg');const mat=new THREE.MeshStandardMaterial({map:tx('zb-farbe.jpg',1),normalMap:tx('zb-normal.jpg'),roughnessMap:orm,metalnessMap:orm,roughness:1,metalness:1,side:THREE.DoubleSide,skinning:true});mat.envMapIntensity=.3;mat.userData.gfx=1;
-  new THREE.GLTFLoader().load('zombie-bauer-v2.glb?v=18',g=>{ZSK={g,mat};},undefined,()=>{});}}catch(e){}
+  new THREE.GLTFLoader().load('zombie-bauer-v2.glb?v=19',g=>{ZSK={g,mat};},undefined,()=>{});}}catch(e){}
 const SKB={armL:'upperarm_r',armR:'upperarm_l',legL:'thigh_r',legR:'thigh_l',head:'head'};
 function attachSkinned(z){if(!ZSK||z.kind!=='shambler')return;if(zombies.filter(o=>o.sk&&!o.dead).length>=MAXSK)return;
   z.body.traverse(o=>{if(o.isMesh&&o.material!==hbMat)o.visible=false;});
@@ -1007,11 +1007,11 @@ function attachSkinned(z){if(!ZSK||z.kind!=='shambler')return;if(zombies.filter(
   m.scale.setScalar(z.s);z.body.add(m);const mixer=new THREE.AnimationMixer(m),acts={};for(const c of ZSK.g.animations)acts[c.name]=mixer.clipAction(c);
   if(acts.Angriff){acts.Angriff.setLoop(THREE.LoopOnce);acts.Angriff.clampWhenFinished=true;}
   const B={};for(const b of sk.skeleton.bones)B[b.name]=b;const cur='Schlurfen';acts[cur].time=Math.random()*acts[cur].getClip().duration;acts[cur].play();
-  z.sk={m,mixer,acts,cur,B,hidden:true};}
+  z.sk={m,mixer,acts,cur,B,hidden:true};z.speed*=.8;}
 function skPlay(S,n,fade){if(S.cur===n||!S.acts[n])return;const a=S.acts[n];a.reset();a.play();S.acts[S.cur].crossFadeTo(a,fade||.2,false);S.cur=n;}
-function updSk(z,dt,sp){const S=z.sk;if(z.swing>0&&S.cur!=='Angriff'){skPlay(S,'Angriff',.12);S.acts.Angriff.timeScale=3.2;}
+function updSk(z,dt,sp){const S=z.sk;z.body.position.y=0;if(z.swing>0&&S.cur!=='Angriff'){skPlay(S,'Angriff',.1);S.acts.Angriff.timeScale=1.9;}
   else if(z.swing<=0&&(S.cur!=='Angriff'||!S.acts.Angriff.isRunning())){const n=sp>.05||z.crawl?'Schlurfen':'Stehen';skPlay(S,n,.25);}
-  S.acts.Schlurfen.timeScale=clamp(sp/.42,.6,2.6);S.mixer.update(dt);skLost(z);}
+  S.acts.Schlurfen.timeScale=clamp(sp/(.34*z.s),.5,3.6);S.mixer.update(dt);skLost(z);}
 function skLost(z){for(const k in z.lost)if(z.lost[k]&&SKB[k]&&z.sk.B[SKB[k]])z.sk.B[SKB[k]].scale.setScalar(1e-4);}
 function skDeath(z,t){const S=z.sk,B=S.B;if(!S.r0){S.r0={};for(const n of ['thigh_l','thigh_r','calf_l','calf_r','spine_02','spine_03','head','upperarm_l','upperarm_r','lowerarm_l','lowerarm_r'])if(B[n])S.r0[n]=B[n].rotation.clone();}
   const cl=x=>Math.max(0,Math.min(1,x)),a=cl(t/.3),ea=a*a*(3-2*a),e=cl((t-.2)/.55)**2,f=z.fdir>0,L=(x,y,k)=>x+(y-x)*k;
@@ -1922,6 +1922,7 @@ function spreadOf(id,w){return lerp(w.spread*(hasA(id,'laser')?.55:1),w.ads*(has
 function hemiBase(){const t=tod,i=t<.5?0:1,f=t<.5?t*2:(t-.5)*2;return lerp(TOD[i].hs,TOD[i+1].hs,f);}
 
 function animZombie(z,dt,sp){
+  if(z.hitT>0){z.hitT-=dt;if(z.hitT<=0&&!z.dead&&z.hitTg){const T=zTarget(z)||z.hitTg,gp=z.g.position;if(T&&!T.none&&Math.hypot(T.x-gp.x,T.z-gp.z)<2.1&&Math.abs(T.y-gp.y)<1.6)hurtTarget(T,z.dmg,gp.clone());z.hitTg=null;}}
   const swv=Math.sin(z.phase);
   if(z.kind==='dog'){const a=.7;z.legs[0].rotation.x=swv*a;z.legs[1].rotation.x=swv*a*.8;z.legs[2].rotation.x=-swv*a;z.legs[3].rotation.x=-swv*a*.8;z.torso.rotation.x=Math.sin(z.phase*2)*.05-(z.swing>0?.3:0);z.body.position.y=Math.abs(Math.cos(z.phase))*.06;if(z.jaw)z.jaw.rotation.x=z.swing>0?.5:.15+Math.sin(time*8)*.05;}
   else if(z.crawl){z.body.rotation.x+=(1.45-z.body.rotation.x)*Math.min(1,dt*6);z.body.rotation.z=Math.sin(z.phase*.5)*.06;z.body.position.y=.04+Math.abs(Math.sin(z.phase))*.03;z.torso.rotation.x=-z.flinch*.8;z.torso.rotation.z=0;
@@ -1974,7 +1975,7 @@ function updZombie(z,dt){
       setTimeout(()=>{if(!z.dead&&state==='play'){throwAt(gp.clone().add(new THREE.Vector3(0,1.7,0)),tgt,16,'fork',z.dmg);SND.throw();}},250);}}
   else if(z.kind==='spitter'){if(dist<14&&z.atk<=0&&!T.none){z.atk=rand(2.8,3.6);z.swing=.4;const tgt=new THREE.Vector3(T.x+T.vx*dist/12*.6,T.y+.6,T.z+T.vz*dist/12*.6);
       setTimeout(()=>{if(!z.dead&&state==='play'){throwAt(gp.clone().add(new THREE.Vector3(0,1.6*z.s,0)).addScaledVector(face,.3),tgt,12,'acid',z.dmg);SND.spit();}},300);}}
-  if(dist<(z.kind==='dog'?1.3:z.crawl?2.2:1.4)&&Math.abs(T.y-gp.y)<1.4&&!bar&&z.held<=0&&!T.none){if(z.atk<=0){z.atk=z.kind==='dog'?.65:z.kind==='runner'?.85:1.2;z.swing=.35;hurtTarget(T,z.dmg,gp.clone());if(z.kind==='dog')SND.bark(dist);}}
+  if(dist<(z.kind==='dog'?1.3:z.crawl?2.2:1.4)&&Math.abs(T.y-gp.y)<1.4&&!bar&&z.held<=0&&!T.none){if(z.atk<=0){z.atk=z.kind==='dog'?.65:z.kind==='runner'?.85:1.2;z.swing=.35;if(z.sk){z.atk=1.5;z.swing=.95;z.hitT=.46;z.hitTg=T;}else hurtTarget(T,z.dmg,gp.clone());if(z.kind==='dog')SND.bark(dist);}}
   animArms(z,dt);
   if(z.groanT<=0){z.groanT=rand(3,8);{const d=Math.hypot(P.pos.x-gp.x,P.pos.z-gp.z);if(z.kind==='dog')SND.bark(d);else groan(d,z.kind==='brute',z.kind==='thrower'?1.6:z.kind==='spitter'?.8:1);}}
 }

@@ -1,4 +1,4 @@
-# KERKERZEIT – kachelbare PBR-Texturen (Farbe, Normal, ORM) komplett aus Rauschen gerechnet.
+# KERKERZEIT – kachelbare PBR-Texturen (Farbe, Normal, ORM) komplett gerechnet. Stil: geschnitzt, glatt, matt, wie bei Vesper und Cantor.
 # Aufruf: python3 tex.py <ausgabeordner>
 import numpy as np, sys, os
 from PIL import Image
@@ -35,71 +35,48 @@ def save(name,col,h,s,rough,metal=0.,ao=None,q=84):
     im(orm).resize((n//2,n//2),Image.LANCZOS).save(f'{OUT}/{name}-o.webp',quality=q,method=5)
 
 N=512
-# ---- Figuren: Grauwerte um ~0.8, die Farbe kommt aus den Vertexfarben ----
-def bone():
-    g=noise(N,2.2,2,200,1);f=noise(N,1.2,20,250,2,3.,.6);d1,d2,_=worley(N,900,3);pit=ss(.006,.012,d1)
-    cr=np.abs(warp(noise(N,2.4,3,60,4),30,5)-.5);crack=ss(0,.006,cr)
-    h=g*.5+f*.25+pit*.14+crack*.2;c=.62+.3*g+.12*(f-.5);c*=.72+.28*pit;c*=.45+.55*crack
-    save('bein',mixc([.62,.47,.3],[1,.97,.9],np.clip(c,0,1)),h,5,.62+.25*(1-g))
-def metal():
-    g=noise(N,2,2,200,11);d1,_,_=worley(N,130,12);dent=gf(np.minimum(d1*9,1),3,mode='wrap')
-    sc=np.zeros((N,N));r=rng(13)
-    for _ in range(170):
-        x,y=r.random(2)*N;a=r.normal(.6,.5);L=int(r.uniform(15,130));t=np.arange(L);sc[(y+np.sin(a)*t).astype(int)%N,(x+np.cos(a)*t).astype(int)%N]=r.uniform(.4,1)
-    sc=gf(sc,.55,mode='wrap')*1.6;dirt=ss(.5,.72,noise(N,1.8,3,200,14))
-    h=dent*.35+g*.12-sc*.16+dirt*.05;c=.74+.2*g+sc*.25;c=mixc(np.stack([c,c,c],2),[.36,.27,.2],dirt*.55)
-    save('metall',c,h,5,np.clip(.3+.22*g+dirt*.35-sc*.1,0,1),np.clip(1-dirt*.55,0,1))
-def cloth():
-    y,x=np.mgrid[0:N,0:N];w=64;a=np.sin(x*2*np.pi*w/N);b=np.sin(y*2*np.pi*w/N);chk=((x*w*2//N+y*w*2//N)%2)
-    we=np.where(chk,np.abs(a),np.abs(b));g=noise(N,2,2,120,21);f=noise(N,.6,60,256,22)
-    h=we*.3+g*.55+f*.1;c=.55+.2*we+.35*(g-.3)+.1*f;save('stoff',c,h,3.6,.9)
-def leather():
-    d1,d2,_=worley(N,1500,31);cell=ss(0,.012,d2-d1);g=noise(N,2,2,150,32);cr=ss(0,.012,np.abs(warp(noise(N,2.2,4,60,33),25,34)-.5))
-    h=cell*.25+g*.4+cr*.2;c=.5+.2*cell+.35*(g-.3);c*=.6+.4*cr;save('leder',c,h,4.2,np.clip(.72-.25*g+.1*(1-cell),0,1))
-def rock():
-    d1,d2,i=worley(N,46,41);d1w=warp(d2-d1,28,42);fac=rng(43).random(46)[i];cr=ss(0,.035,d1w);g=noise(N,1.9,2,250,44);f=noise(N,1.1,20,256,45)
-    h=cr*.35+g*.8+f*.22+fac*.1;c=.32+.5*g+.22*(f-.5)+.1*fac;c*=.55+.45*cr
-    save('fels',mixc([.62,.58,.55],[1,.99,.96],np.clip(c,0,1))*np.clip(c,.1,1)[...,None]**.5*1.05,h,7,.9)
-def ember():
-    # Lavarisse passend zum Fels: gleiche Bruchlinien wie rock()
-    d1,d2,i=worley(N,46,41);d=warp(d2-d1,28,42);m=ss(.42,.62,noise(N,2.2,1,30,47));e=np.exp(-(d/.012)**2)+.45*np.exp(-(d/.045)**2);e=np.clip(e*(.25+.95*m),0,1)
-    c=np.stack([np.clip(e*1.5,0,1),np.clip(e*1.15-.25,0,1),np.clip(e*1.1-.72,0,1)],2);Image.fromarray((c*255).astype(np.uint8)).save(f'{OUT}/glut-e.webp',quality=86,method=5)
-def hide():
-    d1,d2,i=worley(N,420,51,ay=.62);dome=1-np.clip(d1*17,0,1)**2;edge=ss(0,.014,d2-d1);g=noise(N,2,2,120,52);v=rng(53).random(420)[i]
-    h=gf(dome*.5*edge+edge*.2,1,mode='wrap')+g*.3;c=.35+.3*edge+.22*v+.3*(g-.4);save('haut',c,h,5.5,np.clip(.55-.18*edge+.2*g,0,1))
-def wood():
-    g=noise(N,1.7,2,220,61,5,.35);r=np.abs(np.sin((noise(N,2.2,1,20,62,4,.5)*14)));f=noise(N,.8,30,256,63,6,.3)
-    h=r*.3+g*.4+f*.25;c=.35+.2*r+.4*g+.2*(f-.5);save('holz',c,h,4.4,.8)
-def flesh():
-    g=noise(N,2.1,2,200,71);d1,d2,_=worley(N,2600,72);p=ss(0,.008,d2-d1);v=ss(0,.02,np.abs(warp(noise(N,2.5,2,30,73),40,74)-.5));f=noise(N,2.2,3,80,75)
-    h=g*.45+p*.12-v*.1;c=mixc([.62,.5,.5],[1,.96,.9],g);c=mixc(c,[.5,.36,.42],(1-v)*.45);c=mixc(c,[.55,.3,.26],ss(.58,.75,f)*.4);save('fleisch',c*(.85+.15*p)[...,None],h,3.6,np.clip(.52+.25*g,0,1))
-
+# ---- Figuren: Grauwerte um ~0.85, die Farbe kommt aus den Vertexfarben ----
+def glatt(name,s,rough,metal=0.,fleck=.16,ader=.0,strich=0.,n=2.2):
+    """ruhige Oberfläche: weiche Flecken, wenige feine Adern, kaum Körnung"""
+    g=noise(N,2.6,1,60,s);k=noise(N,2.,6,120,s+1);h=g*.5+k*.3;c=.84+fleck*(g-.5)*2+fleck*.5*(k-.5)
+    if ader: a=np.abs(warp(noise(N,2.4,2,30,s+2),40,s+3)-.5);v=ss(0,.02,a);h=h+v*.12;c=c*(1-ader*(1-v))
+    if strich: f=noise(N,1.6,3,220,s+4,7,.4);h=h+f*strich;c=c+(f-.5)*strich*.9
+    c=np.clip(c,0,1);w=ss(.55,.8,g)[...,None];col=mixc([1,.985,.96],[.95,.93,.98],w)*c[...,None];save(name,col,h,n,np.clip(rough+.22*(k-.5),0,1),metal,ao=np.ones((N,N)),q=80)
+def holz():
+    g=noise(N,1.7,2,160,61,6,.35);r=np.sin(noise(N,2.3,1,14,62,4,.5)*26)*.5+.5;h=r*.25+g*.35;c=.78+.09*r+.2*(g-.5);save('holz',mixc([.9,.86,.84],[1,.98,.95],r)*c[...,None],h,2.6,.55+.2*g,ao=np.ones((N,N)),q=80)
+def fels():
+    g=noise(N,2.2,2,120,44);k=noise(N,1.4,16,220,45);h=g*.7+k*.12;c=.7+.34*(g-.5)+.1*(k-.5);save('fels',c,h,3.4,.82,ao=np.ones((N,N)),q=80)
+def glut():
+    g=noise(N,2.3,1,40,47);r=np.abs(np.sin(warp(noise(N,2.4,1,10,48),60,49)*22));e=np.clip(ss(.35,.75,g)*.7+(1-r)**3*.6,0,1)
+    im=np.stack([np.clip(e*1.35,0,1),np.clip(e*1.05-.16,0,1),np.clip(e*.95-.5,0,1)],2);Image.fromarray((im*255).astype(np.uint8)).save(f'{OUT}/glut-e.webp',quality=84,method=5)
 # ---- Umgebung: echte Farben, 1024 ----
 M=1024
-def bricks(seed,rows,cols,gap,bev,jit=.0,off=.5):
-    """Mauerwerk mit unregelmäßigen Breiten: Abstand zur Fuge + Steinnummer"""
+def bricks(seed,rows,cols,gap,bev):
     r=rng(seed);y,x=np.mgrid[0:M,0:M]/M
-    x=(x+(noise(M,2.4,2,60,seed+1)-.5)*.022)%1;y=(y+(noise(M,2.4,2,60,seed+2)-.5)*.016)%1
-    row=np.minimum((y*rows).astype(int),rows-1);fy=y*rows-row;dist=np.minimum(fy,1-fy)/rows;idn=np.zeros((M,M),int)
-    dx=np.zeros((M,M))
+    x=(x+(noise(M,2.6,2,30,seed+1)-.5)*.012)%1;y=(y+(noise(M,2.6,2,30,seed+2)-.5)*.01)%1
+    row=np.minimum((y*rows).astype(int),rows-1);fy=y*rows-row;dist=np.minimum(fy,1-fy)/rows;idn=np.zeros((M,M),int);dx=np.zeros((M,M))
     for k in range(rows):
-        w=r.uniform(.65,1.35,cols);e=np.concatenate([[0],np.cumsum(w)/w.sum()]);s=r.random();m=row==k;xx=(x[m]+s)%1
+        w=r.uniform(.7,1.3,cols);e=np.concatenate([[0],np.cumsum(w)/w.sum()]);s=r.random();m=row==k;xx=(x[m]+s)%1
         c=np.clip(np.searchsorted(e,xx,side='right')-1,0,cols-1);dx[m]=np.minimum(xx-e[c],e[c+1]-xx);idn[m]=k*cols+c
     d=np.minimum(dist,dx);return ss(gap,gap+bev,d),idn,d
-def wall():
-    b,i,d=bricks(101,8,4,.004,.012);v=rng(102).random((400,3))[i];g=noise(M,1.9,2,400,103);f=noise(M,1.1,40,512,104);chip=ss(.60,.72,noise(M,1.7,6,200,105))
-    h=b*.62+g*.45*b+f*.16+v[...,0]*.12*b-chip*.18*b;l=.3+.36*g+.16*(f-.5)+.22*(v[...,1]-.5)
-    c=mixc([.36,.34,.33],[.66,.62,.56],np.clip(l*1.3,0,1));c=mixc(c,c*[1.12,.96,.82],v[...,2]*.7);c=mixc(np.array([.4,.375,.35])*(.55+.6*g)[...,None],c,b)
-    moss=ss(.55,.72,noise(M,2.2,2,120,106))*(1-b*.55);c=mixc(c,[.17,.21,.1],moss*.6);c*=(.45+.55*cav(h,7))[...,None]
-    save('mauer',c*.85,h,6,np.clip(.86-.15*(1-b)+.1*f,0,1),q=80)
-def floor():
-    b,i,d=bricks(111,5,4,.003,.009);v=rng(112).random((400,3))[i];g=noise(M,2,2,400,113);f=noise(M,1.1,40,512,114)
-    cr=ss(0,.008,np.abs(warp(noise(M,2.5,2,40,115),50,116)-.5));cr=np.maximum(cr,(v[...,0]<.6).astype(float));wet=ss(.52,.68,noise(M,2.4,1,30,117))
-    h=b*.5+g*.3*b+f*.1-(1-cr)*.25+v[...,1]*.1*b;l=.28+.36*g+.14*(f-.5)+.2*(v[...,1]-.5)
-    c=mixc([.26,.25,.26],[.54,.5,.46],np.clip(l*1.25,0,1))*(.62+.38*b)[...,None]*(.6+.4*cr)[...,None];c=mixc(c,c*.6,wet*.8);c*=(.4+.6*cav(h,7))[...,None]
-    save('boden',c*.9,h,5.5,np.clip(.82-.5*wet*b+.08*f,0,1),q=80)
-def plaster():
-    d1,d2,i=worley(M,70,121);e=warp(d2-d1,60,122);cr=ss(0,.03,e);v=rng(123).random(70)[i];g=noise(M,1.8,2,400,124);f=noise(M,1.1,30,512,125)
-    h=cr*.35+g*1.+f*.22+v*.2;l=.15+.6*g+.2*(f-.5)+.15*v;c=mixc([.17,.155,.15],[.5,.45,.4],np.clip(l,0,1))*(.5+.5*cr)[...,None]*cav(h,9)[...,None]
-    save('grotte',c,h,10,.93,q=80)
-for f in (ember,bone,metal,cloth,leather,rock,hide,wood,flesh,wall,floor,plaster): f()
+def mauer():
+    b,i,d=bricks(101,6,3,.004,.02);v=rng(102).random((400,3))[i];g=noise(M,2.4,2,120,103);k=noise(M,1.8,12,300,104)
+    h=b*.7+g*.22*b+k*.05+v[...,0]*.1*b;c=mixc([.47,.42,.43],[.66,.6,.55],v[...,1]);c=mixc(c,[.42,.35,.42],(v[...,2]>.8)*.55);c=c*(.84+.32*g+.1*(k-.5))[...,None]
+    rand=ss(.02,.05,d);c=mixc(np.minimum(c*1.16,1),c,rand);c=mixc([.37,.315,.335],c,b);save('mauer',c*.9,h,2.7,np.clip(.8-.08*b+.1*(g-.5),0,1),q=80)
+def boden():
+    y,x=np.mgrid[0:M,0:M]/M;K=4;u=x*K%1-.5;v=y*K%1-.5;ix=(x*K).astype(int);iy=(y*K).astype(int);d=.5-np.maximum(np.abs(u),np.abs(v));b=ss(.012,.045,d);w=rng(112).random((K,K,3))[iy,ix];g=noise(M,2.4,2,140,113);k=noise(M,1.7,14,300,114)
+    dk=((ix+iy)%2)==0;c=np.where(dk[...,None],np.array([.25,.2,.27]),np.array([.55,.49,.45]));c=c*(.82+.3*g+.22*(w[...,:1][...,0]-.5)+.1*(k-.5))[...,None];r=np.hypot(u,v);t=np.arctan2(v,u);R=ss(.34,.332,r)
+    mond=np.clip(ss(.215,.207,r)-ss(.182,.174,np.hypot(u-.085,v)),0,1);blatt=ss(.0,.012,.235*np.abs(np.cos(t*4))**.7-r*.98)*ss(.03,.04,r);rg=np.clip(ss(.30,.294,r)-ss(.272,.266,r),0,1)
+    wh=((ix//2+iy//2)%2)==0;mot=np.where(wh,mond,blatt)*1.;mot=np.maximum(mot,rg)*dk*R;c=mixc(c,np.array([.66,.52,.3])*(.86+.24*g)[...,None],mot*.9);c=mixc([.13,.1,.13],c,b)
+    h=b*.55+g*.16*b+k*.04-mot*.05+w[...,1]*.07*b;save('boden',c*.92,h,4.2,np.clip(.62-.16*mot+.14*(g-.5)+.12*(1-b),0,1),q=80)
+def grotte():
+    # Nachthimmel-Gewölbe: tiefblauer Putz mit goldenen Sternen
+    y,x=np.mgrid[0:M,0:M]/M;g=noise(M,2.4,1,60,123);k=noise(M,1.6,10,260,124);c=mixc([.075,.085,.17],[.13,.12,.24],np.clip(g*1.2-.1,0,1))*(.86+.28*k)[...,None];h=g*.4+k*.08;st=np.zeros((M,M));r=rng(125);P=[]
+    while len(P)<26:
+        p=r.random(2)
+        if all(np.hypot(*((p-q+.5)%1-.5))>.13 for q in P): P.append(p)
+    for n_,p in enumerate(P):
+        u=(x-p[0]+.5)%1-.5;v=(y-p[1]+.5)%1-.5;s=r.uniform(.011,.02);q=np.hypot(u,v);t=np.arctan2(v,u)+n_;e=s*(.42+.58*np.abs(np.cos(t*2.5))**5);st=np.maximum(st,ss(.0015,-.0015,q-e))
+    c=mixc(c,np.array([.82,.64,.34]),st*.95);save('grotte',c,h+st*.04,3.,np.clip(.85-.4*st,0,1),q=82)
+glatt('feder',11,.7,fleck=.13,ader=.12,n=.8);glatt('schale',21,.36,fleck=.1,n=.45);glatt('metall',31,.32,1.,fleck=.1,strich=.12,n=.6);glatt('stoff',41,.9,fleck=.14,n=1.6);glatt('leder',51,.62,fleck=.18,ader=.1,n=1.2);glatt('bein',71,.5,fleck=.1,strich=.12,n=.9)
+for f in (holz,fels,glut,mauer,boden,grotte): f()

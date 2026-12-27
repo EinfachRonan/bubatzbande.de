@@ -1,98 +1,72 @@
-# Waffen (Griff im Nullpunkt, Klinge nach +Z) und Fäuste für die Ego-Sicht.
-from skelett import *
-GOLD=(1.,.68,.24);STEEL=(.6,.62,.68);DARK=(.26,.26,.3)
-def ring(r,t,n=20,sy=1.): return tube([(math.cos(a)*r,math.sin(a)*r*sy,0) for a in np.linspace(0,2*math.pi,n+1)],t,n=n+1,res=7,cap=False,up=(0,0,1))
-def griff(a,b,r): return tube([(0,0,a),(0,0,(a+b)/2),(0,0,b)],[r*.92,r*1.08,r],n=14,res=10)
-def wickel(a,b,r,k=9): return tube([(math.cos(t)*r,math.sin(t)*r,a+(b-a)*t/(k*2*math.pi)) for t in np.linspace(0,k*2*math.pi,k*9)],.0028,n=k*9,res=5)
-def spitz(p,d,l,r,res=8): p,d=V(*p),V(*d).normalized();return tube([p,p+d*l*.5,p+d*l],[r,r*.6,.001],n=6,res=res)
-def schwert(t):
-    L=[]
-    if t==1:
-        L+=[(blade([(.045,.021),(.09,.024),(.5,.021),(.72,.018),(.84,.0008)],.0055,.45),'metall',STEEL,22),(join(tube([(-.115,0,.045),(-.06,0,.032),(0,0,.03),(.06,0,.032),(.115,0,.045)],[.009,.0085,.013,.0085,.009],n=17,res=8),tr(lathe([(0,-.022),(.022,-.016),(.026,0),(.022,.016),(0,.022)],14,1,.6),(0,0,-.125))),'metall',DARK,40)]
-        L+=[(griff(-.11,.03,.0135),'leder',(.24,.11,.06),40),(wickel(-.105,.025,.0142),'metall',(.5,.4,.25),60)]
-    elif t==2:
-        L+=[(blade([(.05,.024),(.1,.034),(.18,.026),(.5,.03),(.72,.027),(.9,.0008)],.0065,.5),'metall',(.72,.74,.8),22),(join(tube([(-.14,0,.09),(-.1,0,.045),(0,0,.032),(.1,0,.045),(.14,0,.09)],[.004,.013,.018,.013,.004],n=21,res=9),tr(sph(.021,1,1,1,12,8),(-.142,0,.092)),tr(sph(.021,1,1,1,12,8),(.142,0,.092)),tr(lathe([(0,-.03),(.024,-.02),(.03,0),(.024,.02),(0,.028)],8),(0,0,-.14))),'metall',GOLD,40)]
-        L+=[(griff(-.12,.035,.0145),'leder',(.1,.12,.32),40),(wickel(-.115,.03,.0152),'metall',GOLD,60),(tr(sph(.014,1,1,1,12,8),(0,-.018,.034)),'licht',(1.,.55,.12),60),(tr(sph(.014,1,1,1,12,8),(0,.018,.034)),'licht',(1.,.55,.12),60)]
-        L+=[(join(*[tr(prism([(-.0028,-.016),(.0028,-.016),(.0028,.016),(-.0028,.016)] if i%2 else [(0,-.016),(.009,0),(0,.016),(-.009,0)],.0085),(0,0,.17+i*.062)) for i in range(9)]),'licht',(1.,.6,.16),30)]
-    else:
-        e=[(.03,.05),(.045,.12),(.026,.17),(.04,.42),(.05,.6),(.034,.66),(.03,.8),(0,1.),(-.03,.8),(-.034,.66),(-.05,.6),(-.04,.42),(-.026,.17),(-.045,.12),(-.03,.05)]
-        L+=[(prism(e,.012,.005,1),'metall',GOLD,22),(blade([(.09,.012),(.2,.016),(.6,.02),(.92,.0008)],.0095,.1),'licht',(1.,.72,.28),22)]
-        L+=[(join(*[spitz((k*.03,0,.045),(k*math.cos(a),0,math.sin(a)),l,.012) for k in(-1,1) for a,l in((-.1,.15),(.35,.13),(.8,.1))],lathe([(0,.015),(.034,.03),(.038,.045),(.034,.06),(0,.075)],18),lathe([(0,-.17),(.02,-.155),(.028,-.14),(.016,-.125)],12)),'metall',GOLD,40),(griff(-.13,.03,.0145),'leder',(.35,.07,.05),40),(wickel(-.125,.025,.0152),'metall',GOLD,60),(tr(sph(.02,1,1,1,14,10),(0,-.026,.045)),'licht',(1.,.8,.4),60)]
+# Waffen und Fäuste: Griffmitte bei 0, Waffe zeigt nach +z. Jede Liste: (form, material, farbe, kantenwinkel)
+from stil import *
+def griff(z0,z1,r=.016,n=6,t=OCKER):
+    return [(tube([(0,0,z0),(0,0,(z0+z1)/2),(0,0,z1)],[r,r*1.1,r],n=5,res=10),'leder',DUNKEL,50),(join(*[reif((0,0,z0+(z1-z0)*(i+.5)/n),r*.95,(z1-z0)/n*.33,.005,seg=10) for i in range(n)]),'leder',t,50)]
+def stimmgabel(st=1):
+    """Schwert als Stimmgabel: zwei Zinken, dazwischen das Klangfenster"""
+    L=griff(-.085,.075);L.append((tr(sph(.03,1,1,1.1,12,8),(0,0,-.115)),'metall',MESSING,40));L.append((tube([(-.11,0,.075),(-.055,0,.1),(0,0,.092),(.055,0,.1),(.11,0,.075)],[(.012,.012),(.017,.017),(.024,.022),(.017,.017),(.012,.012)],n=17,res=9),'metall',MESSING,40));L.append((join(*[tr(sph(.02,u=10,v=7),(k*.115,0,.07)) for k in(-1,1)]),'metall',MESSING,40))
+    h=.78+st*.05;w=.036+.004*st
+    for k in(-1,1): L.append((tr(blade([(.0,.012),(.05,.02),(h*.55,.021),(h*.86,.018),(h-.02,.001)],.011),(k*w,0,.19)),'metall',STAHL,25))
+    L.append((tube([(-w,0,.21),(-w*.75,0,.155),(0,0,.125),(w*.75,0,.155),(w,0,.21)],[(.019,.013)]*5,n=15,res=8,up=(0,1,0)),'metall',STAHL,40));a,b=fenster(w*.9,.13,.026);L+=[(tr(a,(0,0,.19)),'metall',MESSING,35),(tr(b,(0,0,.19)),'licht',LICHT,30)];b2=tr(lanzett(w*.9,.13,.012),(0,.013,.19));L.append((b2,'licht',LICHT,30))
+    if st>1:
+        for i in range(2): L.append((tr(box(w*2+.03,.034,.016,.004,1),(0,0,.42+i*.2)),'metall',MESSING,35))
+        L.append((tr(mond(.05,.02),(0,-.0,.62),(0,-90,0)),'metall',MESSING,35))
+    if st>2:
+        for k in(-1,1):
+            for i in range(4): L.append((leg(blatt(.13,.022,.014,.1),(k*(w+.012),0,.24+i*.13),(k*.55,0,1),(0,-1,0)),'metall',MESSING,24))
+    return L
+def hammer(st=1):
+    """Paukenschlägel: langer Holzstiel, Kopf aus Trommel mit Messingreifen"""
+    L=[(tube([(0,0,-.42),(0,0,.1),(0,0,.62)],[.018,.021,.024],n=7,res=10),'holz',BRAUN,50)]+griff(-.2,.12,.022,8);L.append((join(tr(sph(.036,1,1,1,12,8),(0,0,-.44)),reif((0,0,-.4),.02,.018,.01,seg=12),reif((0,0,.2),.022,.014,.01,seg=12)),'metall',MESSING,40))
+    r=.13+.012*st;q=lambda b:tr(b,(0,0,.66),(0,90,0));w=.15+.01*st
+    L.append((q(lathe([(r*.86,-w),(r,-w*.55),(r*1.04,0),(r,w*.55),(r*.86,w)],20)),'holz',PFLAUME,50));L.append((q(join(lathe([(0,-w-.012),(r*.8,-w-.006),(r*.8,-w+.02)],20),lathe([(r*.8,w-.02),(r*.8,w+.006),(0,w+.012)],20))),'feder',CREME,40))
+    L.append((q(join(*[reif((0,0,k*w*.97),r*.8,.02,.022,seg=20) for k in(-1,1)],reif((0,0,0),r*1.02,.022,.012,seg=20))),'metall',MESSING,40));Z=[]
+    for i in range(8):
+        a=i/8*2*math.pi;b=a+math.pi/8;p=lambda t,z,o=1.03:(math.cos(t)*r*o,math.sin(t)*r*o,z);Z+=[tube([p(a,-w*.95,.86),p((a+b)/2,-w*.5,1.03),p(b,0,1.07)],.006,n=5,res=5),tube([p(b,0,1.07),p((a+b)/2,w*.5,1.03),p(a,w*.95,.86)],.006,n=5,res=5)]
+    L.append((q(join(*Z)),'leder',CREME,60));L.append((lathe([(.024,.5),(.05,.53),(.05,.56),(.028,.58)],12),'metall',MESSING,40));L.append((tr(lathe([(.03,.0),(.045,.015),(.02,.05),(.001,.11 if st<3 else .2)],10),(0,0,.66+r*1.0)),'metall',MESSING,40))
+    if st>1: L.append((q(join(*[tr(sph(.02,u=8,v=6),(math.cos(a)*r*1.08,math.sin(a)*r*1.08,0)) for a in np.linspace(0,2*math.pi,9)[:-1]])),'licht',LICHT,40))
+    if st>2: L.append((q(join(*[tr(lathe([(.02,0),(.016,.02),(.001,.075)],8),(math.cos(a)*r*.6*s,math.sin(a)*r*.6,k*(w+.005)),(0 if k>0 else 180,0,0)) for k in(-1,1) for a in np.linspace(0,2*math.pi,7)[:-1] for s in(1,)])),'metall',MESSING,40))
+    return L
+def taktstab(st=1):
+    """Cantors Stab für die Ich-Ansicht: langer Messingstab, oben ein Kranz aus Orgelpfeifen"""
+    L=griff(-.1,.1,.017);L.append((tube([(0,0,-.6),(0,0,0),(0,0,.74)],[.014,.017,.016],n=7,res=10),'metall',mix(MESSING,OCKER,.4),50));L.append((join(tr(sph(.03,1,1,1.3,12,8),(0,0,-.62)),*[reif((0,0,z),.017,.012,.009,seg=12) for z in(-.4,.16,.3,.44,.58)]),'metall',MESSING,40))
+    L.append((lathe([(.016,.7),(.05,.74),(.075,.8),(.07,.86),(.03,.87)],16),'holz',BRAUN,45));A=[[],[],[]];n=5+st
+    for i in range(n):
+        a=i/n*2*math.pi
+        for j,b in enumerate(pfeife(.021+.002*st,.24+.05*(i%2)+.03*st)): A[j].append(tr(b,(math.sin(a)*.052,-math.cos(a)*.052,.83),(0,0,math.degrees(a))))
+    L+=[(join(*A[0]),'metall',STAHL,40),(join(*A[1]),'metall',MESSING,40),(join(*A[2]),'licht',LICHT,40),(tr(sph(.034+.006*st,1,1,1.5,12,8),(0,0,.96)),'licht',LICHT,40)]
+    if st>1: L.append((reif((0,0,.85),.078,.014,.012,seg=18),'metall',MESSING,40))
     return L
 def schild():
-    def dome(o,i=0):
-        vs=[];fs=[];nx,nz=18,24;out=[(-.25,.3),(-.27,.05),(-.22,-.17),(-.12,-.33),(0,-.42)]
-        for a in range(nz+1):
-            t=a/nz;z=.31-t*.74;w=np.interp(-z,[-.31,-.05,.17,.33,.43],[.255,.27,.215,.115,.004])-i
-            for b in range(nx+1): u=b/nx*2-1;vs.append((u*w,-.1*(1-u*u*(w/.27)**2)-.03*(1-((z)/.45)**2)-o,z+(.03*(1-u*u) if a==0 else 0)))
-        for a in range(nz):
-            for b in range(nx): q=a*(nx+1)+b;fs.append((q,q+1,q+nx+2,q+nx+1))
-        import kit;return solid(kit._bm(vs,fs),.012)
-    def rim():
-        P=[(-.255,-.03,.31),(-.13,-.105,.335),(0,-.13,.345),(.13,-.105,.335),(.255,-.03,.31),(.272,-.03,.05),(.217,-.03,-.17),(.115,-.03,-.33),(0,-.035,-.435),(-.115,-.03,-.33),(-.217,-.03,-.17),(-.272,-.03,.05),(-.255,-.03,.31)];return tube(P,.014,n=73,res=7,cap=False,up=(0,1,0))
-    lion=[(0,-.2),(.035,-.15),(.03,-.09),(.08,-.05),(.105,.02),(.09,.09),(.045,.13),(.05,.17),(0,.15),(-.05,.17),(-.045,.13),(-.09,.09),(-.105,.02),(-.08,-.05),(-.03,-.09),(-.035,-.15)]
-    return [(dome(0),'metall',(.16,.26,.62),40),(rim(),'metall',GOLD,50),(tr(prism(lion,.03,.008,2),(0,-.142,.03)),'metall',GOLD,40),(join(*[tr(sph(.028,1,.6,1,10,8),(x,y,z)) for x,y,z in((.19,-.075,.22),(-.19,-.075,.22),(.17,-.075,-.1),(-.17,-.075,-.1))]),'metall',GOLD,50),(tube([(-.05,.03,-.04),(0,.075,0),(.05,.03,.04)],.014,n=9,res=8),'leder',(.2,.1,.06),50)]
-def kristall(l,w,seg=6): return lathe([(0,-l*.5),(w*.8,-l*.2),(w,l*.12),(0,l*.5)],seg)
-def stab(t):
-    if t==1:
-        L=[(rough_(tube([(0,0,-.62),(.012,0,-.3),(-.008,.006,0),(.01,0,.3),(0,0,.52)],[.014,.0165,.0175,.018,.021],n=34,res=10),.0045,17,1),'holz',(.62,.38,.2),60)]
-        for a in range(4): q=a*math.pi/2;c,s=math.cos(q),math.sin(q);L.append((tube([(c*.008,s*.008,.48),(c*.05,s*.05,.55),(c*.055,s*.055,.65),(c*.018,s*.018,.735)],[.015,.0125,.0095,.002],n=14,res=7),'holz',(.55,.33,.18),60))
-        L+=[(tr(kristall(.17,.034),(0,0,.625)),'licht',(.2,.55,1.),10),(join(tr(ring(.022,.004),(0,0,.47)),tr(ring(.0205,.004),(0,0,-.09)),tr(ring(.0205,.004),(0,0,.09))),'metall',GOLD,60)];return L
-    if t==2:
-        L=[(tube([(0,0,-.64),(0,0,.5)],[.0145,.017],n=20,res=10),'holz',(.2,.13,.22),60),(join(lathe([(0,-.69),(.017,-.66),(.019,-.6),(.015,-.58)],12),tr(ring(.0195,.005),(0,0,-.1)),tr(ring(.0195,.005),(0,0,.1)),lathe([(.017,.44),(.03,.47),(.022,.5),(.034,.525),(.014,.55)],14),tr(tube([(math.cos(a)*.105,math.sin(a)*.105,0) for a in np.linspace(-1.2,4.34,34)],[.004]+[.0125]*32+[.004],n=34,res=8,up=(0,0,1)),(0,0,.66),(90,0,0)),*[spitz((math.cos(a)*.11,0,.66+math.sin(a)*.11),(math.cos(a),0,math.sin(a)),.06,.011) for a in(-.35,.35,1.05,1.571,2.09,2.79,3.49)]),'metall',GOLD,40)]
-        L+=[(tr(kristall(.15,.04,8),(0,0,.66)),'licht',(.62,.3,1.),10),(join(*[tr(kristall(.05,.012),(math.cos(a)*.066,0,.66+math.sin(a)*.066)) for a in(0,math.pi)]),'licht',(.62,.3,1.),10)];return L
-    L=[(tube([(0,0,-.66),(0,0,.48)],[.016,.018],n=20,res=10),'metall',DARK,60),(tube([(math.cos(a)*.023,math.sin(a)*.023,-.5+a*.051) for a in np.linspace(0,19,90)],[.007]*90,n=90,res=6),'metall',GOLD,60)]
-    for a in range(5): q=a*2*math.pi/5;c,s=math.cos(q),math.sin(q);L.append((tube([(c*.012,s*.012,.44),(c*.075,s*.075,.5),(c*.105,s*.105,.6),(c*.075,s*.075,.72),(c*.03,s*.03,.78)],[.017,.017,.014,.009,.001],n=18,res=8),'bein',(.2,.14,.13),60))
-    L+=[(tr(sph(.066,1,1,1,22,16),(0,0,.61)),'licht',(1.,.42,.08),60),(join(tr(ring(.034,.009),(0,0,.45)),lathe([(0,-.72),(.022,-.68),(.018,-.62)],10)),'metall',GOLD,60)];return L
-def axtkopf(w,h,x0,k=1): return [(k*x0,-h*.18),(k*(x0+w*.45),-h*.24),(k*(x0+w*.92),-h*.62),(k*(x0+w*1.05),-h*.2),(k*(x0+w*1.08),h*.08),(k*(x0+w),h*.42),(k*(x0+w*.82),h*.7),(k*(x0+w*.42),h*.22),(k*x0,h*.18)]
-def schneide(w,h,x0,th,k=1):
-    """Axtblatt: innen dick, zur Schneide dünn"""
-    b=prism(axtkopf(w,h,x0,k)[::k],th,0);bmesh.ops.subdivide_edges(b,edges=b.edges[:],cuts=2,use_grid_fill=True);bmesh.ops.triangulate(b,faces=b.faces[:])
-    for v in b.verts: t=max(0,min(1,(abs(v.co.x)-x0)/w));v.co.y*=max(.03,1-t**1.6) if t>.3 else 1
-    return b
-def axt(t):
-    L=[]
-    if t==1: L=[(tube([(0,0,-.42),(.008,0,-.1),(-.004,0,.3),(0,0,.6)],[.021,.0165,.0165,.019],n=24,res=10),'holz',(.6,.36,.2),60),(tr(schneide(.21,.3,.012,.036),(0,0,.5)),'metall',STEEL,24),(join(tr(box(.07,.05,.11,.008),(0,0,.5)),tr(box(.05,.04,.07,.012),(-.05,0,.5)),tr(ring(.021,.005),(0,0,-.38))),'metall',DARK,40)]
-    elif t==2: L=[(tube([(0,0,-.45),(0,0,.66)],[.017,.0185],n=20,res=10),'holz',(.3,.17,.1),60)]+[(tr(schneide(.22,.36,.012,.036,k),(0,0,.52)),'metall',(.66,.68,.74),24) for k in(-1,1)]+[(join(tr(box(.075,.056,.13,.01),(0,0,.52)),spitz((0,0,.6),(0,0,1),.17,.022),lathe([(0,-.5),(.024,-.47),(.028,-.445),(.018,-.42)],12),*[tr(ring(.0205,.0055),(0,0,z)) for z in(.4,.36,.14,-.14)]),'metall',GOLD,40)]
-    else:
-        s,j,a,b=skull(1.6);L=[(tube([(0,0,-.47),(0,0,.64)],[.018,.02],n=20,res=10),'bein',(.4,.33,.27),60)]+[(tr(schneide(.27,.44,.02,.046,k),(0,0,.52)),'metall',(.3,.27,.3),24) for k in(-1,1)]+[(join(*[tube([(k*.07,sy*.017,.42),(k*.13,sy*.017,.5),(k*.1,sy*.017,.56),(k*.19,sy*.0125,.63)],[.002,.0065,.006,.002],n=12,res=6) for k in(-1,1) for sy in(-1,1)]),'licht',(1.,.3,.05),40),(tr(join(s,j,a),(0,-.012,.47),(6,0,0),.78),'bein',(.85,.76,.6),60),(join(*[tr(sph(.011,u=8,v=6),(k*.0265,-.06,.539)) for k in(-1,1)]),'licht',(1.,.3,.05),60),(join(*[spitz((k*.02,.0,.6),(k*.6,0,1),.15,.018) for k in(-1,1)],spitz((0,0,-.45),(0,0,-1),.1,.022),*[tr(ring(.0225,.006),(0,0,z)) for z in(.36,.14,-.14)]),'metall',DARK,40)]
-    L.append((griff(-.12,.12,.0195),'leder',(.22,.11,.07),40));return L
-def dolch(t):
-    if t==1: return [(blade([(.03,.015),(.07,.018),(.22,.014),(.32,.0006)],.0045,.4),'metall',STEEL,22),(join(tube([(-.05,0,.034),(0,0,.024),(.05,0,.034)],[.006,.009,.006],n=9,res=8),tr(sph(.0155,1,.8,1,10,8),(0,0,-.075))),'metall',DARK,50),(griff(-.065,.024,.0115),'leder',(.14,.12,.13),50)]
-    if t==2: return [(blade([(z,(.0175+.004*math.sin(z*50))*min(1,(.4-z)*7)+.0004) for z in np.linspace(.03,.4,26)],.005,.4,.011),'metall',(.66,.7,.72),22),(join(tube([(-.06,0,.0),(-.045,0,.026),(0,0,.024),(.045,0,.026),(.06,0,.055)],[.003,.008,.011,.008,.003],n=13,res=8),tr(kristall(.04,.013),(0,0,-.085))),'metall',GOLD,50),(griff(-.07,.024,.0115),'leder',(.08,.2,.14),50),(tr(sph(.009,1,1,1,10,8),(0,-.011,.024)),'licht',(.3,1.,.35),60)]
-    e=[(-.012,.03),(-.024,.08),(-.012,.13),(-.02,.2),(0,.31),(.045,.41),(.03,.3),(.03,.22),(.018,.17),(.032,.12),(.014,.03)];return [(prism(e,.011,.004,1),'metall',(.2,.17,.26),22),(tube([(0,0,.04),(.004,0,.12),(.003,0,.2),(.013,0,.29),(.036,0,.38)],[(.003,.0075),(.006,.0085),(.005,.0085),(.0055,.0085),.001],n=22,res=6,up=(0,1,0)),'licht',(.72,.2,1.),40),(join(*[spitz((k*.012,0,.024),(k,0,.55*s),.07,.008) for k in(-1,1) for s in(1,-.6)],tr(sph(.016,1,1,1,10,8),(0,0,.024)),spitz((0,0,-.07),(0,0,-1),.05,.011)),'metall',DARK,50),(griff(-.07,.024,.0115),'leder',(.18,.07,.22),50)]
-def faust(art):
-    """rechte Faust um den Griff (z-Achse), Handgelenk nach +Y, Handrücken bei -X"""
-    L=[];sk=(.93,.66,.5);f=[];bk=[]
-    for i in range(4):
-        z=.034-i*.0225;l=(1.,1.06,1.03,.92)[i];f.append(tube([(-.024,.036,z*.95),(-.036*l,.002,z),(-.022*l,-.03*l,z),(.006,-.036*l,z),(.026,-.02,z-.002),(.02,.0,z-.002)],[.0115,.0118,.0112,.0108,.0098,.008],n=16,res=8))
-    th=tube([(.01,.05,.022),(.03,.02,.034),(.02,-.018,.047),(-.004,-.034,.046)],[.0145,.0135,.012,.0085],n=11,res=8)
-    palm=[tr(box(.05,.07,.088,.02,3),(-.004,.05,.0)),tube([(-.004,.06,0),(-.002,.12,-.004)],[(.03,.034),(.026,.03)],n=5,res=12)]
-    arm=lambda r0,r1,l=.42:tube([(-.002,.105,-.004),(0,.22,-.01),(.0,.105+l,-.03)],[(r0,r0*1.05),(r1*1.02,r1),(r1,r1)],n=13,res=16)
-    if art=='ritter':
-        P=[]
-        for i in range(4):
-            z=.034-i*.0225
-            for a,(x,y,r) in enumerate(((-.034,.018,8),(-.036,-.006,-6),(-.02,-.033,-62),(.006,-.041,-94))): P.append(tr(box(.0085,.0235 if a else .03,.0205,.003,1),(x,y,z),(0,0,r)))
-        L=[(join(*f,th,*palm),'leder',(.12,.09,.08),60),(join(*P),'metall',(.62,.64,.7),40),(join(tr(box(.012,.062,.092,.005,2,.94),(-.034,.058,0),(0,0,-4)),tr(lathe([(.034,0),(.037,.03),(.046,.085),(.053,.105)],22,1,1.05,0,360,.004,10),(-.002,.095,-.004),(-90,0,0))),'metall',(.62,.64,.7),40),(tr(lathe([(.053,-.004),(.0565,0),(.053,.004)],22,1,1.05),(-.002,.2,-.004),(-90,0,0)),'metall',GOLD,50),(tr(lathe([(.04,0),(.05,.12),(.055,.3)],20,1,1.05,0,360,.004,8),(-.002,.19,-.006),(-86,0,0)),'metall',(.5,.52,.58),40)]
-    elif art=='magier':
-        sl=lathe([(.05,0),(.062,.03),(.072,.12),(.085,.34)],30,1,1.08,0,360,.004,12)
-        for v in sl.verts: a=math.atan2(v.co.y,v.co.x);k=1+.075*math.sin(a*7+v.co.z*11);v.co.x*=k;v.co.y*=k
-        L=[(join(*f,th,*palm,arm(.026,.036)),'fleisch',(1.,.78,.64),70),(tr(sl,(0,.125,-.012),(-88,0,0)),'stoff',(.13,.13,.42),70),(tr(lathe([(.049,-.006),(.057,0),(.055,.02),(.05,.022)],30,1,1.08),(0,.125,-.012),(-88,0,0)),'metall',GOLD,50),(tr(ring(.0125,.003,12),(-.03,.0,-.011),(84,0,0)),'metall',GOLD,60)]
-    elif art=='barbar':
-        L=[(join(*f,th,*palm,arm(.034,.052)),'fleisch',(1.,.68,.5),70),(tr(lathe([(.036,0),(.042,.04),(.054,.17)],20,1,1.05,0,360,.006,8),(-.002,.12,-.004),(-88,0,0)),'leder',(.3,.16,.09),50),(join(*[tr(lathe([(.0+r,-.007),(.006+r,-.006),(.006+r,.006),(r,.007)],20,1,1.05),(-.002,.12+y,-.004-y*.03),(-88,0,0)) for y,r in((.02,.041),(.085,.048),(.15,.055))]),'metall',(.45,.36,.26),40),(rough_(fuse([tr(sph(.026,1,1,1,8,6),(math.cos(a)*.054,.3,-.014+math.sin(a)*.056)) for a in np.linspace(0,2*math.pi,12)[:-1]],.007,1,.6),.024,60,3),'stoff',(.36,.26,.17),25)]
-    else:
-        L=[(join(*f,th,*palm),'leder',(.13,.11,.13),70),(tr(lathe([(.028,0),(.032,.03),(.042,.17),(.046,.36)],20,1,1.05,0,360,.004,12),(-.002,.1,-.004),(-87,0,0)),'leder',(.17,.13,.15),60),(join(*[tr(lathe([(r,-.008),(.004+r,-.007),(.004+r,.007),(r,.008)],20,1,1.05),(-.002,.1+y,-.004-y*.05),(-87,0,0)) for y,r in((.05,.035),(.1,.0385),(.15,.0425))]),'leder',(.32,.1,.14),40),(join(*[tr(box(.012,.018,.018,.003,1),(-.041-.004*i,.15+.05*i,-.006)) for i in range(3)]),'metall',GOLD,40)]
+    """Schild wie ein Kirchenfenster: Holz, Messing, fünf leuchtende Felder. Vorderseite -y"""
+    L=[(tr(lanzett(.56,.86,.045,8),(0,0,-.43)),'holz',BRAUN,35),(tr(bogenrohr(.57,.87,(.026,.036),8),(0,0,-.435)),'metall',MESSING,50)]
+    A=[];B=[]
+    for x,w,h,z in ((0,.1,.42,-.2),(-.155,.085,.27,-.2),(.155,.085,.27,-.2)): a,b=fenster(w,h,.05);A.append(tr(a,(x,-.03,z)));B.append(tr(b,(x,-.036,z)))
+    A.append(tr(tr(lathe([(0,-.02),(.07,-.016),(.085,0),(.07,.02),(0,.024)],18),(0,0,0),(90,0,0)),(0,-.035,-.32)));L+=[(join(*A),'metall',MESSING,35),(join(*B),'licht',LICHT,30),(tr(mond(.045,.02),(0,-.066,-.32),(0,-90,0)),'licht',LICHT,30)]
+    L.append((join(tube([(-.1,.03,.05),(-.1,.09,.02),(.1,.09,.02),(.1,.03,.05)],.014,n=13,res=7)),'leder',OCKER,60));return L
+def mondklaue(st=1):
+    """Faustwaffe der Vesper: Mondsichel über den Knöcheln"""
+    r=.1+.022*st;L=[(tr(tr(mond(r,.018,.5),(0,0,0),(0,-90,0)),(0,0,.0)),'metall',MESSING if st<3 else STAHL,30)]
     return L
-def teil(name,L,ao=.12,dec=1.):
-    F=Fig(name)
-    for bm,m,t,a in L: F.add(bm,m,None,tint=t,ang=a)
-    return F.build(ao=ao,dec=dec,samples=32)
-if __name__=='__main__':
+def faust(k):
+    """Faust samt Unterarm für die Ich-Ansicht: Griff bei 0 entlang z, Unterarm nach -y ... +y"""
+    j=dict(J,ha=(0,0,0));L=[]
+    H=lambda t,m='schale':(tr(hand(j,1.05),(0,0,0),(90,0,0)),m,t,60)
+    arm=lambda r0,r1,m,t:(tube([(0,.055,0),(0,.16,-.0),(0,.42,-.0)],[r0*.9,r0,r1],n=9,res=14),m,t,60)
+    def blaetter(f,y,r,n,l,w,seed=1,raus=.35):
+        G=Laub(f,seed);ring(G,(0,y,0),r,r,n,l,w,raus,runter=(0,1,0));return [(join(*x),'feder',f[i],24) for i,x in G.g.items()]
+    if k=='kampan': return [H(AUBERGINE),arm(.045,.062,'schale',NACHT),(tr(tr(glocke(.085,.17,18),(0,0,0),(90,0,0)),(0,.24,0)),'metall',MESSING,40)]+blaetter([CREME,GREIGE],.2,.05,9,.12,.035)
+    if k=='bordun': return [H(GRAU,'feder'),arm(.056,.078,'feder',GRAU),(tr(join(*[reif((0,0,.1+i*.05),.058+.004*i,.02,.014,seg=16) for i in range(4)]),(0,0,0),(-90,0,0)),'leder',OCKER,50)]+blaetter([GRAU,GREIGE,DUNKEL],.3,.07,10,.14,.045,3)
+    if k=='vesper': return [H(AUBERGINE),arm(.04,.055,'schale',AUBERGINE),(tr(reif((0,0,.13),.042,.014,.012),(0,0,0),(-90,0,0)),'schale',PFLAUME,50)]+blaetter([CREME,GREIGE],.2,.045,10,.13,.036,5)
+    return [H(RUSS),arm(.036,.05,'feder',BRAUN),(tr(lathe([(.05,-.2),(.075,-.1),(.098,.02),(.1,.05),(.088,.05),(.06,-.08)],18,1,1),(0,.2,0),(90,0,0)),'stoff',NACHT,60),(tr(reif((0,0,0),.095,.018,.014,seg=18),(0,.155,0),(90,0,0)),'feder',CREME,50)]
+def main():
     reset();O=[]
-    for n,f in(('schwert',schwert),('stab',stab),('axt',axt),('dolch',dolch)): O+=[teil(f'{n}{t}',f(t)) for t in(1,2,3)]
-    O.append(teil('schild',schild()));O+=[teil('faust_'+a,faust(a)) for a in('ritter','magier','barbar','schurkin')]
-    export(OUT+'/waffen.glb',O)
-    for i,o in enumerate(O): o.location=(i%12*.42-2.3,0,0) if i<12 else ((i-12)*.5-1.4,0,-1.2)
-    for o in O[13:]: o.scale=(2.2,)*3;o.rotation_euler=(0,0,math.radians(150))
-    bpy.context.view_layer.update();shot('/tmp/kz/waffen.jpg',O,views=((-14,8),),res=(1560,760),foc=(-.0,0,-.35,1.35),zoom=6.5)
+    def ob(n,L,ao=.12):
+        F=Fig(n);[F.add(bm,m,None,tint=t,ang=a,wear=0 if m=='licht' else 1) for bm,m,t,a in L];F.build(ao=ao,samples=24,lo=.4);O.append(F.ob)
+    for st in(1,2,3): ob(f'stimmgabel{st}',stimmgabel(st));ob(f'hammer{st}',hammer(st));ob(f'mondklaue{st}',mondklaue(st));ob(f'taktstab{st}',taktstab(st))
+    ob('schild',schild())
+    for k in('kampan','bordun','vesper','cantor'): ob('faust_'+k,faust(k))
+    export(OUT+'/waffen.glb',O);x=-1.6
+    for o in O: o.location.x=x;x+=.34 if o.name!='schild' else .5
+    bpy.context.view_layer.update();shot('/tmp/kz/waffen.jpg',O,views=((-20,6),),res=(1500,460),samples=10,zoom=6)
+if __name__=='__main__': main()

@@ -4,3 +4,4 @@ site/quiz/rooms/
 site/schach/rooms/
 site/api/data/
 site/updates.json
+__pycache__/

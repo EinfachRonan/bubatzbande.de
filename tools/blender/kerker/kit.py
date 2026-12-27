@@ -6,7 +6,7 @@ import bpy, bmesh, math, random, os, sys
 import numpy as np
 from mathutils import Vector, Matrix, Euler, noise
 TEX=os.environ.get('KZ_TEX','/tmp/kz/tex');OUT=os.environ.get('KZ_OUT','/tmp/kz/out');os.makedirs(OUT,exist_ok=True)
-TILE=dict(bein=.35,metall=.6,stoff=.5,leder=.4,fels=1.1,glut=1.1,haut=.55,holz=.6,fleisch=.5,mauer=2.4,boden=2.6,grotte=3.,licht=1.)
+TILE=dict(feder=.8,schale=.8,bein=.5,metall=.7,stoff=.8,leder=.6,fels=1.4,glut=1.3,holz=.7,mauer=4.2,boden=4.,grotte=4.,licht=1.)
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True);random.seed(7)
 def V(*a): return Vector(a[0] if len(a)==1 else a)

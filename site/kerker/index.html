@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kerkerzeit</title>
-<meta name="claude:search" content="Kerkerzeit ist ein Dungeon-Actionspiel im Browser: aus der Ich-Sicht mit Schwert, Stab, Axt oder Dolchen gegen Wellen von Skeletten, Ghulen und Kultisten. Vier Klassen (Ritter, Magier, Barbar, Schurkin), vier Bosse, Tore, Truhen, Runen und Schreine. Für PC und Handy.">
+<meta name="claude:search" content="Kerkerzeit ist ein Dungeon-Actionspiel im Browser: Als Mondfalterin Vesper, Hirsch-Dirigent Cantor, Glockenwächter Kampan oder Paukenschläger Bordun gegen Wellen der Verstummten in einer versunkenen Abtei. Vier Bosse, Tore, Truhen, Runen und Schreine. Für PC und Handy.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b090a">
 <style>
@@ -26,12 +26,12 @@ h1,h2,.pi{font-family:Pirata,serif;font-weight:400;line-height:1}
 .lb{width:min(340px,70vw);height:6px;background:#2a211c;overflow:hidden}.lb i{display:block;height:100%;background:var(--glut);transform-origin:0 0;transform:scaleX(0);transition:transform .25s}
 #ladet{color:var(--matt)}
 /* Menü */
-#menue{flex-direction:column;justify-content:space-between;padding:calc(26px + var(--so)) calc(44px + var(--sr)) calc(28px + var(--su)) calc(44px + var(--sl));background:linear-gradient(90deg,transparent 52%,rgba(8,6,7,.82) 84%),linear-gradient(0deg,rgba(8,6,7,.85),transparent 34%)}
+#menue{flex-direction:column;justify-content:space-between;padding:calc(26px + var(--so)) calc(44px + var(--sr)) calc(28px + var(--su)) calc(44px + var(--sl));background:linear-gradient(90deg,transparent 50%,rgba(8,6,7,.86) 68%),linear-gradient(0deg,rgba(8,6,7,.85),transparent 34%)}
 #menue h1{font-size:clamp(58px,8vw,112px);text-shadow:0 3px 22px #000}
-#menue .kopf p{color:var(--matt);margin-top:4px;text-shadow:0 1px 6px #000}
+#menue .kopf p{color:#e9dcc0;margin-top:4px;max-width:17em;text-wrap:balance;text-shadow:0 1px 3px #000,0 0 14px #000,0 0 14px #000}
 #info{position:absolute;right:calc(44px + var(--sr));top:50%;transform:translateY(-56%);width:min(330px,34vw);display:grid;gap:14px}
 #kn{font-size:58px}#kt{color:var(--gold);font-weight:800;margin-top:-10px}#kx{max-width:34ch}
-#kw{display:grid;gap:7px}#kw div{display:grid;grid-template-columns:74px 1fr;align-items:center;color:var(--matt)}#kw i{height:7px;background:rgba(255,235,200,.13)}#kw b{display:block;height:100%;background:var(--bein);transform-origin:0 0;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#kw{display:grid;gap:7px}#kw div{display:grid;grid-template-columns:74px 1fr;align-items:center;color:#d9ccb0}#kw i{height:7px;background:rgba(255,235,200,.13)}#kw b{display:block;height:100%;background:var(--bein);transform-origin:0 0;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 #kf{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}#kf li{display:flex;gap:9px;align-items:center;font-size:16px}#kf svg{width:22px;height:22px;color:var(--gold);flex:none}
 .unten{display:flex;align-items:flex-end;justify-content:space-between;gap:22px}
 #klassen{display:flex;gap:10px}#klassen button{padding:12px 20px 11px;background:rgba(20,16,17,.86);border-bottom:3px solid var(--rand);font:400 25px/1 Pirata,serif;color:var(--matt);transition:color .15s,background .15s}#klassen button:hover{color:var(--bein)}#klassen button[aria-pressed=true]{color:var(--bein);border-color:var(--glut);background:#2b1d18}
@@ -73,7 +73,7 @@ h1,h2,.pi{font-family:Pirata,serif;font-weight:400;line-height:1}
 .touch #leben{bottom:auto;top:calc(12px + var(--so));left:calc(14px + var(--sl));width:min(240px,46vw);display:flex;flex-direction:column}.touch .gz{order:9;margin:7px 0 0}.touch #goldz{font-size:21px}.touch #welle{top:calc(8px + var(--so));right:calc(62px + var(--sr))}.touch #wellez{font-size:42px}.touch #bpause{right:calc(10px + var(--sr));top:calc(10px + var(--so));width:42px;height:42px}.touch #bpause svg{width:20px;height:20px}.touch #zahlen .zahl{font-size:18px}.touch #zahlen .zahl.k{font-size:26px}.touch #tipp{top:56%;font-size:16px}
 @media (orientation:portrait){
  #menue{padding-left:20px;padding-right:20px;background:linear-gradient(0deg,rgba(8,6,7,.96) 26%,rgba(8,6,7,.72) 40%,transparent 56%),linear-gradient(180deg,rgba(8,6,7,.7),transparent 20%)}#menue .kopf{text-align:center}#menue h1{font-size:clamp(56px,18vw,96px)}
- #info{position:static;transform:none;width:auto;margin-top:auto;gap:7px;text-align:center;justify-items:center}#kn{font-size:42px}#kt{margin-top:-4px}#kx{font-size:16px;min-height:2.7em}#kw{display:none}#kf{grid-template-columns:repeat(4,1fr);width:100%;gap:4px;margin-top:4px}#kf li{flex-direction:column;gap:4px;font-size:13.500px;line-height:1.1}
+ #menue .kopf p{max-width:none}#info{position:static;transform:none;width:auto;margin-top:auto;gap:7px;text-align:center;justify-items:center}#kn{font-size:42px}#kt{margin-top:-4px}#kx{font-size:16px;min-height:2.7em}#kw{display:none}#kf{grid-template-columns:repeat(4,1fr);width:100%;gap:4px;margin-top:4px}#kf li{flex-direction:column;gap:4px;font-size:13.500px;line-height:1.1}
  .unten{flex-direction:column;align-items:stretch;gap:13px;margin-top:14px;text-align:center}#klassen{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#klassen button{padding:12px 2px 11px;font-size:21px}.start{display:flex;flex-direction:column-reverse;align-items:stretch;gap:4px}
  .karten{flex-direction:column;width:min(400px,100%)}.karten button{width:100%;grid-template-columns:48px 1fr;justify-items:start;text-align:left;padding:15px 18px;gap:1px 16px}.karten svg{grid-row:1/3;align-self:center;width:42px;height:42px}.karten span{min-height:0}.karten kbd{display:none}
  #boss{top:calc(118px + var(--so));width:84vw}#bossn{font-size:30px}#boni{top:calc(186px + var(--so))}#ansage{top:27%}#endz{gap:22px}#endz b{font-size:28px}
@@ -92,17 +92,17 @@ h1,h2,.pi{font-family:Pirata,serif;font-weight:400;line-height:1}
   <div id="tasten"><div class="ta" id="ft" data-f="trank" data-i="trank"><em></em><kbd>F</kbd></div><div class="ta" id="f2" data-f="zwei"><em></em></div><div class="ta" id="fq" data-f="q"><em></em></div><div class="ta" id="fu" data-f="ult"><em></em></div><div class="ta nurtouch" id="fj" data-f="sprung" data-i="sprung"></div><div class="ta nurtouch" id="fh" data-f="hieb" data-i="schwert"></div></div>
   <button class="ta" id="bpause" aria-label="Pause" data-i="pause"></button>
 </div>
-<div class="fenster an" id="laden"><h1>Kerkerzeit</h1><div class="lb"><i id="ladef"></i></div><p id="ladet">Fackeln werden angezündet …</p></div>
+<div class="fenster an" id="laden"><h1>Kerkerzeit</h1><div class="lb"><i id="ladef"></i></div><p id="ladet">Die Orgel wird gestimmt …</p></div>
 <div class="fenster" id="menue">
-  <div class="kopf"><h1>Kerkerzeit</h1><p>Überlebe die Wellen im Kerker unter der alten Burg</p></div>
+  <div class="kopf"><h1>Kerkerzeit</h1><p>Überlebe die Wellen in der versunkenen Abtei</p></div>
   <div id="info"><h2 id="kn"></h2><div id="kt"></div><p id="kx"></p><div id="kw"></div><ul id="kf"></ul></div>
-  <div class="unten"><div id="klassen"><button data-k="ritter">Ritter</button><button data-k="magier">Magier</button><button data-k="barbar">Barbar</button><button data-k="schurkin">Schurkin</button></div><div class="start"><span id="best"></span> <button class="neben" id="heim" hidden>Zur Startseite</button> <button class="haupt" id="los">In den Kerker</button></div></div>
+  <div class="unten"><div id="klassen"><button data-k="vesper">Vesper</button><button data-k="cantor">Cantor</button><button data-k="kampan">Kampan</button><button data-k="bordun">Bordun</button></div><div class="start"><span id="best"></span> <button class="neben" id="heim" hidden>Zur Startseite</button> <button class="haupt" id="los">Hinab in die Abtei</button></div></div>
 </div>
 <div class="fenster" id="segen"><h2>Wähle einen Segen</h2><div class="karten"></div></div>
-<div class="fenster" id="pause"><h2>Pause</h2><button class="haupt" id="weiter">Weiterkämpfen</button><div class="hilfe"><kbd>W A S D</kbd><span>Laufen, mit Umschalt rennen</span><kbd>Linke Maustaste</kbd><span>Angreifen, gedrückt halten geht auch</span><kbd>Rechte Maustaste</kbd><span>Zweite Fähigkeit, beim Ritter Block</span><kbd>Q / R</kbd><span>Fähigkeit und Ultimate</span><kbd>Leertaste</kbd><span>Springen, auch über Schockwellen</span><kbd>F / E</kbd><span>Heiltrank trinken, Dinge benutzen</span></div><label>Umsehen <input type="range" id="maus" min=".3" max="2.5" step=".1"></label><div class="knopfe"><button class="neben" id="gfx"></button><button class="neben" id="aufgeben">Aufgeben</button></div></div>
-<div class="fenster" id="ende"><h2></h2><div id="endz"></div><div class="knopfe"><button class="haupt" id="nochmal">Nochmal</button><button class="neben" id="zumenue">Klasse wechseln</button></div></div>
+<div class="fenster" id="pause"><h2>Pause</h2><button class="haupt" id="weiter">Weiterkämpfen</button><div class="hilfe"><kbd>W A S D</kbd><span>Laufen, mit Umschalt rennen</span><kbd>Linke Maustaste</kbd><span>Angreifen, gedrückt halten geht auch</span><kbd>Rechte Maustaste</kbd><span>Zweite Fähigkeit, bei Kampan Block</span><kbd>Q / R</kbd><span>Fähigkeit und Ultimate</span><kbd>Leertaste</kbd><span>Springen, auch über Schockwellen</span><kbd>F / E</kbd><span>Heiltrank trinken, Dinge benutzen</span><kbd>V</kbd><span>Kamera wechseln</span></div><label>Umsehen <input type="range" id="maus" min=".3" max="2.5" step=".1"></label><div class="knopfe"><button class="neben" id="sicht"></button><button class="neben" id="gfx"></button><button class="neben" id="aufgeben">Aufgeben</button></div></div>
+<div class="fenster" id="ende"><h2></h2><div id="endz"></div><div class="knopfe"><button class="haupt" id="nochmal">Nochmal</button><button class="neben" id="zumenue">Figur wechseln</button></div></div>
 <script>window.AUFSEITE=1</script><script src="../bb.js?v=20261227c"></script>
 <script src="three.min.js"></script><script src="GLTFLoader.js"></script><script src="SkeletonUtils.js"></script><script src="meshopt_decoder.js"></script>
-<script src="figuren.js"></script><script src="welt.js"></script><script src="klang.js"></script><script src="kampf.js"></script><script src="spiel.js"></script>
+<script src="figuren.js"></script><script src="welt.js"></script><script src="klang.js"></script><script src="kampf.js"></script><script src="held.js"></script><script src="spiel.js"></script>
 </body>
 </html>

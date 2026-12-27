@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Überflieger – Schleuder, Flug, Ausbau (v0.2)</title>
+<meta name="claude:search" content="Überflieger ist ein 3D-Flugspiel fürs Handy im Hochformat: Flugzeug an der Schleuder wie bei Angry Birds zurückziehen, zielen, loslassen, lenken und Münzen sammeln. Drei Upgrades: Einkommen, Flugzeug, Schleuder. Neue Flugzeuge ab bestimmten Leveln, jedes Level viele Kilometer lang. Vier Welten: Rübenhof, Goldstadt, Kinderzimmer, Nordlichttal. Starten-und-Aufrüsten-Spiel mit realistischer Licht-Grafik.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Überflieger">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#10243f">
+<script>
+// Konto-System nur auf bubatzbande.de laden; als App (GitHub Pages) läuft alles lokal
+window.AUFSEITE=/(^|\.)bubatzbande\.de$/.test(location.hostname);
+if(AUFSEITE)document.write('<script src="../bb.js?v=20261227a"><\/script>');
+</script>
+<style>
+@font-face{font-family:"Lilita One";src:url(lilita.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{--n:#10243f;--w:#fff8e8;--y:#ffc62e;--o:#e8472b;--b:#1d7fd1;--g:#3aa655;--t:env(safe-area-inset-top,0px);--u:env(safe-area-inset-bottom,0px);color-scheme:light}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:#8fbfe6;font:800 15px/1.3 Nunito,system-ui,sans-serif;color:var(--n);overscroll-behavior:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ui{position:fixed;inset:0;pointer-events:none}#ui>*{position:absolute}button{font:inherit;color:inherit;border:0;pointer-events:auto;touch-action:manipulation;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.d{font-family:"Lilita One",Nunito,sans-serif;font-weight:400}
+#lade{position:fixed;inset:0;display:grid;place-items:center;background:#8fbfe6;color:#fff;font:400 34px "Lilita One",sans-serif;z-index:9}
+#ui:before{content:"";position:absolute;left:0;right:0;top:0;height:200px;background:linear-gradient(#10243f90,#10243f00)}
+#top{left:12px;right:12px;top:calc(12px + var(--t));display:flex;gap:8px;align-items:center;z-index:3}
+#geld{display:flex;align-items:center;gap:8px;color:#fff;font-size:26px;margin-right:auto;height:44px;text-shadow:0 2px 0 var(--n)}#geld svg{width:34px;height:34px}
+.ib{width:44px;height:44px;border-radius:12px;background:#10243f80;display:grid;place-items:center}.ib[hidden]{display:none}.ib svg{width:24px;height:24px}
+#menuE{right:12px;top:calc(64px + var(--t));display:grid;gap:8px;z-index:4}#menuE[hidden]{display:none}#menuE button{background:var(--w);border-radius:12px;height:48px;padding:0 18px;font-size:17px;box-shadow:0 3px 0 var(--n)}
+#kopf{left:0;right:0;top:calc(14px + var(--t));text-align:center;color:#fff;text-shadow:0 2px 0 var(--n)}#lvl{font-size:30px;line-height:1.1}#ziel{font-size:15px}#mbar{width:132px;height:8px;margin:4px auto 0;background:#10243fa0;border-radius:4px;overflow:hidden}#mb{height:100%;background:var(--y)}
+#fzs{left:0;right:0;top:calc(98px + var(--t));display:flex;justify-content:center;gap:8px;padding:0 12px}#fzs button{width:84px;background:#10243f70;border-radius:14px;padding:4px 4px 6px;color:#fff;font-size:12.5px;white-space:nowrap;line-height:1.1;border:3px solid transparent}#fzs img{display:block;width:100%;height:42px;object-fit:contain}#fzs .an{background:var(--w);color:var(--n);border-color:var(--y)}#fzs .zu img{filter:brightness(0);opacity:.55}#fzs .zu{color:#ffffffd0}
+#hint{left:0;right:0;bottom:calc(166px + var(--u));text-align:center;color:#fff;font-size:21px;text-shadow:0 2px 0 var(--n)}#hint svg{display:block;width:46px;height:52px;margin:0 auto;animation:zi 1.5s ease-in-out infinite}@keyframes zi{0%{transform:translateY(-34px);opacity:0}20%{opacity:1}75%{transform:translateY(8px);opacity:1}100%{transform:translateY(8px);opacity:0}}
+#ups{left:0;right:0;bottom:calc(16px + var(--u));padding:0 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:480px;margin:auto;transition:transform .28s}
+#ups button{background:var(--c);color:#fff;border-radius:18px;padding:8px 6px 8px;display:grid;justify-items:center;box-shadow:0 5px 0 var(--n);border:3px solid var(--n)}#ups button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--n)}#ups svg{width:48px;height:40px}#ups em{font:400 17px/1.15 "Lilita One",sans-serif}#ups small{font-size:13px;opacity:.95}
+#ups b{display:flex;justify-content:center;align-self:stretch;width:100%;background:var(--w);color:var(--n);border-radius:9px;font:400 19px/30px "Lilita One",sans-serif;margin-top:5px}#ups .no{background:#75808c}#ups .no svg{opacity:.75}
+.sh{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#ui:not(.menu,.zieh) :is(#kopf,#ups,#fzs){visibility:hidden}#ui:not(.menu,.zieh) #ups{transform:translateY(140%)}#ui:not(.menu) #hint{display:none}
+#hud{inset:0}#ui:not(.flug) #hud{display:none}#dist{position:absolute;left:0;right:0;top:calc(58px + var(--t));text-align:center;color:#fff;font-size:46px;line-height:1;text-shadow:0 3px 0 #10243fcc}
+#prog{position:absolute;left:30px;right:30px;top:calc(114px + var(--t));height:12px;background:#10243fa0;border-radius:6px;max-width:520px;margin:auto}#pf{position:absolute;left:0;top:0;bottom:0;background:var(--y);border-radius:6px}#pp,#bm{position:absolute;top:50%;width:0}#pp svg{position:absolute;width:30px;height:30px;left:-15px;top:-15px}#bm:after{content:"";position:absolute;left:-2px;top:-10px;width:4px;height:20px;background:#fff;border-radius:2px}#prog>svg{position:absolute;right:-13px;top:-20px;width:26px;height:30px}
+#tank{position:absolute;left:50%;width:120px;margin-left:-60px;bottom:calc(26px + var(--u));height:12px;background:#10243fa0;border-radius:6px;overflow:hidden}#tk{height:100%;background:var(--o)}
+#pop{font-family:"Lilita One",sans-serif;left:0;right:0;top:29%;text-align:center;font-size:36px;color:var(--y);text-shadow:0 3px 0 var(--n);opacity:0}#pop.on{animation:po 1.25s cubic-bezier(.2,1.4,.4,1)}#pop.g{color:#8df07c}#pop.b{color:#86e4ff}#pop.r{color:#ff8a6b}@keyframes po{0%{opacity:0;transform:scale(.4)}18%{opacity:1;transform:scale(1.08)}30%,75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-26px)}}
+#panel{left:24px;right:24px;bottom:calc(30px + var(--u));max-width:380px;margin:auto;background:var(--w);border:4px solid var(--n);border-radius:22px;padding:16px 18px 20px;text-align:center;pointer-events:auto;transition:transform .4s cubic-bezier(.2,1.2,.4,1)}#ui:not(.panel) #panel{transform:translateY(120%);visibility:hidden}#pt{font-size:23px;color:var(--o)}.sieg #pt{color:#2b8f49}#pd{font-size:52px;line-height:1.05}#pbar{height:12px;background:#10243f22;border-radius:6px;overflow:hidden;margin:6px 0}#pb{height:100%;background:var(--b)}#pm{display:flex;justify-content:center;align-items:center;gap:8px;font-size:34px;margin:8px 0 12px}#pm svg{width:34px;height:34px}
+#go{width:100%;height:58px;border-radius:14px;background:var(--y);font-size:25px;box-shadow:0 5px 0 var(--n)}#go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--n)}
+@media(prefers-reduced-motion:reduce){#hint svg,.sh{animation:none}}
+</style></head><body>
+<canvas id="c" aria-label="Spielfeld"></canvas>
+<div id="lade">Überflieger</div>
+<div id="ui" class="menu">
+ <div id="top"><div id="geld" class="d"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#b77a00"/><circle cx="16" cy="15" r="13" fill="#ffc62e"/><path d="M16 6l2.7 5.8 6.3.7-4.7 4.2 1.3 6.2L16 19.8l-5.6 3.1 1.3-6.2L7 12.5l6.3-.7z" fill="#fff0b0"/></svg><span id="cz">0</span></div>
+  <button id="home" class="ib" hidden aria-label="Zur Startseite"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3L2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></button>
+  <button id="zahn" class="ib" aria-label="Einstellungen" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+ <div id="menuE" hidden><button id="snd" class="d"></button><button id="gfx" class="d"></button></div>
+ <div id="kopf"><h1 id="lvl" class="d"></h1><p id="ziel"></p><div id="mbar"><div id="mb"></div></div><p id="wn" hidden></p></div>
+ <div id="fzs"></div>
+ <div id="hint" class="d"><svg viewBox="0 0 46 52"><path d="M16 28V9a5 5 0 0110 0v14l12 3q5 2 4 7l-3 12q-1 4-5 4H20q-3 0-5-3L6 34q-2-4 2-6 3-1 5 1z" fill="#fff8e8" stroke="#10243f" stroke-width="3" stroke-linejoin="round"/></svg>Flugzeug zurückziehen</div>
+ <div id="ups"></div>
+ <div id="hud"><div id="dist" class="d"><span id="dm">0 km</span></div><div id="prog"><div id="pf"></div><div id="bm"></div><svg viewBox="0 0 26 30"><path d="M4 2v27" stroke="#10243f" stroke-width="4"/><path d="M6 3h18v13H6z" fill="#fff"/><path d="M6 3h6v4.3H6zM18 3h6v4.3h-6zM12 7.3h6v4.4h-6zM6 11.7h6V16H6zM18 11.7h6V16h-6z" fill="#10243f"/></svg><div id="pp"><svg viewBox="0 0 30 30"><path d="M27 15l-7-3-6-9h-3l2 9-6 .5L4 9H2l1 6-1 6h2l3-3.5 6 .5-2 9h3l6-9z" fill="#fff" stroke="#10243f" stroke-width="2" stroke-linejoin="round"/></svg></div></div><div id="tank" role="img" aria-label="Tank"><div id="tk"></div></div></div>
+ <div id="pop" class="d"></div>
+ <div id="panel"><div id="pt" class="d"></div><div id="pd" class="d"></div><div id="pbar"><div id="pb"></div></div><p id="pg"></p><div id="pm" class="d"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#b77a00"/><circle cx="16" cy="15" r="13" fill="#ffc62e"/></svg><span id="p1"></span></div><button id="go" class="d">Weiter</button></div>
+</div>
+<script>
+{const o='stroke="#10243f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"',K=[
+['Einkommen','#3aa655',`<ellipse cx="17" cy="28" rx="12" ry="5" fill="#ffc62e" ${o}/><ellipse cx="17" cy="22" rx="12" ry="5" fill="#ffc62e" ${o}/><ellipse cx="17" cy="16" rx="12" ry="5" fill="#ffe08a" ${o}/><path d="M35 18V5M30 10l5-6 5 6" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`],
+['Flugzeug','#1d7fd1',`<path d="M3 21q0-9 18-10 14 0 18 8-4 9-20 9-12 0-16-7z" fill="#fff" ${o}/><path d="M17 11q5-7 12 1z" fill="#8fd4ee" ${o}/><path d="M12 21l12 1 4 9h-6z" fill="#e8472b" ${o}/><path d="M4 19L2 8l8 7z" fill="#e8472b" ${o}/>`],
+['Schleuder','#e8472b',`<path d="M12 4c0 10 4 12 9 13v16M30 4c0 10-4 12-9 13" fill="none" stroke="#10243f" stroke-width="8.5" stroke-linecap="round"/><path d="M12 4c0 10 4 12 9 13v16M30 4c0 10-4 12-9 13" fill="none" stroke="#d9a066" stroke-width="4.5" stroke-linecap="round"/><path d="M12 6q9 16 18 0" fill="none" stroke="#fff" stroke-width="3"/>`]];
+document.getElementById('ups').innerHTML=K.map(([n,c,s],i)=>`<button id="u${i}" style="--c:${c}"><svg viewBox="0 0 42 36">${s}</svg><em>${n}</em><small></small><b></b></button>`).join('');
+document.getElementById('fzs').innerHTML=[1,2,3,4].map((n,i)=>`<button id="f${i}"><img src="flieger-${n}.png" alt=""><span></span></button>`).join('');}
+</script>
+<script src="three.min.js?v=128"></script>
+<script src="modelle.js?v=1"></script><script src="grafik.js"></script><script src="welt.js"></script><script src="spiel.js"></script>
+</body></html>

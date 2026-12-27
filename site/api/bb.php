@@ -15,6 +15,7 @@ $GAMES = [
   'ol'     => ['asc' => false, 'min' => 1, 'max' => 1e12],
   'wk'     => ['asc' => false, 'min' => 1, 'max' => 1e12],
   'sm'     => ['asc' => false, 'min' => 1, 'max' => 100000],
+  'kz'     => ['asc' => false, 'min' => 1, 'max' => 500],
   'uf'     => ['asc' => false, 'min' => 1, 'max' => 10000000],
   'kr'     => ['asc' => false, 'min' => 1, 'max' => 100000],
   'schach' => ['asc' => true,  'min' => 5, 'max' => 36000],
@@ -322,6 +323,7 @@ $SECRET = [
   hash('sha256', 'bbcode:1859') => ['g' => 'ol', 'name' => 'Ölrausch', 'v' => '0.2', 'url' => 'oel/'],
   hash('sha256', 'bbcode:1337') => ['g' => 'wk', 'name' => 'Bandenwerk', 'v' => '0.1', 'url' => 'werk/'],
   hash('sha256', 'bbcode:2412') => ['g' => 'sm', 'name' => 'Bubatz-Sturm', 'v' => '0.3', 'url' => 'sturm/'],
+  hash('sha256', 'bbcode:1312') => ['g' => 'kz', 'name' => 'Kerkerzeit', 'v' => '0.1', 'url' => 'kerker/'],
   hash('sha256', 'bbcode:747') => ['g' => 'uf', 'name' => 'Überflieger', 'v' => '0.3.4', 'url' => 'flug/'],
   hash('sha256', 'bbcode:3333') => ['g' => 'kr', 'name' => 'Königsgold', 'v' => '4.2', 'url' => 'thron/'],
 ];

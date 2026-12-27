@@ -1,5 +1,5 @@
-// Offline-Speicher für Königsgold – Version e8a8ea4bdc
-const C = 'kg-e8a8ea4bdc', FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'].concat(["musik/fest.mp3", "musik/hof.mp3", "musik/kampf.mp3"]);
+// Offline-Speicher für Königsgold – Version 2b11ed754d
+const C = 'kg-2b11ed754d', FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'].concat(["musik/fest.mp3", "musik/hof.mp3", "musik/kampf.mp3"]);
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 // Erst das Netz versuchen (für Updates), sonst aus dem Speicher – so läuft es auch ohne Internet

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v3.9</title>
+<title>Königsgold · v4.0</title>
 <script src="../bb.js?v=20261221a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -321,7 +321,7 @@ img.pxe{height:1em;width:auto;vertical-align:-.12em;image-rendering:pixelated;im
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bIntro">📜 Geschichte ansehen</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v3.9 · Testphase</div>
+    <div class="ver">v4.0 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -360,6 +360,7 @@ img.pxe{height:1em;width:auto;vertical-align:-.12em;image-rendering:pixelated;im
   <h2>Pause</h2>
   <div class="stat" id="pStat"></div>
   <button class="btn" id="bRes">▶ Weiter</button>
+  <button class="btn b2" id="bGfx">Grafik: Hoch</button>
   <button class="btn red" id="bGive">☠ Aufgeben</button>
 </div>
 
@@ -387,7 +388,7 @@ img.pxe{height:1em;width:auto;vertical-align:-.12em;image-rendering:pixelated;im
 
 <script>
 'use strict';
-const VER = '3.9', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '4.0', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -1584,6 +1585,50 @@ function drawArenaSky() {
   if (Math.random() < .5 * k) { const x0 = rnd(-CX, CX), y0 = ART === 'blich' || ART === 'boss' ? -CY : CY; PT.push({ x: x0, y: y0 + rnd(-10, 10), vx: rnd(-8, 8), vy: ART === 'blich' ? 22 : ART === 'boss' ? 14 : -18, t: 2.5, c: pick(A.p) }); }
   if (ART === 'bvamp' && Math.random() < .03 * k) { const y0 = rnd(-CY, 0); for (let q = 0; q < 3; q++) PT.push({ x: -CX, y: y0 + q * 3, vx: 70, vy: rnd(-5, 5), t: 4, c: '#140c1c' }); }
 }
+// ===== Grafik-Update: dynamisches Licht, Farbschein, Bloom, Farbstimmung je Gebiet =====
+let GFX = 'hoch'; try { GFX = localStorage.getItem('kr_gfx') || 'hoch'; } catch (e) {}
+const LC = document.createElement('canvas'), LX = LC.getContext('2d'), CC = document.createElement('canvas'), CX2 = CC.getContext('2d'), BL = document.createElement('canvas'), BX = BL.getContext('2d');
+const GRADE = ['#3a4a7a', '#8a6a3a', '#2a6a5a', '#8a1a20']; // Gruft kühl, Katakomben sandig, Totenreich giftig, Hölle rot
+function postFX() {
+  if (GFX === 'niedrig' || !run) return;
+  const W = Math.ceil(BW / 2), H = Math.ceil(BH / 2); // Lichtkarte in halber Auflösung, weich hochskaliert
+  if (LC.width !== W || LC.height !== H) { LC.width = CC.width = W; LC.height = CC.height = H; }
+  const gb = gebiet(), ark = ARK || 0, amb = .5 + gb * .04 + ark * .12;
+  // Lichtkarte: Grundlicht (Farbstimmung je Gebiet) + farbige Lichtquellen, dann mit dem Bild multipliziert
+  { const n = parseInt(GRADE[Math.min(3, gb)].slice(1), 16), k = 1 - amb * .6, mix = (c, w) => Math.round(c * .25 + w * .75);
+    LX.globalCompositeOperation = 'source-over'; LX.fillStyle = `rgb(${mix(n >> 16, 200) * k | 0},${mix((n >> 8) & 255, 190) * k | 0},${mix(n & 255, 225) * k | 0})`; LX.fillRect(0, 0, W, H); }
+  const L = [], add = (x, y, r, col, a) => { if (r > 1) L.push([x, y, r, col, a]); };
+  const fl = Math.sin(tAll * 11) * .06 + Math.sin(tAll * 23) * .04;
+  add(0, -14, 88 * (1 + fl * .3), '#ffb060', .28); // König
+  for (const [dx, dy] of TORCH) add(dx, dy - 3, 58 * (1 + fl), ART && ARK > .3 ? ARENA[ART].fl[0] : '#ff9040', .4);
+  for (const p of P) add(p.x, p.y, p.k === 'fb' ? 22 : p.k === 'hk' ? 18 : 13, p.k === 'fb' ? '#ff7020' : p.k === 'hk' ? '#fff0a0' : '#7ae0ff', .55);
+  for (const f of FX) {
+    if (f.k === 'boom') add(f.x, f.y, f.r * 2.4 * (f.t / f.max + .3), '#ff8030', .7);
+    else if (f.k === 'bolt') f.pts.forEach(q => add(q[0], q[1], 18, '#8fd8ff', .6));
+    else if (f.k === 'strike') add(f.x, f.y, f.rad * 1.8, '#e0f0ff', .8 * f.t / .22 + .2);
+    else if (f.k === 'ring' && f.r > 0) add(0, 0, f.r + 18, '#ff6a20', .3);
+    else if (f.k === 'nova') add(0, 0, f.r, '#9fe8ff', .35 * (f.t / f.max));
+    else if (f.k === 'patch') add(f.x, f.y, f.r * 1.6, '#ff7a20', .45 * Math.min(1, f.t));
+    else if (f.k === 'hole') add(f.x, f.y, f.r * 1.2, '#a050ff', .5);
+    else if (f.k === 'cloud') add(f.x, f.y, f.r * 1.2, '#7ad040', .3);
+    else if (f.k === 'meteor' && !f.done) add(f.x, f.y, 20, '#ff6a20', .4);
+    else if (f.k === 'spike') add(f.x, f.y - 6, 22, '#9fe8ff', .4);
+    else if (f.k === 'nova2') add(f.x, f.y, f.r, '#d0a0ff', .4);
+  }
+  for (const f of FX) if (f.k === 'beam') for (let j = 0; j < f.n; j++) { const a = f.a + j * Math.PI * 2 / f.n; for (let i = 1; i <= 5; i++) add(Math.cos(a) * f.len * i / 5, BMY + Math.sin(a) * f.len * i / 5, 22, '#fff0a0', .45); }
+  if (CASTFX > 0) add(HX, HY, 40, CASTC, .6 * CASTFX / .22);
+  if (LVFX > 0) add(0, -10, 140 * LVFX, '#ffe066', .5);
+  for (const e of E) { if (e.elite) add(e.x, e.y - 6, 14, '#ff2a2a', .35); else if (e.T.boss) add(e.x, e.y - 12, 60, ART ? ARENA[ART].rune : '#ff4030', .45); else if (e.t === 'hound') add(e.x, e.y - 4, 16, '#ff6a20', .35); else if (e.t === 'necro') add(e.x, e.y - 8, 14, '#7aff5a', .3); }
+  LX.globalCompositeOperation = 'lighter';
+  for (const [x, y, r, col, a] of L) {
+    const sx = (x + CX) / 2, sy = (y + CY) / 2, sr = r / 2; if (sx + sr < 0 || sy + sr < 0 || sx - sr > W || sy - sr > H) continue;
+    const g = LX.createRadialGradient(sx, sy, 0, sx, sy, sr); g.addColorStop(0, hexA(col, Math.min(1, a * 1.6))); g.addColorStop(.5, hexA(col, a * .6)); g.addColorStop(1, hexA(col, 0));
+    LX.fillStyle = g; LX.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
+  }
+  b.save(); b.setTransform(Z * 2, 0, 0, Z * 2, 0, 0); b.imageSmoothingEnabled = true; b.globalCompositeOperation = 'multiply'; b.drawImage(LC, 0, 0); b.restore();
+  b.imageSmoothingEnabled = false;
+}
+const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 function drawTorches() {
   for (const [dx, dy] of TORCH) {
     const f = Math.sin(tAll * 13 + dx) * .5 + Math.sin(tAll * 7.3 + dy) * .5;
@@ -2198,6 +2243,7 @@ function draw() {
     for (const n of DN) { const a = Math.min(1, n.t / .3), yy = n.y - (.7 - n.t) * 16; b.globalAlpha = a; b.fillStyle = '#140c1c'; b.fillText(n.v, n.x + .6, yy + .6); b.fillStyle = n.c; b.fillText(n.v, n.x, yy); }
     b.globalAlpha = 1; }
   drawArenaSky();
+  postFX();
   b.setTransform(Z, 0, 0, Z, 0, 0);
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(buf, 0, 0, BW * S, BH * S);
@@ -2645,6 +2691,8 @@ function renderTroph() {
 }
 $('achL').onclick = e => { const b = e.target.closest('[data-ach]'); if (!b) return; const a = ACH.find(x => x.id === b.dataset.ach); if (M.ach[a.id] || !a.ok()) return; M.ach[a.id] = 1; M.crowns = (M.crowns || 0) + a.k; snd('lvl'); save(); renderHub(); };
 $('bPlay').onclick = () => { au(); snd('tap'); start(); };
+$('bGfx').textContent = 'Grafik: ' + (GFX === 'hoch' ? 'Hoch' : 'Niedrig');
+$('bGfx').onclick = () => { GFX = GFX === 'hoch' ? 'niedrig' : 'hoch'; try { localStorage.setItem('kr_gfx', GFX); } catch (e) {} $('bGfx').textContent = 'Grafik: ' + (GFX === 'hoch' ? 'Hoch' : 'Niedrig'); snd('tap'); draw(); };
 $('spd').onclick = e => { e.stopPropagation(); SPEED2 = !SPEED2; $('spd').classList.toggle('on', SPEED2); snd('tap'); }; // TESTPHASE
 // Spielstand als Code sichern / einfügen (wichtig für die Offline-App)
 $('bExp').onclick = async () => {

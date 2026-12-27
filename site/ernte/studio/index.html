@@ -62,7 +62,7 @@ h1,h2,button{font-family:Oswald,Impact,sans-serif;letter-spacing:1px}
 <script>
 {
 const CHARS=[
- {id:'bauer2',name:'Zombie-Bauer v2',info:'NEU · Skelett + Blender-Animationen · im Spiel',file:'../zombie-bauer-v2.glb'},
+ {id:'bauer2',name:'Zombie-Bauer v2',info:'NEU · Skelett + Blender-Animationen · im Spiel',file:'../zombie-bauer-v2.glb?v=18'},
  {id:'bauer',name:'Zombie-Bauer v1',info:'alt · Einzelteile mit Knien',file:'../zombie-bauer.glb'},
  {id:'sprinter',name:'Sprinter',info:'kommt noch'},
  {id:'brute',name:'Brocken',info:'kommt noch'},
@@ -115,7 +115,7 @@ new THREE.GLTFLoader().load('../zombie-bauer.glb',build,undefined,()=>{document.
 const body2=new THREE.Group();root.add(body2);let Z2=null;const SKB={armL:'upperarm_r',armR:'upperarm_l',legR:'thigh_l',head:'head'};
 {const tl=new THREE.TextureLoader(),tx=(u,c)=>{const t=tl.load(u);t.flipY=false;t.anisotropy=8;if(c)t.encoding=THREE.sRGBEncoding;return t;};const orm=tx('../zb-orm.jpg');
  const mat=new THREE.MeshStandardMaterial({map:tx('../zb-farbe.jpg',1),normalMap:tx('../zb-normal.jpg'),roughnessMap:orm,metalnessMap:orm,roughness:1,metalness:1,side:THREE.DoubleSide,skinning:true});
- new THREE.GLTFLoader().load('../zombie-bauer-v2.glb',g=>{let sk;g.scene.traverse(o=>{if(o.isSkinnedMesh){o.material=mat;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;sk=o;}});
+ new THREE.GLTFLoader().load('../zombie-bauer-v2.glb?v=18',g=>{let sk;g.scene.traverse(o=>{if(o.isSkinnedMesh){o.material=mat;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;sk=o;}});
   body2.add(g.scene);const mixer=new THREE.AnimationMixer(g.scene),acts={};for(const c of g.animations)acts[c.name]=mixer.clipAction(c);const B={};for(const b of sk.skeleton.bones)B[b.name]=b;
   Z2={mixer,acts,B,cur:null};show();},undefined,()=>{});}
 const MAP2={idle:'Stehen',walk:'Schlurfen',attack:'Angriff',run:'Schlurfen',limp:'Schlurfen',hit:'Stehen',crawl:'Schlurfen'};

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ERNTEZEIT – Zombie-Shooter (v1.6)</title>
+<title>ERNTEZEIT – Zombie-Shooter (v1.7)</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -189,10 +189,11 @@ body.touch #tFs{right:206px;top:8px;width:40px;height:40px;bottom:auto;font-size
 body.touch #tTrap{right:110px;top:8px;width:40px;height:40px}body.touch #tBuild{right:158px;top:8px;width:40px;height:40px}
 body.touch #ammo{top:56px}
 
+body.ingame,body.ingame *{cursor:none!important}
 </style>
 </head>
 <body>
-<div class="ver">ERNTEZEIT · v1.6</div>
+<div class="ver">ERNTEZEIT · v1.7</div>
 <div id="scope" class="hud"></div><div id="scopehint" class="hud"><span id="zoomt">4×</span> · MAUSRAD Zoom · SHIFT Atem anhalten<div class="bb"><div id="brb" style="width:100%"></div></div></div>
 <div id="cross" class="hud"><i class="h" id="cl"></i><i class="h" id="cr"></i><i class="v" id="ct"></i><i class="v" id="cb"></i><i class="d"></i></div>
 <div id="hitm" class="hud"><i class="h l"></i><i class="h r"></i><i class="v t"></i><i class="v b"></i></div>
@@ -255,6 +256,7 @@ body.touch #ammo{top:56px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -989,6 +991,30 @@ function newZ(kind){const t=ZT[kind];const g=new THREE.Group(),body=new THREE.Gr
 // ---------- Zombie-Bauer aus Blender (zombie-bauer.glb): Teile mit Drehpunkten, Abtrennen bleibt möglich ----------
 let ZMOD=null;
 try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('zombie-bauer.glb',g=>{const P={};for(const n of ['torso','head','armL_up','armL_low','armR_up','armR_low','legL_up','legL_low','legR_up','legR_low','hat']){const o=g.scene.getObjectByName(n);if(!o)return;o.position.set(0,0,0);o.rotation.set(0,0,0);o.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=true;}});P[n]=o;}ZMOD=P;},undefined,()=>{});}catch(e){}
+// ---------- Zombie-Bauer v2: echtes Skelett (53 Knochen) + Animationen aus Blender ----------
+let ZSK=null;const MAXSK=IS_TOUCH?8:16;
+try{if(THREE.GLTFLoader&&THREE.SkeletonUtils){const tl=new THREE.TextureLoader(),tx=(u,c)=>{const t=tl.load(u);t.flipY=false;t.anisotropy=4;if(c)t.encoding=THREE.sRGBEncoding;return t;};
+  const orm=tx('zb-orm.jpg');const mat=new THREE.MeshStandardMaterial({map:tx('zb-farbe.jpg',1),normalMap:tx('zb-normal.jpg'),roughnessMap:orm,metalnessMap:orm,roughness:1,metalness:1,side:THREE.DoubleSide,skinning:true});mat.envMapIntensity=.3;mat.userData.gfx=1;
+  new THREE.GLTFLoader().load('zombie-bauer-v2.glb',g=>{ZSK={g,mat};},undefined,()=>{});}}catch(e){}
+const SKB={armL:'upperarm_r',armR:'upperarm_l',legL:'thigh_r',legR:'thigh_l',head:'head'};
+function attachSkinned(z){if(!ZSK||z.kind!=='shambler')return;if(zombies.filter(o=>o.sk&&!o.dead).length>=MAXSK)return;
+  z.body.traverse(o=>{if(o.isMesh&&o.material!==hbMat)o.visible=false;});
+  const m=THREE.SkeletonUtils.clone(ZSK.g.scene);let sk=null;m.traverse(o=>{if(o.isSkinnedMesh){o.material=ZSK.mat;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;sk=o;}});if(!sk)return;
+  m.scale.setScalar(z.s);z.body.add(m);const mixer=new THREE.AnimationMixer(m),acts={};for(const c of ZSK.g.animations)acts[c.name]=mixer.clipAction(c);
+  if(acts.Angriff){acts.Angriff.setLoop(THREE.LoopOnce);acts.Angriff.clampWhenFinished=true;}
+  const B={};for(const b of sk.skeleton.bones)B[b.name]=b;const cur='Schlurfen';acts[cur].time=Math.random()*acts[cur].getClip().duration;acts[cur].play();
+  z.sk={m,mixer,acts,cur,B,hidden:true};}
+function skPlay(S,n,fade){if(S.cur===n||!S.acts[n])return;const a=S.acts[n];a.reset();a.play();S.acts[S.cur].crossFadeTo(a,fade||.2,false);S.cur=n;}
+function updSk(z,dt,sp){const S=z.sk;if(z.swing>0&&S.cur!=='Angriff'){skPlay(S,'Angriff',.12);S.acts.Angriff.timeScale=3.2;}
+  else if(z.swing<=0&&(S.cur!=='Angriff'||!S.acts.Angriff.isRunning())){const n=sp>.05||z.crawl?'Schlurfen':'Stehen';skPlay(S,n,.25);}
+  S.acts.Schlurfen.timeScale=clamp(sp/.42,.6,2.6);S.mixer.update(dt);skLost(z);}
+function skLost(z){for(const k in z.lost)if(z.lost[k]&&SKB[k]&&z.sk.B[SKB[k]])z.sk.B[SKB[k]].scale.setScalar(1e-4);}
+function skDeath(z,t){const S=z.sk,B=S.B;if(!S.r0){S.r0={};for(const n of ['thigh_l','thigh_r','calf_l','calf_r','spine_02','spine_03','head','upperarm_l','upperarm_r','lowerarm_l','lowerarm_r'])if(B[n])S.r0[n]=B[n].rotation.clone();}
+  const cl=x=>Math.max(0,Math.min(1,x)),a=cl(t/.3),ea=a*a*(3-2*a),e=cl((t-.2)/.55)**2,f=z.fdir>0,L=(x,y,k)=>x+(y-x)*k;
+  const set=(n,dx)=>{if(B[n]&&S.r0[n])B[n].rotation.x=S.r0[n].x+dx;};
+  const kn=L(L(0,f?1.7:1.1,ea),f?.35:.5,e),th=L(L(0,f?.25:.7,ea),f?.05:.35,e);
+  set('calf_l',kn);set('calf_r',kn*.9);set('thigh_l',th);set('thigh_r',th*.8);set('spine_02',L(L(0,.45,ea),f?.1:-.15,e));set('head',L(L(0,.5,ea),f?.3:-.35,e));
+  set('upperarm_l',L(0,f?1.6:-.4,e));set('upperarm_r',L(0,f?1.3:.9,e));set('lowerarm_l',-.5*e);set('lowerarm_r',-.3*e);skLost(z);}
 function buildZM(z){const kind=z.kind,s=z.s,body=z.body,mats=new Map();
   const cl=n=>{const o=ZMOD[n].clone(true);o.traverse(c=>{if(c.isMesh){if(!mats.has(c.material))mats.set(c.material,c.material.clone());c.material=mats.get(c.material);}});o.scale.setScalar(s);return o;};
   z.knees=[];z.elbows=[];
@@ -998,7 +1024,8 @@ function buildZM(z){const kind=z.kind,s=z.s,body=z.body,mats=new Map();
   const head=new THREE.Group();head.position.set(0,.585*s,.19*s);torso.add(head);z.head=head;head.add(cl('head'));if(Math.random()<.7)head.add(cl('hat'));head.rotation.z=rand(-.25,.25);
   z.mats=[...mats.values()].filter(m=>!(m.emissive&&m.emissive.r>.5));
   hitbox(torso,.5*s,.8*s,.42*s,0,.3*s,.07*s,z,'body');hitbox(head,.3*s,.36*s,.32*s,0,.15*s,0,z,'head');
-  if(kind==='crawler'){detachLimb(z,'legL',true);detachLimb(z,'legR',true);}}
+  if(kind==='crawler'){detachLimb(z,'legL',true);detachLimb(z,'legR',true);}
+  attachSkinned(z);}
 function makeHumanoid(z){
   if(ZMOD&&(z.kind==='shambler'||z.kind==='crawler')){buildZM(z);return;}
   const kind=z.kind,s=z.s,g=z.g,body=z.body;
@@ -1035,7 +1062,7 @@ function makeHumanoid(z){
 const gibs=[];const tv2=new THREE.Vector3();
 function detachLimb(z,part,silent){if(z.lost[part])return;const L=z.limbs[part];if(!L)return;z.lost[part]=true;
   if(!silent){z.g.updateMatrixWorld(true);const gg=new THREE.Group();L.children.forEach(c=>{if((c.isMesh&&c.material!==hbMat)||(c.isGroup&&c.userData.joint))gg.add(c.clone());});
-    L.getWorldPosition(gg.position);L.getWorldQuaternion(gg.quaternion);gg.scale.copy(L.getWorldScale(new THREE.Vector3()));scene.add(gg);
+    if(z.sk)gg.traverse(c=>{if(c.isMesh)c.visible=true;});L.getWorldPosition(gg.position);L.getWorldQuaternion(gg.quaternion);gg.scale.copy(L.getWorldScale(new THREE.Vector3()));scene.add(gg);
     gibs.push({g:gg,vel:new THREE.Vector3(rand(-1.5,1.5),rand(1.5,3),rand(-1.5,1.5)),rv:new THREE.Vector3(rand(-7,7),0,rand(-7,7)),life:7});
     if(gibs.length>24){const o=gibs.shift();scene.remove(o.g);}
     FX.blood(gg.position.clone(),UPV);FX.gush(L.getWorldPosition(tv2));SND.splat();}
@@ -1900,6 +1927,7 @@ function animZombie(z,dt,sp){
     else{z.legs[0].rotation.x=swv*amp*ls;z.legs[1].rotation.x=-swv*amp*ls;z.body.position.y=Math.abs(Math.cos(z.phase))*.04;z.body.rotation.z=0;}
     z.torso.rotation.x=(z.kind==='runner'?.35:.15)-z.flinch*2.2;z.torso.rotation.z=Math.sin(z.phase*.5)*.08;
     z.head.rotation.x=Math.sin(z.phase*.7)*.12-.1-z.headFl*2;}
+  if(z.sk)updSk(z,dt,sp);
   if(z.knees){const c=Math.cos(z.phase),k=z.kind==='runner'?1.4:.9,ls=sp>0?1:.2;z.knees[0].rotation.x=.08+Math.max(0,-c)*k*ls;z.knees[1].rotation.x=.08+Math.max(0,c)*k*ls;}
 }
 function animArms(z,dt){
@@ -1914,7 +1942,7 @@ function updZombie(z,dt){
   const gp=z.g.position;
   if(z.dead){z.deadT+=dt;
     if(z.kind==='boss'){if(Math.random()<.4)FX.exhaust(gp.clone().setY(3));if(z.deadT>20){z.remove=true;}return;}
-    const t=Math.min(1,z.deadT/.7);if(z.kind==='dog'){z.body.rotation.z=z.fallDir*Math.PI/2*t*t;}else if(z.crawl){z.body.rotation.x=1.45;}else if(z.knees&&z.knees.length){deathPose(z,z.deadT,z.fdir,z.fside);}else{z.body.rotation.x=-z.fallDir*Math.PI/2*(t*t);z.body.position.y=Math.sin(t*Math.PI)*.15;}
+    const t=Math.min(1,z.deadT/.7);if(z.kind==='dog'){z.body.rotation.z=z.fallDir*Math.PI/2*t*t;}else if(z.crawl){z.body.rotation.x=1.45;}else if(z.knees&&z.knees.length){deathPose(z,z.deadT,z.fdir,z.fside);if(z.sk)skDeath(z,z.deadT);}else{z.body.rotation.x=-z.fallDir*Math.PI/2*(t*t);z.body.position.y=Math.sin(t*Math.PI)*.15;}
     if(z.gush>0){z.gush-=dt;if(z.head)FX.gush(z.head.getWorldPosition(tv));}
     if(z.deadT>6){gp.y-=dt*.5;if(z.deadT>8)z.remove=true;}return;}
   if(z.rise>0){z.rise-=dt;gp.y=Math.min(0,gp.y+dt*1.9*z.s/1.8);if(Math.random()<.3)FX.dirt(gp.clone().setY(.05));z.body.rotation.x=-.4*(z.rise/1.8);return;}
@@ -1996,6 +2024,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta
     renderer.setRenderTarget(scopeRT);renderer.render(scene,scopeCam);renderer.setRenderTarget(null);viewRoot.visible=true;rain.visible=rainAmt>.02;}
   lensMat.uniforms.dark.value=1-clamp((P.ads-.55)/.4,0,1);
   sky.position.copy(camera.position);pMat.uniforms.scale.value=innerHeight*.6*(72/camera.fov);
+  {const ig=state==='play'&&!shopOpen;if(ig!==document.body.classList.contains('ingame'))document.body.classList.toggle('ingame',ig);}
   if(window.__tt)window.__tt();GFX.render();}
 // ================= GRAFIK: PBR · Procedural Instancing · Planar-Spiegelung · Bloom · Volumetrisches Licht · Color-Grading =================
 const GFX=(()=>{

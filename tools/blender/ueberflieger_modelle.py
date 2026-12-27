@@ -399,11 +399,10 @@ def sling():
     for sx in (-1,1):
         R=[]
         for i in range(12):
-            t=i/11;x=sx*(1.4+4.2*t**1.4);z=-3+10.5*t;r=.62-.26*t;R.append([(x+r*math.cos(u)*(1+.08*math.sin(u*3+i)),r*math.sin(u),z) for u in [q/14*2*pi for q in range(14)]])
+            t=i/11;x=sx*(5.1+1.1*t**1.4);z=-3+10.5*t;r=.62-.26*t;R.append([(x+r*math.cos(u)*(1+.08*math.sin(u*3+i)),r*math.sin(u),z) for u in [q/14*2*pi for q in range(14)]])
         a.add(grid(R),lambda c,nr:('#7a4e2a',.7,0) if noise.noise(c*.9)>-.1 else ('#8d5f36',.7,0))
-        for z in (4.9,5.3,5.7,6.1): a.add(torus(.48,.11,20,8),'#d8342a',.6,0,T(sx*(1.4+4.2*((z+3)/10.5)**1.4),0,z)@RY(sx*.5))
-        a.add(uvs(.55,16,10),'#f2b52c',.25,1,T(sx*5.6,0,7.6))
-    a.add(cyl(1.1,5,16,.75),'#6a4224',.8,0,T(0,0,-3.6));
+        for z in (4.9,5.3,5.7,6.1): a.add(torus(.48,.11,20,8),'#d8342a',.6,0,T(sx*(5.1+1.1*((z+3)/10.5)**1.4),0,z)@RY(sx*.12))
+        a.add(uvs(.55,16,10),'#f2b52c',.25,1,T(sx*6.2,0,7.6));a.add(cyl(.62,17,14,.8),'#6a4224',.8,0,T(sx*5.1,0,-11))
     return a
 out('schleuder',sling(),2.5,20)
 a=A()
@@ -416,9 +415,28 @@ for x in (-4.1,4.1):
             a.add(*(lambda t:(t[0],'#6a4526',.85,0,t[1]))(tube((x,-1.4-i*5,-1.5),(x,-6.4-i*5,-8),.16)))
 for i in range(5): a.add(*(lambda t:(t[0],'#6a4526',.85,0,t[1]))(tube((-4.1,-1.4-i*5,-8),(4.1,-1.4-i*5,-1.5),.16)))
 for sx in (-1,1):
-    for i in range(4): a.add(box(.14,.14,1.5,.03),'#efe7d6',.8,0,T(sx*4.4,-3-i*6,.7))
-    a.add(box(.14,20,.14,.03),'#efe7d6',.8,0,T(sx*4.4,-12,1.4))
+    a.add(box(.34,23.5,.3,.06),'#efe7d6',.7,0,T(sx*4.3,-11.5,.1))
 out('rampe',a,4,20)
+# Gerade Startbahn (22 m) und Sprungrampe (18 m, steigt 4,8 m)
+def stelzen(a,y0,y1,h,n):
+    for x in (-4.1,4.1):
+        for i in range(n):
+            y=y0+(y1-y0)*i/(n-1);t=h(y);a.add(box(.5,.5,16.2+t,.05),'#7a5230',.85,0,T(x,y,-8.5+t/2))
+            if i<n-1:
+                y2=y0+(y1-y0)*(i+1)/(n-1);a.add(*(lambda q:(q[0],'#6a4526',.85,0,q[1]))(tube((x,y,-1.4+t),(x,y2,-8),.15)))
+    for i in range(n):
+        y=y0+(y1-y0)*i/(n-1);t=h(y);a.add(*(lambda q:(q[0],'#6a4526',.85,0,q[1]))(tube((-4.1,y,-8),(4.1,y,-1.4+t),.15)))
+a=A()
+for i in range(12): a.add(box(9,1.76,.34,.05),planks('#9a6b3e','#b98650',9) if i%2 else '#a5743f',.85,0,T(0,.92+i*1.834,-.2))
+for sx in (-1,1):
+    a.add(box(.5,22,.5,.06),'#6a4526',.85,0,T(sx*4.1,11,-.6));a.add(box(.34,22,.3,.06),'#efe7d6',.7,0,T(sx*4.3,11,.1))
+for i in range(5): a.add(box(.32,2.2,.03),'#f6f1e4',.7,0,T(0,2.4+i*4.3,-.01))
+stelzen(a,1.5,20.5,lambda y:0,5);out('bahn',a,4,18)
+a=A();H=lambda y:4.8*(y/18)**2
+for i in range(18):
+    y=.5+i;an=math.atan(9.6*y/324);a.add(box(9,1.06,.34,.05),('#d8342a' if (i//2)%2 else '#f6f1e4') if i>9 else (planks('#9a6b3e','#b98650',9) if i%2 else '#a5743f'),.7,0,T(0,y,H(y)-.2)@RX(an))
+    for sx in (-1,1): a.add(box(.34,1.1,.3,.04),'#efe7d6',.7,0,T(sx*4.3,y,H(y)+.1)@RX(an));a.add(box(.5,1.1,.5,.04),'#6a4526',.85,0,T(sx*4.1,y,H(y)-.6)@RX(an))
+stelzen(a,1.5,17.4,H,5);out('sprung',a,4,18)
 # --- Stadt
 a=A()
 for i in range(16):

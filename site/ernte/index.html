@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ERNTEZEIT – Zombie-Shooter (v1.7)</title>
+<title>ERNTEZEIT – Zombie-Shooter (v1.8)</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -193,7 +193,7 @@ body.ingame,body.ingame *{cursor:none!important}
 </style>
 </head>
 <body>
-<div class="ver">ERNTEZEIT · v1.7</div>
+<div class="ver">ERNTEZEIT · v1.8</div>
 <div id="scope" class="hud"></div><div id="scopehint" class="hud"><span id="zoomt">4×</span> · MAUSRAD Zoom · SHIFT Atem anhalten<div class="bb"><div id="brb" style="width:100%"></div></div></div>
 <div id="cross" class="hud"><i class="h" id="cl"></i><i class="h" id="cr"></i><i class="v" id="ct"></i><i class="v" id="cb"></i><i class="d"></i></div>
 <div id="hitm" class="hud"><i class="h l"></i><i class="h r"></i><i class="v t"></i><i class="v b"></i></div>
@@ -635,9 +635,13 @@ const RN=IS_TOUCH?700:1400,rPos=new Float32Array(RN*6);const rGeo=new THREE.Buff
 const rain=new THREE.LineSegments(rGeo,new THREE.LineBasicMaterial({color:0x9ab0c8,transparent:true,opacity:.35}));rain.frustumCulled=false;rain.visible=false;scene.add(rain);
 for(let i=0;i<RN;i++){const x=rand(-25,25),y=rand(-8,14),z=rand(-25,25);rPos.set([x,y,z,x+.05,y+.55,z],i*6);}
 let raining=false,rainAmt=0;
+let covers=null,coversFor=null;
+function getCovers(){if(covers&&coversFor===mapId&&covers.w===world)return covers;covers=[];covers.w=world;coversFor=mapId;world.updateMatrixWorld(true);
+  world.traverse(o=>{if(o.isMesh&&(o.material===mRoof||o.material===mSlate)){const b=new THREE.Box3().setFromObject(o);if((b.max.x-b.min.x)*(b.max.z-b.min.z)>4)covers.push(b);}});return covers;}
+function underRoof(x,y,z){const C=getCovers();for(let k=0;k<C.length;k++){const b=C[k];if(y<b.max.y&&x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z)return true;}return false;}
 function updRain(dt){rainAmt+=((raining?1:0)-rainAmt)*Math.min(1,dt*.5);rain.visible=rainAmt>.02;rain.material.opacity=.35*rainAmt;if(!rain.visible)return;
   const c=camera.position;for(let i=0;i<RN;i++){const o=i*6;let y=rPos[o+1]-24*dt;let x=rPos[o],z=rPos[o+2];
-    if(y<c.y-8||Math.abs(x-c.x)>26||Math.abs(z-c.z)>26){x=c.x+rand(-25,25);z=c.z+rand(-25,25);y=c.y+rand(6,14);}
+    if(y<c.y-8||Math.abs(x-c.x)>26||Math.abs(z-c.z)>26||underRoof(x,y,z)){x=c.x+rand(-25,25);z=c.z+rand(-25,25);y=Math.max(c.y,0)+rand(6,14);for(let t=0;t<4&&underRoof(x,y-6,z);t++){x=c.x+rand(-25,25);z=c.z+rand(-25,25);}}
     rPos[o]=x;rPos[o+1]=y;rPos[o+2]=z;rPos[o+3]=x+.05;rPos[o+4]=y+.55;rPos[o+5]=z;}
   rGeo.attributes.position.needsUpdate=true;if(rainNode)rainNode.gain.value=.12*rainAmt;}
 // crows
@@ -995,7 +999,7 @@ try{if(THREE.GLTFLoader)new THREE.GLTFLoader().load('zombie-bauer.glb',g=>{const
 let ZSK=null;const MAXSK=IS_TOUCH?8:16;
 try{if(THREE.GLTFLoader&&THREE.SkeletonUtils){const tl=new THREE.TextureLoader(),tx=(u,c)=>{const t=tl.load(u);t.flipY=false;t.anisotropy=4;if(c)t.encoding=THREE.sRGBEncoding;return t;};
   const orm=tx('zb-orm.jpg');const mat=new THREE.MeshStandardMaterial({map:tx('zb-farbe.jpg',1),normalMap:tx('zb-normal.jpg'),roughnessMap:orm,metalnessMap:orm,roughness:1,metalness:1,side:THREE.DoubleSide,skinning:true});mat.envMapIntensity=.3;mat.userData.gfx=1;
-  new THREE.GLTFLoader().load('zombie-bauer-v2.glb',g=>{ZSK={g,mat};},undefined,()=>{});}}catch(e){}
+  new THREE.GLTFLoader().load('zombie-bauer-v2.glb?v=18',g=>{ZSK={g,mat};},undefined,()=>{});}}catch(e){}
 const SKB={armL:'upperarm_r',armR:'upperarm_l',legL:'thigh_r',legR:'thigh_l',head:'head'};
 function attachSkinned(z){if(!ZSK||z.kind!=='shambler')return;if(zombies.filter(o=>o.sk&&!o.dead).length>=MAXSK)return;
   z.body.traverse(o=>{if(o.isMesh&&o.material!==hbMat)o.visible=false;});

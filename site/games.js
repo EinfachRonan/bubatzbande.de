@@ -16,7 +16,7 @@ const GAMES = [
 ];
 // Geheim-Spiele: erscheinen nur, wenn per „Code eingeben“ freigeschaltet (mit Konto im Profil, sonst auf diesem Gerät)
 const SECRET = [
-  { k: 'uf', url: 'flug/', name: 'Überflieger', img: 'flug/key.jpg', pos: '50% 50%', text: 'Flugzeug in der Schleuder zurückziehen, zielen, loslassen – Einkommen, Flugzeug und Schleuder aufrüsten und auf drei Maps bis zum Ziel grinden.', tag: 'Testphase · v0.3.1', sec: 1, cls: 'xl' },
+  { k: 'uf', url: 'flug/', name: 'Überflieger', img: 'flug/key.jpg', pos: '50% 50%', text: 'Flugzeug in der Schleuder zurückziehen, zielen, loslassen – Einkommen, Flugzeug und Schleuder aufrüsten und auf drei Maps bis zum Ziel grinden.', tag: 'Testphase · v0.3.2', sec: 1, cls: 'xl' },
   { k: 'sm', url: 'sturm/', name: 'Bubatz-Sturm', img: 'sturm/key.jpg', pos: '50% 50%', text: 'Lager ausbauen, Kobolde sammeln und die Festung der Blechmänner stürmen – mit Käpt’n, Wachtürmen und Pilzpanzern.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
   { k: 'kr', url: 'thron/', name: 'Königsgold', img: 'thron/key.jpg', pos: '50% 50%', text: 'Wie King Dies Rich: Der König zaubert Feuer, Frost und Blitz in die Untoten-Horde. Er stirbt – aber reich. Und nochmal.', tag: 'Testphase · v4.1', sec: 1, cls: 'xl' },
   { k: 'wk', url: 'werk/', name: 'Bandenwerk', img: 'werk/key.jpg', pos: '50% 50%', text: 'Wie Factorio: Erz bohren, Öfen befeuern, Bänder und Greifarme verlegen, forschen – automatisier alles und starte die Bande-Rakete.', tag: 'Testphase · v0.1', sec: 1, cls: 'xl' },

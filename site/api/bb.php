@@ -322,7 +322,7 @@ $SECRET = [
   hash('sha256', 'bbcode:1859') => ['g' => 'ol', 'name' => 'Ölrausch', 'v' => '0.2', 'url' => 'oel/'],
   hash('sha256', 'bbcode:1337') => ['g' => 'wk', 'name' => 'Bandenwerk', 'v' => '0.1', 'url' => 'werk/'],
   hash('sha256', 'bbcode:2412') => ['g' => 'sm', 'name' => 'Bubatz-Sturm', 'v' => '0.3', 'url' => 'sturm/'],
-  hash('sha256', 'bbcode:747') => ['g' => 'uf', 'name' => 'Überflieger', 'v' => '0.3.1', 'url' => 'flug/'],
+  hash('sha256', 'bbcode:747') => ['g' => 'uf', 'name' => 'Überflieger', 'v' => '0.3.2', 'url' => 'flug/'],
   hash('sha256', 'bbcode:3333') => ['g' => 'kr', 'name' => 'Königsgold', 'v' => '4.1', 'url' => 'thron/'],
 ];
 // Marios eigene Beta-Spiele (site/m-*): Codes erzeugt die Mario-Schleuse, Ronans Codes gehen vor

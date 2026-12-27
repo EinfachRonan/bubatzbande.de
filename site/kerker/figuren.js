@@ -46,7 +46,7 @@ function patch(m, u, basic, glut) {
 /* ---------- Laden ---------- */
 const GL = new THREE.GLTFLoader(); GL.setMeshoptDecoder(MeshoptDecoder);
 const VORLAGE = {};
-KZ.lade = n => VORLAGE[n] || (VORLAGE[n] = zaehl(new Promise((res, rej) => GL.load('m/' + n + '.glb', res, undefined, e => rej(new Error('Modell ' + n + ': ' + (e && e.message)))))));
+KZ.lade = n => VORLAGE[n] || (VORLAGE[n] = zaehl(fetch('m/' + n + '.glb').then(r => { if (!r.ok) throw new Error('Modell ' + n + ': ' + r.status); return r.arrayBuffer(); }).then(b => new Promise((res, rej) => GL.parse(b, 'm/', res, e => rej(new Error('Modell ' + n + ': ' + (e && e.message))))))));
 KZ.uni = () => ({ uAmb: { value: new THREE.Color(.1, .08, .06) }, uFlash: { value: new THREE.Color(0, 0, 0) }, uDis: { value: 0 } });
 const D = Math.PI / 180, _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3();
 /* ---------- Figur: eigenes Skelett, eigene Uniforms ---------- */

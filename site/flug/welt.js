@@ -75,6 +75,7 @@ const strahlG=new THREE.Group();for(let i=0;i<5;i++)for(let j=0;j<3;j++){const g
 scene.add(strahlG);
 
 // ---------- Ringe & Aufwinde ----------
+const ub=new THREE.BoxGeometry(1,1,1),ringFG=new THREE.CircleGeometry(7,40);
 const ringGeo=new THREE.TorusGeometry(7,.42,12,48);
 const ringM=new THREE.ShaderMaterial({uniforms:{t:G.uTime},vertexShader:'varying vec3 vN,vV;varying vec2 vU;void main(){vU=uv;vec4 m=viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);vN=normalize(normalMatrix*mat3(instanceMatrix)*normal);vV=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',fragmentShader:'uniform float t;varying vec3 vN,vV;varying vec2 vU;void main(){float f=pow(1.-max(dot(vN,vV),0.),1.5);float s=.5+.5*sin(vU.x*37.7-t*9.);vec3 c=mix(vec3(.05,.75,1.6),vec3(1.2,2.4,3.2),s*.6+f*.6);gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}'});
 const ringF=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{t:G.uTime},vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);}',fragmentShader:'uniform float t;varying vec2 vP;void main(){float r=length(vP)/7.;float a=smoothstep(.2,1.,r)*.35*(.6+.4*sin(r*16.-t*7.));gl_FragColor=vec4(vec3(.15,.6,1.)*a,1.);}'});
@@ -133,11 +134,10 @@ function ladeWelt(i,L,seed){
   for(let z=-520;z>-L+60;z-=rr(620,980)){for(let q=0;q<8;q++){const x=rr(-42,42),y=rr(12,44);if(!hit(x,y,z,3)){W.cans.push({x,y,z,on:1});break;}}}
   // Instancing-Fenster anlegen
   const add=(n,arr,g,m,sh)=>{arr.sort((a,b)=>b.z-a.z);let cap=1,lo=0;for(let k=0;k<arr.length;k++){while(arr[lo].z-arr[k].z>VIEW+240)lo++;cap=Math.max(cap,k-lo+1);}const im=new THREE.InstancedMesh(g,m,cap);im.frustumCulled=false;im.castShadow=sh;im.receiveShadow=sh;im.count=0;if(arr[0]&&arr[0].c)im.setColorAt(0,arr[0].c);W.g.add(im);W.inst.push({im,arr,n});return im;};
-  const ub=new THREE.BoxGeometry(1,1,1);
   for(const n in B)if(n==='haus')add(n,B[n],ub,hausM,true);else add(n,B[n],geo(n),/^baum|^tanne/.test(n)?MAT.baum:/^wolke/.test(n)?MAT.wolke:MAT.obj,!/^wolke|klima/.test(n));
   W.dyn.forEach(d=>{const m=new THREE.Mesh(geo(d.n),MAT.obj);m.scale.setScalar(d.s);m.position.set(d.x,d.y,d.z);m.castShadow=m.receiveShadow=true;W.g.add(m);d.m=m;});
   const mc=(g,m,arr,cap)=>{const im=new THREE.InstancedMesh(g,m,Math.max(1,Math.min(cap,arr.length)));im.frustumCulled=false;im.count=0;W.g.add(im);return im;};
-  W.cIM=mc(geo('muenze'),MAT.muenze,W.coins,170);W.cIM.castShadow=true;W.kIM=mc(geo('kanister'),MAT.muenze2||(MAT.muenze2=vc({key:'kan',vs:MAT.spinV,em:'totalEmissiveRadiance+=diffuseColor.rgb*.35;'})),W.cans,8);W.rIM=mc(ringGeo,ringM,W.rings,12);W.rIF=mc(new THREE.CircleGeometry(7,40),ringF,W.rings,12);W.rIF.renderOrder=5;W.tIM=mc(thermGeo,thermM,W.therm,6);W.tIM.renderOrder=5;
+  W.cIM=mc(geo('muenze'),MAT.muenze,W.coins,170);W.cIM.castShadow=true;W.kIM=mc(geo('kanister'),MAT.muenze2||(MAT.muenze2=vc({key:'kan',vs:MAT.spinV,em:'totalEmissiveRadiance+=diffuseColor.rgb*.35;'})),W.cans,8);W.rIM=mc(ringGeo,ringM,W.rings,12);W.rIF=mc(ringFG,ringF,W.rings,12);W.rIF.renderOrder=5;W.tIM=mc(thermGeo,thermM,W.therm,6);W.tIM.renderOrder=5;
   // Licht & Stimmung
   const d=G.uSD.value.set(...D.dir).normalize();skyU.top.value.copy(LC(D.top));skyU.bot.value.copy(LC(D.bot));skyU.gnd.value.copy(LC(D.gnd));skyU.sc.value.setRGB(...D.sc);G.uSC.value.setRGB(...D.sc);skyU.cov.value=D.cov;skyU.stars.value=D.stars;skyU.aur.value=D.aur;skyU.sunK.value=i===2?0:i===3?.35:1;G.uNight.value=D.night;
   scene.fog.color.copy(LC(D.bot));scene.fog.density=D.fog;sun.color.copy(LC(D.sun));sun.intensity=D.si;const U=GFX.U;U.uExp.value=D.exp;R.toneMappingExposure=D.exp;U.uTemp.value.set(...D.temp);U.uSat.value=D.sat;U.uCon.value=D.con;U.uLift.value.set(...D.lift);GFX.sunVis=D.lb;

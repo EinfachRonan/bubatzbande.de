@@ -32,18 +32,19 @@ const bau=p=>({fl:p<3?-1:p<11?1:2,ru:p<9?0:p<19?1:2,mo:p<5?0:p<16?1:2,heck:p<7?-
 const plane=new THREE.Group(),planeIn=new THREE.Group();plane.add(planeIn);scene.add(plane);plane.rotation.order='YXZ';
 let PA={},scarf=null;
 const pm=(n,x,y,z,g)=>{const m=new THREE.Mesh(geo(n),MAT.obj);m.position.set(x||0,y||0,z||0);m.castShadow=m.receiveShadow=true;(g||planeIn).add(m);return m;};
-function baueFlieger(){planeIn.clear();PA={parts:[]};const id=fz().id,I=FLUGINFO[id],T=bau(sv.p),P=m=>{PA.parts.push(m);return m;};
+function baueFlieger(){if(scarf)scarf.geometry.dispose();planeIn.clear();PA={parts:[]};const id=fz().id,I=FLUGINFO[id],T=bau(sv.p),P=m=>{PA.parts.push(m);return m;};
   pm(id+'_body'+T.ru);if(T.glass){const g=new THREE.Mesh(geo(id+'_glass'),MAT.glas);g.renderOrder=6;planeIn.add(g);}
   if(T.heck>=0)P(pm(id+'_tail'+T.heck));if(T.gear)P(pm(id+'_gear'));
   const wt=T.fl;if(wt>=0)for(const s of[1,-1]){const m=P(pm(`${id}_wing${wt}`,0,I.wz,0));m.scale.x=s;m.userData.s=s;PA[s>0?'wr':'wl']=m;}
   const mt=T.mo;if(mt){pm(id+'_mot'+mt);PA.prop=P(pm(id+'_prop'+mt,0,I.nz,-I.ny-(mt===2?.18:.2)));
-    const d=new THREE.Mesh(new THREE.CircleGeometry(mt===2?1.4:1.05,32),PROPM);d.position.copy(PA.prop.position);d.position.z-=.08;planeIn.add(d);PA.disk=d;}
+    const d=new THREE.Mesh(DISKG,PROPM);d.scale.setScalar(mt===2?1.4:1.05);d.position.copy(PA.prop.position);d.position.z-=.08;planeIn.add(d);PA.disk=d;}
   if(T.jet)for(const s of[1,-1]){const u=.42,x=s*(.3+I.sp*u);const j=P(pm(id+'_jet',x,I.wz+I.dih*u-.62,-(I.sw*u)-.2));j.userData.jet=1;(PA.jets=PA.jets||[]).push(j);}
   if(T.tank){const r=I.r;P(pm(id+'_tank',0,-r-.42,.2)).scale.setScalar(lerp(.65,1,Math.min(1,sv.p/20)));}if(T.spitz)for(const s of[1,-1])P(pm(id+'_tank',s*(.3+I.sp*.7),I.wz+I.dih*.7-.48,-(I.sw*.7))).scale.setScalar(.72);
   const pi=pm('pilot',0,I.ck[1]-.02,-I.ck[0]+.05);pi.scale.setScalar(1.05);PA.pilot=pi;
   const N=12,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*6),3));const ix=[];for(let i=0;i<N-1;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2);}g.setIndex(ix);
   scarf=new THREE.Mesh(g,SCARFM);scarf.position.set(.12,I.ck[1]+.05,-I.ck[0]+.25);scarf.frustumCulled=false;scarf.castShadow=true;planeIn.add(scarf);
   PA.tip=new V3(.3+I.sp*(wt===2?1.1:wt===1?.75:.1),I.wz+I.dih,-I.sw*(wt===2?1:.6));PA.I=I;PA.span=PA.tip.x;}
+const DISKG=new THREE.CircleGeometry(1,32);
 const PROPM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{a:{value:0},t:G.uTime},vertexShader:'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float a,t;varying vec2 v;void main(){float r=length(v)*2.;if(r>1.)discard;float s=.5+.5*sin(atan(v.y,v.x)*4.+t*31.);gl_FragColor=vec4(mix(vec3(.12),vec3(.9,.7,.15),step(.88,r)),a*(.1+.16*s+.2*step(.88,r))*step(.14,r));}'});
 const SCARFM=std({color:LC(0xe8b32c),side:THREE.DoubleSide,roughness:.85},{key:'schal'});
 function schal(t,v){const p=scarf.geometry.attributes.position.array,N=12,k=clamp(v/40,.12,1);for(let i=0;i<N;i++){const s=i/(N-1),z=s*1.9*(.35+.65*k),y=-s*s*1.2*(1-k)+Math.sin(t*(7+v*.12)-s*6)*.2*s,x=Math.sin(t*(5+v*.1)-s*5+1)*.18*s;p.set([x-.02,y+.13,z,x+.02,y-.13,z],i*6);}scarf.geometry.attributes.position.needsUpdate=true;scarf.geometry.computeVertexNormals();}

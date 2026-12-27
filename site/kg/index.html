@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141a33">
-<title>Königsgold · v4.0</title>
+<title>Königsgold · v4.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Königsgold">
@@ -327,7 +327,7 @@ img.pxe{height:1em;width:auto;vertical-align:-.12em;image-rendering:pixelated;im
     <button class="btn b2 sm" id="bBook">📖 Zauberbuch</button>
     <button class="btn b2 sm" id="bIntro">📜 Geschichte ansehen</button>
     <button class="btn b2 sm" id="bHelp">Wie geht das?</button>
-    <div class="ver">v4.0 · Testphase</div>
+    <div class="ver">v4.1 · Testphase</div>
   </div>
 
   <div class="tabc" id="t_markt">
@@ -394,7 +394,7 @@ img.pxe{height:1em;width:auto;vertical-align:-.12em;image-rendering:pixelated;im
 
 <script>
 'use strict';
-const VER = '4.0', KEY = 'kr_save', CLOUD = 'kr';
+const VER = '4.1', KEY = 'kr_save', CLOUD = 'kr';
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -1018,7 +1018,7 @@ const SP = {
 const PA = {
   pw: { n: 'Zaubermacht', ic: '✨', d: l => '+12 % Schaden für alle Zauber' },
   ha: { n: 'Eile', ic: '⏳', d: l => '−6 % Abklingzeit' },
-  wb: { n: 'Weitblick', ic: '👁️', d: l => '+12 % Reichweite (auch Ring und Kugeln)' },
+  wb: { n: 'Weitblick', ic: '👁️', d: l => '+12 % Reichweite für alle Zauber (auch Kugeln, Ring, Eissturm)' },
   gi: { n: 'Habgier', ic: '💰', d: l => '+15 % Gold' },
   st: { n: 'Steinthron', ic: '🛡️', d: l => '+25 Thron-Leben und sofort heilen' },
   hq: { n: 'Heilquelle', ic: '💚', d: l => 'Thron heilt +0,7 Leben pro Sekunde' },
@@ -1664,8 +1664,10 @@ const need = l => Math.round(4 + l * 3 + l * l * .4);
 const pl = k => (run && run.pas[k]) || 0;
 const dmgMul = s => (1 + pl('pw') * .12) * (1 + (s === 'arcane' ? Math.max(0, ML('arcane') - 1) : ML(s)) * .1 + (EQ[s] || 0)) * (1 + ML('pw') * .05) * (1 + (EQ.dmg || 0));
 const cdMul = () => Math.pow(.94, pl('ha')) * (1 - ML('focus') * .04) * (1 - (EQ.cd || 0));
-const rng = () => 92 * (1 + pl('wb') * .12) * (1 + (EQ.rng || 0));
-const orbR = lv => (36 + lv * 7) * (1 + pl('wb') * .12);
+// Reichweite: Weitblick und Ausrüstung wirken auf ALLE Zauber gleich (Ziel-Reichweite, Kugeln, Flammenring, Eissturm)
+const RMUL = () => (1 + pl('wb') * .12) * (1 + (EQ.rng || 0));
+const rng = () => 92 * RMUL();
+const orbR = lv => Math.min((40 + lv * 8) * RMUL(), rng() * .9);
 // Arkane Kugeln schwingen in Wellen zwischen Thron und Außenkreis hin und her → treffen die ganze Fläche
 function orbPos(i, n, orr, dt0 = 0) {
   const t = run.orbT + dt0, a = run.orbA + dt0 * run.orbW + i / n * Math.PI * 2;
@@ -1804,14 +1806,14 @@ function cast(k, lv) {
   }
   if (k === 'rg') {
     if (!nearest(1, R * .85).length) return false;
-    const rmax = (52 + lv * 10 + (lv >= 3 ? 12 : 0)) * (1 + pl('wb') * .12) * (1 + U1('rg') * .12), rd = 14 + 6 * (lv - 1) + (lv >= 4 ? 6 : 0);
+    const rmax = Math.min((52 + lv * 10 + (lv >= 3 ? 12 : 0)) * RMUL() * (1 + U1('rg') * .12), rng() * 1.1), rd = 14 + 6 * (lv - 1) + (lv >= 4 ? 6 : 0);
     addFX({ k: 'ring', r: 6, max: rmax, d: rd, hit: new Set(), burn: lv >= 5 ? 3 : 1.6 });
     if (U2('rg') || E2('rg')) addFX({ k: 'ring', r: -20, max: rmax, d: rd * .8, hit: new Set(), burn: E2('rg') ? 3.5 : 1.6 });
     if (E2('rg')) addFX({ k: 'ring', r: -42, max: rmax, d: rd * .8, hit: new Set(), burn: 3.5 });
     snd('ring'); return true;
   }
   if (k === 'nv') {
-    const r = (40 + lv * 5 + (lv >= 3 ? 10 : 0)) * (1 + U1('nv') * .15) * (E2('nv') ? 1.6 : 1); if (!nearest(1, r).length) return false;
+    const r = Math.min((40 + lv * 5 + (lv >= 3 ? 10 : 0)) * RMUL() * (1 + U1('nv') * .15) * (E2('nv') ? 1.6 : 1), rng() * (E2('nv') ? 1.2 : .95)); if (!nearest(1, r).length) return false;
     const fz = (1.1 + (lv >= 2 ? .5 : 0) + (lv >= 5 ? .4 : 0) + E2('nv')) * frostT(), d = 10 + 6 * lv + (lv >= 4 ? 10 : 0);
     aoe(0, 0, r, d, 'frost', e => { if (!e.T.boss) e.frz = Math.max(e.frz, fz); else e.slow = Math.max(e.slow, fz); });
     addFX({ k: 'nova', r, t: .45, max: .45 }); snd('nova'); return true;

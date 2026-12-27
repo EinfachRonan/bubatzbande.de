@@ -55,10 +55,11 @@ let lader=null;const lauf={};
 function L(){if(!lader){lader=new T.GLTFLoader();if(window.MeshoptDecoder)lader.setMeshoptDecoder(window.MeshoptDecoder);}return lader;}
 const UNTEN=/^(root|pelvis|thigh|shin|foot|toe|cape|t[lr]\d)/;
 KF.lade=function(t){if(!T.GLTFLoader||!T.SkeletonUtils||!window.MeshoptDecoder)return Promise.resolve(false);if(lauf[t])return lauf[t];
-  return lauf[t]=MeshoptDecoder.ready.then(()=>new Promise(ok=>L().load((KF.pfad||'modelle/')+(t==='ich'?'ich':'kaempfer-'+t)+'.glb'+V,g=>{
+  return lauf[t]=MeshoptDecoder.ready.then(()=>new Promise(ok=>{const weg=e=>{console.warn('Modell fehlt',t,e);delete lauf[t];ok(false);};
+    fetch((KF.pfad||'modelle/')+(t==='ich'?'ich':'kaempfer-'+t)+'.glb'+V).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer();}).then(b=>L().parse(b,'',g=>{
     g.scene.traverse(o=>{if(o.isMesh)glaetten(o.geometry);});
     if(t==='ich')KF.ich=g;else{const cl={};for(const a of g.animations){const nm=a.name;cl[nm]={u:new T.AnimationClip(nm+'_u',a.duration,a.tracks.filter(k=>UNTEN.test(k.name))),o:new T.AnimationClip(nm+'_o',a.duration,a.tracks.filter(k=>!UNTEN.test(k.name)))};}KF.bereit[t]={g,cl};}
-    ok(true);},undefined,e=>{console.warn('Modell fehlt',t,e);delete lauf[t];ok(false);}))).catch(()=>false);};
+    ok(true);},weg)).catch(weg);})).catch(()=>false);};
 KF.ladeAlle=async function(){await KF.lade('ich');for(const t of 'pnbrqk')await KF.lade(t);};
 /* Figur: {g,tip,update(dt,zustand),spiel(name)} */
 KF.figur=function(t,c,o={}){const B=KF.bereit[t];if(!B||!KF.an)return null;

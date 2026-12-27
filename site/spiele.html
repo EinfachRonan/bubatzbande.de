@@ -323,6 +323,7 @@ footer{margin-top:60px}
 .gr .acts .btn{min-height:48px;font-size:19px}
 .gr .acts .lb{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 16px;border-radius:16px;background:var(--card2);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);font:400 17px/1 var(--hd)}
 .gr .acts .lb:hover{background:#3a2f21}
+.gr.aus:hover{transform:none;box-shadow:5px 6px 0 var(--ink)}.gr.aus .pic img,.gr.aus:hover .pic img{filter:grayscale(1) brightness(.6);transform:none}
 .none{color:var(--mu);text-align:center;padding:40px 0}
 @media (max-width:699px){.gr{grid-template-columns:1fr}.gr .pic{min-height:0;aspect-ratio:16/9;border-right:0;border-bottom:3px solid var(--ink)}.gr .bd{padding:16px}.gr h2{font-size:28px}.gr .acts .btn,.gr .acts .lb{flex:1 1 0;padding:0 10px}}
 </style>
@@ -354,11 +355,12 @@ footer{margin-top:60px}
   <div class="cmsg" id="codeMsg"></div>
   <div class="won" id="won"></div>
 </div></div>
+<script src="spiele-aktiv.js"></script>
 <script src="art.js?v=20261111b"></script>
-<script src="bb.js?v=20261227b"></script>
+<script src="bb.js?v=20261227c"></script>
 <script src="xmas-songs.js?v=20261203b"></script>
 <script src="lofi.js?v=20261203p"></script>
-<script src="games.js?v=20261227h"></script>
+<script src="games.js?v=20261227i"></script>
 <script>
 'use strict';
 function draw() {
@@ -417,9 +419,11 @@ function listDraw(all, b, bsOf, fresh, go) {
   const N = { alle: 'Alle', neu: 'Neu', lb: 'Mit Bestenliste', test: 'Test & Geheim' };
   $('flt').innerHTML = Object.keys(F).filter(k => k === 'alle' || all.some(F[k])).map(k => `<button data-f="${k}" class="${FLT === k ? 'on' : ''}">${N[k]}<span>${all.filter(F[k]).length}</span></button>`).join('');
   $('flt').querySelectorAll('[data-f]').forEach(x => x.onclick = () => { FLT = x.dataset.f; draw(); });
-  $('cnt').textContent = all.length + ' Spiele der Bande – sortiert nach dem letzten Update';
+  $('cnt').textContent = all.some(isOn) ? all.length + ' Spiele der Bande – sortiert nach dem letzten Update' : 'Die Spiele machen gerade Pause. Spielstände und Bestenlisten bleiben gespeichert.';
   const L = all.filter(F[FLT] || F.alle);
   $('list').innerHTML = L.length ? L.map(g => { const bs = bsOf(g), lp = lpMe(g);
+    if (!isOn(g)) return `<div class="gr aus"><div class="pic"><img src="${g.img}" alt="" loading="lazy" style="object-position:${g.pos}"><div class="tg"><span>⏸ Pause</span>${g.sec ? '<span class="sc">Geheim</span>' : ''}</div></div>
+      <div class="bd"><h2>${esc(g.name)}</h2><p>${esc(g.text)}</p><div class="meta">${bs ? `<span class="bst">🏆 ${bs}</span>` : ''}</div>${hasLb(g) ? `<div class="acts"><span class="lb" data-lb="${g.k}">🏆 Bestenliste</span></div>` : ''}</div></div>`;
     return `<a class="gr" href="${g.url}"><div class="pic">${media(g, 1)}<div class="tg">${fresh(g) ? '<span class="nw">Neu</span>' : updF(g) ? '<span class="ud">Update</span>' : ''}${g.sec ? '<span class="sc">Geheim</span>' : ''}<span>${esc(g.tag.replace(/^Testphase · /, 'Test · '))}</span></div></div>
       <div class="bd"><h2>${esc(g.name)}</h2><p>${esc(g.text)}</p><div class="meta">${upT(g) ? `<span>Update: ${upF(upT(g))}</span>` : ''}${lp ? `<span>Zuletzt gespielt: ${upF(lp / 1000)}</span>` : ''}${bs ? `<span class="bst">🏆 ${bs}</span>` : ''}</div>
       <div class="acts"><span class="btn">${go.replace('<svg', '<svg width="16" height="16"')} Spielen</span>${hasLb(g) ? `<span class="lb" data-lb="${g.k}">🏆 Bestenliste</span>` : ''}</div></div></a>`; }).join('') : '<p class="none">Hier ist gerade nichts.</p>';
@@ -510,7 +514,7 @@ $('codeF').onsubmit = async e => {
   try {
     const G = await b.redeem(c);
     msg.textContent = ''; $('codeF').classList.remove('on');
-    $('won').innerHTML = `<div class="ic">🎉</div><b>Du hast „${esc(G.name)}“ freigeschaltet!</b><span class="v">Version ${esc(G.v)}</span><p style="margin-top:10px">${b.loggedIn ? 'Liegt jetzt in deinem Profil. Den Code brauchst du nicht nochmal.' : 'Gilt erstmal nur auf diesem Gerät. Melde dich an und gib den Code nochmal ein, dann liegt es in deinem Profil.'}</p><a class="btn wide" href="${esc(G.url)}">Jetzt spielen</a>`;
+    $('won').innerHTML = `<div class="ic">🎉</div><b>Du hast „${esc(G.name)}“ freigeschaltet!</b><span class="v">Version ${esc(G.v)}</span><p style="margin-top:10px">${b.loggedIn ? 'Liegt jetzt in deinem Profil. Den Code brauchst du nicht nochmal.' : 'Gilt erstmal nur auf diesem Gerät. Melde dich an und gib den Code nochmal ein, dann liegt es in deinem Profil.'}</p>${isOn(G) ? `<a class="btn wide" href="${esc(G.url)}">Jetzt spielen</a>` : '<p>⏸ Das Spiel macht gerade Pause. Sobald es wieder an ist, kannst du direkt loslegen.</p>'}`;
     $('won').classList.add('on');
     draw();
   } catch (x) {

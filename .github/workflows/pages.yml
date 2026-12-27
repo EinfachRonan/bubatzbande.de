@@ -35,6 +35,7 @@ jobs:
         run: |
           touch site/.nojekyll
           python3 scripts/kg_offline.py   # Königsgold-Offline-App (site/kg/) immer aktuell bauen
+          python3 scripts/spiele_pause.py   # pausierte Spiele (site/spiele-aktiv.js) durch die Pause-Seite ersetzen
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

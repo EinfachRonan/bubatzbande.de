@@ -31,6 +31,9 @@ jobs:
       - name: Update-Zeiten der Spiele (für die Startseite)
         run: python3 scripts/updates.py
 
+      - name: Pausierte Spiele durch die Pause-Seite ersetzen (site/spiele-aktiv.js)
+        run: python3 scripts/spiele_pause.py
+
       - name: Verify site
         run: test -f site/index.html
 

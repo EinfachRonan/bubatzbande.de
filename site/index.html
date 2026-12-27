@@ -351,6 +351,7 @@ footer{margin-top:60px}
 .gi .lbi{width:38px;height:38px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;background:var(--card2);border:2px solid var(--ink)}
 .gi .lbi:hover{background:var(--gold)}
 .gi .pl{width:40px;height:40px;flex:none;border-radius:12px;background:var(--ac);color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:flex;align-items:center;justify-content:center}.gi .pl svg{width:15px;height:15px}
+.gi.aus:hover{transform:none;box-shadow:3px 4px 0 var(--ink)}.gi.aus .th img{filter:grayscale(1) brightness(.6)}.gi.aus b{color:var(--mu)}
 /* Bestenliste */
 .lp{background:linear-gradient(180deg,#261e14,#1b150e);border:3px solid var(--ink);border-radius:22px;box-shadow:5px 6px 0 var(--ink);padding:16px 14px 14px}
 .lp .sec{padding:0 4px}
@@ -516,9 +517,11 @@ body,.xmas body{background-attachment:scroll!important}
   <p>Merge-Puzzle-Kampf: Kacheln aufs Feld, Pfad bauen, Waffen sammeln, Kisten knacken und Level für Level den Goblin-Turm stürmen.</p>
   <a class="btn wide" id="annGo" href="bollwerk/">▶ Jetzt spielen</a><button class="later" id="annX">Später</button></div>
 </div></div>
+<script src="spiele-aktiv.js"></script>
 <script>
 (function () { // Neues-Spiel-Hinweis: jeder sieht ihn einmal (pro Gerät)
   var K = 'bb_ann', ID = 'bw1', el = document.getElementById('ann');
+  if (window.AKTIV && AKTIV.bollwerk === false) return; // Spiel macht Pause
   try { if (localStorage.getItem(K) === ID) return; } catch (e) {}
   var seen = function () { try { localStorage.setItem(K, ID); } catch (e) {} };
   setTimeout(function () { el.classList.add('on'); }, 700);
@@ -528,10 +531,10 @@ body,.xmas body{background-attachment:scroll!important}
 })();
 </script>
 <script src="art.js?v=20261111b"></script>
-<script src="bb.js?v=20261227b"></script>
+<script src="bb.js?v=20261227c"></script>
 <script src="xmas-songs.js?v=20261203b"></script>
 <script src="lofi.js?v=20261203p"></script>
-<script src="games.js?v=20261227h"></script>
+<script src="games.js?v=20261227i"></script>
 <script>
 'use strict';
 function draw() {
@@ -553,22 +556,25 @@ function draw() {
   const sec = SECRET.concat(mBeta).filter(g => b && b.secret && b.secret(g.k));
   const all = sortGames(GAMES.concat(mFrei, sec));
   // Ganz oben: das Spiel, das DU zuletzt gespielt hast (im Konto, geräteübergreifend). Noch nichts gespielt → neuestes Update
-  const hot = all.slice().sort((x, y) => (lpMe(y) - lpMe(x)) || (plMe(y) - plMe(x)))[0];
+  const play = all.filter(isOn); // ohne pausierte Spiele
+  const hot = play.slice().sort((x, y) => (lpMe(y) - lpMe(x)) || (plMe(y) - plMe(x)))[0];
   const isHot = hot && (lpMe(hot) > 0 || plMe(hot) > 0);
   // Neues Update (letzte 3 Tage) kommt bei allen ganz nach oben – bis man es nach dem Update gespielt hat
   // NEU_BIS: Spiel fest ganz oben bis zu dieser Zeit (bei allen, auch wenn schon gespielt), z. B. { drill: Date.UTC(2026, 10, 27, 19, 0) }
-  const pin = all.find(isRel); // neues Spiel (7 Tage) – das neueste steht ganz oben
-  const nu = pin || all[0], isNew = !!pin || (nu && upT(nu) && Date.now() / 1000 - upT(nu) < 3 * 86400 && lpMe(nu) < upT(nu) * 1000);
-  const top = isNew ? nu : isHot ? hot : all[0], rest = all.filter(g => g !== top);
+  const pin = play.find(isRel); // neues Spiel (7 Tage) – das neueste steht ganz oben
+  const nu = pin || play[0], isNew = !!pin || (nu && upT(nu) && Date.now() / 1000 - upT(nu) < 3 * 86400 && lpMe(nu) < upT(nu) * 1000);
+  const top = isNew ? nu : isHot ? hot : all[0], rest = play.length ? all.filter(g => g !== top) : all;
   const bsOf = g => { const bs = b && b.best(g.k); return bs ? b.fmt(g.k, bs.s) : ''; };
   const tb = bsOf(top);
   document.documentElement.style.setProperty('--glow', glow(top));
-  $('topG').innerHTML = `<a class="fc" href="${top.url}" style="--g:${glow(top)}"><div class="pic">${media(top)}<span class="bdg${isNew ? ' nu' : ''}">${pin ? '💥 Neues Spiel' : isNew ? '💥 Neues Update' : isHot ? '▶ Zuletzt gespielt' : '⭐ Top-Spiel'}</span></div><div class="bd"><small>${esc(top.tag.replace(/^Testphase · /, 'Test · '))}${upT(top) ? ' · Update ' + upF(upT(top)) : ''}</small><h3>${esc(top.name)}</h3><p>${esc(top.text)}</p><div class="ft"><span class="btn">${go.replace('<svg', '<svg width="16" height="16"')} Spielen</span>${hasLb(top) ? `<span class="lbk" data-lb="${top.k}">🏆 Bestenliste</span>` : ''}${tb ? `<span class="bsx">Dein Bestwert: ${tb}</span>` : ''}</div></div></a>`;
+  if (!play.length) $('topG').innerHTML = `<div class="fc"><div class="pic"><img src="krieg/img/hoehle.jpg" alt=""><span class="bdg">⏸ Pause</span></div><div class="bd"><h3>Die Spiele machen Pause</h3><p>Wir bauen gerade weiter. Spielstände und Bestenlisten bleiben gespeichert.</p></div></div>`;
+  else $('topG').innerHTML = `<a class="fc" href="${top.url}" style="--g:${glow(top)}"><div class="pic">${media(top)}<span class="bdg${isNew ? ' nu' : ''}">${pin ? '💥 Neues Spiel' : isNew ? '💥 Neues Update' : isHot ? '▶ Zuletzt gespielt' : '⭐ Top-Spiel'}</span></div><div class="bd"><small>${esc(top.tag.replace(/^Testphase · /, 'Test · '))}${upT(top) ? ' · Update ' + upF(upT(top)) : ''}</small><h3>${esc(top.name)}</h3><p>${esc(top.text)}</p><div class="ft"><span class="btn">${go.replace('<svg', '<svg width="16" height="16"')} Spielen</span>${hasLb(top) ? `<span class="lbk" data-lb="${top.k}">🏆 Bestenliste</span>` : ''}${tb ? `<span class="bsx">Dein Bestwert: ${tb}</span>` : ''}</div></div></a>`;
   const fresh = g => isRel(g); // „Neu“ = neues Spiel (7 Tage)
   const updF = g => !isRel(g) && upT(g) && Date.now() / 1000 - upT(g) < 3 * 86400; // frisch geupdatet
   $('games').innerHTML = rest.map(g => { const bs = bsOf(g);
+    if (!isOn(g)) return `<div class="gi aus"><div class="th"><img src="${g.img}" alt="" loading="lazy" style="object-position:${g.pos}"></div><div class="tx"><b>${esc(g.name)}</b><small><i>Pause</i>${bs ? `<span class="bst">🏆 ${bs}</span>` : ''}</small></div>${hasLb(g) ? `<span class="lbi" data-lb="${g.k}" role="button" aria-label="Bestenliste ${esc(g.name)}">🏆</span>` : ''}</div>`;
     return `<a class="gi" href="${g.url}" style="--g:${glow(g)}"><div class="th">${media(g, 1)}</div><div class="tx"><b>${esc(g.name)}</b><small>${fresh(g) ? '<i class="nw">Neu</i>' : updF(g) ? '<i class="ud">Update</i>' : ''}${g.sec ? '<i class="sc">Geheim</i>' : ''}${bs ? `<span class="bst">🏆 ${bs}</span>` : esc(g.tag.replace(/^Testphase · /, 'Test · '))}</small></div>${hasLb(g) ? `<span class="lbi" data-lb="${g.k}" role="button" aria-label="Bestenliste ${esc(g.name)}">🏆</span>` : ''}<span class="pl">${go}</span></a>`; }).join('');
-  $('chG').textContent = all.length + ' Spiele';
+  $('chG').textContent = play.length ? play.length + (play.length === 1 ? ' Spiel' : ' Spiele') : 'Spiele in Pause';
   lbTabs(all);
   $('allN').textContent = 'Alle ' + all.length + ' ›';
   // Deine Bestwerte
@@ -688,7 +694,7 @@ $('codeF').onsubmit = async e => {
   try {
     const G = await b.redeem(c);
     msg.textContent = ''; $('codeF').classList.remove('on');
-    $('won').innerHTML = `<div class="ic">🎉</div><b>Du hast „${esc(G.name)}“ freigeschaltet!</b><span class="v">Version ${esc(G.v)}</span><p style="margin-top:10px">${b.loggedIn ? 'Liegt jetzt in deinem Profil. Den Code brauchst du nicht nochmal.' : 'Gilt erstmal nur auf diesem Gerät. Melde dich an und gib den Code nochmal ein, dann liegt es in deinem Profil.'}</p><a class="btn wide" href="${esc(G.url)}">Jetzt spielen</a>`;
+    $('won').innerHTML = `<div class="ic">🎉</div><b>Du hast „${esc(G.name)}“ freigeschaltet!</b><span class="v">Version ${esc(G.v)}</span><p style="margin-top:10px">${b.loggedIn ? 'Liegt jetzt in deinem Profil. Den Code brauchst du nicht nochmal.' : 'Gilt erstmal nur auf diesem Gerät. Melde dich an und gib den Code nochmal ein, dann liegt es in deinem Profil.'}</p>${isOn(G) ? `<a class="btn wide" href="${esc(G.url)}">Jetzt spielen</a>` : '<p>⏸ Das Spiel macht gerade Pause. Sobald es wieder an ist, kannst du direkt loslegen.</p>'}`;
     $('won').classList.add('on');
     draw();
   } catch (x) {

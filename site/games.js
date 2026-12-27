@@ -37,6 +37,8 @@ const SECRET = [
 let MARIO = [], MFREI = [];
 const mGame = (g, frei) => ({ k: g.k, url: g.url, name: g.name, img: g.img, pos: '50% 50%', text: g.text || '', tag: (frei ? '' : 'Testphase · ') + (g.art ? g.art + ' · ' : '') + 'v' + g.v + ' · von Mario', sec: frei ? 0 : 1, cls: 'xl' });
 Promise.all(['mario-spiele.json', 'mario-frei.json'].map(f => fetch(f + '?' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []))).then(([a, f]) => { MARIO = Array.isArray(a) ? a : []; MFREI = Array.isArray(f) ? f : []; (typeof draw === 'function' && draw()); });
+// Pausiert? Schalter pro Spiel in spiele-aktiv.js (false = Pause)
+const isOn = g => !(window.AKTIV && window.AKTIV[g.url.replace(/\/.*$/, '')] === false);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
 const B = () => window.BB;
@@ -68,4 +70,4 @@ const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const REL_TAGE = 7;
 const relT = g => g && g.rel ? new Date(g.rel + 'T00:00:00').getTime() : 0;
 const isRel = g => !!relT(g) && Date.now() - relT(g) < REL_TAGE * 864e5;
-const sortGames = list => list.map((g, i) => ({ g, i })).sort((x, y) => (isRel(y.g) - isRel(x.g)) || (isRel(x.g) && isRel(y.g) ? relT(y.g) - relT(x.g) : 0) || (upT(y.g) - upT(x.g)) || (x.i - y.i)).map(x => x.g);
+const sortGames = list => list.map((g, i) => ({ g, i })).sort((x, y) => (isOn(y.g) - isOn(x.g)) || (isRel(y.g) - isRel(x.g)) || (isRel(x.g) && isRel(y.g) ? relT(y.g) - relT(x.g) : 0) || (upT(y.g) - upT(x.g)) || (x.i - y.i)).map(x => x.g);

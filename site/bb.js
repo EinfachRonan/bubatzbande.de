@@ -745,7 +745,7 @@
     open('board'); tab = 'invg';
     ov.innerHTML = `<div class="bb-box"><button class="bb-x" aria-label="Schließen">✕</button><div class="bb-h">Einladen</div>
       <div class="bb-sub">Wozu willst du ${esc(names)} einladen? Du machst den Raum auf, ${ids.length > 1 ? 'sie bekommen' : 'er oder sie bekommt'} sofort eine Anfrage.</div>
-      ${Object.entries(INV).map(([g, x]) => `<button class="bb-game" data-g="${g}"><i>${x.ico}</i><span><b>${esc(x.name)}</b><small>${esc(x.what)}</small></span>›</button>`).join('')}
+      ${Object.entries(INV).filter(([g]) => !(window.AKTIV && window.AKTIV[g] === false)).map(([g, x]) => `<button class="bb-game" data-g="${g}"><i>${x.ico}</i><span><b>${esc(x.name)}</b><small>${esc(x.what)}</small></span>›</button>`).join('') || '<div class="bb-mut">Gerade machen alle Spiele Pause.</div>'}
       <button class="bb-back" id="bbBack" style="margin-top:10px">‹ Zurück</button></div>`;
     ov.querySelector('.bb-x').onclick = close;
     ov.querySelector('#bbBack').onclick = () => { tab = 'friends'; render(); };

@@ -38,4 +38,8 @@ Sagt Mario z. B. „Neues Spiel, in die Beta mit Code 1234“:
 5. Konto-Funktionen: `<script src="../bb.js"></script>` einbinden; Spielstand im Konto mit `BB.cloud.put('m-<name>', daten)` / `await BB.cloud.get('m-<name>')`.
 6. Für **alle** freigeben (raus aus der Beta) kann nur Ronan: Ordnername in `site/mario-frei.json` eintragen.
 
+## Pausierte Spiele
+
+In `site/spiele-aktiv.js` steht pro Spiel `true` (spielbar) oder `false` (Pause). Pausierte Spiele können normal weitergebaut und gepusht werden, sind live aber nicht spielbar. Anschalten nur, wenn Ronan es sagt. `scripts/spiele_pause.py` läuft nur im Deploy: lokal nicht im Repo ausführen, es überschreibt die Spiele-Seiten.
+
 Ronan selbst darf wie bisher alles ändern und direkt auf `master` pushen.

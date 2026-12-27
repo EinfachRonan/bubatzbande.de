@@ -15,7 +15,7 @@ $GAMES = [
   'ol'     => ['asc' => false, 'min' => 1, 'max' => 1e12],
   'wk'     => ['asc' => false, 'min' => 1, 'max' => 1e12],
   'sm'     => ['asc' => false, 'min' => 1, 'max' => 100000],
-  'kz'     => ['asc' => false, 'min' => 1, 'max' => 500],
+  'kz'     => ['asc' => false, 'min' => 1, 'max' => 5000],
   'uf'     => ['asc' => false, 'min' => 1, 'max' => 10000000],
   'kr'     => ['asc' => false, 'min' => 1, 'max' => 100000],
   'schach' => ['asc' => true,  'min' => 5, 'max' => 36000],

@@ -87,7 +87,7 @@ class Figur {
   }
   zurueck() {
     this.tr = null; for (const n of this.bl) { const b = this.k[n]; b.userData.eltern.add(b); b.position.copy(b.userData.p0); b.quaternion.identity(); this.cur[n] = [0, 0, 0]; b.userData.h = null; } if (this.root) this.root.rotation.set(-Math.PI / 2, 0, 0);
-    this.u.uDis.value = 0; this.u.uFlash.value.setRGB(0, 0, 0); this.clip = null; this.t = Math.random() * 9; this.weg = Math.random() * 9;
+    this.u.uDis.value = 0; this.u.uFlash.value.setRGB(0, 0, 0); this.clip = null; this.einzugZ = this.vollZ = this.blasZ = this.luftZ = this.einzug = this.voll = this.blas = 0; this.t = Math.random() * 9; this.weg = Math.random() * 9;
   }
 }
 const _m = new THREE.Matrix4();
@@ -112,12 +112,9 @@ const STIL = {
   corvin: { schritt: 2.3, bein: 25, knie: 40, arm: 9, vor: 4, halt: { uarmR: [-16, 0, 10], farmR: [-46, 0, 0], uarmL: [-12, 0, -12], farmL: [-34, 0, 0], head: [6, 0, 0] }, wackel: 4 },
   orgrimm: { schritt: 2.6, bein: 26, knie: 34, arm: 20, vor: 9, halt: { uarmR: [-8, 0, 4], farmR: [-20, 0, 0], uarmL: [-8, 0, -4], farmL: [-20, 0, 0] }, wackel: 7 },
   atropos: { schritt: 2.5, bein: 27, knie: 42, arm: 12, vor: 7, halt: { uarmR: [-14, 0, 14], farmR: [-44, 0, 0], uarmL: [-14, 0, -14], farmL: [-44, 0, 8], head: [6, 0, 0] }, wackel: 5 },
-  kampan: { schritt: 1.3, bein: 26, knie: 42, arm: 8, vor: 3, halt: { uarmR: [-20, 0, 7], farmR: [-68, 0, 0], uarmL: [-16, 0, -4], farmL: [-62, 0, 30] }, wackel: 3 },
-  cantor: { schritt: 1.1, bein: 16, knie: 22, arm: 5, vor: 2, halt: { uarmR: [-26, -3, 4], farmR: [-62, 0, 0], uarmL: [-20, 0, -10], farmL: [-68, 0, 14], head: [4, 0, 0] }, wackel: 2 },
-  bordun: { schritt: 1.3, bein: 28, knie: 44, arm: 10, vor: 5, halt: { uarmR: [-24, 0, 16], farmR: [-58, 0, 0], uarmL: [-10, 0, -16], farmL: [-22, 0, 0] }, wackel: 4 },
-  vesper: { schritt: 1.4, bein: 30, knie: 48, arm: 10, vor: 8, halt: { uarmR: [-22, 0, 16], farmR: [-76, 0, 16], uarmL: [-30, 0, -16], farmL: [-66, 0, -16], head: [-4, 0, 0] }, wackel: 3 }
+  kampan: { schritt: .92, bein: 24, knie: 30, arm: 9, vor: 2, halt: { uarmR: [-6, 0, 6], farmR: [-14, 0, 0], uarmL: [4, 0, -4], farmL: [-8, 0, 0] }, wackel: 10 }
 };
-STIL.gloeckner.umh = STIL.kampan.umh = STIL.corvin.umh = STIL.cantor.umh = STIL.eulchor.umh = STIL.vesper.umh = 1;
+STIL.gloeckner.umh = STIL.corvin.umh = STIL.eulchor.umh = 1;
 function zweibein(f, v, dt) {
   const s = STIL[f.name] || STIL.metronom, P = {}; f.weg += v * dt / s.schritt * Math.PI; const a = Math.min(1, v / (s.schritt * 1.3)), ph = f.weg, S = Math.sin(ph), C = Math.cos(ph), at = Math.sin(f.t * 1.9), H = f.g.scale.x;
   for (const n in s.halt) add(P, n, ...s.halt[n]);
@@ -137,6 +134,27 @@ function zweibein(f, v, dt) {
   if (f.name === 'metronom') add(P, 'jaw', 0, Math.sin(f.t * 3.3) * 30, 0); else if (f.k.jaw) add(P, 'jaw', 4 + Math.max(0, Math.sin(f.t * 2.7)) * 6);
   return P;
 }
+/* Kampan: alter, schwerer Gang. Der Hals wippt nach, Laternen und Tuch schwingen, in der Glocke zieht er alles ein */
+function schildkroete(f, v, dt) {
+  const P = zweibein(f, v, dt), a = Math.min(1, v / 1.2), S = Math.sin(f.weg), C = Math.cos(f.weg), t = f.t, e = f.einzug = (f.einzug || 0) + ((f.einzugZ || 0) - (f.einzug || 0)) * (1 - Math.exp(-dt * (f.einzugZ ? 20 : 10)));
+  add(P, 'neck', S * 0 + Math.sin(t * .9) * 2.5 - Math.abs(C) * 7 * a, 0, Math.sin(t * .47) * 7); add(P, 'neck2', Math.sin(t * .9 - .7) * 2 + Math.abs(C) * 6 * a, 0, Math.sin(t * .47 - .5) * 6); add(P, 'head', -Math.sin(t * .9 - 1.2) * 3, 0, Math.sin(t * .47 - .9) * 8); add(P, 'jaw', 3 + Math.max(0, Math.sin(t * .8)) * 3);
+  const sw = f.pendel = f.pendel || [0, 0], z = S * 13 * a + Math.sin(t * 1.3) * 3; sw[1] += ((z - sw[0]) * 26 - sw[1] * 2.2) * dt; sw[0] += sw[1] * dt; for (const q of ['L', 'R']) add(P, 'lat' + q, Math.sin(t * 1.7 + (q === 'L')) * 5 - 6 * a, sw[0] * 1.5, 0);
+  add(P, 'bart', Math.sin(t * 1.1) * 3 + 9 * a, 0, sw[0] * .6); add(P, 'tuch', -Math.max(S, -S) * 16 * a + Math.sin(t * 1.4) * 2, 0, -S * 4 * a); add(P, 'tuch2', 10 * a + Math.sin(t * 1.2) * 2);
+  const k = Math.max(.03, 1 - e * .97); for (const n of ['uarmL', 'uarmR', 'thighL', 'thighR', 'neck']) f.k[n].scale.setScalar(k); f.k.tuch.scale.setScalar(k); f.k.tuch2.scale.setScalar(k); return P;
+}
+/* Bordun: hüpft statt zu laufen, hockt im Stand, bläht den Kehlsack */
+const buckel = (x, a, b) => x <= a || x >= b ? 0 : Math.sin((x - a) / (b - a) * Math.PI);
+function kroete(f, v, dt) {
+  const P = {}, a = Math.min(1, v / 1.4), t = f.t; f.weg += Math.min(2.5, v / 1.9) * dt; const p = f.weg % 1, luft = Math.max(f.luftZ || 0, buckel(p, .2, .86) * a), duck = Math.max(buckel(p, .84, 1.2) + buckel(p + 1, .84, 1.2), 0) * a, st = Math.max(0, Math.sin((p - .2) / .3 * Math.PI)) * (p > .2 && p < .5 ? 1 : 0) * a, at = Math.sin(t * 1.5);
+  const streck = Math.max(st, f.luftZ || 0);
+  for (const [q, g] of [['L', 1], ['R', -1]]) { add(P, 'thigh' + q, 52 * streck - 14 * duck + 6 * luft, 0, g * 6 * luft); add(P, 'shin' + q, -46 * streck + 18 * duck + 14 * luft * (1 - streck)); add(P, 'foot' + q, 44 * streck - 6 * duck); add(P, 'uarm' + q, -34 * luft + 12 * duck + at * 2, 0, 10 * luft * (g > 0 ? -1 : 1)); add(P, 'farm' + q, -14 * luft + 10 * duck); add(P, 'hand' + q, 18 * luft); }
+  add(P, 'pelvis', 10 * luft - 6 * duck); add(P, 'chest', at * 1.2 - 5 * luft + 8 * duck); add(P, 'head', -10 * luft + 6 * duck + Math.sin(t * .7) * 2, 0, Math.sin(t * .53) * 9 * (1 - a)); add(P, 'spine', at * .8);
+  P._h = [0, 0, luft * .24 * (f.luftZ ? .2 : 1) - duck * .11 + at * .006];
+  const w = f.federn = f.federn || [0, 0], z = luft * 16 - duck * 18; w[1] += ((z - w[0]) * 60 - w[1] * 5) * dt; w[0] += w[1] * dt; for (let i = 0; i < 3; i++) add(P, 'pf' + i, w[0] * .55 + Math.sin(t * 2 + i) * 1.2, 0, (i - 1) * w[0] * .3); add(P, 'balg', w[0] * .3);
+  /* Kehlsack: ruhiges Pumpen, ab und zu ein dicker Quaker, beim Dudeln voll */
+  const zy = (t * .23) % 1, qu = zy > .8 ? Math.abs(Math.sin((zy - .8) / .2 * Math.PI * 3)) : 0, voll = f.voll = (f.voll || 0) + ((f.vollZ || 0) - (f.voll || 0)) * (1 - Math.exp(-dt * 7)), bl = f.blas = (f.blas || 0) + ((f.blasZ || 0) - (f.blas || 0)) * (1 - Math.exp(-dt * 6)), dud = bl * (.5 + .5 * Math.sin(t * 10.1));
+  const s = 1 + .07 * Math.sin(t * 5.2) + qu * .42 + dud * .5; f.k.sack.scale.set(s, s * 1.05, s); add(P, 'jaw', qu * 5 + dud * 7); const b = 1 + voll * .17 + voll * .035 * Math.sin(t * 7); f.k.spine.scale.set(b, b, 1 + voll * .03); f.k.chest.scale.set(1 / (1 + (b - 1) * .75), 1 / (1 + (b - 1) * .75), 1); const lg = 1 + bl * .1 * Math.sin(t * 10.1 + 2) + bl * .1; f.k.balg.scale.set(lg, lg, lg); return P;
+}
 /* Spinne: acht Beine im Wechselschritt */
 const WI = [32, 66, 108, 146], _ax = new THREE.Vector3(), _z = new THREE.Vector3(0, 0, 1);
 function spinne(f, v, dt, P) {
@@ -153,7 +171,7 @@ function spinnePose(f, v) {
 }
 Figur.prototype.bewege = function (dt, v = 0) {
   this.t += dt; if (this.tr) { this.truemmer(dt); return; }
-  const sp = this.k.abd, k = 1 - Math.exp(-dt * (this.steif || 16)); this.kk = k; let P = sp ? spinnePose(this, v) : zweibein(this, v, dt);
+  const sp = this.k.abd, k = 1 - Math.exp(-dt * (this.steif || 16)); this.kk = k; let P = sp ? spinnePose(this, v) : this.name === 'kampan' ? schildkroete(this, v, dt) : this.name === 'bordun' ? kroete(this, v, dt) : zweibein(this, v, dt);
   if (this.clip) {
     const c = this.clip; c.t += dt * c.tempo; const Q = clipPose(c.c, c.t), e = c.c.d || c.c.k[c.c.k.length - 1][0], ein = Math.min(1, c.t / .09), aus = c.c.halten ? 1 : Math.max(0, Math.min(1, (e - c.t) / .16)), w = ein * aus;
     for (const n in Q) { const p = P[n] || N0, q = Q[n], s = c.c.plus && n !== '_h' && !c.c.plus.includes(n) ? 0 : 1; P[n] = [p[0] * (1 - w * s) + q[0] * w, p[1] * (1 - w * s) + q[1] * w, p[2] * (1 - w * s) + q[2] * w]; }
@@ -168,6 +186,10 @@ const BEIDE = { uarmR: [-172, 0, 10], farmR: [-34, 0, 0], uarmL: [-172, 0, -10],
 const HOCKE = { thighL: [-62, 0, 0], thighR: [-56, 0, 0], shinL: [92, 0, 0], shinR: [88, 0, 0], footL: [-26, 0, 0], footR: [-26, 0, 0], chest: [22, 0, 0], spine: [22, 0, 0], uarmR: [40, 0, 14], farmR: [-40, 0, 0], uarmL: [40, 0, -14], farmL: [-40, 0, 0], _h: [0, 0, -.34] };
 const BRUELL = { uarmR: [-30, 0, 74], farmR: [-60, 0, 0], uarmL: [-30, 0, -74], farmL: [-60, 0, 0], chest: [-22, 0, 0], spine: [-14, 0, 0], head: [-24, 0, 0], jaw: [34, 0, 0] }, WERF = { uarmR: [-70, 0, -8], farmR: [-14, 0, 0], uarmL: [-88, 0, 10], farmL: [-6, 0, 0], chest: [12, 0, 20], spine: [6, 0, 8] };
 const BZ = P => ({ uarmL: [P.uarmR[0], 0, P.uarmR[2] * .5 - 10], farmL: [-40, 0, 30], gripR: [60, 0, 0] });
+/* zusammengezogen in der Glocke: der Panzer kippt nach vorne, die Öffnung zeigt zum Boden */
+const KAPSEL = { pelvis: [18, 0, 0], spine: [24, 0, 0], chest: [26, 0, 0], _h: [0, .16, -.6] };
+const KWEIT = { uarmR: [-34, 0, 74], farmR: [-10, 0, 0], gripR: [-20, 0, 40], chest: [2, 0, -34], spine: [2, 0, -20], pelvis: [0, 0, -10], neck: [0, 0, 26], uarmL: [-30, 0, -20] }, KDURCH = { uarmR: [-58, 0, -40], farmR: [6, 0, 0], gripR: [4, 0, -40], chest: [10, 0, 36], spine: [6, 0, 22], pelvis: [0, 0, 12], neck: [0, 0, -30], uarmL: [30, 0, -30] };
+const KHOCH = { uarmR: [-140, 0, 20], farmR: [-40, 0, 0], gripR: [-50, 0, 0], uarmL: [-120, 0, -10], farmL: [-40, 0, 0], chest: [-16, 0, -10], spine: [-10, 0, 0], neck: [14, 0, 0], _h: [0, .04, .05] }, KTIEF = { uarmR: [-44, 0, -12], farmR: [16, 0, 0], gripR: [24, 0, 0], uarmL: [-30, 0, 6], chest: [26, 0, 10], spine: [20, 0, 0], neck: [-26, 0, 0], head: [-10, 0, 0], thighL: [-30, 0, 0], thighR: [-24, 0, 0], shinL: [40, 0, 0], shinR: [36, 0, 0], jaw: [16, 0, 0], _h: [0, -.05, -.12] };
 KZ.CLIP = {
   hieb: { k: [[0, {}], [.55, HOLEN], [.72, HOLEN], [.84, UNTEN, 'hart'], [1.05, UNTEN], [1.35, {}]], t: .8 },
   seite: { k: [[0, {}], [.5, WEIT], [.68, WEIT], [.84, DURCH, 'hart'], [1.05, DURCH], [1.35, {}]], t: .78 },
@@ -193,11 +215,21 @@ KZ.CLIP = {
   /* Hiebe der Helden: kurz ausholen, durchziehen, zurück */
   hr: { k: [[0, {}], [.11, WEIT], [.24, DURCH, 'hart'], [.36, DURCH], [.56, {}]], t: .2 }, hl: { k: [[0, {}], [.1, Object.assign({}, DURCH, { uarmR: [-96, 0, -62], farmR: [-46, 0, 0] })], [.24, Object.assign({}, WEIT, { farmR: [-10, 0, 0], chest: [8, 0, -40] }), 'hart'], [.36, WEIT], [.56, {}]], t: .2 },
   ho: { k: [[0, {}], [.17, Object.assign({}, HOLEN, { _h: [0, 0, .05] })], [.3, Object.assign({}, UNTEN, { thighL: [-40, 0, 0], shinL: [40, 0, 0], thighR: [14, 0, 0], shinR: [26, 0, 0], _h: [0, -.1, -.13] }), 'hart'], [.46, UNTEN], [.74, {}]], t: .26 },
-  zr: { k: [[0, {}], [.2, Object.assign({}, WEIT, BZ(WEIT))], [.4, Object.assign({}, DURCH, BZ(DURCH)), 'hart'], [.56, DURCH], [.86, {}]], t: .32 }, zl: { k: [[0, {}], [.2, Object.assign({}, DURCH, BZ(DURCH))], [.4, Object.assign({}, WEIT, BZ(WEIT)), 'hart'], [.56, WEIT], [.86, {}]], t: .32 },
-  wucht: { k: [[0, {}], [.26, BEIDE], [.42, WUCHT, 'hart'], [.7, WUCHT], [1, {}]], t: .42 },
-  stoss: { k: [[0, {}], [.09, { uarmL: [-10, 0, -20], farmL: [-110, 0, 20], chest: [6, 0, 24], spine: [10, 0, 8] }], [.17, { uarmL: [-68, 0, 10], farmL: [-24, 0, 20], chest: [18, 0, -26], spine: [18, 0, -10], uarmR: [30, 0, 20], farmR: [-60, 0, 0], thighL: [-50, 0, 0], shinL: [50, 0, 0], thighR: [30, 0, 0], shinR: [20, 0, 0] }, 'hart'], [.36, { uarmL: [-68, 0, 10], farmL: [-24, 0, 20], chest: [18, 0, -26], spine: [18, 0, -10], uarmR: [30, 0, 20], farmR: [-60, 0, 0] }], [.55, {}]], t: .17 },
-  block: { halten: 1, k: [[0, {}], [.09, { uarmL: [-38, 0, 10], farmL: [-58, 0, 34], chest: [10, 0, -16], spine: [10, 0, -6], uarmR: [16, 0, 24], farmR: [-84, 0, 0], head: [-6, 0, 12], _h: [0, 0, -.06] }]] },
-  kreisel: { halten: 1, k: [[0, {}], [.14, { uarmR: [-80, 0, 50], farmR: [-10, 0, 0], gripR: [66, 0, 0], uarmL: [-80, 0, 30], farmL: [-16, 0, 40], chest: [10, 0, 0], spine: [8, 0, 0], _h: [0, 0, -.1] }]] },
+  /* Kampan: in die Glocke ducken, rollen, läuten */
+  block: { halten: 1, k: [[0, {}], [.09, KAPSEL]] }, rolle: { halten: 1, k: [[0, {}], [.08, KAPSEL]] },
+  laeuten: { k: [[0, KAPSEL], [.12, { spine: [-10, 0, 0], chest: [-16, 0, 0], neck: [-14, 0, 0], uarmR: [-60, 0, 60], uarmL: [-60, 0, -60], jaw: [22, 0, 0], _h: [0, 0, .05] }, 'hart'], [.3, { spine: [-6, 0, 0], chest: [-10, 0, 8], uarmR: [-50, 0, 60], uarmL: [-50, 0, -60], jaw: [18, 0, 0] }], [.6, {}]] },
+  /* Bordun: Patscher links und rechts, Bauchplatscher, Zunge, Ausspucken, Landung, Dudelsack */
+  pr: { k: [[0, {}], [.09, { uarmR: [-40, 0, 62], farmR: [-40, 0, 0], handR: [-30, 0, 0], chest: [-4, 0, -30], spine: [0, 0, -14], head: [0, 0, 24] }], [.2, { uarmR: [-86, 0, -34], farmR: [8, 0, 0], handR: [26, 0, 0], chest: [14, 0, 34], spine: [8, 0, 18], head: [-12, 0, -30], _h: [0, -.12, 0] }, 'hart'], [.3, { uarmR: [-70, 0, -48], chest: [12, 0, 38], spine: [8, 0, 18], head: [-10, 0, -30], _h: [0, -.1, 0] }], [.5, {}]], t: .18 },
+  pl: { k: [[0, {}], [.09, { uarmL: [-40, 0, -62], farmL: [-40, 0, 0], handL: [-30, 0, 0], chest: [-4, 0, 30], spine: [0, 0, 14], head: [0, 0, -24] }], [.2, { uarmL: [-86, 0, 34], farmL: [8, 0, 0], handL: [26, 0, 0], chest: [14, 0, -34], spine: [8, 0, -18], head: [-12, 0, 30], _h: [0, -.12, 0] }, 'hart'], [.3, { uarmL: [-70, 0, 48], chest: [12, 0, -38], spine: [8, 0, -18], head: [-10, 0, 30], _h: [0, -.1, 0] }], [.5, {}]], t: .18 },
+  bauch: { k: [[0, {}], [.17, { spine: [-14, 0, 0], chest: [-22, 0, 0], head: [-8, 0, 0], uarmR: [-90, 0, 70], uarmL: [-90, 0, -70], thighL: [40, 0, 0], thighR: [40, 0, 0], shinL: [-46, 0, 0], shinR: [-46, 0, 0], footL: [20, 0, 0], footR: [20, 0, 0], _h: [0, .05, .34] }], [.3, { spine: [16, 0, 0], chest: [10, 0, 0], head: [-26, 0, 0], jaw: [16, 0, 0], uarmR: [-30, 0, 78], uarmL: [-30, 0, -78], thighL: [-16, 0, -10], thighR: [-16, 0, 10], shinL: [24, 0, 0], shinR: [24, 0, 0], _h: [0, -.2, -.17] }, 'hart'], [.46, { spine: [14, 0, 0], chest: [8, 0, 0], head: [-20, 0, 0], uarmR: [-24, 0, 70], uarmL: [-24, 0, -70], thighL: [-14, 0, -8], thighR: [-14, 0, 8], shinL: [20, 0, 0], shinR: [20, 0, 0], _h: [0, -.18, -.14] }], [.74, {}]], t: .3 },
+  zunge: { k: [[0, {}], [.05, { head: [10, 0, 0], neck: [6, 0, 0], jaw: [10, 0, 0], _h: [0, .06, -.04] }], [.12, { head: [-14, 0, 0], neck: [10, 0, 0], chest: [10, 0, 0], jaw: [40, 0, 0], uarmR: [10, 0, 10], uarmL: [10, 0, -10], _h: [0, -.12, 0] }, 'hart'], [.3, { head: [-14, 0, 0], neck: [10, 0, 0], chest: [10, 0, 0], jaw: [42, 0, 0], _h: [0, -.1, 0] }], [.38, { jaw: [0, 0, 0], head: [8, 0, 0], chest: [-6, 0, 0] }, 'hart'], [.6, {}]], t: .12 },
+  spuck: { k: [[0, {}], [.07, { chest: [-16, 0, 0], head: [-14, 0, 0], jaw: [0, 0, 0], _h: [0, .08, .02] }], [.13, { chest: [16, 0, 0], head: [-10, 0, 0], neck: [12, 0, 0], jaw: [46, 0, 0], uarmR: [20, 0, 20], uarmL: [20, 0, -20], _h: [0, -.14, -.02] }, 'hart'], [.3, { chest: [12, 0, 0], head: [-8, 0, 0], jaw: [30, 0, 0], _h: [0, -.1, 0] }], [.5, {}]], t: .1 },
+  satz: { k: [[0, { thighL: [-20, 0, 0], thighR: [-20, 0, 0], shinL: [20, 0, 0], shinR: [20, 0, 0], _h: [0, 0, -.12] }], [.12, { thighL: [70, 0, 6], thighR: [70, 0, -6], shinL: [-64, 0, 0], shinR: [-64, 0, 0], footL: [60, 0, 0], footR: [60, 0, 0], pelvis: [26, 0, 0], uarmR: [-70, 0, 20], uarmL: [-70, 0, -20], head: [-26, 0, 0] }, 'hart'], [.6, { thighL: [30, 0, 14], thighR: [30, 0, -14], shinL: [-16, 0, 0], shinR: [-16, 0, 0], footL: [30, 0, 0], footR: [30, 0, 0], pelvis: [4, 0, 0], uarmR: [-96, 0, 50], uarmL: [-96, 0, -50], head: [-10, 0, 0], jaw: [18, 0, 0] }], [1.05, { thighL: [-20, 0, 10], thighR: [-20, 0, -10], shinL: [16, 0, 0], shinR: [16, 0, 0], uarmR: [-60, 0, 60], uarmL: [-60, 0, -60], jaw: [22, 0, 0] }], [1.3, {}]], t: .12 },
+  lande: { k: [[0, { spine: [12, 0, 0], chest: [10, 0, 0], head: [-16, 0, 0], jaw: [14, 0, 0], uarmR: [-10, 0, 50], uarmL: [-10, 0, -50], thighL: [-20, 0, -8], thighR: [-20, 0, 8], shinL: [28, 0, 0], shinR: [28, 0, 0], _h: [0, 0, -.2] }], [.14, { spine: [10, 0, 0], chest: [8, 0, 0], uarmR: [-8, 0, 44], uarmL: [-8, 0, -44], thighL: [-16, 0, 0], thighR: [-16, 0, 0], shinL: [22, 0, 0], shinR: [22, 0, 0], _h: [0, 0, -.16] }], [.42, {}]] },
+  dudel: { k: [[0, {}], [.3, { chest: [-18, 0, 0], spine: [-10, 0, 0], head: [-14, 0, 0], jaw: [20, 0, 0], uarmR: [-60, 0, 50], farmR: [-60, 0, 0], uarmL: [30, 0, -30], farmL: [-90, 0, 0], _h: [0, 0, .08] }], [.9, { chest: [-14, 0, 0], spine: [-8, 0, 0], head: [-18, 0, 0], jaw: [26, 0, 0], uarmR: [-70, 0, 56], farmR: [-60, 0, 0], uarmL: [36, 0, -30], farmL: [-96, 0, 0], _h: [0, 0, .06] }], [1.3, {}]], t: .3 },
+  /* Kampans Klöppel: schwer ausholen, der Kopf der Waffe zieht nach */
+  kr: { k: [[0, {}], [.17, KWEIT], [.32, KDURCH, 'hart'], [.46, KDURCH], [.72, {}]], t: .28 }, kl: { k: [[0, {}], [.17, KDURCH], [.32, KWEIT, 'hart'], [.46, KWEIT], [.72, {}]], t: .28 },
+  ko: { k: [[0, {}], [.27, KHOCH], [.44, KTIEF, 'hart'], [.62, KTIEF], [.95, {}]], t: .4 },
   rufen: { k: [[0, {}], [.4, { uarmR: [-150, 0, 34], farmR: [-20, 0, 0], uarmL: [-130, 0, -40], farmL: [-30, 0, 0], chest: [-20, 0, 0], head: [-22, 0, 0] }], [1.1, { uarmR: [-164, 0, 26], farmR: [-8, 0, 0], uarmL: [-140, 0, -40], farmL: [-20, 0, 0], chest: [-24, 0, 0], head: [-26, 0, 0] }], [1.5, {}]], t: .4 },
   jubel: { k: [[0, {}], [.4, { uarmR: [-150, 0, 16], farmR: [-20, 0, 0], chest: [-10, 0, 0], head: [-10, 0, 0] }], [1.3, { uarmR: [-156, 0, 16], farmR: [-16, 0, 0], chest: [-12, 0, 0], head: [-12, 0, 0] }], [1.8, {}]] },
 };

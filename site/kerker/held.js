@@ -1,7 +1,7 @@
 /* KERKERZEIT – der sichtbare Held: Figur, Bewegungen zu den Angriffen, Schulterkamera, Klang- und Lichteffekte. */
 'use strict';
 (() => {
-const V3 = THREE.Vector3, { S, clamp, lerp } = KZ, _a = new V3(), _b = new V3(), _q = new THREE.Quaternion(), HOEHE = { vesper: .86, cantor: .87, kampan: 1.04, bordun: 1 };
+const V3 = THREE.Vector3, { S, clamp, lerp } = KZ, _a = new V3(), _b = new V3(), _q = new THREE.Quaternion(), HOEHE = { vesper: .86, cantor: .87, kampan: 1.08, bordun: 1 };
 let sicht = 'dritte'; try { sicht = localStorage.getItem('kerker_sicht') || sicht; } catch (e) {}
 KZ.dritte = sicht !== 'ich';
 KZ.sichtWechsel = () => { KZ.dritte = !KZ.dritte; try { localStorage.setItem('kerker_sicht', KZ.dritte ? 'dritte' : 'ich'); } catch (e) {} };
@@ -9,16 +9,12 @@ KZ.sichtWechsel = () => { KZ.dritte = !KZ.dritte; try { localStorage.setItem('ke
 const TAT = {
   vesper: { h0: ['Schlag_1', .42, .16, .8], h1: ['Schlag_2', .4, .14, .76], h2: ['Schlag_3', .62, .22, 1.15], zwei: ['Lockruf', .8, .1, 2], q: ['Springen', .7, .42, 1.25], ult: ['Morgenlicht_Start', .5, 0, .53] },
   cantor: { h0: ['Dreiklang_1', .42, .12, .85], h1: ['Dreiklang_2', .34, .06, .84], h2: ['Dreiklang_3_Geweihstoss', .42, .04, 1.1], zwei: ['Pfeifengasse', .66, .2, 1.5], q: ['Dreiklang_2', .34, .06, .9], ult: ['Crescendo_Laden', 1.4, 0, 1.5] },
-  kampan: { h0: 'hr', h1: 'hl', h2: 'ho', q: 'stoss', block: 'block', ult: 'rufen' },
-  bordun: { h0: 'zr', h1: 'zl', zwei: 'wucht', q: 'kreisel', ult: 'rufen' }
+  kampan: { h0: 'kr', h1: 'kl', h2: 'ko', rolle: 'rolle', block: 'block', laeuten: 'laeuten', ult: 'laeuten' },
+  bordun: { h0: 'pr', h1: 'pl', h2: 'bauch', zunge: 'zunge', spuck: 'spuck', satz: 'satz', lande: 'lande', ult: 'dudel' }
 };
 const HD = KZ.held = { f: null, dreh: 0, waffen: [], abst: 3 };
-/* Waffen, die besser werden, hängen an der Greifhand */
-KZ.bewaffne = (f, kl, st, WF) => {
-  const c = KZ.KLASSEN[kl]; if (f.waffen) for (const w of f.waffen) w.parent && w.parent.remove(w); f.waffen = []; f.klinge = null; if (f.fertig) { for (const m of f.leucht) m.emissiveIntensity = .95 + .4 * st; return; }
-  const an = (n, k, dreh, p) => { const w = KZ.netz(WF, n, f.u); dreh.isMatrix4 ? w.quaternion.setFromRotationMatrix(dreh) : w.rotation.set(...dreh); w.position.set(...p); f.k[k].add(w); f.waffen.push(w); return w; };
-  f.klinge = an(c.waffe + st, 'gripR', [-Math.PI / 2, 0, 0], [0, 0, 0]); const b = new THREE.Box3(); f.klinge.traverse(m => { if (m.isMesh) { m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox); m.frustumCulled = false; } }); f.oben = b.max.y; if (c.links === 'schild') { f.schild = an('schild', 'farmL', new THREE.Matrix4().makeBasis(new V3(.86, 0, .51), new V3(0, -1, 0), new V3(.51, 0, -.86)), [.1, .06, -.29]); f.schild.traverse(m => { m.frustumCulled = false; if (m.isMesh && m.material.type === 'MeshBasicMaterial') m.material.color.multiplyScalar(.42); }); }
-};
+/* Alle vier tragen ihre Waffe am Körper; eine bessere Stimmung lässt die Leuchtteile heller glühen */
+KZ.bewaffne = (f, kl, st) => { for (const m of f.leucht || []) m.emissiveIntensity = (f.fertig ? .95 : .9) + .4 * st; };
 KZ.heldBau = (WF, st) => {
   if (HD.f && HD.f.name !== S.kl) { KZ.gibZurueck(HD.f); HD.f = null; } if (!HD.f) { HD.f = KZ.holeFigur(S.kl); HD.f.flink = 42; KZ.scene.add(HD.f.g); HD.dreh = S.yaw; HD.kipp = 0; } HD.f.g.scale.setScalar(HOEHE[S.kl]); KZ.bewaffne(HD.f, S.kl, st, WF); HD.f.g.visible = KZ.dritte;
 };
@@ -26,7 +22,7 @@ KZ.heldWeg = () => { if (HD.f) { KZ.gibZurueck(HD.f); HD.f = null; } };
 /* t: Sekunden bis zum Treffer */
 KZ.tat = (n, t, o = {}) => {
   const f = HD.f, T = f && TAT[S.kl][n]; if (!T) return; HD.kampf = .9 + t;
-  if (!f.fertig) { const c = KZ.CLIP[T]; f.spiele(c, c.t ? Math.max(.7, c.t / t) : 1); HD.halt = T === 'block' ? 'block' : T === 'kreisel' ? 'wirbel' : null; return; }
+  if (!f.fertig) { const c = KZ.CLIP[T]; f.spiele(c, c.t ? Math.max(.7, c.t / t) : 1); HD.halt = T === 'block' ? 'block' : T === 'rolle' ? 'rolle' : null; return; }
   const v = (T[1] - T[2]) / t; f.aktion(T[0], { ab: T[2], bis: T[3], tempo: v });
   if (n === 'ult') { const L = S.kl === 'vesper' ? [[.5, 'Morgenlicht_Laden', 0], [1, 'Morgenlicht_Loslassen', 1]] : [[.55, 'Crescendo_Halten', 0], [.92, 'Crescendo_Loslassen', 1]]; for (const [z, m, los] of L) KZ.nach(z, () => { if (HD.f === f) f.aktion(m, los ? { tempo: S.kl === 'vesper' ? .72 : 1 } : { halten: 1 }); }); }
 };
@@ -37,17 +33,19 @@ KZ.heldFigurLauf = (dt) => {
   const f = HD.f; if (!f) return; f.g.visible = KZ.dritte && HD.abst > .95; HD.kampf = Math.max(0, (HD.kampf || 0) - dt);
   const v = Math.hypot(S.vx, S.vz), zu = HD.kampf > 0 || S.block || S.at > 0; let ziel = S.yaw + Math.PI; if (!zu && v > .6 && !S.tot) ziel = Math.atan2(S.vx, S.vz); else if (!zu && v <= .6 && HD.ruhe !== undefined) { const d = Math.atan2(Math.sin(ziel - HD.dreh), Math.cos(ziel - HD.dreh)); if (Math.abs(d) < 1.1) ziel = HD.dreh; } HD.ruhe = 1;
   let d = ziel - HD.dreh; d = Math.atan2(Math.sin(d), Math.cos(d)); HD.dreh += d * (1 - Math.exp(-dt * (zu ? 22 : 11)));
-  if (HD.halt === 'block' && !S.block || HD.halt === 'wirbel' && !(S.wirbel > 0)) { f.clip = null; HD.halt = null; }
+  if (HD.halt === 'block' && !S.block || HD.halt === 'rolle' && !(S.rolle > 0)) { f.clip = null; HD.halt = null; }
   const sterb = S.tot ? 1 : 0; if (sterb && !HD.tot) { HD.tot = 1; if (!f.fertig) f.spiele(KZ.CLIP.sterben); } if (!sterb) HD.tot = 0; HD.kipp = f.fertig ? lerp(HD.kipp || 0, sterb, 1 - Math.exp(-dt * 4)) : 0;
-  f.g.position.set(S.x, S.y - HD.kipp * .02, S.z); f.g.rotation.set(-HD.kipp * 1.45, HD.dreh + (S.wirbel > 0 ? (S.wkDreh || 0) : 0), 0, 'YXZ'); f.bewege(dt, S.y > .05 ? v * .4 : v); if (S.y > .05 && f.fertig && !HD.luft && !f.ein.some(e => !e.weg)) f.aktion('Springen', { ab: .45, bis: 1.35, tempo: 1.2 }); HD.luft = S.y > .05;
+  if (S.rolle > 0) { HD.dreh = S.m.weg + Math.PI; HD.roll = (HD.roll || 0) + dt * v * 1.25; } else if (HD.roll) { HD.roll %= Math.PI * 2; HD.roll = HD.roll > 6 || HD.roll < .05 ? 0 : HD.roll + dt * 16; } const ro = HD.roll || 0, mitte = .5; f.g.rotation.set(ro - HD.kipp * 1.45, HD.dreh, 0, 'YXZ'); f.g.position.set(S.x, S.y - HD.kipp * .02, S.z); if (ro) { _a.set(0, mitte, 0).applyEuler(f.g.rotation); f.g.position.x -= _a.x; f.g.position.y += mitte - _a.y; f.g.position.z -= _a.z; }
+  if (S.kl === 'kampan') { f.einzugZ = S.block || S.rolle > 0 ? 1 : 0; const r = (S.m.res || 0) / 100; for (const m of f.leucht) m.emissiveIntensity = .75 + r * r * 5 + (r >= 1 ? Math.sin(KZ.uniZeit.value * 14) * 1.2 : 0); } if (S.kl === 'bordun') { f.vollZ = S.m.bauch ? 1 : 0; f.blasZ = S.rausch > 0 ? 1 : 0; f.luftZ = S.y > .1 && !f.clip ? .8 : 0; }
+  f.bewege(dt, S.y > .05 ? v * .4 : v); if (S.y > .05 && f.fertig && !HD.luft && !f.ein.some(e => !e.weg)) f.aktion('Springen', { ab: .45, bis: 1.35, tempo: 1.2 }); HD.luft = S.y > .05;
   KZ.probe(S.x, S.z, f.u.uAmb.value); f.u.uAmb.value.multiplyScalar(.95).addScalar(.028); if (S.treff > .8) f.u.uFlash.value.setRGB(.55, .08, .05); else f.u.uFlash.value.multiplyScalar(Math.exp(-dt * 9)); if (S.rausch > 0) f.u.uFlash.value.r = Math.max(f.u.uFlash.value.r, .04 + .03 * Math.sin(KZ.uniZeit.value * 9));
   KZ.spurM.uniforms.f.value.set(S.rune ? KZ.RUNEN[S.rune].f : KZ.KLASSEN[S.kl].farbe); f.g.updateMatrixWorld(true);
-  const c = KZ.KLASSEN[S.kl], nah = !c.combo[0].fern, an = KZ.dritte && nah && f.g.visible && (S.at > .12 || S.wirbel > 0) && S.block === 0; if (f.klinge) { const m = f.klinge.matrixWorld; spur(SP[0], an, _a.set(0, f.oben, 0).applyMatrix4(m), _b.set(0, f.oben * (S.kl === 'bordun' ? .55 : .3), 0).applyMatrix4(m), dt); spur(SP[1], false, _a, _b, dt); } else [['HandR', 'LowerArmR'], ['HandL', 'LowerArmL']].forEach(([h, u], i) => { if (!f.k[h]) { spur(SP[i], false, _a, _b, dt); return; } f.k[h].getWorldPosition(_a); f.k[u].getWorldPosition(_b); _b.subVectors(_a, _b); const A = _a.clone().addScaledVector(_b, 1.15); spur(SP[i], an, A, _a.clone(), dt); });
+  const c = KZ.KLASSEN[S.kl], nah = !c.combo[0].fern, an = KZ.dritte && nah && f.g.visible && S.at > .12 && !S.block; if (f.k.gripR) { const l = S.kl === 'kampan' ? 1.1 : .22, m = f.k.gripR.matrixWorld, n = f.k.gripL.matrixWorld; spur(SP[0], an, _a.set(0, -l, 0).applyMatrix4(m), _b.set(0, l > 1 ? -.55 : .06, 0).applyMatrix4(m), dt); spur(SP[1], an && l < 1, _a.set(0, -l, 0).applyMatrix4(n), _b.set(0, .06, 0).applyMatrix4(n), dt); } else [['HandR', 'LowerArmR'], ['HandL', 'LowerArmL']].forEach(([h, u], i) => { if (!f.k[h]) { spur(SP[i], false, _a, _b, dt); return; } f.k[h].getWorldPosition(_a); f.k[u].getWorldPosition(_b); _b.subVectors(_a, _b); const A = _a.clone().addScaledVector(_b, 1.15); spur(SP[i], an, A, _a.clone(), dt); });
 };
 /* Schulterkamera: rechts hinter dem Helden, rückt vor Wänden und Säulen heran */
 const frei3 = (x, z) => !KZ.wand(x, z) && !KZ.wand(x + .18, z) && !KZ.wand(x - .18, z) && !KZ.wand(x, z + .18) && !KZ.wand(x, z - .18);
 KZ.schulter = (cam, dt) => {
-  const h = KZ.hoch, s = Math.sin(S.yaw), c = Math.cos(S.yaw), cp = Math.cos(S.pitch), sp = Math.sin(S.pitch), py = S.y * .8 + 1.62; HD.gross = lerp(HD.gross || 0, S.at > 0 && S.unv > .3 && S.at > .6 ? 1 : 0, 1 - Math.exp(-dt * 4)); let rechts = (h ? .42 : .86) + HD.gross * (h ? .3 : .75), weit = (h ? 3.5 : 3.05) + HD.gross * 1.3 + (S.at > 0 && S.wirbel > 0 ? .5 : 0) + (KZ.boss ? .7 : 0); let r = 0; while (r < rechts && frei3(S.x + c * (r + .08), S.z - s * (r + .08))) r += .08; HD.r = lerp(HD.r === undefined ? r : HD.r, r, 1 - Math.exp(-dt * 10));
+  const h = KZ.hoch, s = Math.sin(S.yaw), c = Math.cos(S.yaw), cp = Math.cos(S.pitch), sp = Math.sin(S.pitch), py = S.y * .8 + 1.62; HD.gross = lerp(HD.gross || 0, S.at > 0 && S.unv > .3 && S.at > .6 ? 1 : 0, 1 - Math.exp(-dt * 4)); let rechts = (h ? .42 : .86) + (S.kl === 'kampan' ? .2 : 0) + HD.gross * (h ? .3 : .75), weit = (h ? 3.5 : 3.05) + ({ kampan: 1.05, bordun: .7 }[S.kl] || 0) + HD.gross * 1.3 + (S.rolle > 0 ? 1.1 : 0) + (S.m && S.m.satz ? .8 : 0) + (KZ.boss ? .7 : 0); let r = 0; while (r < rechts && frei3(S.x + c * (r + .08), S.z - s * (r + .08))) r += .08; HD.r = lerp(HD.r === undefined ? r : HD.r, r, 1 - Math.exp(-dt * 10));
   const X = S.x + c * HD.r, Z = S.z - s * HD.r; let w = .4; while (w < weit) { const n = w + .12, x = X + s * cp * n, z = Z + c * cp * n, y = py + .28 - sp * n; if (!frei3(x, z) || y < .22 || y > KZ.deckeAn(S.x, S.z) - .3) break; w = n; } HD.abst = w < HD.abst ? lerp(HD.abst, w, 1 - Math.exp(-dt * 30)) : lerp(HD.abst, w, 1 - Math.exp(-dt * 5)); const a = HD.abst;
   cam.position.set(X + s * cp * a, py + .28 - sp * a, Z + c * cp * a);
 };

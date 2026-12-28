@@ -2,9 +2,15 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Kerkerzeit</title>
-<meta name="claude:search" content="Kerkerzeit ist ein Dungeon-Actionspiel im Browser: Als Mondfalterin Vesper, Hirsch-Dirigent Cantor, Glockenwächter Kampan oder Paukenschläger Bordun gegen Wellen der Verstummten in einer versunkenen Abtei. Vier Bosse, Tore, Truhen, Runen und Schreine. Für PC und Handy.">
+<title>Kerkerzeit (v0.3)</title>
+<meta name="claude:search" content="Kerkerzeit ist ein Dungeon-Actionspiel im Browser: Als Mondfalterin Vesper, Hirsch-Dirigent Cantor, Glockenschildkröte Kampan oder Krötenpfeifer Bordun gegen Wellen der Verstummten in einer versunkenen Abtei. Vier Bosse, Tore, Truhen, Runen und Schreine. Für PC und Handy.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kerkerzeit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b090a">
 <style>
 @font-face{font-family:Pirata;src:url(pirata-one-latin-400.woff2) format('woff2');font-display:block}
@@ -53,6 +59,8 @@ h1,h2,.pi{font-family:Pirata,serif;font-weight:400;line-height:1}
 #tipp{position:absolute;left:50%;top:62%;transform:translateX(-50%);display:none;align-items:center;gap:11px;background:rgba(14,10,10,.85);padding:10px 16px;text-shadow:none;width:max-content;max-width:88vw}#tipp.an{display:flex}#tipp b{color:var(--gold);white-space:nowrap}#tipp b.arm{color:#e0705a}#tipp kbd svg{width:18px;height:18px}
 #ansage{position:absolute;left:0;right:0;top:21%;text-align:center;opacity:0;padding:0 16px}#ansage b{display:block;font:400 clamp(44px,7vw,84px)/1 Pirata,serif}#ansage span{color:var(--bein);font-size:20px}#ansage.an{animation:ans 3.4s both}@keyframes ans{0%{opacity:0;transform:scale(1.12);filter:blur(6px)}9%{opacity:1;transform:none;filter:none}80%{opacity:1}100%{opacity:0}}
 #ruf{position:absolute;left:0;right:0;top:41%;text-align:center;font:800 21px/1 Aleg,sans-serif;opacity:0;transition:opacity .2s}#ruf.an{opacity:1}#ruf.gross{font:400 52px/1 Pirata,serif;color:#ffd9a0}
+#mech{position:absolute;left:50%;bottom:calc(30px + var(--su));transform:translateX(-50%);width:min(230px,20vw);text-align:center;font-weight:800;color:var(--bein)}#mech span{display:block;font-size:16px;margin-bottom:4px}#mechb{height:9px}#mechb i{background:linear-gradient(90deg,#c98a35,#ffd98a);transform:scaleX(0)}#mechb u{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,245,220,.55);z-index:1}#mechp{display:flex;justify-content:center;gap:7px}#mechp svg{width:25px;height:25px;color:rgba(233,220,192,.42);filter:drop-shadow(0 1px 2px #000);transition:color .12s,transform .12s}#mechp .an{color:#ffd98a;transform:scale(1.14);filter:drop-shadow(0 0 5px #ffab3a)}#mech.voll span{color:#ffdf9c}#mech.voll #mechb i{background:linear-gradient(90deg,#ffb84a,#fff0c0)}[hidden]{display:none!important}
+.touch #mech{bottom:auto;top:calc(118px + var(--so));width:190px}
 #boni{position:absolute;left:0;right:0;top:calc(112px + var(--so));text-align:center;font-weight:800;color:var(--gold);white-space:pre}
 #boss{position:absolute;left:50%;top:calc(22px + var(--so));transform:translateX(-50%);width:min(600px,52vw);text-align:center;opacity:0;transition:opacity .5s}#boss.an{opacity:1}#bossn{font-size:36px}#bosst{color:var(--matt);margin-left:10px}#boss .balken{height:13px;margin-top:5px}#bossf{background:linear-gradient(#e0572c,#8c1c14)}
 #wunde{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px;opacity:0}#wunde::before{content:"";position:absolute;left:50%;top:0;width:110px;height:26px;margin-left:-55px;border-radius:60% 60% 0 0/100% 100% 0 0;border-top:7px solid #e8303a}#wunde.an{animation:wu .9s both}@keyframes wu{0%{opacity:.95}100%{opacity:0}}
@@ -88,7 +96,7 @@ h1,h2,.pi{font-family:Pirata,serif;font-weight:400;line-height:1}
   <div id="leben"><div class="gz"><span data-i="gold"></span><b id="goldz">0</b><span id="goldp"></span><div id="perks"></div></div><div class="balken"><i id="hpz"></i><i id="hpf"></i><span id="hpt"></span></div><div class="balken" id="st"><i id="stf"></i></div></div>
   <div id="welle"><div class="pi" id="wellez"></div><div id="naechste"></div></div>
   <div id="boss"><span class="pi" id="bossn"></span><span id="bosst"></span><div class="balken"><i id="bossz"></i><i id="bossf"></i></div></div>
-  <div id="boni"></div><div id="ansage"><b></b><span></span></div><div id="ruf"></div><div id="tipp"></div><div id="stick"><i></i></div>
+  <div id="mech"><span></span><div id="mechp"></div><div class="balken" id="mechb"><u></u><i></i></div></div><div id="boni"></div><div id="ansage"><b></b><span></span></div><div id="ruf"></div><div id="tipp"></div><div id="stick"><i></i></div>
   <div id="tasten"><div class="ta" id="ft" data-f="trank" data-i="trank"><em></em><kbd>F</kbd></div><div class="ta" id="f2" data-f="zwei"><em></em></div><div class="ta" id="fq" data-f="q"><em></em></div><div class="ta" id="fu" data-f="ult"><em></em></div><div class="ta nurtouch" id="fj" data-f="sprung" data-i="sprung"></div><div class="ta nurtouch" id="fh" data-f="hieb" data-i="schwert"></div></div>
   <button class="ta" id="bpause" aria-label="Pause" data-i="pause"></button>
 </div>
@@ -99,10 +107,14 @@ h1,h2,.pi{font-family:Pirata,serif;font-weight:400;line-height:1}
   <div class="unten"><div id="klassen"><button data-k="vesper">Vesper</button><button data-k="cantor">Cantor</button><button data-k="kampan">Kampan</button><button data-k="bordun">Bordun</button></div><div class="start"><span id="best"></span> <button class="neben" id="heim" hidden>Zur Startseite</button> <button class="haupt" id="los">Hinab in die Abtei</button></div></div>
 </div>
 <div class="fenster" id="segen"><h2>Wähle einen Segen</h2><div class="karten"></div></div>
-<div class="fenster" id="pause"><h2>Pause</h2><button class="haupt" id="weiter">Weiterkämpfen</button><div class="hilfe"><kbd>W A S D</kbd><span>Laufen, mit Umschalt rennen</span><kbd>Linke Maustaste</kbd><span>Angreifen, gedrückt halten geht auch</span><kbd>Rechte Maustaste</kbd><span>Zweite Fähigkeit, bei Kampan Block</span><kbd>Q / R</kbd><span>Fähigkeit und Ultimate</span><kbd>Leertaste</kbd><span>Springen, auch über Schockwellen</span><kbd>F / E</kbd><span>Heiltrank trinken, Dinge benutzen</span><kbd>V</kbd><span>Kamera wechseln</span></div><label>Umsehen <input type="range" id="maus" min=".3" max="2.5" step=".1"></label><div class="knopfe"><button class="neben" id="sicht"></button><button class="neben" id="gfx"></button><button class="neben" id="aufgeben">Aufgeben</button></div></div>
+<div class="fenster" id="pause"><h2>Pause</h2><button class="haupt" id="weiter">Weiterkämpfen</button><div class="hilfe"><kbd>W A S D</kbd><span>Laufen, mit Umschalt rennen</span><kbd>Linke Maustaste</kbd><span>Angreifen, gedrückt halten geht auch</span><kbd>Rechte Maustaste</kbd><span>Zweite Fähigkeit, bei Kampan gedrückt halten</span><kbd>Q / R</kbd><span>Fähigkeit und Ultimate</span><kbd>Leertaste</kbd><span>Springen, auch über Schockwellen (Vesper gleitet beim Halten)</span><kbd>F / E</kbd><span>Heiltrank trinken, Dinge benutzen</span><kbd>V</kbd><span>Kamera wechseln</span></div><label>Umsehen <input type="range" id="maus" min=".3" max="2.5" step=".1"></label><div class="knopfe"><button class="neben" id="sicht"></button><button class="neben" id="gfx"></button><button class="neben" id="aufgeben">Aufgeben</button></div></div>
 <div class="fenster" id="ende"><h2></h2><div id="endz"></div><div class="knopfe"><button class="haupt" id="nochmal">Nochmal</button><button class="neben" id="zumenue">Figur wechseln</button></div></div>
-<script>window.AUFSEITE=1</script><script src="../bb.js?v=20261227c"></script>
+<script>
+// Konto-System nur auf bubatzbande.de laden; als App (GitHub Pages) läuft alles lokal
+window.AUFSEITE = /(^|\.)bubatzbande\.de$/.test(location.hostname);
+if (AUFSEITE) document.write('<script src="../bb.js?v=20261227c"><\/script>');
+</script>
 <script src="three.min.js"></script><script src="GLTFLoader.js"></script><script src="SkeletonUtils.js"></script><script src="meshopt_decoder.js"></script>
-<script src="figuren.js"></script><script src="welt.js"></script><script src="klang.js"></script><script src="kampf.js"></script><script src="held.js"></script><script src="spiel.js"></script>
+<script src="figuren.js"></script><script src="welt.js"></script><script src="klang.js"></script><script src="kampf.js"></script><script src="held.js"></script><script src="mechanik.js"></script><script src="spiel.js"></script>
 </body>
 </html>

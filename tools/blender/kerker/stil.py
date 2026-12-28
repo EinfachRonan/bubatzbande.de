@@ -4,6 +4,21 @@ from kit import *
 CREME=(.62,.53,.40);GREIGE=(.40,.34,.28);GRAU=(.27,.23,.25);PFLAUME=(.17,.055,.095);AUBERGINE=(.045,.026,.05);BRAUN=(.17,.075,.04);DUNKEL=(.07,.035,.025);NACHT=(.024,.04,.105);OCKER=(.45,.24,.07);MESSING=(.80,.52,.20);STAHL=(.55,.56,.60);RUSS=(.022,.02,.026);LICHT=(1.,.72,.38);TINTE=(.02,.035,.05)
 def mix(a,b,t): return tuple(x+(y-x)*t for x,y in zip(a,b))
 J=dict(hip=(.1,0,.93),knee=(.115,-.02,.5),ank=(.115,.02,.09),toe=(.125,-.14,.03),sh=(.2,.01,1.43),el=(.27,.03,1.14),wr=(.31,-.02,.88),ha=(.315,-.04,.8))
+def eigen(licht=None,**P):
+    """Eigene Farbwelt je Figur: überschreibt die Grundfarben nur für diese eine Baufunktion (z. B. BRAUN=...), damit sich keine zwei Figuren ähneln"""
+    def d(f):
+        def g(*a,**k):
+            W=(f.__globals__,globals());alt=[{n:w[n] for n in P if n in w} for w in W]
+            for w in W: w.update(P)
+            try: F=f(*a,**k)
+            finally:
+                for w,o in zip(W,alt): w.update(o)
+            if licht:
+                for p in F.parts:
+                    if p['m']=='licht': p['tint']=licht
+            return F
+        return g
+    return d
 def rig(F,umhang=False,kiefer=False,J=J,mitte=None):
     M=dict(pelvis=((0,0,.95),(0,0,1.06)),spine=((0,0,1.06),(0,0,1.24)),chest=((0,0,1.24),(0,.01,1.46)),neck=((0,.01,1.48),(0,0,1.57)),head=((0,0,1.57),(0,-.01,1.8)),jaw=((0,.01,1.625),(0,-.09,1.56)));M.update(mitte or {})
     F.bone('root',None,(0,0,0),(0,0,.1))

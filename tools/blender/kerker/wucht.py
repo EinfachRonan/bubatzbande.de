@@ -3,26 +3,26 @@
 from mensch import *
 from kit import _bm
 JW=dict(hip=(.135,0,.95),knee=(.180,-.03,.54),ank=(.210,.02,.13),toe=(.230,-.16,.04),sh=(.300,.01,1.47),el=(.425,.04,1.15),wr=(.505,-.03,.87),ha=(.530,-.06,.76))
-BRONZE=(.50,.235,.075);HGOLD=(.70,.37,.095)
+BRONZE=(.44,.205,.070);HGOLD=(.56,.285,.080)
 def L_(a,b,t): return a+(b-a)*t
 # ---------------- Gemalte Oberflächen ----------------
-def malen(k,T,Q,ka,ti,hell=1.75,dunkel=.34,licht=(.70,1.16),fleck=(.86,1.10),sc=3.2):
+def malen(k,T,Q,ka,ti,hell=1.45,dunkel=.34,licht=(.70,1.16),fleck=(.86,1.10),sc=3.2):
     """Grundfarbe mit gemaltem Licht von oben, hellen Kanten und dunklen Kehlen"""
-    g=k.noise(sc,Q,3);x=k.n('SeparateXYZ');k.set(x.inputs[0],k.n('NewGeometry').outputs['Normal']);nz=k.step(-.9,.95,x.outputs[2]);c=k.mix(k.step(.3,.7,g),k.mix(1.,T,(fleck[0],)*3,'MULTIPLY'),k.mix(1.,T,(fleck[1],)*3,'MULTIPLY'));c=k.mix(1.,c,k.mix(nz,(licht[0]*.96,licht[0]*.94,licht[0]*1.06),(licht[1],licht[1],licht[1]*.97)),'MULTIPLY');c=k.mix(k.m('MULTIPLY',ti,.85),c,k.mix(1.,T,(dunkel,dunkel*.92,dunkel),'MULTIPLY'));return k.mix(k.m('MULTIPLY',ka,.8),c,k.mix(.10,k.mix(1.,T,(hell,)*3,'MULTIPLY'),(1.,.93,.82)))
+    g=k.noise(sc,Q,3);x=k.n('SeparateXYZ');k.set(x.inputs[0],k.n('NewGeometry').outputs['Normal']);nz=k.step(-.9,.95,x.outputs[2]);c=k.mix(k.step(.3,.7,g),k.mix(1.,T,(fleck[0],)*3,'MULTIPLY'),k.mix(1.,T,(fleck[1],)*3,'MULTIPLY'));c=k.mix(1.,c,k.mix(nz,(licht[0]*.96,licht[0]*.94,licht[0]*1.06),(licht[1],licht[1],licht[1]*.97)),'MULTIPLY');c=k.mix(k.m('MULTIPLY',ti,.85),c,k.mix(1.,T,(dunkel,dunkel*.92,dunkel),'MULTIPLY'));return k.mix(k.m('MULTIPLY',ka,.5),c,k.mix(.05,k.mix(1.,T,(hell,)*3,'MULTIPLY'),(1.,.93,.82)))
 def risse(k,Q,sc=5.,ab=.56):
-    w=k.vor(sc,k.mix(.10,Q,k.n('TexNoise').outputs[1]),'DISTANCE_TO_EDGE');m=k.step(ab,ab+.05,k.noise(2.6,Q,2));return k.m('MULTIPLY',k.step(.020,.006,w),m),k.m('MULTIPLY',k.step(.050,.022,w),m)
+    w=k.vor(sc,k.mix(.10,Q,k.n('TexNoise').outputs[1]),'DISTANCE_TO_EDGE');m=k.step(ab,ab+.05,k.noise(2.6,Q,2));return k.m('MULTIPLY',k.step(.026,.002,w),m),k.m('MULTIPLY',k.step(.050,.022,w),m)
 @art
 def platte_(k,T,Q,pt,ao,ka,ti):
-    r,l=risse(k,Q);c=malen(k,T,Q,ka,ti);c=k.mix(k.m('MULTIPLY',l,.40),c,k.mix(1.,T,(1.6,1.55,1.5),'MULTIPLY'));c=k.mix(k.m('MULTIPLY',r,.85),c,k.mix(1.,T,(.25,.23,.25),'MULTIPLY'));return dict(farbe=c,rau=.56,metall=.22,hoehe=k.m('MULTIPLY',r,-1.),relief=.006,ao=.9)
+    r,l=risse(k,Q);c=malen(k,T,Q,ka,ti);c=k.mix(k.m('MULTIPLY',l,.08),c,k.mix(1.,T,(1.6,1.55,1.5),'MULTIPLY'));c=k.mix(k.m('MULTIPLY',r,.24),c,k.mix(1.,T,(.25,.23,.25),'MULTIPLY'));return dict(farbe=c,rau=.56,metall=.22,hoehe=k.m('MULTIPLY',r,-1.),relief=.0012,ao=.9)
 @art
 def bronze(k,T,Q,pt,ao,ka,ti):
-    n=k.noise(26,Q,3);c=malen(k,T,Q,ka,ti,1.9,.30,(.66,1.2),(.80,1.12),7.);d=k.step(.68,.72,k.noise(44,Q,2));c=k.mix(k.m('MULTIPLY',d,.30),c,k.mix(1.,T,(.45,.40,.38),'MULTIPLY'));return dict(farbe=c,rau=k.m('ADD',.34,k.m('MULTIPLY',n,.14)),metall=.55,hoehe=k.m('ADD',k.m('MULTIPLY',n,.3),k.m('MULTIPLY',d,-.4)),relief=.0025,ao=.85)
+    n=k.noise(26,Q,3);c=malen(k,T,Q,ka,ti,1.5,.34,(.70,1.16),(.90,1.06),7.);d=k.step(.68,.72,k.noise(44,Q,2));c=k.mix(k.m('MULTIPLY',d,.08),c,k.mix(1.,T,(.45,.40,.38),'MULTIPLY'));return dict(farbe=c,rau=k.m('ADD',.34,k.m('MULTIPLY',n,.14)),metall=.55,hoehe=k.m('ADD',k.m('MULTIPLY',n,.3),k.m('MULTIPLY',d,-.4)),relief=.0025,ao=.85)
 @art
 def tuch(k,T,Q,pt,ao,ka,ti):
     c=malen(k,T,Q,ka,ti,1.55,.42,(.66,1.14),(.84,1.10),2.6);return dict(farbe=c,rau=.86,hoehe=k.noise(120,Q,2),relief=.0010,ao=1.)
 @art
 def ledern(k,T,Q,pt,ao,ka,ti):
-    r,l=risse(k,Q,9.,.60);c=malen(k,T,Q,ka,ti,2.1,.36);c=k.mix(k.m('MULTIPLY',r,.55),c,k.mix(1.,T,(.45,.42,.4),'MULTIPLY'));return dict(farbe=c,rau=.62,hoehe=k.m('ADD',k.m('MULTIPLY',r,-.7),k.m('MULTIPLY',k.noise(60,Q,3),.25)),relief=.0030,ao=.95)
+    r,l=risse(k,Q,9.,.60);c=malen(k,T,Q,ka,ti,1.5,.40);c=k.mix(k.m('MULTIPLY',r,.22),c,k.mix(1.,T,(.45,.42,.4),'MULTIPLY'));return dict(farbe=c,rau=.62,hoehe=k.m('ADD',k.m('MULTIPLY',r,-.7),k.m('MULTIPLY',k.noise(60,Q,3),.25)),relief=.0030,ao=.95)
 @art
 def zotte(k,T,Q,pt,ao,ka,ti):
     a=k.noise(2.2,k.skal(Q,(26,26,5)),2,.5);c=malen(k,T,Q,ka,ti,1.7,.34,(.62,1.2),(.95,1.05));c=k.mix(k.step(.42,.62,a),k.mix(1.,c,(.74,.72,.74),'MULTIPLY'),k.mix(1.,c,(1.16,1.14,1.1),'MULTIPLY'));return dict(farbe=c,rau=.60,hoehe=a,relief=.0040,ao=1.)
@@ -52,7 +52,8 @@ def platte(S,nu=24,nv=16,dick=.014,rand='ourl',b=.018,d=.014,c=None,zu=False,ein
     """gewölbte Platte S(u,v) mit Dicke; rand: Seiten mit Leiste (o oben, u unten, l/r seitlich). Gibt (Platte, Leiste)"""
     c=c if c is not None else Vector((0,0,S(.5,.5).z));vs=[S(i/nu,j/nv) for j in range(nv+1) for i in range(nu+1)];b_=_bm(vs,[(j*(nu+1)+i,j*(nu+1)+i+1,(j+1)*(nu+1)+i+1,(j+1)*(nu+1)+i) for j in range(nv) for i in range(nu)]);bmesh.ops.remove_doubles(b_,verts=b_.verts[:],dist=1e-5);b_=solid(b_,dick);bmesh.ops.recalc_face_normals(b_,faces=b_.faces[:])
     e=ein;K=dict(o=[(i/nu,e) for i in range(nu+1)],r=[(1-e,j/nv) for j in range(nv+1)],u=[(1-i/nu,1-e) for i in range(nu+1)],l=[(e,1-j/nv) for j in range(nv+1)]);A=[]
-    def zieh(L,z): A.append(leiste([S(*q) for q in L],[norm_(S,*q,c) for q in L],b,d,z))
+    BV=BVHTree.FromBMesh(b_);n=norm_(S,.5,.5,c);p=S(.5,.5);h=BV.ray_cast(p+n*dick*3,-n,dick*6)[0];vor=max(0.,(h-p).dot(n)) if h else 0.   # Leiste liegt auf der Außenhaut, nicht darin
+    def zieh(L,z): A.append(leiste([S(*q)+norm_(S,*q,c)*vor for q in L],[norm_(S,*q,c) for q in L],b,d,z))
     if set('ourl')<=set(rand): zieh(sum((K[s] for s in 'orul'),[]),True)
     else:
         for s in rand:
@@ -84,7 +85,7 @@ def raute(p,n,b,h,t,oben=(0,0,1),rand=.012):
     n=Vector(n).normalized();x=Vector(oben).cross(n).normalized();y=n.cross(x);p=Vector(p);E=[p+y*h*.52,p+x*b/2,p-y*h*.48,p-x*b/2];s=p+n*t;b_=_bm([s]+E+[e-n*t*.7 for e in E]+[p-n*t*.7],[(0,1,2),(0,2,3),(0,3,4),(0,4,1)]+[(1+i,5+i,5+(i+1)%4,1+(i+1)%4) for i in range(4)]+[(9,5+i,5+(i+1)%4) for i in range(4)]);bmesh.ops.recalc_face_normals(b_,faces=b_.faces[:]);bmesh.ops.bevel(b_,geom=b_.edges[:],offset=.004,segments=2,affect='EDGES');return b_,leiste(E,[(e-p).normalized()*.55+n for e in E],rand,rand*.9,True)
 # ---------------- Körper ----------------
 def rumpf2(b=1.,t=1.,bauch=1.,h=.009):
-    T=Ton((-.46,-.30,.80),(.46,.30,1.66),h);T.plus(ell((0,0,.99),(.165*bauch,.135*bauch,.120)),0).plus(ell((0,-.02*(bauch-1)*3,1.13),(.158*bauch,.128*bauch,.150)),.07).plus(ell((0,.004,1.345),(.250*b,.165*t,.165)),.08).plus(seil_([(-.250*b,.008,1.460),(0,.014,1.490),(.250*b,.008,1.460)],[.088,.098,.088]),.06).beide(lambda k:ell((k*.108*b,-.088*t,1.385),(.112*b,.078*t,.088)),.035).plus(seil_([(0,.014,1.50),(0,.010,1.66)],[.098,.080]),.04);return T
+    T=Ton((-.46,-.30,.80),(.46,.30,1.66),h);T.plus(ell((0,0,.99),(.165*bauch,.135*bauch,.120)),0).plus(ell((0,-.02*(bauch-1)*3,1.13),(.158*bauch,.128*bauch,.150)),.07).plus(ell((0,.004,1.345),(.250*b,.165*t,.165)),.08).plus(seil_([(-.250*b,.008,1.460),(0,.014,1.490),(.250*b,.008,1.460)],[.088,.098,.088]),.06).plus(ell((0,-.070*t,1.375),(.205*b,.088*t,.115)),.07).plus(seil_([(0,.014,1.50),(0,.010,1.66)],[.098,.080]),.04);return T
 def brust(F,b=1.,t=1.,bauch=1.,tint=(.1,.1,.1),m='platte_',weich=0,dick=.016,hals=.115,wf=rumpf_w,unten=1.03):
     """glatter Brustpanzer über dem Körper"""
     T=rumpf2(b,t,bauch);T.d-=dick;T.minus(quader((0,0,unten-.25),(2,2,.5),0),.012).minus(ell((0,0,1.70),(hals*1.15,hals*1.05,.19)),.01).beide(lambda k:ell((k*.37*b,0,1.43),(.115,.20,.19)),.012,True);n=T.netz(1);F.add(n,m,'chest',tint=tint,wf=wf,ang=70);return T,flaeche(n)

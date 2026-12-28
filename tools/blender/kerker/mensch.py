@@ -18,7 +18,7 @@ def haut(k,T,Q,pt,ao,ka,ti):
 @art
 def augapfel(k,T,Q,pt,ao,ka,ti):
     """Q.xy = Stelle auf dem Auge (-1..1), runde Iris in Farbe T"""
-    x=k.n('SeparateXYZ');k.set(x.inputs[0],Q);u,v=x.outputs[0],x.outputs[1];r=k.m('SQRT',k.m('ADD',k.m('MULTIPLY',u,u),k.m('MULTIPLY',v,v)));f=k.noise(14,Q,4,.7);i=k.mix(k.step(.3,.7,f),k.mix(1.,T,(.45,.4,.4),'MULTIPLY'),k.mix(1.,T,(1.5,1.4,1.3),'MULTIPLY'));i=k.mix(k.step(.40,.52,r),i,(.012,.008,.008));c=k.mix(k.step(.50,.56,r),i,(.78,.74,.70));c=k.mix(k.step(.255,.20,r),c,(.003,.003,.004));gl=k.m('SQRT',k.m('ADD',k.m('POWER',k.m('SUBTRACT',u,.17),2.),k.m('POWER',k.m('SUBTRACT',v,.22),2.)));c=k.mix(k.step(.105,.07,gl),c,(1.,1.,1.));return dict(farbe=c,rau=.10,ao=.35)
+    x=k.n('SeparateXYZ');k.set(x.inputs[0],Q);u,v=x.outputs[0],x.outputs[1];r=k.m('SQRT',k.m('ADD',k.m('MULTIPLY',u,u),k.m('MULTIPLY',v,v)));f=k.noise(14,Q,4,.7);i=k.mix(k.step(.3,.7,f),k.mix(1.,T,(.45,.4,.4),'MULTIPLY'),k.mix(1.,T,(1.5,1.4,1.3),'MULTIPLY'));i=k.mix(k.step(.50,.64,r),i,(.012,.008,.008));c=k.mix(k.step(.62,.68,r),i,(.78,.74,.70));c=k.mix(k.step(.32,.27,r),c,(.003,.003,.004));gl=k.m('SQRT',k.m('ADD',k.m('POWER',k.m('SUBTRACT',u,.17),2.),k.m('POWER',k.m('SUBTRACT',v,.22),2.)));c=k.mix(k.step(.105,.07,gl),c,(1.,1.,1.));return dict(farbe=c,rau=.10,ao=.35)
 @art
 def haar(k,T,Q,pt,ao,ka,ti):
     a=k.noise(2.2,k.skal(Q,(70,70,9)),4,.6);b=k.noise(6,Q,2);c=k.mix(k.step(.3,.7,a),k.mix(1.,T,(.45,.40,.38),'MULTIPLY'),k.mix(1.,T,(1.55,1.5,1.4),'MULTIPLY'));c=k.mix(k.m('MULTIPLY',ka,.55),c,k.mix(1.,T,(2.1,2.0,1.8),'MULTIPLY'));return dict(farbe=c,rau=k.m('ADD',.34,k.m('MULTIPLY',b,.14)),hoehe=a,relief=.0030,ao=.95)
@@ -56,23 +56,23 @@ def kopfform(kiefer=1.,kinn=1.,nase=1.,wange=1.,braue=1.,mund='grins',ohr='rund'
     t=Ton((-.15,-.17,-.215),(.15,.13,.15),h);p=lambda *a:t.plus(*a)
     p(ell((0,.016,.034),(.078,.096,.088)),0);p(ell((0,-.030,-.022),(.062,.062,.086)),.045)
     for k in(1,-1):
-        p(seil_([(k*.064,.004,-.030),(k*.056*kiefer,-.022,-.082),(k*.026*kinn,-.070,-.110)],[.020,.021*kiefer,.018]),.028);p(ell((k*.049,-.060,-.014),(.023*wange,.021,.016)),.022);p(ell((k*.040,-.060,-.052),(.020,.018,.022)),.03)
+        p(seil_([(k*.064,.004,-.030),(k*.056*kiefer,-.022,-.082),(k*.026*kinn,-.068,-.101)],[.021,.022*kiefer,.020]),.040);p(ell((k*.049,-.060,-.014),(.023*wange,.021,.016)),.022);p(ell((k*.040,-.060,-.052),(.024,.020,.026)),.045)
         p(seil_([(k*.011,-.088,.034),(k*.038,-.087,.0375),(k*.066,-.060,.028)],[.0085*braue,.0105*braue,.008]),.018)
-    p(ell((0,-.080,-.110),(.025*kinn,.018,.019*kinn)),.022);p(ell((0,-.050,.066),(.054,.032,.030)),.05)
+    p(ell((0,-.080,-.101),(.026*kinn,.018,.019*kinn)),.030);p(ell((0,-.050,.066),(.054,.032,.030)),.05)
     t.beide(lambda k:ell((k*.0325,-.099,.0125),(.0215,.0175,.0130)),.014,True)
     n=nase;p(seil_([(0,-.083,.030),(0,-.0985,.008),(0,-.112-.006*(n-1),-.016),(0,-.1155-.012*(n-1),-.0245)],[.0085,.0088*n,.0112*n,.0126*n]),.013);t.beide(lambda k:ell((k*.0125*n,-.1015,-.0265),(.0085*n,.0112,.0076)),.008);t.beide(lambda k:ell((k*.0068*n,-.108,-.0345),(.0040,.0060,.0040)),.004,True)
     p(ell((0,-.083,-.058),(.034,.023,.027)),.025)
     x,y,z=[t.P[...,i] for i in range(3)]
     if mund=='grins':   # schiefes Grinsen
-        zm=-.0605+3.4*x**2+.10*x;f=(y<-.055)&(np.abs(x)<.036);t.d-=(np.exp(-((z-zm-.0062)/.0052)**2)*.0034*f*(1-(np.abs(x)/.036)**2)).astype(np.float32);t.d-=(np.exp(-((z-zm+.0072)/.0060)**2)*.0044*f*(1-(np.abs(x)/.032)**2).clip(0)).astype(np.float32);t.d+=(np.exp(-((z-zm)/.0021)**2)*.0052*(y<-.05)*np.clip(1.2-(np.abs(x)/.036)**4,0,1)).astype(np.float32)
+        zm=-.0605+6.5*x**2+.05*x;f=(y<-.055)&(np.abs(x)<.036);t.d-=(np.exp(-((z-zm-.0062)/.0052)**2)*.0034*f*(1-(np.abs(x)/.036)**2)).astype(np.float32);t.d-=(np.exp(-((z-zm+.0072)/.0060)**2)*.0044*f*(1-(np.abs(x)/.032)**2).clip(0)).astype(np.float32);t.d+=(np.exp(-((z-zm)/.0021)**2)*.0052*(y<-.05)*np.clip(1.2-(np.abs(x)/.036)**4,0,1)).astype(np.float32)
     elif mund=='ernst':
         zm=-.0615-2.*x**2;f=(y<-.055)&(np.abs(x)<.031);t.d-=(np.exp(-((z-zm-.0055)/.005)**2)*.003*f).astype(np.float32);t.d-=(np.exp(-((z-zm+.0070)/.0055)**2)*.0042*f).astype(np.float32);t.d+=(np.exp(-((z-zm)/.0020)**2)*.0050*(y<-.05)*np.clip(1.2-(np.abs(x)/.031)**4,0,1)).astype(np.float32)
     else:   # lachend offen
         w,hh=(.032,.0150) if mund=='lach' else (.030,.0058);zu=-.0530+4.6*x**2;zl=-.0530-2*hh+(15 if mund=='lach' else 9.5)*x**2
         lip=np.maximum(np.maximum(z-zu,zl-z),np.abs(x)-w);t.d-=(np.exp(-((lip-.0045)/.0042)**2)*.0040*(y<-.055)).astype(np.float32);t.d=smax(t.d,-np.maximum(lip,y+.050).astype(np.float32),.003)
     # Lachfalten, Stirnfalten
-    for k in(1,-1): xf=k*x-.030-.30*(-.030-z);t.d+=(np.exp(-(xf/.0050)**2)*.0014*(z<-.030)*(z>-.066)*(y<-.05)*(k*x>0)).astype(np.float32)
-    t.d+=(np.exp(-((np.abs(x)-.0065)/.0022)**2)*np.exp(-((z-.036)/.012)**2)*.0015*(y<-.07)*braue).astype(np.float32)
+    for k in(1,-1): xf=k*x-.030-.30*(-.030-z);t.d+=(np.exp(-(xf/.0065)**2)*.0004*(z<-.030)*(z>-.066)*(y<-.05)*(k*x>0)).astype(np.float32)
+    t.d+=(np.exp(-((np.abs(x)-.0065)/.0022)**2)*np.exp(-((z-.036)/.012)**2)*.0004*(y<-.07)*braue).astype(np.float32)
     # Ohren
     for k in(1,-1):
         if ohr=='rund': p(ell((k*.083,.014,.002),(.0115,.022,.034),(8,k*-14,k*-22)),.007);t.minus(ell((k*.0935,.007,.006),(.0085,.012,.021),(8,k*-14,k*-22)),.006)
@@ -88,7 +88,7 @@ def kopf(F,c=HM,s=1.14,ton=(.62,.36,.24),auge=(.20,.09,.03),brauen=(.05,.03,.02)
         p=(v-Vector(c))/s;x,y,z=p;o=T.copy();ro=math.exp(-((abs(x)-.047)/.022)**2-((z+.022)/.022)**2)*.42*(y<-.03)+math.exp(-(x/.016)**2-((z+.022)/.014)**2)*.45*(y<-.09)
         if abs(x)>.078: ro=max(ro,.35)
         o=o.lerp(Vector((T.x*1.06,T.y*.60,T.z*.52)),min(1,ro*rot))
-        zm=-.0605+3.4*x*x if mund!='ernst' else -.0615-2*x*x
+        zm=-.0605+6.5*x*x if mund!='ernst' else -.0615-2*x*x
         li=max(0,1-abs(abs(z-zm)-.007)/.0075)*max(0,1-(abs(x)/.034)**4)*(y<-.072)
         if mund in('lach','zahn'):
             hh=.0150 if mund=='lach' else .0058;zu=-.0530+4.6*x*x;zl=-.0530-2*hh+(15 if mund=='lach' else 9.5)*x*x;l=max(z-zu,zl-z,abs(x)-.031);li=max(0,1-abs(l-.0040)/.0055)*(y<-.066)
@@ -203,5 +203,11 @@ def fertig(F,ziel=44000,gr=2048,sm=16):
     n=F.name
     if 'nur' in sys.argv:
         obs=F.bau();bpy.ops.object.select_all(action='DESELECT');[o.select_set(True) for o in obs];bpy.context.view_layer.objects.active=obs[0];bpy.ops.object.join();print('tri',len(obs[0].data.polygons));schau(obs[0],f'/tmp/kz/vg/{n}_n.jpg',views=((-14,.50,2.5),(156,.50,2.5),(-22,.90,.62),(38,.72,1.0)),samples=8)
+    elif 'kopfback' in sys.argv:
+        F.parts=[p for p in F.parts if p['bone'] in('head','jaw') and p['m'] in('haut','augapfel')];backe(F,int(sys.argv[-1]),512,4);schau(F.ob,f'/tmp/kz/vg/{n}_k{sys.argv[-1]}.jpg',views=((-4,.45,1.6),(35,.45,1.6)),res=(480,480),samples=8)
+    elif 'kopf' in sys.argv:
+        F.parts=[p for p in F.parts if p['bone'] in('head','jaw')];obs=F.bau();bpy.ops.object.select_all(action='DESELECT');[o.select_set(True) for o in obs];bpy.context.view_layer.objects.active=obs[0];bpy.ops.object.join();schau(obs[0],f'/tmp/kz/vg/{n}_k.jpg',views=((-4,.45,2.7),(35,.45,2.7)),res=(420,480),samples=8)
     elif 'bild' in sys.argv: obs=F.bau();bpy.ops.object.select_all(action='DESELECT');[o.select_set(True) for o in obs];bpy.context.view_layer.objects.active=obs[0];bpy.ops.object.join();schau(obs[0],f'/tmp/kz/vg/{n}_b.jpg',views=((-16,.50,2.2),),res=(800,1040),samples=24)
-    else: backe(F,ziel,gr,sm,OUT+f'/{n}-roh.glb');schau(F.ob,f'/tmp/kz/vg/{n}_l.jpg',views=((-14,.50,2.5),(156,.50,2.5),(-22,.90,.62),(38,.72,1.0)),samples=8)
+    else:
+        backe(F,ziel,gr,sm,OUT+f'/{n}-roh.glb')
+        if 'ohne' not in sys.argv: schau(F.ob,f'/tmp/kz/vg/{n}_l.jpg',views=((-14,.50,2.5),(156,.50,2.5),(-22,.90,.62),(38,.72,1.0)),samples=8)

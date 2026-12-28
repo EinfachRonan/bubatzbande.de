@@ -9,9 +9,9 @@ me=bpy.data.meshes.new('t');ii,jj=np.meshgrid(np.arange(n),np.arange(n));V=np.st
 mt=bpy.data.materials.new('w');mt.use_nodes=True;bs=mt.node_tree.nodes['Principled BSDF'];bs.inputs['Base Color'].default_value=(.8,.8,.8,1);bs.inputs['Roughness'].default_value=1;bs.inputs['Specular IOR Level'].default_value=0;me.materials.append(mt)
 c=0
 for k,L in J['dinge'].items():
-    if k in('blumen','farn','pilze','schilf') or k not in M: continue
+    if k in('blumen','farn','pilze','schilf','insel') or k not in M: continue
     for p in L:
-        o=bpy.data.objects.new(k,M[k]);sc.collection.objects.link(o);x,y,r,s=p[:4];z=0 if k=='bruecke' else hoehe(x,y);o.matrix_world=Matrix.Translation((x,y,z))@Matrix.Rotation(math.radians(r),4,'Z')@Matrix.Scale(s,4);o.visible_camera=False;o.visible_diffuse=True;c+=1
+        o=bpy.data.objects.new(k,M[k]);sc.collection.objects.link(o);x,y,r,s=p[:4];z=hoehe(x,y)+(p[4] if len(p)>4 else 0);o.matrix_world=Matrix.Translation((x,y,z))@Matrix.Rotation(math.radians(r),4,'Z')@Matrix.Scale(s,4);o.visible_camera=False;o.visible_diffuse=True;c+=1
 print('Dinge',c,flush=True)
 cam=bpy.data.objects.new('c',bpy.data.cameras.new('c'));sc.collection.objects.link(cam);cam.data.type='ORTHO';cam.data.ortho_scale=2*G;cam.location=(0,0,120);cam.data.clip_end=300;sc.camera=cam;sc.render.engine='CYCLES';sc.cycles.use_denoising=True;sc.cycles.max_bounces=0;sc.cycles.diffuse_bounces=0;sc.render.resolution_x=sc.render.resolution_y=PX;sc.view_settings.view_transform='Raw';sc.render.image_settings.file_format='OPEN_EXR';sc.render.image_settings.color_depth='32';sc.cycles.pixel_filter_type='BLACKMAN_HARRIS'
 w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;bg=w.node_tree.nodes.get('Background') or w.node_tree.nodes.new('ShaderNodeBackground')

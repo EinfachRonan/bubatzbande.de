@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Kerkerzeit (v0.4)</title>
+<title>Kerkerzeit (v0.5)</title>
 <meta name="claude:search" content="Kerkerzeit ist ein Quest-Abenteuer in offener Welt im Browser: Mit Artur, Mollymann, Fokuhilamann, Nille und vier weiteren Helden Aufträge im Bandendorf annehmen, Gegner jagen, Beute sammeln, Ausrüstung schmieden und vier Bosse besiegen. Für PC und Handy.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
@@ -39,10 +39,10 @@ h1,h2,.pi{font-family:Pirata,serif;font-weight:400;line-height:1}
 #menue .kopf p{color:#fff1d6;margin-top:6px;font-size:19px;text-shadow:0 1px 3px #000,0 0 14px #000}
 #info{position:absolute;right:calc(44px + var(--sr));top:50%;transform:translateY(-56%);width:min(330px,34vw);display:grid;gap:14px}
 #kn{font-size:58px}#kt{color:var(--gold);font-weight:800;margin-top:-10px}#kx{max-width:34ch}
-#kw{display:grid;gap:7px}#kw div{display:grid;grid-template-columns:74px 1fr;align-items:center;color:#d9ccb0}#kw i{height:7px;background:rgba(255,235,200,.13)}#kw b{display:block;height:100%;background:var(--bein);transform-origin:0 0;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#kw{display:grid;gap:7px}#kw div{display:grid;grid-template-columns:86px 1fr;align-items:center;color:#d9ccb0}#kw i{height:7px;background:rgba(255,235,200,.13)}#kw b{display:block;height:100%;background:var(--bein);transform-origin:0 0;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 #kf{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}#kf li{display:flex;gap:9px;align-items:center;font-size:16px}#kf svg{width:22px;height:22px;color:var(--gold);flex:none}
 .unten{display:flex;align-items:flex-end;justify-content:space-between;gap:22px}
-#klassen{display:flex;gap:8px;flex-wrap:wrap}#klassen button{width:92px;border:3px solid var(--bro3);border-radius:10px;background:#241d18;overflow:hidden;transition:transform .15s,border-color .15s}#klassen img{display:block;width:100%;aspect-ratio:1;object-fit:cover;filter:saturate(.55) brightness(.75);transition:filter .15s}#klassen span{display:block;font:400 17px/1 Pirata,serif;padding:6px 2px 7px;color:var(--matt);white-space:nowrap}#klassen button:hover{transform:translateY(-3px)}#klassen button:hover img{filter:none}#klassen button[aria-pressed=true]{border-color:var(--bro2);transform:translateY(-6px)}#klassen button[aria-pressed=true] img{filter:none}#klassen button[aria-pressed=true] span{color:#fff1d6;background:var(--blut)}
+#klassen{display:flex;gap:8px;flex-wrap:wrap}.wahl h3{font:400 26px/1 Pirata,serif;color:#ffe9c0;margin:0 0 12px;text-shadow:0 2px 6px #000}#klassen button{width:118px;border:3px solid var(--bro3);border-radius:10px;background:#241d18;overflow:hidden;transition:transform .15s,border-color .15s}#klassen img{display:block;width:100%;aspect-ratio:1;object-fit:cover;filter:saturate(.55) brightness(.75);transition:filter .15s}#klassen span{display:block;font:400 21px/1 Pirata,serif;padding:7px 2px 8px;color:var(--matt);white-space:nowrap}#klassen button:hover{transform:translateY(-3px)}#klassen button:hover img{filter:none}#klassen button[aria-pressed=true]{border-color:var(--bro2);transform:translateY(-6px)}#klassen button[aria-pressed=true] img{filter:none}#klassen button[aria-pressed=true] span{color:#fff1d6;background:var(--blut)}
 .laedt #menue::after{content:"";position:absolute;left:36%;top:46%;width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,240,210,.25);border-top-color:var(--bro2);animation:dr .8s linear infinite}@keyframes dr{to{transform:rotate(1turn)}}
 .haupt{background:linear-gradient(#cf3038,#971a22);color:#fff3df;font:400 34px/1 Pirata,serif;padding:14px 38px 13px;border:3px solid var(--bro);border-top-color:var(--bro2);border-bottom-color:var(--bro3);border-radius:10px;transition:filter .15s,transform .1s}.haupt:hover{filter:brightness(1.15)}.haupt:active{transform:scale(.97)}.haupt:disabled{filter:grayscale(.9) brightness(.7);cursor:default}.haupt.klein{font-size:22px;padding:8px 20px 7px}
 .neben{color:var(--matt);padding:11px 14px;font-size:17px}.neben:hover{color:var(--bein)}.start{display:flex;align-items:center;gap:8px}
@@ -113,17 +113,17 @@ h1,h2,.pi{font-family:Pirata,serif;font-weight:400;line-height:1}
 <body data-z="laden">
 <div id="hud">
   <div id="schilder"></div><div id="zahlen"></div><div id="fk"></div><div id="wunde"></div>
-  <div id="leben"><div id="portrait"><img alt="" src="b/artur.webp"><b id="lv">1</b></div><div class="balken"><i id="hpz"></i><i id="hpf"></i><span id="hpt"></span></div><div class="balken" id="st"><i id="stf"></i></div><div class="balken" id="xp"><i id="xpf"></i><span id="xpp"></span></div><div class="gz"><span data-i="gold"></span><b id="goldz">0</b><span id="goldp"></span></div></div>
+  <div id="leben"><div id="portrait"><img alt="" src="b/kaempfer.webp"><b id="lv">1</b></div><div class="balken"><i id="hpz"></i><i id="hpf"></i><span id="hpt"></span></div><div class="balken" id="st"><i id="stf"></i></div><div class="balken" id="xp"><i id="xpf"></i><span id="xpp"></span></div><div class="gz"><span data-i="gold"></span><b id="goldz">0</b><span id="goldp"></span></div></div>
   <div id="rechts"><div id="rk"><div><button class="ta" id="bpause" aria-label="Pause" data-i="pause"></button><button class="ta" id="btasche" aria-label="Tasche" data-i="tasche"></button></div><button id="minib" aria-label="Karte öffnen"><canvas id="mini" width="320" height="320"></canvas></button></div><div id="quests"></div></div>
   <div id="boss"><span class="pi" id="bossn"></span><span id="bosst"></span><div class="balken"><i id="bossz"></i><i id="bossf"></i></div></div>
   <div id="beute"></div><div id="mech"><span></span><div id="mechp"></div><div class="balken" id="mechb"><u></u><i></i></div></div><div id="gegend"><b></b><span></span></div><div id="ansage"><b></b><span></span></div><div id="ruf"></div><div id="tipp"></div><div id="stick"><i></i></div>
   <div id="tasten"><div class="ta" id="ft" data-f="trank" data-i="trank"><em></em><kbd>F</kbd></div><div class="ta" id="f2" data-f="zwei"><em></em></div><div class="ta" id="fq" data-f="q"><em></em></div><div class="ta" id="fu" data-f="ult"><em></em></div><div class="ta nurtouch" id="fj" data-f="sprung" data-i="sprung"></div><div class="ta nurtouch" id="fh" data-f="hieb" data-i="schwert"></div></div>
 </div>
-<div class="fenster an" id="laden"><h1>Kerkerzeit</h1><div class="lb"><i id="ladef"></i></div><p id="ladet">Das Bandendorf wacht auf …</p></div>
+<div class="fenster an" id="laden"><h1>Kerkerzeit</h1><div class="lb"><i id="ladef"></i></div><p id="ladet">Himmelsrast wacht auf …</p></div>
 <div class="fenster" id="menue">
-  <div class="kopf"><h1>Kerkerzeit</h1><p>Das Land der Bande</p></div>
+  <div class="kopf"><h1>Kerkerzeit</h1><p>Die Inseln über den Wolken</p></div>
   <div id="info"><h2 id="kn"></h2><div id="kt"></div><p id="kx"></p><div id="kw"></div><ul id="kf"></ul></div>
-  <div class="unten"><div id="klassen"></div><div class="start"><span id="best"></span><button class="neben" id="neu" hidden>Neues Spiel</button><button class="neben" id="heim" hidden>Zur Startseite</button><button class="haupt" id="los">Abenteuer starten</button></div></div>
+  <div class="unten"><div class="wahl"><h3 id="wahl">Wähle deine Klasse</h3><div id="klassen"></div></div><div class="start"><span id="best"></span><button class="neben" id="neu" hidden>Neues Spiel</button><button class="neben" id="heim" hidden>Zur Startseite</button><button class="haupt" id="los">Abenteuer starten</button></div></div>
 </div>
 <div class="fenster" id="segen"><h2>Wähle einen Segen</h2><p></p><div class="karten"></div></div>
 <div class="fenster" id="rede"><div class="rahmen"><img id="redek" alt="" src="b/koenig.webp"><div id="reden"></div><p id="redet"></p><div id="redew"></div></div></div>

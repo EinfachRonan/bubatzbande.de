@@ -36,7 +36,6 @@ def artur():
         for i in range(n_):
             a=math.radians(40+18*lage+i*((280-36*lage)/(n_-1)));d=Vector((math.sin(a),-math.cos(a),0));p=Vector((d.x*rx,.02+d.y*ry,z-.030*max(0,math.cos(a))));L.append(([p-d*.05+Vector((0,0,.012)),p+Vector((0,0,.022)),p+d*l*.55+Vector((0,0,-.012)),p+d*l*.80+Vector((r.uniform(-.015,.015),0,-l*.62))],b))
     zotten(F,L,'zotte','chest',[BR,(.22,.125,.072),(.115,.062,.038)],3)
-    for k in(1,-1): F.add(tr(lathe([(0,.026),(.022,.024),(.028,.012),(.050,.012),(.056,.022),(.068,.018),(.070,.0),(0,-.004)],20),(k*.150,-.185,1.475),(78,0,k*22)),'bronze','chest',tint=G,ang=34)
     doener(F,griff(F),'grip.R',1.05);return F
 from bande1 import wuchs,kappe_haar
 from bande3 import auf_mantel
@@ -47,12 +46,12 @@ def maehne(F,M,farben,W,seed=1,m='zotte',bone='head',wf=None):
     """Frisur aus wenigen großen Büscheln: W = [(az,el,l,fluss(p,q),heben,b)]"""
     r=random.Random(seed);G={}
     for i,(az,el,l,f,he,b) in enumerate(W):
-        P=wuchs(az,el,l,f,he,.45,7,1.05);up=(P[0]-Vector((0,.016,.034))).normalized();A=lambda n,res:tube(P,[(b*x,b*x*.55) for x in(.75,1.08,1.12,1.,.78,.46,.03)],n=n,res=res,up=tuple(up));G.setdefault(farben[r.randrange(len(farben))],[]).append((A(13,9),A(7,5)))
+        P=wuchs(az,el,l,f,he,.45,7,1.05);up=(P[0]-Vector((0,.016,.034))).normalized();A=lambda n,res:tube(P,[(b*x,b*x*.55) for x in(.75,1.08,1.12,1.,.78,.46,.03)],n=n,res=res,up=tuple(up));G.setdefault(farben[r.randrange(len(farben))],[]).append((A(13,9),A(8,6)))
     for c,X in G.items(): F.add(M(join(*[x[0] for x in X])),m,bone,tint=c,ang=80,wf=wf,leicht=M(join(*[x[1] for x in X])))
 def bart_(F,M,L,farben,seed=1,wf=None): zotten(F,L,'zotte','head',farben,seed,M,wf=wf or (lambda c:{'head':.5,'jaw':.5}))
 def hut_mantel(F,z=1.50,rx=.205,ry=.175,b=.055,tint=(.03,.03,.04),m='tuch',hinten=.02):
     """zurückgeschlagene Kapuze als dicker Wulst"""
-    T=Ton((-.36,-.32,1.30),(.36,.36,1.74),.0095);T.plus(seil_([(.075,-ry-.015,z-.085),(rx*.80,-ry*.55,z-.02),(rx,.02,z+.015),(rx*.72,ry*.80,z+.045),(0,ry+hinten,z+.06),(-rx*.72,ry*.80,z+.045),(-rx,.02,z+.015),(-rx*.80,-ry*.55,z-.02),(-.075,-ry-.015,z-.085)],[b*.45,b*.85,b,b*1.15,b*1.3,b*1.15,b,b*.85,b*.45]),0);T.drauf(lambda P:.006*np.sin(np.arctan2(P[...,0],P[...,1])*9+P[...,2]*30));F.add(T.netz(1),m,'chest',tint=tint,ang=75)
+    T=Ton((-.36,-.32,1.30),(.36,.36,1.74),.0095);T.plus(seil_([(rx*.88,-ry*.42,z-.035),(rx,.02,z+.015),(rx*.72,ry*.80,z+.045),(0,ry+hinten,z+.06),(-rx*.72,ry*.80,z+.045),(-rx,.02,z+.015),(-rx*.88,-ry*.42,z-.035)],[b*.55,b,b*1.15,b*1.3,b*1.15,b,b*.55]),0);T.drauf(lambda P:.004*np.sin(np.arctan2(P[...,0],P[...,1])*9+P[...,2]*30));F.add(T.netz(1),m,'chest',tint=tint,ang=75)
 def scheibe(F,x,y,z,r,tint=HGOLD,k=0,licht=None,bone='chest'):
     F.add(tr(lathe([(0,r*.40),(r*.36,r*.36),(r*.46,r*.20),(r*.76,r*.20),(r*.84,r*.36),(r,r*.28),(r*1.02,0),(0,-.004)],22),(x,y,z),(80,0,k)),'bronze',bone,tint=tint,ang=34)
     if licht: F.add(tr(sph(r*.38,1,1,.7,14,9),(x,y-r*.36,z),(80,0,k)),'glut',bone,tint=licht)
@@ -62,12 +61,12 @@ def kristall_(l,b,s=6): return lathe([(0,0),(b*.72,l*.10),(b,l*.42),(b*.80,l*.68
 def mollymann():
     """Mr. Mollymann: Kristallmagier mit großer Lockenpracht, Sternenumhang, weiten Ärmeln und Stab mit violettem Riesenkristall"""
     F=Fein('mollymann',.97);J=JN;rig(F,J);HA=(.70,.38,.235);HB=(.125,.048,.018);BL=(.020,.062,.26);DB=(.018,.030,.115);VI=(.42,.10,1.);G=HGOLD;c=(0,-.030,1.745)
-    t,M=kopf(F,c=c,s=1.42,ton=HA,auge=(.115,.045,.018),brauen=(.055,.024,.012),mund='lach',lid=.0215,brauform=(.75,4),kiefer=.95,kinn=.95,braue=.7,braudick=1.4,wange=1.15);r=random.Random(3);kappe_haar(F,M,HB,1.10,lambda x,y,z:-(z-.050+np.clip(y+.055,0,1)*1.25-np.abs(x)*.15));Gk={}
+    t,M=kopf(F,c=c,s=1.42,ton=HA,auge=(.115,.045,.018),brauen=(.055,.024,.012),mund='grins',lid=.0140,brauform=(.75,4),kiefer=.95,kinn=.95,braue=.7,braudick=1.4,wange=1.15);r=random.Random(3);kappe_haar(F,M,HB,1.10,lambda x,y,z:-(z-.050+np.clip(y+.055,0,1)*1.25-np.abs(x)*.15));Gk={}
     n=0;Q=[]
     while n<900:   # dicke Schnecken-Locken
         n+=1;az=r.uniform(-180,180);el=r.uniform(-42 if abs(az)>88 else 6 if abs(az)>62 else 34,90);a,e=math.radians(az),math.radians(el);d=Vector((math.sin(a)*math.cos(e),-math.cos(a)*math.cos(e),math.sin(e)));p=Vector((d.x*.100,.016+d.y*.116,.036+d.z*.106))
-        if any((p-q).length<.040 for q in Q): continue
-        Q.append(p);u=d.orthogonal().normalized();v=d.cross(u);w=r.uniform(0,6.28);s=r.choice((-1,1));R0=r.uniform(.021,.026);P=[p+(u*math.cos(w+s*q*1.55*math.tau)+v*math.sin(w+s*q*1.55*math.tau))*R0*(1-.80*q)+d*(-.004+.026*q) for q in np.linspace(0,1,13)];b=R0*.46;Gk.setdefault((HB,(.21,.085,.030),(.078,.030,.014))[r.randrange(3)],[]).append((tube(P,[b*.6]+[b]*11+[b*.6],n=26,res=8),tube(P[::2],[b*.7]+[b]*5+[b*.6],n=10,res=5)))
+        if any((p-q).length<.044 for q in Q): continue
+        Q.append(p);u=d.orthogonal().normalized();v=d.cross(u);w=r.uniform(0,6.28);s=r.choice((-1,1));R0=r.uniform(.021,.026);P=[p+(u*math.cos(w+s*q*1.55*math.tau)+v*math.sin(w+s*q*1.55*math.tau))*R0*(1-.80*q)+d*(-.004+.026*q) for q in np.linspace(0,1,13)];b=R0*.46;Gk.setdefault((HB,(.21,.085,.030),(.078,.030,.014))[r.randrange(3)],[]).append((tube(P,[b*.6]+[b]*11+[b*.6],n=26,res=8),tube(P[::2],[b*.7]+[b]*5+[b*.6],n=13,res=5)))
     for f,X in Gk.items(): F.add(M(join(*[x[0] for x in X])),'zotte','head',tint=f,ang=80,leicht=M(join(*[x[1] for x in X])))
     K=rumpf2(.86,.95,.95);F.add(K.netz(1),'tuch','chest',tint=DB,wf=rumpf_w,ang=75);T,BV=brust(F,.86,.95,.95,tint=(.060,.055,.125),dick=.012,unten=1.02);kragen2(F,.125,1.545,.030,.024,G,dip=.03);p,q=aufprall(BV,(0,-1,1.30),(0,1,0));F.add(raute(p+Vector((0,-.012,0)),(0,-1,.05),.115,.175,.038)[0],'glut','chest',tint=(.05,.16,1.),ang=25);F.add(raute(p+Vector((0,-.012,0)),(0,-1,.05),.115,.175,.038,rand=.018)[1],'bronze','chest',tint=G,ang=34)
     guertel2(F,.190,.160,1.035,.06,.032,.024,G);rock2(F,[(14,74,1.,.0),(-74,-14,1.,.0),(82,140,1.,.0),(-140,-82,1.,.0),(148,212,1.,.0)],BL,G,.62,rx=.190,ry=.158,raus=.20,sp=.05);rock2(F,[(-13,13,1.,-.010)],DB,G,.60,rx=.190,ry=.160,raus=.17,sp=.06)
@@ -80,13 +79,13 @@ def mollymann():
         u,v=r.uniform(.05,.95),r.uniform(.16,.90);p=pt(u,v)
         if all((p-x).length>.135 for x in Q): Q.append(p);n=(pt(min(1,u+.02),v)-pt(max(0,u-.02),v)).cross(pt(u,min(1,v+.02))-pt(u,max(0,v-.02))).normalized();n=n if n.dot(Vector((p.x,p.y-.02,0)))>0 else -n;b=stern(.036 if len(Q)%3 else .024,d=.020);b.transform(Matrix.Translation(p+n*.018)@n.to_track_quat('-Y','Z').to_matrix().to_4x4()@Matrix.Rotation(r.uniform(0,2),4,'Y'));A.append(b)
     F.add(join(*A),'bronze','cape1',tint=(.85,.52,.15),wf=w,ang=30,dec=2.)
-    for k in(1,-1): scheibe(F,k*.100,-.190,1.435,.040,G,k*18)
+    pass
     g=griff(F);gr='grip.R';F.add(g(tube([(0,0,-.72),(.008,0,-.3),(0,0,.1),(-.006,0,.40),(0,0,.58)],[.018,.022,.021,.024,.030],n=24,res=10)),'ledern',gr,tint=(.17,.080,.038));F.add(g(join(*[tube([(math.sin(a)*.026,-math.cos(a)*.026,.50),(math.sin(a)*.105,-math.cos(a)*.105,.60),(math.sin(a)*.125,-math.cos(a)*.125,.73),(math.sin(a)*.075,-math.cos(a)*.075,.88)],[(.020,.016),(.024,.018),(.019,.014),(.003,.003)],n=16,res=8) for a in(0,1.571,3.142,4.712)],*[lathe([(.022,z-.022),(.036,z-.014),(.036,z+.014),(.022,z+.022)],14) for z in(.50,.13,-.13)],tr(lathe([(0,-.075),(.020,-.045),(.030,-.01),(.022,.03)],10),(0,0,-.70)))),'bronze',gr,tint=G,ang=34)
     F.add(g(join(tr(kristall_(.46,.076),(0,0,.555)),*[tr(kristall_(l,b,5),(math.sin(a)*.030,-math.cos(a)*.030,.57),(math.cos(a)*w_,math.sin(a)*w_,20*a)) for a,l,b,w_ in((.6,.22,.034,26),(2.5,.26,.036,22),(4.3,.19,.032,30))])),'glut',gr,tint=VI,ang=18);p=paar(J['ha'],1);F.add(join(tr(kristall_(.15,.034),(p[0]-.02,p[1]-.16,p[2]-.03),(14,10,0)),tr(kristall_(.08,.018,5),(p[0]+.055,p[1]-.17,p[2]-.01),(-10,20,0))),'glut','grip.L',tint=VI,ang=18);return F
 def fokuhila():
     """Fokuhilamann: Schmied, riesiger Oberkörper, nackte Muskelarme, Lederschürze mit Stahlrand, blonder Fokuhila, Schmiedehammer mit Glut"""
     F=Fein('fokuhila',1.05);J=JF;rig(F,J);HA=(.68,.355,.205);BL=(.68,.40,.095);ST=(.095,.090,.092);RO=(.42,.185,.062);AP=(.235,.095,.034);LI=(1.,.30,.03);c=(0,-.035,1.770)
-    t,M=kopf(F,c=c,s=1.44,ton=HA,auge=(.20,.13,.05),brauen=(.36,.18,.040),bart=(.50,.29,.12),stoppel=.35,mund='lach',lid=.0092,brauform=(-.55,-10),kiefer=1.12,kinn=1.20,nase=1.04,braue=1.4,braudick=1.5);kappe_haar(F,M,BL);r=random.Random(8);W=[]
+    t,M=kopf(F,c=c,s=1.44,ton=HA,auge=(.20,.13,.05),brauen=(.36,.18,.040),bart=(.50,.29,.12),stoppel=.35,mund='grins',lid=.0092,brauform=(-.55,-10),kiefer=1.02,kinn=1.12,nase=1.04,braue=1.4,braudick=1.5);kappe_haar(F,M,BL);r=random.Random(8);W=[]
     for az,el in[(a,e) for e,L in((33,(-64,-44,-24,-6,12,30,48,66)),(50,(-80,-56,-32,-10,12,34,58,82)),(68,(-110,-70,-35,0,35,70,110)),(84,(-120,0,120))) for a in L]: a=math.radians(az);W.append((az,el,r.uniform(.13,.17),lambda p,q,a=a,el=el,w=r.uniform(-.35,.35):(math.sin(a)*.55+.25+w,.85,(.45 if el<45 else .15)-1.6*q),.50 if el<45 else .28,.028))
     for az,el in[(a,e) for e,L in((48,(98,130,160,190,220,262)),(30,(76,102,130,160,190,220,248,284)),(12,(84,108,136,164,192,220,248,276))) for a in L]: a=math.radians(az);W.append((az,el,.17,lambda p,q,a=a:(math.sin(a)*.15,.30,-1.),.30,.032))
     maehne(F,M,[BL,(.82,.54,.17),(.52,.28,.055)],W,2);W=[]
@@ -105,7 +104,7 @@ def fokuhila():
         for y in(-.06,.0,.07):
             p,n=aufprall(BV,(k*.165,y,2),(0,0,-1))
             if p: P.append(p);N_.append(Vector((0,0,1)))
-        F.add(leiste(P,N_,.030,.016),'ledern','chest',tint=(.115,.048,.022),ang=34);scheibe(F,k*.130,-.238,1.375,.036,RO,k*10)
+        F.add(leiste(P,N_,.030,.016),'ledern','chest',tint=(.115,.048,.022),ang=34)
     guertel2(F,.232,.232,1.01,.0,.038,.024,(.095,.042,.022),'ledern',cy=-.005);F.add(leiste([(-.055,-.250,.965),(-.055,-.250,1.055),(.055,-.250,1.055),(.055,-.250,.965)],[(0,-1,0)]*4,.014,.022,True),'bronze','pelvis',tint=RO,ang=34);schurz(F,[(80,130,.8,.0),(-130,-80,.8,.0),(140,220,.8,.0)],ST,RO,rx=.225,ry=.185,l=.28)
     for k in(1,-1):
         q='L' if k>0 else 'R';bein2(F,k,tint=(.060,.045,.038),J=J,r=(.130,.098,.104,.072));schiene(F,k,ST,RO,J=J,r=.116);knie(F,k,ST,RO,J=J);stiefel2(F,k,ST,RO,J=J,g=1.10);arm2(F,k,'hautm',HA,(.104,.092,.074),J,1.6);s,e,w=[paar(J[x],k) for x in('sh','el','wr')];armschiene(F,k,(.085,.040,.024),RO,'ledern',J,.120,.094);ring2(F,s,e,.70,.118,'uarm.'+q,.024,.012,(.085,.040,.024),'ledern');faust2(F,k,(.075,.036,.022),'ledern',1.75,J)
@@ -167,12 +166,12 @@ def koenig():
         n_=13-lage*2
         for i in range(n_): a=math.radians(34+16*lage+i*((292-32*lage)/(n_-1)));d=Vector((math.sin(a),-math.cos(a),0));p=Vector((d.x*rx,.02+d.y*ry,z-.035*max(0,math.cos(a))));L.append(([p-d*.05+Vector((0,0,.012)),p+Vector((0,0,.022)),p+d*l*.55+Vector((0,0,-.012)),p+d*l*.80+Vector((0,0,-l*.45)),p+d*l*.82+Vector((0,0,-l*.75))],b))
     zotten(F,L,'zotte','chest',[(.72,.55,.33),(.66,.48,.27),(.055,.036,.028)],3)
-    for k in(1,-1): scheibe(F,k*.150,-.255,1.42,.055,G,k*16,LI)
+    pass
     g=griff(F);gr='grip.R';F.add(g(join(lathe([(0,-.40),(.026,-.39),(.034,-.36),(.018,-.32),(.019,.0),(.018,.34),(.036,.37),(.044,.41),(.026,.44)],14,n=20),*[tr(prism([(-.026,0),(-.012,.034),(-.034,.066),(0,.054),(.034,.066),(.012,.034),(.026,0)],.020,.004),(0,0,.575),(0,0,w_)) for w_ in(0,90)],*[tr(leiste([(math.sin(a)*.078,0,math.cos(a)*.078) for a in np.linspace(0,math.tau,25)[:-1]],[(math.sin(a),0,math.cos(a)) for a in np.linspace(0,math.tau,25)[:-1]],.011,.012,True),(0,0,.505),(0,0,w_)) for w_ in(0,90)])),'bronze',gr,tint=G,ang=36);F.add(g(tr(sph(.068,1,1,1,24,16),(0,0,.505))),'glut',gr,tint=LI);return F
 def don():
     """DonPatron: breiter Händler, zurückgekämmtes schwarzes Haar, dicker Schnauzer, roter Mantel mit Goldrand, praller Geldsack"""
     F=Fein('don',.98);J=JB;rig(F,J);HA=(.56,.28,.155);RO=(.30,.010,.022);G=HGOLD;SW=(.050,.030,.034);HB=(.0075,.005,.0045);LI=(.10,1.,.25);c=(0,-.035,1.750)
-    t,M=kopf(F,c=c,s=1.43,ton=HA,auge=(.13,.06,.022),brauen=(.014,.009,.008),bart=(.05,.028,.020),stoppel=.35,mund='zahn',lid=.0095,brauform=(-.25,-5),kiefer=1.15,kinn=1.15,nase=1.12,braue=1.3,braudick=1.6,wange=1.15);kappe_haar(F,M,HB);W=[]
+    t,M=kopf(F,c=c,s=1.43,ton=HA,auge=(.13,.06,.022),brauen=(.014,.009,.008),bart=(.05,.028,.020),stoppel=.35,mund='ernst',lid=.0095,brauform=(-.25,-5),kiefer=1.05,kinn=1.10,nase=1.12,braue=1.3,braudick=1.6,wange=1.15);kappe_haar(F,M,HB);W=[]
     for e,L in((33,(-62,-42,-21,0,21,42,62)),(52,(-80,-50,-20,10,40,75)),(72,(-110,-40,30,100))):
         for az in L: a=math.radians(az);W.append((az,e,.18,lambda p,q,a=a:(math.sin(a)*.12,1.,.30-1.1*q),.22,.028))
     for e,L in((46,(98,130,160,190,220,262)),(26,(80,104,130,156,182,208,234,258,280)),(6,(90,114,138,162,186,210,234,258,270))):
@@ -191,12 +190,12 @@ def don():
         q='L' if k>0 else 'R';bein2(F,k,tint=(.040,.030,.032),J=J);stiefel2(F,k,(.055,.026,.018),G,'ledern',J=J);schiene(F,k,(.055,.026,.018),G,'ledern',J=J);arm2(F,k,tint=RO,r=(.098,.086,.072),J=J);e,w=Vector(paar(J['el'],k)),Vector(paar(J['wr'],k));D=achse(e,w);l=(e-w).length;S=um(lambda v:L_(.108,.092,v),lambda v:L_(.108,.092,v),-180,180,l*.42,lambda u:-.012,0.,D);setz(F,platte(S,32,8,.014,'ou',.016,.014,e.lerp(w,.5),True),'farm.'+q,SW,G,'tuch');haende(F,k,J,HA)
         S=um(lambda v:.150+.055*v,lambda v:.150+.055*v,(18 if k>0 else -165),(165 if k>0 else -18),lambda u:1.690-.02*u*0,1.515,.02);setz(F,platte(S,22,8,.016,'ourl',.015,.013,Vector((0,.02,1.6))),'chest',RO,G,'tuch')
     prof=[(1.510,.225,.185,.03),(1.450,.315,.230,.02),(1.33,.365,.255,.03),(1.05,.400,.290,.045),(.75,.440,.335,.06),(.45,.490,.385,.07),(.22,.535,.430,.08)];umhang2(F,prof,lambda t:48+38*t,lambda t:312-38*t,RO,G,am=.055,fal=(5,.5),wf=mantel_w(1.45,.35),b=.024,d=.018)
-    for k in(1,-1): scheibe(F,k*.150,-.245,1.435,.052,G,k*16)
+    pass
     p=Vector(paar(J['ha'],1));S=Ton((p.x-.22,p.y-.24,p.z-.46),(p.x+.22,p.y+.20,p.z+.16),.0075);c=p+Vector((0,-.02,-.24));S.plus(ell(tuple(c),(.165,.155,.150)),0).plus(seil_([tuple(c+Vector((0,0,.10))),tuple(p+Vector((0,0,-.05))),tuple(p+Vector((0,0,.075)))],[.075,.032,.072]),.06);S.drauf(lambda P:.008*np.sin(np.arctan2(P[...,0]-p.x,P[...,1]-p.y)*9)*np.clip((P[...,2]-c.z)*8,0,1));F.add(S.netz(1),'ledern','grip.L',tint=(.60,.33,.075),ang=75);F.add(leiste([(p.x+math.sin(a)*.046,p.y+math.cos(a)*.046,p.z-.045) for a in np.linspace(0,math.tau,21)[:-1]],[(math.sin(a),math.cos(a),0) for a in np.linspace(0,math.tau,21)[:-1]],.013,.012,True),'ledern','grip.L',tint=(.16,.07,.03));r=random.Random(2)
     MU=lambda q,rot,s=1.:tr(lathe([(0,.004),(.020,.004),(.022,.008),(.030,.008),(.032,.003),(.032,-.003),(.030,-.008),(.022,-.008),(.020,-.004),(0,-.004)],18),tuple(q),rot,s);F.add(join(*[MU(p+Vector((r.uniform(-.045,.045),r.uniform(-.045,.045),.080+r.uniform(0,.018))),(r.uniform(-60,60),r.uniform(-60,60),0)) for _ in range(8)],MU(c+Vector((0,-.160,0)),(90,0,0),2.)),'bronze','grip.L',tint=(1.,.62,.16),ang=40);return F
 def kraeuterkoenig():
     """Kräuterkönig: hochgewachsener blasser Elf, langes Goldhaar, große Blätterkrone, grüne Robe mit Blattplatten, Kräuterstab"""
-    F=Fein('kraeuterkoenig',1.05);J=JN;rig(F,J);HA=(.56,.53,.40);GR=(.022,.125,.034);DG=(.016,.062,.024);BL=(.72,.50,.19);G=HGOLD;LI=(.35,1.,.10);BT=(.075,.27,.030);c=(0,-.030,1.750)
+    F=Fein('kraeuterkoenig',1.05);J=JN;rig(F,J);HA=(.60,.44,.30);GR=(.022,.125,.034);DG=(.016,.062,.024);BL=(.72,.50,.19);G=HGOLD;LI=(.35,1.,.10);BT=(.075,.27,.030);c=(0,-.030,1.750)
     from stil import blatt,leg
     t,M=kopf(F,c=c,s=1.38,ton=HA,rot=.45,auge=(.10,.22,.05),brauen=(.40,.27,.11),mund='ernst',ohr='spitz',lid=.0098,brauform=(-.35,-4),kiefer=.88,kinn=.92,nase=.92,braue=1.0,braudick=1.2,wange=1.05);kappe_haar(F,M,BL);r=random.Random(4);W=[]
     for e,L in((36,(-52,-30,-10,10,30,52)),(60,(-70,-25,25,70))):
@@ -224,7 +223,7 @@ def kraeuterkoenig():
 def marwin():
     """Marwin der Pionier: Tüftler mit dicker Schutzbrille, Nietenumhang, Messingplatten und mächtigem Schraubenschlüssel"""
     F=Fein('marwin',.98);J=JN;rig(F,J);HA=(.68,.37,.225);BL=(.64,.35,.080);GR=(.050,.125,.030);LE=(.150,.066,.030);ME=(.72,.36,.090);LI=(1.,.55,.08);HE=(.42,.33,.20);c=(0,-.030,1.745)
-    t,M=kopf(F,c=c,s=1.42,ton=HA,auge=(.12,.14,.06),brauen=(.36,.18,.05),mund='lach',lid=.0125,brauform=(.30,0),kiefer=1.0,kinn=1.05,braudick=1.4,wange=1.05);kappe_haar(F,M,BL);r=random.Random(6);W=[]
+    t,M=kopf(F,c=c,s=1.42,ton=HA,auge=(.12,.14,.06),brauen=(.36,.18,.05),mund='grins',lid=.0115,brauform=(.30,0),kiefer=1.0,kinn=1.05,braudick=1.4,wange=1.05);kappe_haar(F,M,BL);r=random.Random(6);W=[]
     for e,L in((33,(-62,-40,-18,6,30,54)),(52,(-80,-48,-16,16,48,80)),(74,(-110,-30,50,130))):
         for az in L: a=math.radians(az);W.append((az,e,.14,lambda p,q,a=a,w=r.uniform(-.3,.3):(math.sin(a)*.9+.35+w,.55,.05-1.4*q),.30,.026))
     for e,L in((46,(98,130,160,190,220,262)),(26,(76,102,128,154,180,206,232,258,284)),(6,(86,110,134,158,182,206,230,254,274))):
@@ -256,8 +255,8 @@ def allan():
     def Sm(u,v): a=math.radians(L_(-38,196,u));q=L_(.55,1.,v);return Vector((-.060-math.cos(a)*(.215+.165*v)*(1 if math.cos(a)>0 else .4),.015+math.sin(a)*-1*(-(.165+.10*v)),1.60-.085*v-.255*v*v))
     prof=[(1.500,.215,.175,.03),(1.440,.310,.225,.02),(1.33,.365,.250,.03),(1.10,.385,.280,.045),(.80,.410,.315,.06),(.50,.450,.355,.07),(.26,.490,.395,.08)];w=mantel_w(1.45,.35);pt=umhang2(F,prof,lambda t:112+0*t,lambda t:322-46*t,GR,G,am=.055,fal=(5,.5),wf=w,b=.024,d=.016);A=[]
     for u in np.linspace(.03,.97,22): p=pt(u,.90);A.append(tr(sph(.016,1,1,1,10,7),p+Vector((p.x,p.y-.03,0)).normalized()*.012))
-    F.add(join(*A),'bronze','cape1',tint=G,wf=w);hut_mantel(F,1.515,.220,.185,.062,(.034,.145,.042));scheibe(F,-.125,-.225,1.425,.054,G,-14,LI);scheibe(F,.125,-.225,1.425,.054,G,14,LI)
+    F.add(join(*A),'bronze','cape1',tint=G,wf=w);hut_mantel(F,1.515,.220,.185,.062,(.034,.145,.042))
     g=griff(F);gr='grip.R';F.add(g(prism([(-.055,.14),(-.062,.55),(-.058,.88),(0,1.04),(.058,.88),(.062,.55),(.055,.14)],.034,.013,2),(0,0,0)),'platte_',gr,tint=(.40,.42,.46),ang=28);F.add(g(join(tr(box(.24,.052,.052,.012,2),(0,0,.125)),*[tr(box(.045,.066,.075,.012,2),(s*.120,0,.125)) for s in(-1,1)],tr(sph(.038,1,1,.9,12,8),(0,0,-.125)))),'bronze',gr,tint=G,ang=36);F.add(g(raute((0,-.030,.125),(0,-1,0),.050,.060,.016)[0]),'glut',gr,tint=LI,ang=25);F.add(g(lathe([(0,-.10),(.025,-.10),(.028,0),(.025,.10),(0,.10)],12,n=8)),'ledern',gr,tint=(.075,.035,.020));return F
 ALLE=dict(artur=artur,mollymann=mollymann,fokuhila=fokuhila,nille=nille,koenig=koenig,don=don,kraeuterkoenig=kraeuterkoenig,marwin=marwin,allan=allan)
 if __name__=='__main__':
-    for n in [a for a in sys.argv[1:] if a in ALLE] or ALLE: reset();fertig(ALLE[n](),32000,2048 if n in('artur','mollymann','fokuhila','nille') else 1024,16)
+    for n in [a for a in sys.argv[1:] if a in ALLE] or ALLE: reset();fertig(ALLE[n](),*((50000,2048) if n in('artur','mollymann','fokuhila','nille') else (34000,1536)),16)

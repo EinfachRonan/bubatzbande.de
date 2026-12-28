@@ -21,7 +21,7 @@ let rufT, ansT, gegT, goldP = 0, goldT = 0; const ansL = []; const beuteD = new 
   beute(k, n) { let b = beuteD.get(k); if (!b) { b = { n: 0, d: document.createElement('div') }; $('#beute').append(b.d); beuteD.set(k, b); } b.n += n; b.d.innerHTML = ding(k) + '<span>' + DINGE[k].n + (b.n > 1 ? ' ×' + b.n : '') + '</span>'; b.d.classList.toggle('gut', !!(DINGE[k].s || DINGE[k].b)); clearTimeout(b.t); b.t = setTimeout(() => { b.d.classList.add('weg'); setTimeout(() => b.d.remove(), 300); beuteD.delete(k); }, 3200); },
   bossDa(e) { bz = 1; txt('#bossn', e.a.name); txt('#bosst', e.a.titel); $('#boss').classList.add('an'); ui.ansage(e.a.name, e.a.titel); }, bossWeg() { $('#boss').classList.remove('an'); },
   quests() { const L = KZ.questStand(); $('#quests').innerHTML = L.map(q => '<div class="' + (q.ok ? 'ok' : '') + '"><b>' + q.t + '</b>' + q.z.map(z => '<span class="' + (z[1] ? 'ja' : '') + '">' + z[0] + '</span>').join('') + (q.h ? '<u id="weit"></u>' : '') + '</div>').join(''); delete EL['#weit']; },
-  rekord() { try { if (window.BB && BB.record) BB.record('kz', 100 + ST.lv, { c: KZ.KLASSEN[S.kl].name, k: ST.kills }); } catch (e) {} },
+  rekord() { try { if (window.BB && BB.record) BB.record('kz', 1000 + ST.lv, { c: KZ.KLASSEN[S.kl].name, k: ST.kills }); } catch (e) {} },
   rede(n) { rede(KZ.gespraech(n)); }, fenster(n) { fenster(n); }, heldWechsel() { KZ.speichern(); menue(); }
 };
 function naechsteAnsage() { const a = ansL.shift(), e = $('#ansage'); if (!a) { ansT = 0; return; } $('#ansage b').textContent = a[0]; $('#ansage span').textContent = a[1]; e.classList.remove('an'); void e.offsetWidth; e.classList.add('an'); ansT = setTimeout(() => { e.classList.remove('an'); naechsteAnsage(); }, ansL.length ? 2100 : 3000); }

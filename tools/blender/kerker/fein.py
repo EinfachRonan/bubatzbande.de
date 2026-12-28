@@ -7,11 +7,14 @@ def spitz(me):
     m=r.copy();np.add.at(m,a,r[b]);np.add.at(m,b,r[a]);return (m/(c+1)).astype(np.float32)
 class Fein(Fig):
     """Teile wie bei Fig, m = Oberfläche aus OBER; q(co) = Musterkoordinaten"""
-    def add(s,bm,m,bone,tint=(1,1,1),q=None,**k): super().add(bm,m,bone,tint,**k);s.parts[-1]['q']=q;return s
-    def bau(s):
+    def add(s,bm,m,bone,tint=(1,1,1),q=None,leicht=None,**k): super().add(bm,m,bone,tint,**k);s.parts[-1].update(q=q,leicht=leicht);return s
+    def bau(s,leicht=False):
+        """leicht: nur die von Hand vereinfachten Teile (Haare, Fell), sonst None"""
         S=s.S;obs=[]
         for p in s.parts:
-            bm=p['bm'];bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>4]);bm.normal_update();me=bpy.data.meshes.new('t');bm.to_mesh(me)
+            bm=p['leicht'] if leicht else p['bm']
+            if bm is None: obs.append(None);continue
+            bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>4]);bm.normal_update();me=bpy.data.meshes.new('t');bm.to_mesh(me)
             for q in me.polygons: q.use_smooth=True
             me.set_sharp_from_angle(angle=math.radians(p['ang']));ob=bpy.data.objects.new('t',me);bpy.context.scene.collection.objects.link(ob);me.materials.append(ober(p['m']))
             T=me.attributes.new('T','FLOAT_COLOR','POINT');Q=me.attributes.new('Q','FLOAT_VECTOR','POINT');t=p['tint'];sd=random.random()*9
@@ -34,7 +37,8 @@ class Fein(Fig):
                 for b,w in top:
                     if w/su>.012: put(i,b,w/su)
             me.transform(Matrix.Scale(S,4));obs.append(ob)
-        s.teile=obs;return obs
+        if not leicht: s.teile=obs
+        return obs
     def skelett(s,ob):
         S=s.S;ad=bpy.data.armatures.new(s.name+'_R');arm=bpy.data.objects.new(s.name+'_R',ad);bpy.context.scene.collection.objects.link(arm);bpy.context.view_layer.objects.active=arm;bpy.ops.object.mode_set(mode='EDIT')
         for b in s.order:
@@ -71,7 +75,7 @@ def ober(name):
     """Material mit Ausgängen farbe, rau, metall, hoehe, licht; beim Backen einzeln abgegriffen"""
     m=bpy.data.materials.get(name)
     if m: return m
-    m=bpy.data.materials.new(name);m.use_nodes=True;nt=m.node_tree;nt.nodes.clear();k=N(nt);T=k.att('T').outputs[0];Q=k.att('Q').outputs[1];pt=k.att('SPITZ').outputs[2];ao=k.n('AmbientOcclusion',samples=8,only_local=True);ao.inputs['Distance'].default_value=.16;ao=ao.outputs[1]
+    m=bpy.data.materials.new(name);m.use_nodes=True;nt=m.node_tree;nt.nodes.clear();k=N(nt);T=k.att('T').outputs[0];Q=k.att('Q').outputs[1];pt=k.att('SPITZ').outputs[2];ao=k.n('AmbientOcclusion',samples=8,only_local=True);ao.inputs['Distance'].default_value=.16;ao.name='AOK';ao=ao.outputs[1]
     kante=k.step(.515,.60,pt);tief=k.step(.49,.42,pt);r=dict(farbe=T,rau=.7,metall=0.,hoehe=0.,licht=None,relief=.004);r.update(OBER[name](k,T,Q,pt,ao,kante,tief))
     f=r['farbe'];f=k.mix(k.m('MULTIPLY',k.m('SUBTRACT',1.,ao,cl=True),r.get('ao',.75)),f,k.mix(1.,f,(.22,.16,.2),'MULTIPLY'))
     bp=k.n('Bump');bp.inputs['Distance'].default_value=r['relief'];bp.inputs['Strength'].default_value=1;k.set(bp.inputs['Height'],r['hoehe'])
@@ -150,17 +154,44 @@ def iris(k,T,Q,pt,ao,ka,ti):
     """Q.xy = Stelle auf dem Auge (-1..1), waagrechte Pupille"""
     x=k.n('SeparateXYZ');k.set(x.inputs[0],Q);u,v=x.outputs[0],x.outputs[1];r=k.m('SQRT',k.m('ADD',k.m('MULTIPLY',u,u),k.m('MULTIPLY',v,v)));pu=k.m('SQRT',k.m('ADD',k.m('POWER',k.m('ABSOLUTE',k.m('DIVIDE',u,k.m('SUBTRACT',.5,x.outputs[2]))),2.),k.m('POWER',k.m('ABSOLUTE',k.m('DIVIDE',v,k.m('ADD',.17,x.outputs[2]))),2.)));f=k.noise(16,k.skal(Q,(1,3,1)),4,.7);c=k.mix(k.step(.35,.65,f),k.mix(1.,T,(.5,.32,.16),'MULTIPLY'),k.mix(1.,T,(1.3,1.25,.9),'MULTIPLY'));c=k.mix(k.step(.8,.94,r),c,(.02,.012,.01));p=k.step(1.12,.94,pu);c=k.mix(k.step(1.4,1.05,pu),c,(1.,.8,.3));c=k.mix(p,c,(.004,.004,.006));return dict(farbe=c,rau=.06,licht=k.mix(1.,c,(.5,.5,.5),'MULTIPLY'),ao=.3)
 # ---------------- Backen ----------------
+def schatten(L,nt,g=1024,proben=40):
+    """Umgebungsschatten der zusammengesetzten Figur als Bild; danach dürfen die Teile zum Backen auseinander"""
+    sc=bpy.context.scene;sc.cycles.samples=proben;w=sc.world or bpy.data.worlds.new('w');sc.world=w;w.light_settings.distance=.17;im=bpy.data.images.new('AO',g,g,alpha=False,float_buffer=False);im.colorspace_settings.name='Non-Color';t=nt.nodes.new('ShaderNodeTexImage');t.image=im;nt.nodes.active=t
+    bpy.ops.object.select_all(action='DESELECT');L.select_set(True);bpy.context.view_layer.objects.active=L;b=sc.render.bake;b.use_selected_to_active=False;b.margin=8;bpy.ops.object.bake(type='AO');P=np.empty(g*g*4,np.float32);im.pixels.foreach_get(P);nt.nodes.remove(t);return np.clip(P.reshape(g,g,4)[...,0],0,1)
+def weich(A,n=1):
+    for _ in range(n): A=(A*4+np.roll(A,1,0)*2+np.roll(A,-1,0)*2+np.roll(A,1,1)*2+np.roll(A,-1,1)*2+np.roll(A,(1,1),(0,1))+np.roll(A,(1,-1),(0,1))+np.roll(A,(-1,1),(0,1))+np.roll(A,(-1,-1),(0,1)))/16
+    return A
+def gross(A,g):
+    from PIL import Image
+    return np.asarray(Image.fromarray(A).resize((g,g),Image.BILINEAR))
+def fuellen(P,m):
+    """leere Bildpunkte (Strahl daneben, Ränder zwischen den Inseln) aus der Nachbarschaft auffüllen"""
+    m=m.astype(np.float32)[...,None];S=[(P*m,m)]
+    while S[-1][0].shape[0]%2==0:
+        a,b=S[-1];a,b=[x.reshape(x.shape[0]//2,2,x.shape[1]//2,2,-1).sum((1,3)) for x in(a,b)];q=np.maximum(b,1.);S.append((a/q,b/q))
+    a,b=S[-1];U=np.where(b>1e-6,a/np.maximum(b,1e-6),(P*m).sum((0,1))/max(m.sum(),1.))
+    for a,b in S[-2::-1]: U=np.repeat(np.repeat(U,2,0),2,1);U=np.where(b>1e-4,a/np.maximum(b,1e-6),U)
+    return U
+def auseinander(o,v):
+    """jedes Teil steht beim Backen allein, sonst färben Nachbarn ab und die Ränder fransen aus"""
+    me=o.data;n=len(me.vertices);t=np.empty(n,np.int32);me.attributes['TEIL'].data.foreach_get('value',t);P=np.empty(n*3,np.float32);me.vertices.foreach_get('co',P);P=P.reshape(-1,3);P[:,0]+=v*(t%12)*4.;P[:,1]+=v*(t//12)*4.;me.vertices.foreach_set('co',P.ravel());me.update()
+def gesicht_gross(F,L,f=1.55):
+    """mehr Bildpunkte für den Kopf"""
+    me=L.data;t=np.empty(len(me.vertices),np.int32);me.attributes['TEIL'].data.foreach_get('value',t);kopf=np.array([p['bone'] in('head','jaw') for p in F.parts]);li=np.empty(len(me.loops),np.int32);me.loops.foreach_get('vertex_index',li);u=np.empty(len(li)*2,np.float32);me.uv_layers.active.data.foreach_get('uv',u);u=u.reshape(-1,2);u[kopf[t[li]]]*=f;me.uv_layers.active.data.foreach_set('uv',u.ravel())
 def backe(F,ziel=34000,gr=2048,sm=16,pfad=None,vor=None):
     """dichtes Modell -> leichtes Modell mit Texturen color, normal, orm, emit"""
     import time;t0=time.time();obs=F.bau();sc=bpy.context.scene;tri=[sum(len(q.vertices)-2 for q in o.data.polygons) for o in obs];ges=sum(tri);print(F.name,'dicht',ges,flush=True)
     # jedes Teil passend verkleinern: große ruhige Teile stärker, kleine kaum
-    w=[t**.62*p['dec'] for t,p in zip(tri,F.parts)];lo_,hi_=0,1e6
+    fest=F.bau(True);ziel-=sum(sum(len(q.vertices)-2 for q in o.data.polygons) for o in fest if o);w=[0 if o else 1e9 if t<3000 and (p['m']=='bronze' or p['dec']>=1.4) else t**.62*p['dec']*(3.6 if p['m']=='bronze' else 1.) for t,p,o in zip(tri,F.parts,fest)];lo_,hi_=0,1e6
     for _ in range(50):
         c=(lo_+hi_)/2;s=sum(min(t,c*x) for t,x in zip(tri,w))
         if s<ziel: lo_=c
         else: hi_=c
     low=[]
-    for o,t,x in zip(obs,tri,w):
+    def nummer(o,i): o.data.attributes.new('TEIL','INT','POINT').data.foreach_set('value',np.full(len(o.data.vertices),i,np.int32))
+    for i,(o,t,x,fe) in enumerate(zip(obs,tri,w,fest)):
+        nummer(o,i)
+        if fe: nummer(fe,i);low.append(fe);continue
         n=o.copy();n.data=o.data.copy();sc.collection.objects.link(n);q=min(1,lo_*x/t)
         if q<.98:
             d=n.modifiers.new('d','DECIMATE');d.ratio=q;d.use_collapse_triangulate=True;bpy.context.view_layer.objects.active=n;bpy.ops.object.select_all(action='DESELECT');n.select_set(True);bpy.ops.object.modifier_apply(modifier='d')
@@ -172,20 +203,31 @@ def backe(F,ziel=34000,gr=2048,sm=16,pfad=None,vor=None):
     for q in L.data.polygons: q.use_smooth=True
     L.data.set_sharp_from_angle(angle=math.radians(62))
     if vor: vor(H);print('Vorschau',round(time.time()-t0),flush=True)
-    bpy.ops.object.select_all(action='DESELECT');L.select_set(True);bpy.context.view_layer.objects.active=L;bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.smart_project(angle_limit=math.radians(66),island_margin=.0025,margin_method='FRACTION',area_weight=.3);bpy.ops.uv.pack_islands(margin=.0025,margin_method='FRACTION',rotate=True);bpy.ops.object.mode_set(mode='OBJECT');print('UV',round(time.time()-t0),'leicht',sum(len(q.vertices)-2 for q in L.data.polygons),flush=True)
+    bpy.ops.object.select_all(action='DESELECT');L.select_set(True);bpy.context.view_layer.objects.active=L;bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.smart_project(angle_limit=math.radians(66),island_margin=.0025,margin_method='FRACTION',area_weight=.3);bpy.ops.object.mode_set(mode='OBJECT');gesicht_gross(F,L);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.select_all(action='SELECT');bpy.ops.uv.pack_islands(margin=.0025,margin_method='FRACTION',rotate=True);bpy.ops.object.mode_set(mode='OBJECT');print('UV',round(time.time()-t0),'leicht',sum(len(q.vertices)-2 for q in L.data.polygons),flush=True)
     L.data.materials.clear();m=bpy.data.materials.new(F.name);m.use_nodes=True;nt=m.node_tree;L.data.materials.append(m)
     for q in L.data.polygons: q.material_index=0
     bs=nt.nodes['Principled BSDF'];I={}
-    sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.use_denoising=False;sc.render.bake.use_selected_to_active=True;sc.render.bake.cage_extrusion=.013;sc.render.bake.max_ray_distance=.038;sc.render.bake.margin=6;H.select_set(True)
+    sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.use_denoising=False;H.hide_render=True;AO_=weich(schatten(L,nt),2);print('Schatten',round(time.time()-t0),flush=True);H.hide_render=False;auseinander(H,1);auseinander(L,1);sc.render.bake.use_selected_to_active=True;sc.render.bake.cage_extrusion=.022;sc.render.bake.max_ray_distance=.055;sc.render.bake.margin=6;H.select_set(True)
     mats=[x.material for x in H.material_slots]
-    for nm,typ,sp,g in(('color','EMIT',sm,gr),('orm','EMIT',sm//2,gr//2),('emit','EMIT',4,gr//2),('normal','NORMAL',4,gr)):
+    for nm,typ,sp,g in(('color','EMIT',sm,gr),('orm','EMIT',sm//2,gr//2),('emit','EMIT',4,gr//2),('normal','NORMAL',12,gr if gr>=2048 else 1024)):
         im=bpy.data.images.new(f'{F.name}_{nm}',g,g,alpha=False,float_buffer=False)
         if nm in('orm','normal'): im.colorspace_settings.name='Non-Color'
         t=nt.nodes.new('ShaderNodeTexImage');t.image=im;nt.nodes.active=t;I[nm]=t
         for q in mats: q.node_tree.links.new(q.node_tree.nodes['B_echt' if typ=='NORMAL' else 'B_'+nm].outputs[0],q.node_tree.nodes['AUS'].inputs[0])
-        sc.cycles.samples=sp;bpy.context.view_layer.objects.active=L;bpy.ops.object.bake(type=typ);im.pack();print('gebacken',nm,round(time.time()-t0),flush=True)
+        sc.cycles.samples=sp;bpy.context.view_layer.objects.active=L;bpy.ops.object.bake(type=typ)
+        if nm in('color','orm','normal'):
+            P=np.empty(g*g*4,np.float32);im.pixels.foreach_get(P);P=P.reshape(g,g,4);da=P[...,:3].max(-1)>.004
+            if nm=='normal': P[~da]=(.5,.5,1,1)
+            else: P[...,:3]=fuellen(P[...,:3],da)
+        if nm=='normal': im.pixels.foreach_set(P.ravel());im.update()
+        if nm in('color','orm'):
+            A=gross(AO_,g)[...,None]
+            if nm=='color': A=A**1.25;P[...,:3]*=A+(1-A)*np.array((.30,.24,.29),np.float32)
+            else: P[...,0]*=A[...,0]
+            im.pixels.foreach_set(P.ravel());im.update()
+        im.pack();print('gebacken',nm,round(time.time()-t0),flush=True)
     for q in mats: q.node_tree.links.new(q.node_tree.nodes['B_echt'].outputs[0],q.node_tree.nodes['AUS'].inputs[0])
-    nt.links.new(I['color'].outputs[0],bs.inputs['Base Color']);sp=nt.nodes.new('ShaderNodeSeparateColor');nt.links.new(I['orm'].outputs[0],sp.inputs[0]);nt.links.new(sp.outputs[1],bs.inputs['Roughness']);nt.links.new(sp.outputs[2],bs.inputs['Metallic']);nm=nt.nodes.new('ShaderNodeNormalMap');nt.links.new(I['normal'].outputs[0],nm.inputs['Color']);nt.links.new(nm.outputs[0],bs.inputs['Normal']);nt.links.new(I['emit'].outputs[0],bs.inputs['Emission Color']);bs.inputs['Emission Strength'].default_value=1
+    auseinander(L,-1);L.data.attributes.remove(L.data.attributes['TEIL']);nt.links.new(I['color'].outputs[0],bs.inputs['Base Color']);sp=nt.nodes.new('ShaderNodeSeparateColor');nt.links.new(I['orm'].outputs[0],sp.inputs[0]);nt.links.new(sp.outputs[1],bs.inputs['Roughness']);nt.links.new(sp.outputs[2],bs.inputs['Metallic']);nm=nt.nodes.new('ShaderNodeNormalMap');nt.links.new(I['normal'].outputs[0],nm.inputs['Color']);nt.links.new(nm.outputs[0],bs.inputs['Normal']);nt.links.new(I['emit'].outputs[0],bs.inputs['Emission Color']);bs.inputs['Emission Strength'].default_value=1
     bpy.data.objects.remove(H);F.ob=L;F.skelett(L);bpy.ops.object.select_all(action='DESELECT');L.select_set(True);F.arm.select_set(True)
     if pfad: bpy.ops.export_scene.gltf(filepath=pfad,export_format='GLB',use_selection=True,export_image_format='AUTO',export_animations=False,export_yup=True,export_def_bones=False,export_vertex_color='NONE');print('fertig',pfad,round(time.time()-t0),flush=True)
     return L

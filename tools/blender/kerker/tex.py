@@ -78,5 +78,6 @@ def grotte():
     for n_,p in enumerate(P):
         u=(x-p[0]+.5)%1-.5;v=(y-p[1]+.5)%1-.5;s=r.uniform(.011,.02);q=np.hypot(u,v);t=np.arctan2(v,u)+n_;e=s*(.42+.58*np.abs(np.cos(t*2.5))**5);st=np.maximum(st,ss(.0015,-.0015,q-e))
     c=mixc(c,np.array([.82,.64,.34]),st*.95);save('grotte',c,h+st*.04,3.,np.clip(.85-.4*st,0,1),q=82)
-glatt('feder',11,.7,fleck=.13,ader=.12,n=.8);glatt('schale',21,.36,fleck=.1,n=.45);glatt('metall',31,.32,1.,fleck=.1,strich=.12,n=.6);glatt('stoff',41,.9,fleck=.14,n=1.6);glatt('leder',51,.62,fleck=.18,ader=.1,n=1.2);glatt('bein',71,.5,fleck=.1,strich=.12,n=.9)
-for f in (holz,fels,glut,mauer,boden,grotte): f()
+if __name__=='__main__':
+    glatt('feder',11,.7,fleck=.13,ader=.12,n=.8);glatt('schale',21,.36,fleck=.1,n=.45);glatt('metall',31,.32,1.,fleck=.1,strich=.12,n=.6);glatt('stoff',41,.9,fleck=.14,n=1.6);glatt('leder',51,.62,fleck=.18,ader=.1,n=1.2);glatt('bein',71,.5,fleck=.1,strich=.12,n=.9)
+    for f in (holz,fels,glut,mauer,boden,grotte): f()

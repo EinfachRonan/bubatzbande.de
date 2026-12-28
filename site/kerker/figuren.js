@@ -187,7 +187,7 @@ const HOCKE = { thighL: [-62, 0, 0], thighR: [-56, 0, 0], shinL: [92, 0, 0], shi
 const BRUELL = { uarmR: [-30, 0, 74], farmR: [-60, 0, 0], uarmL: [-30, 0, -74], farmL: [-60, 0, 0], chest: [-22, 0, 0], spine: [-14, 0, 0], head: [-24, 0, 0], jaw: [34, 0, 0] }, WERF = { uarmR: [-70, 0, -8], farmR: [-14, 0, 0], uarmL: [-88, 0, 10], farmL: [-6, 0, 0], chest: [12, 0, 20], spine: [6, 0, 8] };
 const BZ = P => ({ uarmL: [P.uarmR[0], 0, P.uarmR[2] * .5 - 10], farmL: [-40, 0, 30], gripR: [60, 0, 0] });
 /* zusammengezogen in der Glocke: der Panzer kippt nach vorne, die Öffnung zeigt zum Boden */
-const KAPSEL = { pelvis: [18, 0, 0], spine: [24, 0, 0], chest: [26, 0, 0], _h: [0, .16, -.6] };
+const KAPSEL = { pelvis: [18, 0, 0], spine: [24, 0, 0], chest: [26, 0, 0], _h: [0, .16, -1.02] };
 const KWEIT = { uarmR: [-34, 0, 74], farmR: [-10, 0, 0], gripR: [-20, 0, 40], chest: [2, 0, -34], spine: [2, 0, -20], pelvis: [0, 0, -10], neck: [0, 0, 26], uarmL: [-30, 0, -20] }, KDURCH = { uarmR: [-58, 0, -40], farmR: [6, 0, 0], gripR: [4, 0, -40], chest: [10, 0, 36], spine: [6, 0, 22], pelvis: [0, 0, 12], neck: [0, 0, -30], uarmL: [30, 0, -30] };
 const KHOCH = { uarmR: [-140, 0, 20], farmR: [-40, 0, 0], gripR: [-50, 0, 0], uarmL: [-120, 0, -10], farmL: [-40, 0, 0], chest: [-16, 0, -10], spine: [-10, 0, 0], neck: [14, 0, 0], _h: [0, .04, .05] }, KTIEF = { uarmR: [-44, 0, -12], farmR: [16, 0, 0], gripR: [24, 0, 0], uarmL: [-30, 0, 6], chest: [26, 0, 10], spine: [20, 0, 0], neck: [-26, 0, 0], head: [-10, 0, 0], thighL: [-30, 0, 0], thighR: [-24, 0, 0], shinL: [40, 0, 0], shinR: [36, 0, 0], jaw: [16, 0, 0], _h: [0, -.05, -.12] };
 KZ.CLIP = {

@@ -95,7 +95,7 @@ def schuppe(k,T,Q,pt,ao,ka,ti):
 @art
 def bronze(k,T,Q,pt,ao,ka,ti):
     """alte Glockenbronze: grüne Patina in Vertiefungen und Läufen, blanke Kanten"""
-    g=k.noise(3.2,Q,5,.62,.6);l=k.noise(5,k.skal(Q,(6,6,.8)),4);n=k.noise(38,Q,4);dell=k.vor(17,Q,'SMOOTH_F1');pa=k.m('ADD',k.m('ADD',k.m('MULTIPLY',g,.75),k.m('MULTIPLY',l,.45)),k.m('MULTIPLY',k.m('SUBTRACT',1.,ao),.55));pa=k.m('ADD',pa,k.m('MULTIPLY',ti,.5));pa=k.m('SUBTRACT',pa,k.m('MULTIPLY',ka,.9));pa=k.step(.58,.75,k.m('ADD',pa,k.m('MULTIPLY',k.m('SUBTRACT',n,.5),.35)))
+    g=k.noise(3.2,Q,5,.62,.6);l=k.noise(5,k.skal(Q,(6,6,.8)),4);n=k.noise(38,Q,4);dell=k.vor(17,Q,'SMOOTH_F1');pa=k.m('ADD',k.m('ADD',k.m('MULTIPLY',g,.75),k.m('MULTIPLY',l,.45)),k.m('MULTIPLY',ti,.2));pa=k.m('ADD',pa,k.m('MULTIPLY',ti,.5));pa=k.m('SUBTRACT',pa,k.m('MULTIPLY',ka,.9));pa=k.step(.58,.75,k.m('ADD',pa,k.m('MULTIPLY',k.m('SUBTRACT',n,.5),.35)))
     gr=k.mix(n,(.045,.15,.12),(.19,.38,.29));me=k.mix(k.step(.35,.7,g),k.mix(1.,T,(.62,.55,.5),'MULTIPLY'),T);me=k.mix(k.m('MULTIPLY',ka,.7),me,(.95,.68,.34));return dict(farbe=k.mix(pa,me,gr),rau=k.m('ADD',.33,k.m('ADD',k.m('MULTIPLY',pa,.45),k.m('MULTIPLY',n,.12))),metall=k.m('SUBTRACT',1.,pa),hoehe=k.m('ADD',k.m('MULTIPLY',dell,.8),k.m('ADD',k.m('MULTIPLY',pa,.35),k.m('MULTIPLY',n,.3))),relief=.007,ao=.6)
 @art
 def eisen(k,T,Q,pt,ao,ka,ti):
@@ -176,7 +176,7 @@ def backe(F,ziel=34000,gr=2048,sm=16,pfad=None,vor=None):
     L.data.materials.clear();m=bpy.data.materials.new(F.name);m.use_nodes=True;nt=m.node_tree;L.data.materials.append(m)
     for q in L.data.polygons: q.material_index=0
     bs=nt.nodes['Principled BSDF'];I={}
-    sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.use_denoising=False;sc.render.bake.use_selected_to_active=True;sc.render.bake.cage_extrusion=.018;sc.render.bake.max_ray_distance=.05;sc.render.bake.margin=6;H.select_set(True)
+    sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.use_denoising=False;sc.render.bake.use_selected_to_active=True;sc.render.bake.cage_extrusion=.013;sc.render.bake.max_ray_distance=.038;sc.render.bake.margin=6;H.select_set(True)
     mats=[x.material for x in H.material_slots]
     for nm,typ,sp,g in(('color','EMIT',sm,gr),('orm','EMIT',sm//2,gr//2),('emit','EMIT',4,gr//2),('normal','NORMAL',4,gr)):
         im=bpy.data.images.new(f'{F.name}_{nm}',g,g,alpha=False,float_buffer=False)

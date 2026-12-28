@@ -7,11 +7,14 @@ def spitz(me):
     m=r.copy();np.add.at(m,a,r[b]);np.add.at(m,b,r[a]);return (m/(c+1)).astype(np.float32)
 class Fein(Fig):
     """Teile wie bei Fig, m = Oberfläche aus OBER; q(co) = Musterkoordinaten"""
-    def add(s,bm,m,bone,tint=(1,1,1),q=None,**k): super().add(bm,m,bone,tint,**k);s.parts[-1]['q']=q;return s
-    def bau(s):
+    def add(s,bm,m,bone,tint=(1,1,1),q=None,leicht=None,**k): super().add(bm,m,bone,tint,**k);s.parts[-1].update(q=q,leicht=leicht);return s
+    def bau(s,leicht=False):
+        """leicht: nur die von Hand vereinfachten Teile (Haare, Fell), sonst None"""
         S=s.S;obs=[]
         for p in s.parts:
-            bm=p['bm'];bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>4]);bm.normal_update();me=bpy.data.meshes.new('t');bm.to_mesh(me)
+            bm=p['leicht'] if leicht else p['bm']
+            if bm is None: obs.append(None);continue
+            bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>4]);bm.normal_update();me=bpy.data.meshes.new('t');bm.to_mesh(me)
             for q in me.polygons: q.use_smooth=True
             me.set_sharp_from_angle(angle=math.radians(p['ang']));ob=bpy.data.objects.new('t',me);bpy.context.scene.collection.objects.link(ob);me.materials.append(ober(p['m']))
             T=me.attributes.new('T','FLOAT_COLOR','POINT');Q=me.attributes.new('Q','FLOAT_VECTOR','POINT');t=p['tint'];sd=random.random()*9
@@ -34,7 +37,8 @@ class Fein(Fig):
                 for b,w in top:
                     if w/su>.012: put(i,b,w/su)
             me.transform(Matrix.Scale(S,4));obs.append(ob)
-        s.teile=obs;return obs
+        if not leicht: s.teile=obs
+        return obs
     def skelett(s,ob):
         S=s.S;ad=bpy.data.armatures.new(s.name+'_R');arm=bpy.data.objects.new(s.name+'_R',ad);bpy.context.scene.collection.objects.link(arm);bpy.context.view_layer.objects.active=arm;bpy.ops.object.mode_set(mode='EDIT')
         for b in s.order:
@@ -154,13 +158,14 @@ def backe(F,ziel=34000,gr=2048,sm=16,pfad=None,vor=None):
     """dichtes Modell -> leichtes Modell mit Texturen color, normal, orm, emit"""
     import time;t0=time.time();obs=F.bau();sc=bpy.context.scene;tri=[sum(len(q.vertices)-2 for q in o.data.polygons) for o in obs];ges=sum(tri);print(F.name,'dicht',ges,flush=True)
     # jedes Teil passend verkleinern: große ruhige Teile stärker, kleine kaum
-    w=[t**.62*p['dec'] for t,p in zip(tri,F.parts)];lo_,hi_=0,1e6
+    fest=F.bau(True);ziel-=sum(sum(len(q.vertices)-2 for q in o.data.polygons) for o in fest if o);w=[0 if o else t**.62*p['dec'] for t,p,o in zip(tri,F.parts,fest)];lo_,hi_=0,1e6
     for _ in range(50):
         c=(lo_+hi_)/2;s=sum(min(t,c*x) for t,x in zip(tri,w))
         if s<ziel: lo_=c
         else: hi_=c
     low=[]
-    for o,t,x in zip(obs,tri,w):
+    for o,t,x,fe in zip(obs,tri,w,fest):
+        if fe: low.append(fe);continue
         n=o.copy();n.data=o.data.copy();sc.collection.objects.link(n);q=min(1,lo_*x/t)
         if q<.98:
             d=n.modifiers.new('d','DECIMATE');d.ratio=q;d.use_collapse_triangulate=True;bpy.context.view_layer.objects.active=n;bpy.ops.object.select_all(action='DESELECT');n.select_set(True);bpy.ops.object.modifier_apply(modifier='d')

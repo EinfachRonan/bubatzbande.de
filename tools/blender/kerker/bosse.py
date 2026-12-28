@@ -1,12 +1,12 @@
-# Vier Bosse: Corvin (Krähenabt), Nyxara (Harfenweberin), Orgrimm (wandelnde Orgel), Atropos (Totenkopfschwärmer)
+# Vier Weltbosse: Corvin (Krähenkönig), Nyxara (Kristallspinne), Grollgar (Burggolem), Atropos (Totenkopfschwärmer)
 from stil import *
 from kit import _bm
-from gegner import spinnenrig,bein_spinne,robe,geigenform
+from gegner import spinnenrig,bein_spinne,robe
 from helden import bauen
 ROT=(1.,.3,.1)
 @eigen(licht=(1.,.60,.14),PFLAUME=(.50,.008,.015),NACHT=(.78,.72,.62),RUSS=(.30,.0,.01),CREME=(.92,.90,.86),GREIGE=(.86,.83,.78),MESSING=(.92,.62,.16))
 def corvin():
-    """Krähe als Kardinal: scharlachrote Robe, pechschwarzes Federkleid, Bischofsmütze aus Orgelpfeifen, Schwert in Form eines Kirchenfensters. Schwachstelle: Lichtherz auf der Brust"""
+    """Krähenkönig: scharlachrote Robe, pechschwarzes Federkleid, hohe Dornenkrone, Richtschwert mit glühenden Runen. Schwachstelle: Lichtherz auf der Brust"""
     j=dict(J,sh=(.24,.01,1.44),el=(.34,.03,1.14),wr=(.385,-.03,.88),ha=(.39,-.05,.79));F=Fig('corvin',1.72);rig(F,umhang=True,kiefer=True,J=j);S=(.012,.012,.018);D=(.016,.02,.035);T=mix(PFLAUME,RUSS,.25);robe(F,T,MESSING,.36)
     F.add(tr(lathe([(.15,1.0),(.17,1.14),(.215,1.3),(.2,1.42),(.1,1.5)],26,1.06,.84,0,360,0,14),(0,.01,0)),'stoff','chest',tint=T,ang=60)
     # Federmantel aus drei Lagen
@@ -24,7 +24,7 @@ def corvin():
     z=1.69;F.add(fuse([tr(sph(.105,.95,1.12,1.),(0,-.01,z)),tr(sph(.07,.95,1.1,.85),(0,-.09,z-.015)),tube([(0,0,1.46),(0,-.0,1.62)],[.085,.08],n=4)],.012,3,.6),'feder','head',tint=S,ang=70,soft=['neck','head'])
     F.add(tube([(0,-.12,z+.01),(0,-.24,z+.005),(0,-.36,z-.03),(0,-.45,z-.1)],[(.05,.036),(.04,.034),(.026,.024),.001],n=17,res=12),'schale','head',tint=(.05,.042,.045));F.add(tube([(0,-.11,z-.045),(0,-.24,z-.05),(0,-.36,z-.075)],[(.042,.02),(.032,.017),.002],n=11,res=10),'schale','jaw',tint=(.05,.042,.045));F.add(tr(reif((0,0,0),.044,.012,.008,1.05,.8,seg=16),(0,-.175,z),(90,0,0)),'metall','head',tint=MESSING)
     auge(F,(.076,-.085,z+.028),.022,MESSING,li=ROT,dreh=(0,0,55));L=Laub([S,D],6);ring(L,(0,.0,z-.05),.095,.1,13,.19,.046,.5,45,315);ring(L,(0,.01,z+.03),.09,.1,12,.19,.046,.42,60,300,ver=.5);ring(L,(0,.01,z+.09),.06,.07,8,.17,.044,.4,70,290);L.in_(F,'head')
-    F.add(tr(lathe([(.09,0),(.115,.01),(.118,.05),(.098,.055)],22,.95,1.06),(0,.0,z+.06),(-6,0,0)),'metall','head',tint=MESSING);pfeifen(F,'head',[((math.sin(a)*.094,-math.cos(a)*.1,z+.1),(-6-math.cos(a)*6,math.degrees(math.sin(a))*.17,math.degrees(a)*.6),.02,.34-.115*abs(a)**1.15) for a in np.linspace(-1.35,1.35,7)],li=LICHT)
+    F.add(tr(lathe([(.09,0),(.115,.01),(.118,.05),(.098,.055)],22,.95,1.06),(0,.0,z+.06),(-6,0,0)),'metall','head',tint=MESSING);F.add(join(*[tube([(math.sin(a)*.100,-math.cos(a)*.108,z+.10),(math.sin(a)*.128,-math.cos(a)*.136,z+.10+l*.45),(math.sin(a)*.112,-math.cos(a)*.118,z+.10+l)],[(.030,.012),(.020,.010),.001],n=9,res=8,up=(math.sin(a),-math.cos(a),0)) for a,l in [(i/9*math.tau,.36 if i==0 else .27 if i%2 else .19) for i in range(9)]]),'metall','head',tint=MESSING,ang=50);F.add(join(*[tr(sph(.015,1,1,1.3,8,6),(math.sin(a)*.118,-math.cos(a)*.124,z+.085)) for a in [i/9*math.tau for i in range(9)]]),'licht','head',tint=ROT,wear=0)
     # Schultern, Ärmel, Krallen
     for q,k in(('L',1),('R',-1)):
         L=Laub([S,D],8)
@@ -33,12 +33,13 @@ def corvin():
     F.pairadd(lambda:solid(tube([(.24,.01,1.42),(.3,.02,1.25),(.342,.03,1.13),(.37,-.0,1.0),(.386,-.03,.87)],[.08,.074,.074,.1,.145],n=17,res=18,cap=False),.011),'stoff','uarm',tint=T,soft=['uarm.L','farm.L'],ang=70);F.pairadd(lambda:tube([(.386,-.028,.885),(.388,-.032,.86)],[.15,.153],n=3,res=20,cap=False),'metall','farm',tint=MESSING);F.pairadd(lambda:hand(j,1.2),'schale','hand',tint=(.05,.042,.045),ang=60);F.pairadd(lambda:kralle_fuss(j,1.3),'schale','foot',tint=(.05,.042,.045))
     # Richtschwert: durchbrochene Klinge mit Fenstern
     s=[(tube([(0,0,-.2),(0,0,.16)],[.018,.02],n=4,res=10),'leder',OCKER,60),(tr(lathe([(.001,-.05),(.035,-.03),(.045,0),(.03,.03),(.018,.04)],12),(0,0,-.23)),'metall',MESSING,40),(tube([(-.17,0,.22),(-.09,0,.165),(0,0,.18),(.09,0,.165),(.17,0,.22)],[(.012,.014),(.022,.024),(.03,.03),(.022,.024),(.012,.014)],n=17,res=9),'metall',MESSING,50),(tr(blade([(0,.05),(.1,.062),(.8,.06),(1.0,.052),(1.18,.001)],.017),(0,0,.2)),'metall',STAHL,25)]
-    A,B=[],[]
-    for i in range(3): a,b=fenster(.042-.004*i,.15,.046);A.append(tr(a,(0,0,.3+i*.23)));B+=[tr(b.copy(),(0,.04,.3+i*.23)),tr(b,(0,0,.3+i*.23))]
-    s+=[(join(*A),'metall',MESSING,35),(join(*B),'licht',ROT,30)];halte(F,s);return F
+    B=[]
+    for i in range(6):
+        for k in(-1,1): h=.34+i*.125;B+=[tube([(-.022,k*.0165,h),(.004,k*.0185,h+.040),(-.004,k*.0185,h+.052),(.022,k*.0165,h+.088)],[.0065]*4,n=7,res=5)]
+    s+=[(join(*B),'licht',ROT,30)];halte(F,s);return F
 @eigen(licht=(.30,1.,.62),PFLAUME=(.015,.34,.17),MESSING=(.82,.86,.88),BRAUN=(.80,.80,.78),DUNKEL=(.55,.57,.58),GRAU=(.35,.85,.55),CREME=(.88,.92,.86))
 def nyxara():
-    """Smaragdgrüne Juwelenspinne, deren silberne Harfe aus dem Hinterleib wächst. Schwachstelle: leuchtender Klangkörper"""
+    """Smaragdgrüne Kristallspinne: aus dem Hinterleib bricht ein Wald aus Mondkristallen. Schwachstelle: die leuchtenden Kristalle"""
     F=Fig('nyxara',2.75);spinnenrig(F,(34,68,106,146));D=(.008,.085,.055);H=mix(BRAUN,DUNKEL,.3)
     F.add(fuse([tr(sph(.17,1.05,1.2,.78),(0,-.05,.44)),tr(sph(.12,1.1,1,.85),(0,-.21,.45))],.02,3,.7),'schale','body',tint=D,ang=70)
     # Hinterleib: polierter Tropfen mit Blattschuppen und Lichtband
@@ -48,13 +49,12 @@ def nyxara():
         y=.68-i*.0-(.0);
     for i,(yy,r) in enumerate(((.17,.17),(.3,.245),(.43,.27),(.56,.24),(.68,.16))): ring(L,(0,yy,.62+(yy-.42)*.24),r*1.0,r*.88,15,.2,.056,.3,ver=.5*(i%2),runter=(0,1,.22),k=lambda a:0 if abs(abs(a%360-180)-180)>60 else 1)
     L.in_(F,'abd')
-    A,B=[],[]
-    for k in(-1,1):
-        for i in range(3): a,b=fenster(.06-.008*i,.15-.02*i,.03);R=Matrix.Translation((k*.292,.32+.13*i,.60+.035*i))@Matrix.Rotation(math.radians(k*90),4,'Z')@Matrix.Rotation(math.radians(0),4,'X');a.transform(R);b.transform(R);A.append(a);B.append(b)
-    F.add(join(*A),'metall','abd',tint=MESSING);F.add(join(*B),'licht','abd',tint=LICHT,wear=0)
-    # Harfe auf dem Rücken
-    P=[(0,.2,.8),(0,.12,1.1),(0,.2,1.36),(0,.36,1.32),(0,.52,1.38),(0,.72,1.26),(0,.8,1.2)];F.add(tube(P,[(.034,.04),(.03,.036),(.04,.046),(.034,.038),(.034,.038),(.03,.034),(.026,.03)],n=33,res=11,up=(1,0,0)),'metall','abd',tint=MESSING);F.add(tube([(0,.2,.82),(0,.46,.9),(0,.68,1.02),(0,.8,1.2)],[(.05,.045),(.062,.05),(.052,.045),(.03,.03)],n=17,res=11,up=(1,0,0)),'holz','abd',tint=H)
-    F.add(join(tr(sph(.05,u=12,v=9),(0,.8,1.2)),tube([(0,.2,1.36),(0,.1,1.42),(0,.06,1.36),(0,.1,1.32)],[.034,.028,.022,.012],n=13,res=9)),'metall','abd',tint=MESSING);C=spline(P[2:],12);U=spline([(0,.22,.84),(0,.46,.92),(0,.68,1.03),(0,.79,1.18)],12);F.add(join(*[tube([V(*C[i]),V(*U[i])],.0045,n=2,res=5) for i in range(1,11)]),'licht','abd',tint=(1.,.62,.3),wear=0)
+    # Kristallwald auf dem Hinterleib, jeder Splitter sechseckig mit Silberfassung
+    def splitter(r,l): return lathe([(.0,-.05),(r*.8,-.04),(r,l*.18),(r*.86,l*.72),(.0,l)],6,1.,.85)
+    rr=random.Random(4);A,B,C=[],[],[]
+    for x,y,w,q,r,l in((0,.34,.86,(0,-.10,1),.075,.62),(.0,.55,.84,(0,.45,1),.066,.50),(.12,.42,.82,(.55,.05,1),.058,.44),(-.12,.42,.82,(-.55,.05,1),.058,.44),(.10,.26,.80,(.35,-.40,1),.045,.34),(-.10,.26,.80,(-.35,-.40,1),.045,.34),(.18,.56,.72,(1,.35,.75),.046,.36),(-.18,.56,.72,(-1,.35,.75),.046,.36),(.20,.36,.70,(1,-.1,.55),.038,.28),(-.20,.36,.70,(-1,-.1,.55),.038,.28),(.0,.72,.70,(0,1,.55),.050,.34),(.07,.67,.76,(.4,.8,.8),.034,.26),(-.07,.67,.76,(-.4,.8,.8),.034,.26)):
+        M_=Vector(q).normalized().to_track_quat('Z','Y').to_matrix().to_4x4();M_.translation=Vector((x,y,w));b=splitter(r,l);b.transform(M_);(A if l>.40 else B).append(b);c=tr(lathe([(r*.95,-.02),(r*1.5,.0),(r*1.35,.055),(r*1.02,.05)],12));c.transform(M_);C.append(c)
+    F.add(join(*A),'licht','abd',tint=(.035,.20,.12),wear=0,ang=15);F.add(join(*B),'licht','abd',tint=(.02,.12,.20),wear=0,ang=15);F.add(join(*C),'metall','abd',tint=MESSING)
     # Kopf: viele Augen, Kragen, Mondstirn
     for x,y,z_,r in((.05,-.315,.485,.034),(.115,-.262,.5,.021),(.034,-.29,.545,.02),(.085,-.24,.55,.015)): auge(F,(x,y,z_),r,D if r>.03 else None,li=ROT,bone='body',dreh=(0,0,20))
     F.add(tr(mond(.075,.016,.45),(0,-.225,.6),(-28,-90,0)),'metall','body',tint=MESSING);F.add(join(*[tr(sph(.026-.004*(i%2),1,1,1,10,7),(math.sin(a)*.17,-.07+.02*(i%2),.455+math.cos(a)*.125)) for i,a in enumerate(np.linspace(-2.2,2.2,15))]),'metall','body',tint=MESSING)
@@ -63,43 +63,45 @@ def nyxara():
         for q in 'LR': bein_spinne(F,i,q,.03,1,D,MESSING,[PFLAUME,mix(PFLAUME,GRAU,.35)])
     return F
 JO=dict(hip=(.2,.02,.72),knee=(.24,-.03,.42),ank=(.25,.0,.12),toe=(.26,-.2,.05),sh=(.46,.0,1.34),el=(.61,.03,.96),wr=(.65,-.03,.62),ha=(.66,-.05,.5))
-@eigen(licht=(1.,.78,.36),BRAUN=(.80,.74,.62),DUNKEL=(.035,.20,.24),OCKER=(.05,.30,.34),MESSING=(.95,.66,.18),STAHL=(.80,.82,.86),GREIGE=(.05,.26,.30),CREME=(.92,.90,.84),GRAU=(.04,.20,.24))
-def orgrimm():
-    """Wandelnde Barockorgel, weiß lackiert mit Gold und Petrol: Prospekt als Brust, Pfeifen auf Schultern und Rücken, Holzfäuste. Schwachstelle: Rosettenfenster"""
-    F=Fig('orgrimm',2.05);m=dict(pelvis=((0,0,.74),(0,0,.88)),spine=((0,0,.88),(0,0,1.02)),chest=((0,0,1.02),(0,0,1.4)),neck=((0,-.1,1.42),(0,-.16,1.5)),head=((0,-.14,1.47),(0,-.2,1.7)),jaw=((0,-.17,1.5),(0,-.33,1.42)));rig(F,kiefer=True,J=JO,mitte=m);H=BRAUN;H2=DUNKEL;K=mix(BRAUN,OCKER,.92)
-    def kasten(b,p,s,rot=(0,0,0),t=H,tp=1.,bev=.025): F.add(tr(box(*s,bev,2,tp),p,rot),'holz',b,tint=t,ang=40)
-    # Gehäuse
-    kasten('pelvis',(0,.01,.78),(.42,.32,.2),t=H2);kasten('spine',(0,.01,.92),(.34,.28,.16),t=K);kasten('chest',(0,.03,1.2),(.66,.44,.44));kasten('chest',(0,.02,1.0),(.56,.4,.07),t=K);kasten('chest',(0,.02,1.43),(.74,.5,.07),t=K);kasten('chest',(0,.02,1.49),(.6,.42,.05),t=H2)
-    # Manual (Tasten) am Bauch, Pedale am Becken
-    F.add(join(*[tr(box(.036,.13,.03,.005,1),(-.234+.039*i,-.235,1.005),(8,0,0)) for i in range(13)]),'bein','chest',tint=CREME);F.add(join(*[tr(box(.022,.08,.03,.004,1),(-.215+.039*i,-.215,1.028),(8,0,0)) for i in range(12) if i%7 not in(2,6)]),'schale','chest',tint=RUSS)
-    # Rosette
-    c=V(0,-.2,1.235);q=lambda b:tr(b,c,(90,0,0));F.add(q(lathe([(.115,-.01),(.15,.0),(.155,.03),(.135,.05),(.112,.03)],28)),'metall','chest',tint=MESSING,ang=50);F.add(q(lathe([(0,.012),(.115,.012)],28)),'licht','chest',tint=(1.,.5,.2),wear=0);Z=[tube([(0,0,.02),(math.cos(a)*.115,math.sin(a)*.115,.02)],.008,n=2,res=6) for a in np.linspace(0,2*math.pi,9)[:-1]]+[tr(lathe([(.034,-.006),(.046,-.006),(.046,.008),(.034,.008)],14),(math.cos(a)*.074,math.sin(a)*.074,.02)) for a in np.linspace(.39,2*math.pi+.39,9)[:-1]]+[tr(sph(.026,1,1,.6,10,7),(0,0,.022))];F.add(q(join(*Z)),'metall','chest',tint=MESSING)
-    pfeifen(F,'chest',[((k*(.2+.052*i),-.215,1.045),(0,0,0),.022,.34-.045*i) for k in(-1,1) for i in range(3)])
-    # Pfeifenwald auf Rücken und Schultern, zur Mitte hin höher
-    P=[((x,.1+.0*abs(x),1.49),(-5,x*16,0),.045-.012*abs(x),.62-abs(x)*.75) for x in np.linspace(-.3,.3,7)]+[((x,.19,1.46),(-11,x*20,0),.05,.8-abs(x)*.8) for x in np.linspace(-.25,.25,6)];pfeifen(F,'chest',P)
-    for q_,k in(('L',1),('R',-1)): pfeifen(F,'uarm.'+q_,[((k*(.44+.07*i),.02+.05*(i%2),1.5-.03*i),(-4,k*(14+9*i),0),.033,.34-.06*i) for i in range(3)])
-    # Balg am Rücken
-    F.add(join(*[tr(box(.5-.05*(i%2),.055,.4-.04*(i%2),.018,1),(0,.27+.05*i,1.18)) for i in range(4)]),'leder','chest',tint=OCKER);kasten('chest',(0,.47,1.18),(.5,.04,.42),t=H2,bev=.012)
-    # Kopf: Spitzgiebel mit Augenfenstern, Kiefer aus Tasten
-    z=1.6;F.add(tr(prism([(-.15,-.1),(.15,-.1),(.15,.06),(0,.24),(-.15,.06)],.26,.016,2),(0,-.19,z)),'holz','head',tint=H,ang=40);F.add(join(*[tr(box(.035,.3,.265,.01,1),(k*.082,-.19,z+.158),(0,-k*39.8,0)) for k in(-1,1)],tr(lathe([(.02,0),(.034,.02),(.014,.05),(.001,.12)],10),(0,-.19,z+.235)),tr(box(.33,.29,.035,.008,1),(0,-.19,z-.085))),'metall','head',tint=MESSING)
-    x,y=[],[]
-    for k in(-1,1): a,b=fenster(.05,.11,.03);x.append(tr(a,(k*.068,-.322,z-.035)));y.append(tr(b,(k*.068,-.326,z-.035)))
-    F.add(join(*x),'metall','head',tint=MESSING);F.add(join(*y),'licht','head',tint=ROT,wear=0);F.add(tr(mond(.035,.02),(0,-.325,z+.13),(0,-90,0)),'metall','head',tint=MESSING);F.add(join(*[tr(box(.03,.03,.05,.005,1),(-.102+.034*i,-.31,z-.122)) for i in range(7)]),'bein','head',tint=CREME);kasten('jaw',(0,-.2,z-.185),(.27,.25,.055),t=H2,bev=.014);F.add(join(*[tr(box(.03,.03,.045,.005,1),(-.102+.034*i,-.31,z-.145)) for i in range(7)]),'bein','jaw',tint=CREME);F.add(tube([(0,-.03,1.4),(0,-.12,1.52)],[.13,.11],n=4,res=14),'leder','neck',tint=OCKER)
-    # Arme: Balken mit Messingbändern, Faust aus Holzblöcken
-    F.pairadd(lambda:tr(sph(.15,1,1.05,1,18,13),(.46,0,1.34)),'holz','uarm',tint=K);F.pairadd(lambda:tr(reif((0,0,0),.152,.02,.014,seg=24),(.46,0,1.34),(0,60,0)),'metall','uarm',tint=MESSING);F.pairadd(lambda:tr(box(.2,.21,.32,.03,2),(.53,.015,1.16),(0,-21,0)),'holz','uarm',tint=H,ang=40);F.pairadd(lambda:gelenk(JO['el'],.115,u=16),'leder','farm',tint=OCKER)
-    F.pairadd(lambda:tr(box(.27,.29,.34,.035,2,.8),(.632,.0,.77),(0,172,0)),'holz','farm',tint=H,ang=40);F.pairadd(lambda:join(*[tr(box(.29-.02*i,.31-.02*i,.04,.012,2),(.645-.012*i,.0,.68+.16*i),(0,-7,0)) for i in(0,1)]),'metall','farm',tint=MESSING,ang=40)
-    for q_,k in(('L',1),('R',-1)): pfeifen(F,'farm.'+q_,[((k*(.77),.0+.075*(i-1),.66),(0,-k*4,k*90),.028,.34+.05*(i==1)) for i in range(3)])
-    F.pairadd(lambda:join(tr(box(.26,.28,.16,.03,2),(.65,-.03,.53)),*[tr(box(.076,.12,.12,.018,2),(.65+(i-1)*.086,-.15,.47),(14,0,0)) for i in range(3)],*[tr(box(.072,.14,.09,.018,2),(.65+(i-1)*.086,-.1,.39),(-10,0,0)) for i in range(3)],tr(box(.09,.15,.1,.018,2),(.505,-.1,.48),(18,0,-20))),'holz','hand',tint=K,ang=40)
-    # Beine
-    F.pairadd(lambda:tr(box(.24,.26,.27,.035,2),(.21,.0,.6)),'holz','thigh',tint=H,ang=40);F.pairadd(lambda:gelenk(JO['knee'],.11,u=16),'leder','shin',tint=OCKER);F.pairadd(lambda:tr(box(.27,.29,.27,.03,2,.8),(.245,.0,.27),(180,0,0) if 0 else (0,0,0)),'holz','shin',tint=H,ang=40);F.pairadd(lambda:join(tr(box(.29,.31,.045,.012,2),(.245,0,.17)),tr(box(.25,.27,.04,.012,2),(.21,0,.7))),'metall','shin',tint=MESSING,ang=40);F.pairadd(lambda:tr(box(.32,.42,.13,.035,2,.86),(.25,-.05,.066)),'holz','foot',tint=H2,ang=40)
-    a,b=[],[]
-    for k in(-1,1): A_,B_=fenster(.07,.15,.03);F.add(tr(A_,(k*.245,-.142,.24),(0,0,0)),'metall','shin.'+('L' if k>0 else 'R'),tint=MESSING);F.add(tr(B_,(k*.245,-.145,.24)),'licht','shin.'+('L' if k>0 else 'R'),tint=(1.,.5,.2),wear=0)
-    # Blattschnitzwerk
-    L=Laub([MESSING],3)
-    for k in(-1,1):
-        for i in range(5): L.add((k*(.34+.004*i),-.2,1.06+.075*i),(k*.55,-.25,1),(k*.3,-1,.1),.15,.036)
-        for i in range(4): L.add((k*(.04+.0*i+.075*i),-.24,1.43),(k*.9,-.1,.42),(0,-1,.3),.13,.032)
-    L.in_(F,'chest','metall');L=Laub([GREIGE,CREME,GRAU],5);ring(L,(0,.02,.72),.24,.19,18,.26,.07,.2);L.in_(F,'pelvis');return F
+@eigen(licht=(.20,.85,1.),BRAUN=(.46,.44,.41),DUNKEL=(.24,.235,.235),OCKER=(.36,.33,.28),MESSING=(.42,.24,.12),STAHL=(.50,.50,.52),GREIGE=(.10,.19,.05),CREME=(.17,.26,.07),GRAU=(.06,.12,.035))
+def grollgar():
+    """Burggolem: aus den Steinen der alten Festung, Wehrturm als Kopf, Zinnen auf den Schultern, Ketten und Efeu, blaue Runen. Schwachstelle: Runenherz hinter dem Fallgitter"""
+    F=Fig('grollgar',2.05);m=dict(pelvis=((0,0,.74),(0,0,.88)),spine=((0,0,.88),(0,0,1.02)),chest=((0,0,1.02),(0,0,1.4)),neck=((0,-.1,1.42),(0,-.16,1.5)),head=((0,-.14,1.47),(0,-.2,1.7)),jaw=((0,-.17,1.5),(0,-.33,1.42)));rig(F,kiefer=True,J=JO,mitte=m);r=random.Random(8);BL=(.16,.75,1.)
+    def stein(p,s,rot=(0,0,0),tp=1.,rau=.013,sd=0): return tr(rough_(box(*s,.028,3,tp),rau,6.5,sd or r.random()*50),p,rot)
+    def mauer(bone,A,t=BRAUN): F.add(join(*A),'fels',bone,tint=t,ang=48)
+    # Rumpf: große Quader, Bauch aus Bruchstein, Torbogen mit Fallgitter
+    mauer('pelvis',[stein((0,.01,.78),(.46,.34,.20))],DUNKEL);mauer('spine',[stein((-.10,.01,.92),(.20,.28,.13),(0,4,3)),stein((.10,.0,.93),(.21,.29,.13),(0,-5,-2)),stein((0,.10,.99),(.34,.20,.10))],OCKER)
+    mauer('chest',[stein((k*.235,.02,1.12),(.20,.42,.21),(0,k*2,0)) for k in(-1,1)]+[stein((k*.25,.02,1.31),(.23,.45,.20),(0,k*-3,0)) for k in(-1,1)]+[stein((0,.13,1.2),(.32,.24,.42))]);mauer('chest',[stein((0,.01,1.435),(.60,.42,.12)),stein((0,-.17,1.385),(.13,.12,.13),(0,0,0),.75)],DUNKEL)
+    F.add(join(*[stein((math.sin(a)*.150,-.205,1.205+math.cos(a)*.150),(.085,.10,.075),(0,math.degrees(a),0),rau=.006) for a in np.linspace(-1.5,1.5,7)]),'fels','chest',tint=OCKER,ang=45)
+    F.add(tr(rough_(sph(.105,1,.7,1.15,14,10),.01,9,2),(0,-.045,1.18)),'licht','chest',tint=BL,wear=0);F.add(join(*[tube([(x,-.195,1.03),(x,-.195,1.33-abs(x)*.5)],.0115,n=2,res=6) for x in(-.10,-.05,0,.05,.10)],*[tube([(-.135,-.195,z),(.135,-.195,z)],.0105,n=2,res=6) for z in(1.08,1.16,1.24)],*[tr(lathe([(.015,.0),(.0,-.045)],6),(x,-.195,1.03)) for x in(-.10,-.05,0,.05,.10)]),'metall','chest',tint=STAHL)
+    # Kopf: runder Wehrturm mit Zinnen, Schießscharten als Augen, Unterkiefer aus Quadern
+    z=1.60;K=[]
+    for j in range(4):
+        n=9
+        for i in range(n): a=(i+.5*(j%2))/n*math.tau;K.append(stein((math.sin(a)*.135,-.19-math.cos(a)*.135,z-.075+j*.072),(.098,.062,.068),(0,0,math.degrees(a)),rau=.005))
+    mauer('head',K+[tr(lathe([(0,-.11),(.115,-.11),(.115,.21),(0,.21)],16),(0,-.19,z))]);mauer('head',[tr(lathe([(.135,0),(.19,.035),(.19,.075),(.13,.075)],18),(0,-.19,z+.195))]+[stein((math.sin(a)*.158,-.19-math.cos(a)*.158,z+.305),(.072,.055,.085),(0,0,math.degrees(a)),rau=.005) for a in [(i+.5)/7*math.tau for i in range(7)]],DUNKEL)
+    F.add(join(*[tr(box(.062,.05,.030,.006,1),(k*.062,-.343,z+.035),(0,k*16,k*22)) for k in(-1,1)]),'licht','head',tint=BL,wear=0);mauer('head',[stein((k*.062,-.350,z+.080),(.125,.06,.045),(0,k*17,k*18),rau=.005) for k in(-1,1)]+[stein((0,-.355,z+.0),(.045,.07,.095),rau=.005)],DUNKEL);mauer('jaw',[stein((0,-.245,z-.165),(.27,.23,.085),rau=.009)],DUNKEL);F.add(join(*[tr(box(.032,.035,.05,.007,1,.8),(-.09+.045*i,-.345,z-.115)) for i in range(5)]),'fels','jaw',tint=(.62,.60,.55));F.add(tube([(0,-.03,1.4),(0,-.12,1.54)],[.15,.12],n=4,res=12),'fels','neck',tint=DUNKEL)
+    # Schultern mit Zinnen, zerrissenes Banner
+    for q_,k in(('L',1),('R',-1)):
+        mauer('uarm.'+q_,[stein((k*.47,.01,1.36),(.30,.36,.25),(0,k*-6,0))]);mauer('uarm.'+q_,[stein((k*(.385+.085*i),-.13+.28*j,1.525-.012*i),(.066,.07,.10),(0,k*-6,0),rau=.006) for i in range(3) for j in(0,1)],DUNKEL);mauer('uarm.'+q_,[stein((k*.545,.02,1.13),(.20,.22,.24),(0,k*-20,0))],OCKER)
+    F.add(tr(rough_(sph(.105,1,1,1,14,9),.008,8,3),JO['el']),'fels','farm.L',tint=DUNKEL);F.add(tr(rough_(sph(.105,1,1,1,14,9),.008,8,4),(-JO['el'][0],*JO['el'][1:])),'fels','farm.R',tint=DUNKEL)
+    # Unterarme: gemauerte Rundtürme, Faust aus Blöcken
+    for q_,k in(('L',1),('R',-1)):
+        A=[]
+        for j in range(4):
+            for i in range(7): a=(i+.5*(j%2))/7*math.tau;R_=.125+.010*j;A.append(stein((k*(.625+.010*j)+math.sin(a)*R_,-.01-math.cos(a)*R_,.88-.083*j),(.108,.075,.079),(0,0,math.degrees(a)),rau=.006))
+        mauer('farm.'+q_,A+[tr(lathe([(0,-.18),(.115,-.18),(.11,.16),(0,.16)],12),(k*.635,-.01,.76))]);F.add(join(*[tr(reif((0,0,0),.178,.024,.014,seg=22),(k*.65,-.01,h)) for h in(.60,)]),'metall','farm.'+q_,tint=MESSING)
+        mauer('hand.'+q_,[stein((k*.655,-.03,.50),(.28,.29,.17))]+[stein((k*(.655+(i-1)*.093),-.155,.445),(.083,.13,.12),(12,0,0),rau=.007) for i in range(3)]+[stein((k*.505,-.11,.46),(.09,.15,.11),(18,0,k*-20),rau=.007)],DUNKEL)
+        x=[(k*.655,-.186,.55),(k*.655,-.19,.50)];F.add(join(*[tube([(k*(.60+.055*i),-.178,.535),(k*(.625+.055*i),-.184,.565),(k*(.61+.055*i),-.182,.59)],.0085,n=5,res=5) for i in range(3)]),'licht','hand.'+q_,tint=BL,wear=0)
+        mauer('thigh.'+q_,[stein((k*.215,.0,.61),(.26,.28,.25),(0,k*4,0))]);mauer('shin.'+q_,[stein((k*.24,.0,.36),(.27,.28,.16)),stein((k*.25,.0,.22),(.31,.32,.15))],OCKER);mauer('foot.'+q_,[stein((k*.255,-.05,.075),(.34,.44,.15),tp=.88)],DUNKEL);F.add(tr(rough_(sph(.105,1,1,1,12,8),.008,8,6),(k*.24,-.03,.46)),'fels','shin.'+q_,tint=DUNKEL)
+    F.add(join(*[tr(tube([(math.cos(a)*.026,0,math.sin(a)*.040) for a in np.linspace(0,math.tau,11)],.0105,n=11,res=5,up=(0,1,0),cap=False),(-.655+.02*math.sin(i*2),-.02-.19*1 if i<1 else -.20,.60-.060*i),(0,0,90*(i%2)+15)) for i in range(7)]),'metall','farm.R',tint=STAHL)
+    # Runen auf der Brust, Efeu über Schultern und Rücken, Bannerfetzen
+    F.add(join(*[tube([(k*(.25+dx),-.222,h),(k*(.275+dx),-.226,h+.035),(k*(.245+dx),-.226,h+.055),(k*(.27+dx),-.222,h+.095)],.0088,n=8,res=5) for k in(-1,1) for dx,h in((0,1.08),(.02,1.27))]),'licht','chest',tint=BL,wear=0)
+    L=Laub([GREIGE,CREME,GRAU],5)
+    for i in range(4): ring(L,(0,.05,1.50-.085*i),.30+.018*i,.20+.018*i,20,.13,.050,.42,78,282,ver=.5*(i%2))
+    L.in_(F,'chest')
+    for q_,k in(('L',1),('R',-1)): L=Laub([GREIGE,CREME,GRAU],9+k);[L.add((k*(.36+r.random()*.24),-.19+r.random()*.40,1.47-r.random()*.05),(k*r.uniform(.2,1),r.uniform(-1,1),-.5),(k*.4,-.4,1),.12,.050) for _ in range(16)];[L.add((k*(.45+r.random()*.14),-.175,1.44-.045*i),(r.uniform(-.4,.4),-.15,-1),(0,-1,.2),.11,.048) for i in range(5)];L.in_(F,'uarm.'+q_)
+    L=Laub([GREIGE,GRAU],5);ring(L,(0,.01,.72),.25,.19,17,.20,.060,.25);L.in_(F,'pelvis');return F
 JA=dict(J,sh=(.24,.0,1.44),el=(.36,.03,1.15),wr=(.43,-.05,.9),ha=(.44,-.08,.8),hip=(.11,0,.92),knee=(.15,-.1,.52),ank=(.14,.06,.12),toe=(.15,-.12,.03))
 def fluegel(u,v):
     """Vorderflügel eines Schwärmers in der Ebene (raus, hoch): u 0..1 nach außen, v 0..1 von Vorder- zu Hinterkante"""
@@ -161,5 +163,5 @@ def atropos():
         F.add(g(join(*A)),'schale','chest',tint=S,wf=wf(k),ang=60);p=fluegel(.62,.36);B=lambda r,y,t_,m_='schale',**o:F.add(g(tr(tr(lathe([(0,-.008),(r,-.008),(r,.008),(0,.008)],22),(0,0,0),(90,0,0)),p+V(0,y,0),(0,0,6))),m_,'chest',tint=t_,wf=wf(k),**o)
         B(.13,.0,S);B(.108,-.006,CREME,'feder');B(.085,-.012,PFLAUME,'feder');F.add(g(tr(tr(mond(.058,.03),(0,0,0),(0,-90,0)),p+V(0,-.012,0),(0,0,6))),'licht','chest',tint=ROT,wf=wf(k),wear=0)
     return F
-ALLE=dict(corvin=(corvin,.8),nyxara=(nyxara,.85),orgrimm=(orgrimm,.8),atropos=(atropos,.8))
+ALLE=dict(corvin=(corvin,.8),nyxara=(nyxara,.85),grollgar=(grollgar,.75),atropos=(atropos,.8))
 if __name__=='__main__': bauen(ALLE,sys.argv[1:])

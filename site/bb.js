@@ -22,7 +22,7 @@
     kh: { name: 'Kräuterhöhle', ico: '🍄', unit: '', what: 'Weitestes Kapitel (Marios Kräuterhöhle)', url: 'kraeuterhoehle/', fmt: n => { const c = Math.floor(n / 100); return c > 6 ? 'Alle Kapitel ✓' : 'Kapitel ' + c; }, meta: m => m ? `${['', 'Magische Wiese', 'Katakomben', 'Der Friedhof', 'Schicksals Vulkan', 'Ewiger Eisgipfel', 'Die Leere'][m.ch] || 'durchgespielt'} · ${m.h} Helden` : '' },
     wk: { name: 'Bandenwerk', ico: '⚙️', unit: 'Punkte', what: 'Fabrik-Punkte', url: 'werk/', meta: m => m ? [m.f ? m.f + ' Forschungen' : '', m.r ? m.r + ' 🚀' : ''].filter(Boolean).join(' · ') : '' },
     sm: { name: 'Bubatz-Sturm', ico: '⛺', unit: '', what: 'Höchstes Level', url: 'sturm/', fmt: n => 'Level ' + n, meta: m => '' },
-    kz: { name: 'Kerkerzeit', ico: '⚔️', unit: '', what: 'Höchste erreichte Welle', url: 'kerker/', fmt: n => 'Welle ' + n, meta: m => m && m.c ? m.c : '' },
+    kz: { name: 'Kerkerzeit', ico: '⚔️', unit: '', what: 'Höchste Stufe', url: 'kerker/', fmt: n => n > 100 ? 'Stufe ' + (n - 100) : 'Welle ' + n + ' (alte Version)', meta: m => m && m.c ? m.c : '' },
     uf: { name: 'Überflieger', ico: '🛩️', unit: '', what: 'Weiteste Strecke', url: 'flug/', fmt: n => (n / 1000).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' km', meta: m => m ? ['Rübenhof', 'Goldstadt', 'Kinderzimmer'][m.m] || '' : '' },
     kr: { name: 'Königsgold', ico: '👑', unit: '', what: 'Höchste Welle', url: 'thron/', fmt: n => 'Welle ' + n, meta: m => m && m.g ? '🪙 ' + Math.round(m.g).toLocaleString('de-DE') : '' },
     ol: { name: 'Ölrausch', ico: '🛢️', unit: '', what: 'Gesamtgewinn', url: 'oel/', fmt: n => '$ ' + Math.round(n).toLocaleString('de-DE'), meta: m => m && m.g ? 'bis Gebiet ' + Math.min(m.g, 99) : '' },

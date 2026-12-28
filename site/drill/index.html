@@ -462,42 +462,17 @@ html,body{overscroll-behavior:none;position:fixed;inset:0;width:100%}button,a{to
 .abimg{display:block;image-rendering:auto;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .hs .abimg{width:84%;height:84%}.hbe .abimg{width:86%;height:86%}.sk button .abimg{width:44px;height:44px}.abh .abimg{width:46px;height:46px;flex:none}
 
-/* ===== Higgsfield-UI-Kit im Schiff-Stil: Metallrahmen als skalierbare 9-Slice-Rahmen ===== */
-.wp,.ov .bx,.hg-hero,.eqrow,.stg div,.sbox,.hg-cat,.wh{border-style:solid;border-image:url(ui/panel.png) 36 54 36 54 fill / 11px 15px 11px 15px stretch;background:none!important;box-shadow:none!important;border-radius:0}
-.ov .bx{border-image-width:22px 30px;padding:24px 22px}
-.wp::before{left:12px;top:12px;bottom:12px}
-.br:not(:disabled){border-style:solid;border-image:url(ui/btn.png) 22 24 fill / 9px 10px stretch;background:none;box-shadow:none;border-radius:0}
-.br:not(:disabled)::after{display:none}
-.br.again:not(:disabled),.br.unl:not(:disabled),#wgo:not(:disabled){border-image-source:url(ui/btn_on.png);color:#03222b;text-shadow:0 1px 0 rgba(255,255,255,.35);font-weight:800}
-.br.again:not(:disabled) .gn,.br.unl:not(:disabled) .gn{color:#06404c}
-.mode button.on{border:solid;border-image:url(ui/btn_on.png) 22 24 fill / 8px 9px stretch;background:none;color:#03222b;box-shadow:none}
-.nav{border-style:solid;border-width:0;border-top:2px solid #26343f}
-.nav button{border-style:solid;border-image:url(ui/tab.png) 14 fill / 8px stretch;background:none;box-shadow:none;border-radius:0}
-.nav button.on{border-image-source:url(ui/tab_on.png);background:none;box-shadow:0 0 14px rgba(92,232,240,.35)}
-.hs,.hbe button{border-style:solid;border-image:url(ui/slot_g.png) 24 fill / 9px stretch;background:none;border-radius:0}
-.hs.empty,.hbe button.emp{opacity:.55}
-.hs.rdy{border-image-source:url(ui/slot_s.png);box-shadow:0 0 10px rgba(157,255,106,.25)}
-.hs.shp{border-image-source:url(ui/slot_l.png)}
-.hbe button.sel{border-image-source:url(ui/slot_l.png)}
-.hg-grid button,.hg-load button{border-style:solid;border-image:url(ui/slot_g.png) 24 fill / 9px stretch;background:none!important;border-radius:0}
-.hg-grid button[data-r="s"],.hg-load button[data-r="s"]{border-image-source:url(ui/slot_s.png)}
-.hg-grid button[data-r="l"],.hg-load button[data-r="l"]{border-image-source:url(ui/slot_l.png)}
-.hg-grid button[data-r="e"],.hg-load button[data-r="e"]{border-image-source:url(ui/slot_g.png);box-shadow:inset 0 0 14px rgba(255,95,224,.35)!important}
-.sk button{border-style:solid;border-image:url(ui/slot_g.png) 24 fill / 9px stretch;background:none!important;border-radius:0}
-.sk.ab button.on{border-image-source:url(ui/slot_s.png)}
-.sk.wp6 button{box-shadow:inset 0 0 18px rgba(201,162,255,.25)!important}
-
 .trd-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}.trd-h canvas{flex:none;width:96px;height:72px;image-rendering:pixelated}
 .trd-h b{display:block;font:400 18px Silkscreen,var(--mono);color:#ffb04a;text-shadow:0 0 10px rgba(255,176,74,.5)}.trd-h small{font-size:11px;color:var(--mut)}
 .trd-msg{margin:0 0 8px;padding:8px;border-radius:6px;background:rgba(157,255,106,.12);color:#c8ff9a;font-weight:700;text-align:center}
-.trd-o{display:flex;width:100%;align-items:center;gap:10px;margin:0 0 7px;padding:10px 12px;text-align:left;border-style:solid;border-image:url(ui/btn.png) 22 24 fill / 9px 10px stretch;background:none;color:var(--txt);cursor:pointer}
+.trd-o{display:flex;width:100%;align-items:center;gap:10px;margin:0 0 7px;padding:10px 12px;text-align:left;border-style:solid;background:none;color:var(--txt);cursor:pointer}
 .trd-o span{flex:1;min-width:0}.trd-o b{display:block;font-size:14px;color:#fff}.trd-o small{font-size:11px;color:#b9c8d0}
 .trd-o em{font-style:normal;font:700 15px var(--mono);color:#ffe94d;white-space:nowrap}
 .trd-o:disabled{opacity:.45;cursor:default}.trd-w{font-size:11px;color:var(--mut);text-align:center;margin-top:4px}
 .wreq{position:relative;margin:8px 0 8px;padding:8px 10px 10px;border-radius:6px;background:#070b10;box-shadow:inset 0 0 0 1px #2a3a48;overflow:hidden}
 .wreq span{display:block;font-size:13px;color:#eaffff}.wreq b{color:#c9a2ff}.wreq small{display:block;font-size:10.5px;color:var(--mut);margin-top:2px}
 .wreq i{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#7a4ad8,#c9a2ff);box-shadow:0 0 6px #c9a2ff}
-.fg{margin:0 0 9px;padding:11px 12px;border-style:solid;border-image:url(ui/panel.png) 36 54 36 54 fill / 11px 15px 11px 15px stretch}
+.fg{margin:0 0 9px;padding:11px 12px;border-style:solid}
 .fg.rdy{box-shadow:0 0 14px color-mix(in srgb,var(--hc) 45%,transparent)}.fg.on{box-shadow:inset 0 0 22px color-mix(in srgb,var(--hc) 30%,transparent)}
 .fg-r{display:flex;align-items:center;gap:4px;margin-bottom:8px;min-width:0}.fg-r small{font:600 9.5px var(--mono);color:var(--mut);min-width:0;white-space:nowrap}.fg-r .pl{font:700 16px var(--mono);color:#7f9196;margin:0 2px}
 .syns{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}.syn{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid #ffffff1a;border-radius:10px;background:#0a0f16cc;opacity:.62}.syn.on{opacity:1;border-color:var(--sc);box-shadow:0 0 12px -4px var(--sc),inset 0 0 14px -8px var(--sc)}.syn-ic{display:flex;align-items:center;gap:3px;flex:none}.syn-ic b{color:#ffffff80;font-size:12px}.syn-ic .fg-ic{width:26px;height:26px}.syn-ic .fg-ic svg{width:18px;height:18px}.syn-ic .miss{filter:grayscale(1);opacity:.45}.syn-t{min-width:0}.syn-t b{font-size:12px;color:var(--sc)}.syn-t i{font-style:normal;font-size:9px;margin-left:6px;padding:1px 5px;border-radius:4px;background:var(--sc);color:#05080c;font-weight:700;letter-spacing:.05em}.syn-t small{display:block;font-size:10px;line-height:1.35;color:#c8d4e0;margin-top:2px}
@@ -674,17 +649,18 @@ body:not(.k2) .nav .k2o,body:not(.k2) #k2ov{display:none}#k2ov{position:fixed;ri
 #start .st-skip{position:absolute;right:14px;bottom:max(14px,env(safe-area-inset-bottom));background:rgba(10,16,23,.7);border:1px solid #2a3d4d;color:#9fb3bb;font:12px var(--mono);padding:7px 12px;border-radius:8px;cursor:pointer}
 @keyframes stIn{from{opacity:0;transform:translateY(-14px) scale(1.06)}}@keyframes stBl{50%{opacity:.25}}
 </style>
+<link href="design.css?v=9" rel="stylesheet">
 </head>
 <body data-bbtoast="top">
 <div id="app">
   <div class="hud">
-    <a class="back" href="../" aria-label="Zur Startseite">←</a>
-    <button class="lb2 lb3" id="opt" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
+    <a class="back" href="../" aria-label="Zur Startseite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 4l-8 8 8 8"/></svg></a>
+    <div class="pl"><div class="box"><canvas id="mini" width="124" height="124"></canvas><i id="plc" hidden></i></div><div class="plt"><small id="pln">Planet 1</small><small id="plp">0 %</small><span class="plb"><i id="plbar"></i></span><small id="plnm"></small></div></div>
     <button class="lb2" id="lb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg></button>
+    <button class="lb2 lb3" id="opt" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
     <button class="lb2 lb4" id="stb" aria-label="Statistik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M6 18v-7M12 18V4M18 18V9" stroke-width="3"/></svg></button>
-    <span class="cry" id="cry">◆0</span>
-    <div class="mid"><div class="cr" id="cr">0 CR</div><div class="mul" id="mul">x1.00</div><div class="sv" id="sv" hidden></div></div>
-    <div class="pl"><div class="box"><canvas id="mini" width="124" height="124"></canvas><i id="plc" hidden></i></div><small id="pln">Planet 1</small><small id="plnm"></small><small id="plp">0/0</small></div>
+    <div class="mid"><div class="cr" id="cr">0 CR</div><div class="mul" id="mul">x1.00</div></div>
+    <span class="cry" id="cry">◆0</span><div class="sv" id="sv" hidden></div>
   </div>
   <canvas id="cv"></canvas>
   <div class="toast" id="toast"></div>
@@ -904,8 +880,8 @@ const $ = id => document.getElementById(id);
 let S = null;
 // Version des Spielstands: alles mit älterer Version wird verworfen (kompletter Neustart)
 const VER = 14; // interne Stand-Nummer (höher = einmaliger Reset)
-const VLABEL = '0.8'; // angezeigte Version: kleine Updates bleiben, größere Updates -> 0.6 usw.
-const NEWSV = '2026-12-27', UPDV = '2026-11-25b'; /* UPDV: Update-Trailer einmal zeigen */ // bei größerem Update hochsetzen → „Was ist neu“ erscheint einmal
+const VLABEL = '0.9'; // angezeigte Version: kleine Updates bleiben, größere Updates -> 0.6 usw.
+const NEWSV = '2026-12-28', UPDV = '2026-11-25b'; /* UPDV: Update-Trailer einmal zeigen */ // bei größerem Update hochsetzen → „Was ist neu“ erscheint einmal
 const fresh = () => ({ ch: 1, k2: { sp: 0, wt: '', wl: 0, hp: 100, sec: 1, map: null, r: 0, k: 0, nb: 'kampf', wait: 0, arts: [], tree: {}, last: 0 }, updV: UPDV, seed: (Math.random() * 1e6) | 0, v: VER, newsV: NEWSV, wq5b: 1, wp1: 1, slot1b: 1, aug1: 1, augQ: 1, cr: 0, cry: 0, wm: 1, p: 1, best: 1, w: { line: 1 }, sk: {}, boostEnd: 0, boostCd: 0, ema: 0, t: Date.now(), last: Date.now(), done: 0, dm: 0, dmAll: 0, pc: 0, wp: {}, own: '', ab: {}, hot: [], abT: {}, buf: {}, inv: { h_pfeil: 1, r_basis: 1, t_basis: 1 }, eq: { h: 'h_pfeil', r: 'r_basis', t: 't_basis' }, wo: ['line'], offer: null, rr: null, wpu: [] });
 const norm = o => Object.assign(fresh(), o || {}, { k2: Object.assign({ sp: 0, wt: '', wl: 0, hp: 100, sec: 1, map: null, r: 0, k: 0, nb: 'kampf', wait: 0, arts: [], tree: {}, last: 0 }, (o || {}).k2 || {}), updV: o ? o.updV : UPDV, wq5b: o ? o.wq5b : 1, wp1: o ? o.wp1 : 1, slot1b: o ? o.slot1b : 1, aug1: o ? o.aug1 : 1, newsV: o ? o.newsV : NEWSV, augQ: o ? o.augQ || 0 : 1, w: Object.assign({ line: 1 }, (o && o.w) || {}), sk: (o && o.sk) || {}, wp: (o && o.wp) || {}, ab: (o && o.ab) || {}, hot: (o && o.hot) || [], abT: (o && o.abT) || {}, buf: (o && o.buf) || {}, inv: (o && o.inv && Object.keys(o.inv).length) ? o.inv : { h_pfeil: 1, r_basis: 1, t_basis: 1 }, /* Start-Teile nur bei neuem Spielstand, sonst kämen eingeschmolzene Teile beim Laden zurück */ eq: Object.assign({ h: 'h_pfeil', r: 'r_basis', t: 't_basis' }, (o && o.eq) || {}), wpu: (o && o.wpu) || [], wo: (o && o.wo) || ['line', 'star', 'drill', 'nova', 'scatter', 'drones'].filter(id => o && o.w && o.w[id]) });
 try { S = JSON.parse(localStorage.getItem('gb_save')); } catch (e) {}
@@ -1666,11 +1642,16 @@ function grabComet() {
 
 
 // ================== Zeichnen ==================
+const hueR = (c, d) => { const [r, g2, b] = hex(c).map(v => v / 255), mx = Math.max(r, g2, b), mn = Math.min(r, g2, b), l = (mx + mn) / 2, D = mx - mn; if (!D || !d) return c; const s2 = D / (1 - Math.abs(2 * l - 1)); let h = (mx === r ? (g2 - b) / D : mx === g2 ? (b - r) / D + 2 : (r - g2) / D + 4) * 60 + d; h = (h % 360 + 360) % 360;
+  const f = n => { const k = (n + h / 30) % 12; return Math.round((l - s2 * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
+// Flecken aus der zweiten Gesteinsart (weiche Wellen, 2x2-Blöcke, je Planet anders)
+const patch = (c, r) => { const u = c >> 1, v = r >> 1, q = S.p * 1.7; return Math.sin(u * .8 + q) + Math.sin(v * .9 - q * 2) + Math.sin((u + v) * .55 + q * 3) > .75; };
 function planetCols() {
   // Farbrampe pro Planet: 9 Helligkeitsstufen vom Kern (dunkel) zur Sonnenseite (hell), dazu Kruste, Risse, Kanten
   const ty = G.boss ? 'boss' : G.bonus ? (G.bonus === 'gold' ? 'gold' : 'kris') : G.type || 'n', p2 = G.boss ? '#8a93a6' : G.pal[2], p0 = G.boss ? '#5d6470' : G.pal[0];
-  const dark = mixH(mixH(p0, p2, .3), '#05060c', .84), mid = mixH(mixH(p0, p2, .4), '#05060c', .42), hi = mixH(mixH(p0, p2, .6), '#ffffff', .12);
-  G.ramp = Array.from({ length: 9 }, (_, k) => k < 5 ? mixH(dark, mid, k / 4) : mixH(mid, hi, (k - 4) / 4 * .8));
+  const dark = mixH(mixH(p0, p2, .2), '#0a0616', .74), mid = mixH(mixH(p0, p2, .28), '#0a0616', .24), hi = mixH(mixH(p0, p2, .6), '#ffffff', .14);
+  const ramp = (d, m, h2) => Array.from({ length: 9 }, (_, k) => k < 5 ? mixH(d, m, k / 4) : mixH(m, h2, (k - 4) / 4 * .85));
+  G.ramp = ramp(dark, mid, hi); const tn = G.boss ? 0 : -48; G.ramp2 = ramp(hueR(dark, tn), hueR(mid, tn), hueR(hi, tn * .7)); // zweite Gesteinsart
   G.hiE = mixH(hi, '#ffffff', .25); G.loE = mixH(dark, '#000000', .45);
   { // Schadensfarbe je Planet: Farbton etwas gedreht, kräftiger und heller – klarer Kontrast, aber passend zum Planeten
     const hx = mid.replace('#', ''), R = parseInt(hx.slice(0, 2), 16) / 255, Gc = parseInt(hx.slice(2, 4), 16) / 255, B = parseInt(hx.slice(4, 6), 16) / 255, mx = Math.max(R, Gc, B), mn = Math.min(R, Gc, B), L = (mx + mn) / 2;
@@ -1692,11 +1673,11 @@ function drawCell(i) {
   const A = G.alive, h = (i * 2654435761) >>> 0, st = G.dst[i], ty = G.ty;
   const up = r > 0 && A[i - COLS], dn = r < ROWS - 1 && A[i + COLS], lf = c > 0 && A[i - 1], rt = c < COLS - 1 && A[i + 1];
   const lv = Math.max(0, Math.min(8, Math.round(3.2 + G.lit[i] * 3.6 - G.dep[i] * 3.4 + ((h >>> 3) % 3 - 1) * .55)));
-  tg.fillStyle = G.ramp[lv]; tg.fillRect(x, y, CELL, CELL);
+  const RP = patch(c, r) ? G.ramp2 : G.ramp; tg.fillStyle = RP[lv]; tg.fillRect(x, y, CELL, CELL);
   if (st) { tg.fillStyle = G.dmgC || '#fff'; tg.globalAlpha = st * .075; tg.fillRect(x, y, CELL, CELL); tg.globalAlpha = 1; } // je kaputter, desto mehr verfärbt sich der Block (Farbe je Planet)
   const b = Math.max(1, CELL / 7 | 0);
   // gemeißelte Kante: oben/links Licht, unten/rechts Schatten (leicht, damit es nach Blöcken aussieht, nicht nach Gitter)
-  tg.globalAlpha = .2; tg.fillStyle = G.ramp[Math.min(8, lv + 2)]; tg.fillRect(x, y, CELL, b); tg.globalAlpha = .1; tg.fillRect(x, y, b, CELL);
+  tg.globalAlpha = .2; tg.fillStyle = RP[Math.min(8, lv + 2)]; tg.fillRect(x, y, CELL, b); tg.globalAlpha = .1; tg.fillRect(x, y, b, CELL);
   tg.globalAlpha = .18; tg.fillStyle = G.loE; tg.fillRect(x, y + CELL - b, CELL, b); tg.globalAlpha = .08; tg.fillRect(x + CELL - b, y, b, CELL); tg.globalAlpha = 1;
   // Struktur je Typ
   const q = Math.max(2, CELL / 6 | 0);
@@ -1706,7 +1687,7 @@ function drawCell(i) {
   else if (ty === 'gold') { tg.fillStyle = G.tex; tg.globalAlpha = .8; if (h % 2) tg.fillRect(x + (h >>> 4) % (CELL - q), y + (h >>> 8) % (CELL - q), q / 2 + 1 | 0, q / 2 + 1 | 0); if (h % 5 === 0) tg.fillRect(x + (h >>> 12) % (CELL - q), y + (h >>> 16) % (CELL - q), 1, 1); tg.globalAlpha = 1; }
   else if (ty === 'kris') { if (h % 5 === 0) { tg.fillStyle = G.tex; tg.globalAlpha = .4; const w = CELL * (.25 + ((h >>> 5) % 3) * .12), ox = x + (h >>> 8) % Math.max(1, CELL - w); tg.beginPath(); tg.moveTo(ox, y + CELL - q); tg.lineTo(ox + w / 2, y + CELL - q - w * 1.4); tg.lineTo(ox + w, y + CELL - q); tg.closePath(); tg.fill(); tg.globalAlpha = 1; } }
   else if (ty === 'boss') { tg.fillStyle = G.loE; tg.fillRect(x, y + CELL / 2, CELL, 1); tg.fillStyle = G.tex; tg.globalAlpha = .7; tg.fillRect(x + q, y + q, 1.5, 1.5); tg.fillRect(x + CELL - q - 1.5, y + q, 1.5, 1.5); tg.globalAlpha = 1; }
-  else { if (h % 4 === 0) { tg.fillStyle = G.tex; tg.fillRect(x + (h >>> 4) % (CELL - q), y + (h >>> 9) % (CELL - q), q, q); tg.fillStyle = G.ramp[Math.min(8, lv + 1)]; tg.fillRect(x + (h >>> 4) % (CELL - q), y + (h >>> 9) % (CELL - q), q, 1); } }
+  else { if (h % 4 === 0) { tg.fillStyle = G.tex; tg.fillRect(x + (h >>> 4) % (CELL - q), y + (h >>> 9) % (CELL - q), q, q); tg.fillStyle = RP[Math.min(8, lv + 1)]; tg.fillRect(x + (h >>> 4) % (CELL - q), y + (h >>> 9) % (CELL - q), q, 1); } }
   // Risse bei Schaden: je Stufe mehr Linien, ab Stufe 5 leicht aufgehellt
   if (st > 0) { tg.strokeStyle = G.loE; tg.globalAlpha = .75; tg.lineWidth = Math.max(1, CELL / 12); tg.beginPath(); const cx = x + CELL / 2, cy = y + CELL / 2;
     for (let k = 0; k < Math.min(4, st); k++) { const a = ((h >>> (k * 3)) % 8) * .785 + k, L = CELL * (.25 + .07 * st); tg.moveTo(cx, cy); tg.lineTo(cx + Math.cos(a) * L * .55 + ((h >>> k) % 3 - 1), cy + Math.sin(a) * L * .55); tg.lineTo(cx + Math.cos(a + .4) * L, cy + Math.sin(a + .4) * L); }
@@ -2008,7 +1989,7 @@ function kernDrop(boss) { if (!boss && Math.random() > .3) return; S.k2.kerne = 
   S.k2.kerne.push({ t, r: rr }); if (S.k2.keq.length < 3) S.k2.keq.push(S.k2.kerne.length - 1);
   setTimeout(() => cele('💠 PLANETENKERN!', KERNE[t].i + ' ' + KERNE[t].n + ' · ' + KR[rr][0] + ' · ' + KERNE[t].d(KR[rr][2]), rr >= 2), 2200); }
 function kernHtml() { const ks = S.k2.kerne || [], eq = S.k2.keq || [];
-  return `<div class="skh" style="border-left-color:#5ce8f0"><span>💠 Planetenkerne</span><b>${eq.length}/3 aktiv</b></div><div class="hint" style="margin:4px 2px 4px">Zerstörte Planeten lassen manchmal ihren Kern fallen, Bosse immer. Tipp einen Kern an, um ihn ein- oder auszubauen. Mit Chips ⬢ werten ausgerüstete Kerne auf.</div>
+  return `<div class="skh" style="border-left-color:#5ce8f0"><span>Planetenkerne</span><b>${eq.length}/3 aktiv</b></div><div class="hint" style="margin:4px 2px 4px">Zerstörte Planeten lassen manchmal ihren Kern fallen, Bosse immer. Tipp einen Kern an, um ihn ein- oder auszubauen. Mit Chips ⬢ werten ausgerüstete Kerne auf.</div>
     <div class="kslot">${[0, 1, 2].map(k => { const c = ks[eq[k]]; return c ? `<div class="f" style="--kc:${KR[c.r][1]};flex-direction:column;gap:4px">${KERNE[c.t].i} ${KERNE[c.t].d(KR[c.r][2])}${c.r < 3 ? `<button class="br" data-kup="${eq[k]}" style="min-height:28px;padding:2px 6px;font-size:10px" ${(S.chip || 0) < 6 * (c.r + 1) ? 'disabled' : ''}>⬆ ${KR[c.r + 1][0]} · ⬢${6 * (c.r + 1)}</button>` : ''}</div>` : '<div>leerer Slot</div>'; }).join('')}</div>
     <div class="kgr">${ks.map((c, k) => `<div class="kc${eq.includes(k) ? ' eq' : ''}" data-kern="${k}" style="--kc:${KR[c.r][1]}"><i>${KERNE[c.t].i}</i>${KERNE[c.t].n}<br><span style="color:${KR[c.r][1]}">${KR[c.r][0]}</span></div>`).join('') || '<div class="hint">Noch keine Kerne – zerstör Planeten!</div>'}</div>`; }
 function kernBind(L) { L.querySelectorAll('[data-kup]').forEach(b => b.onclick = e => { e.stopPropagation(); const c = S.k2.kerne[+b.dataset.kup], cost = 6 * (c.r + 1); if (!c || c.r >= 3 || (S.chip || 0) < cost) return; S.chip -= cost; c.r++; cele('💠 KERN AUFGEWERTET', KERNE[c.t].n + ' · ' + KR[c.r][0], c.r >= 3); save(); render(); }); L.querySelectorAll('[data-kern]').forEach(b => b.onclick = () => { const k = +b.dataset.kern, eq = S.k2.keq; if (eq.includes(k)) eq.splice(eq.indexOf(k), 1); else if (eq.length < 3) eq.push(k); else { eq.shift(); eq.push(k); } save(); render(); }); }
@@ -2078,7 +2059,7 @@ const TREE2 = [
 ];
 const tCost = (n, l) => n.ms ? 25 + 15 * l : 4 + 4 * l;
 function renderTree2(L) {
-  L.innerHTML = kernHtml() + `<div class="skh" style="border-left-color:#ff5fa8"><span>🌳 Skilltree</span><b>✧ ${fmt(S.k2.sp || 0)}</b></div><div class="hint" style="margin:4px 2px 10px">Jeder Planet gibt Sternensplitter ✧. Knoten bauen aufeinander auf, große Meilensteine schalten Begleiter und Slots frei.</div>
+  L.innerHTML = kernHtml() + `<div class="skh" style="border-left-color:#ff5fa8"><span>Skilltree</span><b>✧ ${fmt(S.k2.sp || 0)}</b></div><div class="hint" style="margin:4px 2px 10px">Jeder Planet gibt Sternensplitter ✧. Knoten bauen aufeinander auf, große Meilensteine schalten Begleiter und Slots frei.</div>
     <div class="t2">${TREE2.map(br => `<div class="t2b" style="--tc:${br.c}"><h3>${br.n}</h3>${br.k.map((n, i) => { const l = TL(n.id), lock = i > 0 && !TL(br.k[i - 1].id), mx = l >= n.mx, c = tCost(n, l);
       return `${i ? '<i class="t2l"></i>' : ''}<div class="t2n${n.ms ? ' ms' : ''}${lock ? ' lk' : ''}${l ? ' on' : ''}"><b>${n.ms ? '★ ' : ''}${n.n}</b><small>${n.d(Math.max(1, l))}</small><span>${'◆'.repeat(l)}${'◇'.repeat(n.mx - l)}</span><button class="br" data-tn="${n.id}" ${lock || mx || (S.k2.sp || 0) < c ? 'disabled' : ''}>${mx ? 'MAX' : lock ? '🔒' : '✧' + c}</button></div>`; }).join('')}</div>`).join('')}</div>`;
   kernBind(L);
@@ -2131,7 +2112,7 @@ const MARKT = [
 function marktHtml() { return `<div class="skh" style="margin-top:14px;border-left-color:#5ce8f0"><span>◆ Sternenmarkt</span><b>◆ ${fmt(S.cry)}</b></div><div class="hint" style="margin:4px 2px 8px">Hier kannst du deine Kristalle ◆ ausgeben.</div><div class="mkt">${MARKT.map(m => `<button class="br" data-mk="${m.id}" ${S.cry < m.c() ? 'disabled' : ''}><b>${m.n}</b><small>${m.d}</small><span>◆${m.c()}</span></button>`).join('')}</div>`; }
 function marktBind(L) { L.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => { const m = MARKT.find(x => x.id === b.dataset.mk); if (S.cry < m.c()) return; S.cry -= m.c(); m.go(); SND.fx.up(); toast(m.n + ' gekauft'); save(); render(); }); }
 function renderComp(L) { const act = S.k2.ca || [];
-  L.innerHTML = `<div class="skh" style="border-left-color:#5ce8f0"><span>🛸 Begleiter</span><b>✧ ${fmt(S.k2.sp || 0)}</b></div><div class="hint" style="margin:4px 2px 10px">Aktiv: ${Math.min(act.length, compMax())}/${compMax()}${compMax() < 2 ? ' · zwei gleichzeitig mit ★ Doppelstaffel (Skilltree)' : ''}. Jeder Begleiter levelt einzeln mit ✧.</div>
+  L.innerHTML = `<div class="skh" style="border-left-color:#5ce8f0"><span>Begleiter</span><b>✧ ${fmt(S.k2.sp || 0)}</b></div><div class="hint" style="margin:4px 2px 10px">Aktiv: ${Math.min(act.length, compMax())}/${compMax()}${compMax() < 2 ? ' · zwei gleichzeitig mit ★ Doppelstaffel (Skilltree)' : ''}. Jeder Begleiter levelt einzeln mit ✧.</div>
     <div class="cgr">${Object.entries(COMP).map(([id, C]) => { const op = compOpen(id), l = (S.k2.cl || {})[id] || 1, on = act.includes(id), c = compCost(l);
       return `<div class="cpc${op ? '' : ' lk'}${on ? ' on' : ''}" style="--cc:${C.c}"><i><svg viewBox="0 0 24 24" fill="none" stroke="${C.c}" stroke-width="1.8">${CIC[C.t]}</svg></i><div><b>${C.n}${op ? ' · Lv. ' + l : ''}</b><small>${C.d}</small>${op ? `<div class="cpb"><button class="br" data-ca="${id}">${on ? '✓ Aktiv' : 'Mitnehmen'}</button><button class="br" data-cu="${id}" ${l >= COMPMAX || (S.k2.sp || 0) < c ? 'disabled' : ''}>${l >= COMPMAX ? 'MAX' : 'Leveln ✧' + c}</button></div>` : `<em>🔒 ${C.how}</em>`}</div></div>`; }).join('')}</div>`;
   L.querySelectorAll('[data-ca]').forEach(b => b.onclick = () => { const id = b.dataset.ca, a = S.k2.ca; if (a.includes(id)) { if (a.length > 1) a.splice(a.indexOf(id), 1); } else { a.unshift(id); a.length = Math.min(a.length, compMax()); } save(); render(); });
@@ -2561,12 +2542,15 @@ function beam(x1, y1, x2, y2, col, w) { g.strokeStyle = col; g.globalAlpha = .35
 
 // ================== Oberfläche ==================
 let tab = 'w', uiT = 0;
+// Oberfläche nimmt die Farbe des aktuellen Universums an
+let skinK = '';
+function skin() { const c = uniT(uniOf(S.p)).a; if (c !== skinK) { skinK = c; document.documentElement.style.setProperty('--u', c); } }
 function ui() {
   $('cr').textContent = fmt(S.cr) + ' CR';
   { const m = $('mul'), on = boosting(); m.textContent = (on ? '⚡' : '') + 'x' + fmtX(crMult()); m.classList.toggle('bon', on); }
-  $('cry').innerHTML = '◆' + fmt(S.cry) + ` <span class="dm">✦${fmt(S.dm || 0)}</span> <span class="chp">⬢${fmt(S.chip || 0)}</span>` + (K2() ? ` <span class="k2sp">✧${fmt(S.k2.sp || 0)}</span>` : '');
+  $('cry').innerHTML = `<span class="cy">◆${fmt(S.cry)}</span> <span class="dm">✦${fmt(S.dm || 0)}</span> <span class="chp">⬢${fmt(S.chip || 0)}</span>` + (K2() ? ` <span class="k2sp">✧${fmt(S.k2.sp || 0)}</span>` : '');
   { const nm = $('plnm'); if (nm) { nm.textContent = G.name || ''; nm.style.color = G.boss ? '#ff9ab0' : G.elite ? '#ff6a80' : (G.pal ? G.pal[2] : ''); } }
-  $('pln').textContent = (K2() ? 'K2 · ' : '') + 'U' + uniOf(S.p) + ' · ' + (G.boss ? (K2() ? K2BOSS() : 'BOSS') : (G.elite ? 'ELITE ' : 'Planet ') + pInU(S.p)); $('pln').classList.toggle('boss', !!(G.boss || G.elite)); $('plp').textContent = fmt(G.total - G.left) + '/' + fmt(G.total);
+  $('pln').textContent = 'U' + uniOf(S.p) + ' · ' + (G.boss ? (K2() ? K2BOSS() : 'BOSS') : (G.elite ? 'ELITE ' : 'Planet ') + pInU(S.p)); $('pln').classList.toggle('boss', !!(G.boss || G.elite)); { const q = G.total ? (G.total - G.left) / G.total * 100 : 0; $('plp').textContent = Math.floor(q) + ' %'; $('plbar').style.width = q + '%'; } skin();
   hotbar();
   const b = $('boost'), bl = $('bl'), now = Date.now();
   if (boosting()) { b.classList.add('act'); bl.textContent = mmss(S.boostEnd - now); b.disabled = true; const tot = S.boostDur || (5 + 2 * WP('boost')) * 60e3, f = Math.max(0, Math.min(1, (S.boostEnd - now) / tot)) * 100; const bf = $('bfill'); if (bf) bf.style.height = f + '%'; }
@@ -2590,7 +2574,7 @@ const FULLT = { k: 'Shop', h: 'Hangar', a: 'Fähigkeiten', st: 'Statistik', sm: 
 const isDesk = () => matchMedia('(min-width:900px)').matches;
 function applyFull() { const on = !!FULLT[tab] && !isDesk(), a = $('app'); if (on) a.style.setProperty('--hudh', document.querySelector('.hud').offsetHeight + 'px'); if (a.classList.contains('full') !== on) a.classList.toggle('full', on); }
 function fullHead(L) { if (!FULLT[tab]) return; const cur = tab === 'h' ? `✦ ${fmt(S.dm || 0)} · ⬢ ${fmt(S.chip || 0)}` : tab === 'st' ? '' : `◆ ${fmt(S.cry)}`;
-  L.insertAdjacentHTML('afterbegin', `<div class="fhd"><b>${FULLT[tab]}</b><span class="fcur">${cur}</span><button id="fclose">✕ Zum Spiel</button></div>`); $('fclose').onclick = () => goTab('w'); }
+  L.insertAdjacentHTML('afterbegin', `<div class="fhd"><b>${FULLT[tab]}</b><span class="fcur">${cur}</span><button id="fclose">Zum Spiel</button></div>`); $('fclose').onclick = () => goTab('w'); }
 // Jedes Raumschiff hat seine eigene Standardattacke (statt für alle den Kobold-Blaster) – gleicher Schaden, eigener Stil
 const LINEST = {
   h_pfeil: { n: 'Pfeil-Laser', d: 'Schnelle Laserpfeile, die durch einen Block mehr durchschlagen', c: '#5ce8f0', sk: 'arrow', v: 640, pierce: 1 },
@@ -2658,7 +2642,7 @@ function render() { document.body.classList.toggle('k2', K2()); if (K2() && 'ysa
   const L = $('list');
   if (tab === 'w') {
     const fgR = Object.keys(HYB).some(x => !!HYB[x].k2 === K2() && hybReady(x) && !HY(x));
-    let h = `<button class="br${fgR ? ' again' : ''}" id="fgopen" style="margin:0 0 8px;width:100%">⚒ WAFFEN-SCHMIEDE${fgR ? ' · BEREIT!' : ' · HYBRID-WAFFEN'}</button><div class="mode">${[1, 10, 'max'].map(n => `<button data-n="${n}" class="${buyN === n ? 'on' : ''}">${n === 'max' ? 'Max' : 'x' + n}</button>`).join('')}</div>`;
+    let h = `<div class="wtop"><button class="br${fgR ? ' again' : ' alt'}" id="fgopen">Schmiede${fgR ? ' · bereit!' : ''}</button><div class="mode">${[1, 10, 'max'].map(n => `<button data-n="${n}" class="${buyN === n ? 'on' : ''}">${n === 'max' ? 'Max' : 'x' + n}</button>`).join('')}</div></div>`;
     for (const id of owned()) {
       const w = WEAP.find(x => x.id === id), l = WL(id), hy = !!HYB[id], dl = LVd(id), nx = hy ? (HXS(id) + 1) * HYBS + 1 : msNext(l), pv = hy ? HXS(id) * HYBS + 1 : msPrev(l);
       h += `<div class="wp" style="--wc:${WCOL[w.id]}"><div class="wic" style="color:${WCOL[w.id]};border-color:${WCOL[w.id]}88;box-shadow:inset 0 0 8px ${WCOL[w.id]}40"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${WICO[w.id] || ""}</svg></div><div class="nm" data-wi="${w.id}" style="cursor:pointer"><b>${w.n} <span style="color:var(--cy);font-size:10px">ⓘ</span></b><div class="lv">${hy ? '<span style="color:' + HYB[id].c + '">HYBRID</span> · ' : ''}${(hy ? HYB[id].p : [id]).map(p => SYN.find(sy => sy.p.includes(p) && synOn(sy))).filter((x, k, a) => x && a.indexOf(x) === k).map(sy => '<span style="color:' + sy.c + '">⚡' + sy.n + '</span> · ').join('')}Lv. ${dl}${ST(id) ? ' <span class="stars">★' + ST(id) + '</span>' : ''} · ★ bei ${nx}</div><div class="dps" data-dps="${w.id}"></div></div><button class="br" data-up="${w.id}"></button><div class="pr"><i style="width:${(dl - pv) / (nx - pv) * 100}%"></i></div></div>`;
@@ -2680,7 +2664,7 @@ function render() { document.body.classList.toggle('k2', K2()); if (K2() && 'ysa
     if ($('reroll')) $('reroll').onclick = () => { if (S.rrUsed) return; offers(); if (!S.offer) return; S.rrUsed = true; const pn = pNeed(); const left = WEAP.filter(w => !w.hyb && inCh(w) && !WL(w.id) && !S.offer.includes(w.id) && !pn.includes(w.id)).map(w => w.id).sort(() => Math.random() - .5); if (pn.length) { S.offer = pn.slice(0, 2); if (S.offer.length < 2 && left.length) S.offer.push(left[0]); } else { const keep = left.length >= 2 ? [] : S.offer.slice(0, 2 - left.length); S.offer = left.slice(0, 2).concat(keep).slice(0, 2); } toast('🎲 Neu gewürfelt'); save(true); render(); };
   } else if (tab === 'y') { let h = '';
     const mo = WEAP.filter(w => !w.hyb && inCh(w)).sort((x, y) => (WL(y.id) ? 1 : 0) - (WL(x.id) ? 1 : 0));
-    h += `<div class="skh" style="margin-top:0;border-left-color:#ffd23f"><span>⚡ Waffen-Synergien</span><b style="color:#ffd23f">${SYN.filter(synOn).length}/${SYN.length} aktiv</b></div><div class="hint" style="margin:4px 2px 2px">Besitzt du beide Waffen eines Paars (auch verschmolzen), verstärken sie sich gegenseitig.</div><div class="syns">${SYN.map(sy => { const on = synOn(sy);
+    h += `<div class="skh" style="margin-top:0;border-left-color:#ffd23f"><span>Waffen-Synergien</span><b style="color:#ffd23f">${SYN.filter(synOn).length}/${SYN.length} aktiv</b></div><div class="hint" style="margin:4px 2px 2px">Besitzt du beide Waffen eines Paars (auch verschmolzen), verstärken sie sich gegenseitig.</div><div class="syns">${SYN.map(sy => { const on = synOn(sy);
       return `<div class="syn${on ? ' on' : ''}" style="--sc:${sy.c}"><div class="syn-ic">${sy.p.map((p, k) => `${k ? '<b>+</b>' : ''}<span class="fg-ic${WL(p) ? '' : ' miss'}" style="color:${WCOL[p]};border-color:${WCOL[p]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${WICO[p] || ''}</svg></span>`).join('')}</div>
         <div class="syn-t"><b>${sy.n}</b>${on ? '<i>AKTIV</i>' : ''}<small>${on ? sy.d : 'Braucht: ' + sy.p.filter(p => !WL(p)).map(p => WEAP.find(w => w.id === p).n).join(' + ')}</small></div></div>`; }).join('')}</div>`;
     h += `<div class="skh" style="margin-top:14px;border-left-color:#ff9f43"><span>Waffen-Mods · 1 ⬢ Chip pro 5 Planeten · bleiben für immer</span><b class="chp">⬢ ${fmt(S.chip || 0)}</b></div>
@@ -2700,21 +2684,21 @@ function render() { document.body.classList.toggle('k2', K2()); if (K2() && 'ysa
     const g0 = dmGain();
     L.innerHTML = `<div class="wh wbox"><div class="wrow"><div><small>Warp bringt</small><b id="wgain">✦${fmt(g0)}</b></div><div><small>Multiplikator</small><b class="wm">x${(S.wm || 1).toFixed(2)} → <span id="wmto">x${((S.wm || 1) + wmGain()).toFixed(2)}</span></b></div></div>
       <div class="wreq"><span>Warp-Tokens: <b>${wTok()}</b>${wTok() ? ' ✔' : ''}</span><small>Nächstes Token ab ${wLbl(wReq())} · alle 5 Planeten eins, Tokens kannst du aufsparen</small><i style="width:${Math.min(100, S.p / wReq() * 100)}%"></i></div>
-      <p class="hint" style="padding:6px 0 8px">Neustart ab Planet ${1 + 2 * WP('skip')}: CR, Waffen und Skills sind weg, von deinen ◆ behältst du ${keepPct()} % (mehr mit „Kristallspeicher“). Fähigkeiten, Hangar und Werkstatt bleiben. ✦: ab Planet 3 bringt jeder Planet ✦, und alle 2 Planeten gibt's 1 mehr pro Planet (gerade +${String(dmPer(Math.max(1, S.p - 1))).replace('.', ',')} pro Planet). Multiplikator: +0.01 pro ✦, das der Warp bringt. Bisher ${S.pc || 0} ${S.pc === 1 ? 'Sprung' : 'Sprünge'} · Spielzeit ${(S.play || 0) >= 3600 ? ((S.play || 0) / 3600).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' Std.' : Math.floor((S.play || 0) / 60) + ' Min.'}.</p>
+      <details class="wdet"><summary>Was passiert beim Warp?</summary><p>Neustart ab Planet ${1 + 2 * WP('skip')}: CR, Waffen und Skills sind weg, von deinen ◆ behältst du ${keepPct()} % (mehr mit „Kristallspeicher“). Fähigkeiten, Hangar und Werkstatt bleiben. ✦: ab Planet 3 bringt jeder Planet ✦, und alle 2 Planeten gibt's 1 mehr pro Planet (gerade +${String(dmPer(Math.max(1, S.p - 1))).replace('.', ',')} pro Planet). Multiplikator: +0.01 pro ✦, das der Warp bringt. Bisher ${S.pc || 0} ${S.pc === 1 ? 'Sprung' : 'Sprünge'} · Spielzeit ${(S.play || 0) >= 3600 ? ((S.play || 0) / 3600).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' Std.' : Math.floor((S.play || 0) / 60) + ' Min.'}.</p></details>
       
-      <button class="br" id="wgo" ${canWarp() ? '' : 'disabled'}>${canWarp() ? 'WARP-SPRUNG' + (wTok() > 1 ? ' · ' + wTok() + ' Tokens' : '') : wTok() ? 'Token da · Warp ab Planet 3 (vorher gibt es kein ✦)' : 'Nächstes Token ab ' + wLbl(wReq())}</button></div>
+      <button class="br" id="wgo" ${canWarp() ? '' : 'disabled'}>${canWarp() ? 'Warp-Sprung starten' + (wTok() > 1 ? ' · ' + wTok() + ' Tokens' : '') : wTok() ? 'Token da · Warp ab Planet 3 (vorher gibt es kein ✦)' : 'Nächstes Token ab ' + wLbl(wReq())}</button></div>
       <div class="skh"><span>Warp-Werkstatt</span><b class="dm">✦ ${fmt(S.dm || 0)}</b></div>
       <div class="sk wp6">${WA().map(w => { const l = WP(w.id), mx = wpMx(w.id, l);
         if (!wpOpen(w.id)) return `<button disabled class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>???</button>`;
         return `<button data-wp="${w.id}" class="${mx ? 'max' : ''} ${mx || S.dm < w.cost(l) ? 'cant' : ''}"><span class="q"></span><span class="c">${l}/${w.max}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${w.ico}</svg>${w.n}<small>${mx ? 'Max' : w.d(l) + ' · ✦' + w.cost(l)}</small></button>`; }).join('')}</div>
-      ${WA().some(w => !wpOpen(w.id)) ? `<button class="br unl" id="wpunl" style="margin-top:9px" ${S.dm < wpUnlCost() ? 'disabled' : ''}>NEUE WARP-FÄHIGKEIT FREISCHALTEN<br>✦${wpUnlCost()}</button>` : ''}
+      ${WA().some(w => !wpOpen(w.id)) ? `<button class="br unl" id="wpunl" style="margin-top:9px" ${S.dm < wpUnlCost() ? 'disabled' : ''}>Neue Warp-Fähigkeit freischalten<br>✦${wpUnlCost()}</button>` : ''}
       <div class="savebar"><span id="svtxt">${logged() ? 'Dein Stand wird automatisch auf deinem Konto gespeichert.' : 'Melde dich an, damit dein Stand auf dem Konto landet.'}</span><button id="svnow">${logged() ? 'Jetzt speichern' : 'Anmelden'}</button></div>`;
     $('wgo').onclick = warp;
     if ($('wpunl')) $('wpunl').onclick = wpUnlock;
     $('svnow').onclick = () => { if (!logged()) return BB.open && BB.open('login'); save('now'); toast('Gespeichert ☁'); };
     L.querySelectorAll('[data-wp]').forEach(b => b.onclick = () => wpInfo(b.dataset.wp));
   } else {
-    L.innerHTML = `<div class="skh"><span>Jeder Planet gibt dir eine Skill-Karte · hier öffnen · gilt bis zum nächsten Warp</span><b>${SKILLS.filter(s => SK(s.id)).length}/${SKILLS.length}</b></div>${S.augQ ? `<button class="br augopen" id="augopen">🎴 SKILL-KARTEN ÖFFNEN<b>${S.augQ}</b></button>` : ''}<div class="sk">${SKILLS.map(s => { const l = SK(s.id), mx = l >= s.max;
+    L.innerHTML = `<div class="skh"><span>Skills</span><b>${SKILLS.filter(s => SK(s.id)).length}/${SKILLS.length}</b></div><div class="hint">Jeder Planet gibt dir eine Skill-Karte. Skills gelten bis zum nächsten Warp.</div>${S.augQ ? `<button class="br augopen" id="augopen">Skill-Karten öffnen<b>${S.augQ}</b></button>` : ''}<div class="sk">${SKILLS.map(s => { const l = SK(s.id), mx = l >= s.max;
       return `<button data-sk="${s.id}" class="${mx ? 'max' : ''} ${l ? '' : 'cant'}"><span class="q"></span><span class="c">${l}/${s.max}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${s.ico}</svg>${s.n}<small>${s.id === 'off' ? (mx ? 'Max · ' + offH(l) + ' h offline' : 'Offline ' + offH(l) + ' h → ' + offH(l + 1) + ' h · ◆' + skCost(s.id)) : mx ? 'Max' : s.d + ' · ◆' + skCost(s.id)}</small></button>`; }).join('')}</div>`;
     L.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => skInfo(b.dataset.sk)); if ($('augopen')) $('augopen').onclick = augShow;
   }
@@ -2786,6 +2770,7 @@ function augCard(c, k) { const T = AUGT[c.t];
 
 // ================== „Was ist neu“: einmal pro größerem Update beim Start, gut sichtbar ==================
 const NEWS = [ // [Icon, Titel, Text, Version] – angezeigt wird nur, was der Spieler noch nicht gesehen hat
+  ['◆', 'Komplett neues Design', 'Neue Menüs, neue Kopfleiste und neuer Startbildschirm. Oben siehst du, wie weit der Planet abgebaut ist. Alles, was du dir leisten kannst, ist jetzt gelb. Die Menüs nehmen die Farbe des Universums an, in dem du gerade bist, und die Planeten haben kräftigere Farben.', '2026-12-28'],
   ['✨', 'Grafik-Update', 'Leuchtende Effekte (Bloom), Licht und Schatten auf den Planeten, Sonnenschein und ziehender Nebel im Hintergrund, Sternschnuppen, Trümmer beim Abbauen und ein Triebwerks-Schweif. In den Einstellungen unter „Grafik“ kannst du auf Mittel oder Niedrig stellen, falls dein Handy warm wird.', '2026-12-27'],
   ['◆', 'Kapitel 2: Geld ausgeben', 'Neuer Sternenmarkt im Begleiter-Tab: Kristalle ◆ gegen ✧, Begleiter-Snacks, Energie-Akku, Störsender, Kern-Kapseln und CR. Chips ⬢ werten deine Planetenkerne auf. Und wenn eine Waffe auf Stufe 100 ist, bekommst du ihren Schmiede-Partner plus Extra-Slot angeboten.', '2026-12-01c'],
   ['🛒', 'Kapitel 2: Shop', 'Neuer Shop-Tab unten in der Leiste: Tagesmissionen, Kisten für Schiffsteile und der Sternenmarkt sind jetzt alle an einem Ort.', '2026-12-07'],
@@ -2822,9 +2807,9 @@ const NEWS = [ // [Icon, Titel, Text, Version] – angezeigt wird nur, was der S
 ];
 function showNews(done) { const NEW = NEWS.filter(n => n[3] > (S.newsV || '')); if (!NEW.length) { S.newsV = NEWSV; save('now'); return done && done(); }
   const d = document.createElement('div'); d.id = 'news';
-  d.innerHTML = `<div class="nw"><div class="nw-top"><span class="nw-tag">UPDATE</span><h2>Was ist neu?</h2><small>Galaxie-Bohrer · 20.11.2026</small></div>
+  d.innerHTML = `<div class="nw"><div class="nw-top"><span class="nw-tag">UPDATE</span><h2>Was ist neu?</h2><small>Galaxie-Bohrer · Version ${VLABEL}</small></div>
     <div class="nw-list">${NEW.map(([i, t, x], k) => `<div class="nw-it" style="animation-delay:${.08 * k}s"><span class="nw-i">${i}</span><div><b>${t}</b><p>${x}</p></div></div>`).join('')}</div>
-    <button class="br nw-go" id="nwgo">LOS GEHT'S</button></div>`;
+    <button class="br nw-go" id="nwgo">Los geht's</button></div>`;
   $('app').appendChild(d); SND.fx.up();
   d.querySelector('#nwgo').onclick = () => { S.newsV = NEWSV; save('now'); d.classList.add('out'); setTimeout(() => { d.remove(); done && done(); }, 250); };
 }
@@ -3349,8 +3334,8 @@ function renderAb(L) {
     <div class="hbe">${[0, 1, 2, 3, 4, 5, 6, 7].map(k => { const a = S.hot[k] && ABIL.find(x => x.id === S.hot[k]); return `<button data-hs="${k}" class="${a ? '' : 'emp'}${abSlot === k ? ' sel' : ''}"><small>${k + 1}</small>${a ? `${abIco(a, ` viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"`)}` : '+'}</button>`; }).join('')}</div>
     <div class="hbe-h">${abSlot == null ? 'Slot antippen, dann eine Fähigkeit darunter wählen' : `<b>Slot ${abSlot + 1}:</b> jetzt eine Fähigkeit antippen${S.hot[abSlot] ? ' · <a href="#" id="hsclr" style="color:#ff7a96">Slot leeren</a>' : ''}`}</div>
     <div class="skh"><span>Fähigkeiten</span><b>${own.length}/${ABA().length}</b></div>
-    <button class="br aut ${!S.autoOff ? 'on' : ''}" id="autot">${S.autoOff ? '🤖 AUTOPILOT: AUS' : '🤖 AUTOPILOT: AN'}<span class="gn">zündet alle Fähigkeiten automatisch, sobald sie bereit sind · tippen = umschalten</span></button>
-    ${own.length ? '' : `<div class="wh" style="text-align:center"><p style="margin-bottom:8px">Noch keine Fähigkeit. Die erste gibt's aus der <b style="display:inline;font-size:inherit;color:#c9a2ff">Fähigkeiten-Kiste</b> für ◆10 – dann einfach antippen und auf die Hotbar legen.</p><button class="br" data-shop="1" style="width:100%">🛒 Zum Shop</button></div>`}
+    <button class="br aut ${!S.autoOff ? 'on' : ''}" id="autot">${S.autoOff ? 'Autopilot aus' : 'Autopilot an'}<span class="gn">zündet alle Fähigkeiten automatisch, sobald sie bereit sind · tippen = umschalten</span></button>
+    ${own.length ? '' : `<div class="wh" style="text-align:center"><p style="margin-bottom:8px">Noch keine Fähigkeit. Die erste gibt's aus der <b style="display:inline;font-size:inherit;color:#c9a2ff">Fähigkeiten-Kiste</b> für ◆10 – dann einfach antippen und auf die Hotbar legen.</p><button class="br" data-shop="1" style="width:100%">Zum Shop</button></div>`}
     <div class="sk ab">${ABIL.map(a => { const l = AL(a.id), on = S.hot.includes(a.id);
       return l ? `<button data-ab="${a.id}" class="${on ? 'on' : ''}"><span class="c">${l}/10</span>${abIco(a, ` viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"`)}${a.n}<small>${a.d} · ${Math.round(abCd(a))} s<br><i class="upc">${l >= 10 ? 'MAX' : '⬆ ◆' + abUpCost(a.id)}</i></small>${on ? '<em>AUSG</em>' : ''}</button>`
         : `<button class="lock" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>???</button>`; }).join('')}</div>
@@ -3360,7 +3345,7 @@ function renderAb(L) {
       <p class="hint" style="padding:2px 0 8px">Schaden-Werte rechnen mit deiner aktuellen Waffen-DPS (${fmt(Math.max(totalDps(), 1))}/s).${nx ? ' Grün = Wert auf der nächsten Stufe.' : ''}</p>
       <div class="row2"><button class="br" id="abeq">${S.hot.includes(abSel) ? 'Ablegen' : 'Ausrüsten'}</button><button class="br" id="abup" ${l >= 10 || S.cry < c ? 'disabled' : ''}>${l >= 10 ? 'Max' : 'Verbessern ◆' + c}</button></div></div>`; })() : ''}
     <div class="row2" style="margin-top:10px"><button class="br" id="aball" ${own.some(a => AL(a.id) < 10 && S.cry >= abUpCost(a.id)) ? '' : 'disabled'}>Alle verbessern</button><button class="br" id="abbest" ${own.length ? '' : 'disabled'}>Beste ausrüsten</button></div>
-    <button class="br unl" data-shop="1" style="margin-top:9px">🛒 FÄHIGKEITEN-KISTE IM SHOP</button>
+    <button class="br unl" data-shop="1" style="margin-top:9px">Fähigkeiten-Kiste im Shop</button>
     <div class="hint">◆ Kristalle gibt's für jeden abgebauten Planeten (je weiter, desto mehr, Boss x3) – ✦ Dunkle Materie gibt's nur beim Warp.</div>`;
   $('autot').onclick = () => { S.autoOff = !S.autoOff; toast(S.autoOff ? 'Autopilot aus' : 'Autopilot an'); save('now'); render(); };
   L.querySelectorAll('[data-ab]').forEach(b => b.onclick = () => { const id = b.dataset.ab;
@@ -3416,24 +3401,26 @@ function updVid() { try { if (!S || Date.now() > UPD_BIS) return; } catch (e) { 
 function startScreen() {
   if (/[?&]tr\b/.test(location.search)) return; // Trailer-Aufnahme ohne Startbild
   const d = document.createElement('div'); d.id = 'start';
-  d.innerHTML = `<canvas id="stc"></canvas><div class="st-t"><small>DIE BUBATZBANDE PRÄSENTIERT</small><h1>GALAXIE<br>BOHRER</h1></div><div class="st-go" id="stgo">TIPP AUF DEN PLANETEN</div>`;
+  d.innerHTML = `<canvas id="stc"></canvas><div class="st-t"><small>Die Bubatzbande präsentiert</small><h1>Galaxie<br>Bohrer</h1></div><div class="st-go" id="stgo">Tippen zum Losbohren</div>`;
   document.body.appendChild(d);
   const cv2 = d.querySelector('#stc'), x = cv2.getContext('2d'); let w = 0, h = 0, dpr = Math.min(2, devicePixelRatio || 1);
   const fit = () => { w = innerWidth; h = innerHeight; cv2.width = w * dpr; cv2.height = h * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.imageSmoothingEnabled = false; }; fit(); addEventListener('resize', fit);
   const stars = Array.from({ length: 260 }, () => ({ a: Math.random() * 6.283, d: Math.random(), z: Math.random() * .9 + .1, c: Math.random() < .15 ? '#ff7ae0' : Math.random() < .3 ? '#5ce8f0' : '#fff' }));
   // Planet aus Pixel-Blöcken
-  const N = 19, cells = []; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const u = (i + .5) / N * 2 - 1, v = (j + .5) / N * 2 - 1, rr = u * u + v * v; if (rr > 1) continue;
-    const lit = .5 - .45 * (u * .6 + v * .8), core = rr < .09, ore = !core && Math.random() < .08;
-    cells.push({ u, v, rr, lit, core, ore, vx: 0, vy: 0, vz: 0, px: 0, py: 0, pz: 1, rot: 0, vr: 0 }); }
+  const N = 27, cells = [], SHP = new Image(), BGI = new Image(); SHP.src = 'ships/' + (S.eq.h || 'h_pfeil') + '.png'; BGI.src = 'bg/u1.jpg'; const LAND = [['#0b1f6e', '#1553b8', '#3f9af0'], ['#1c4a2a', '#2f8a42', '#7fd65a'], ['#4a2420', '#8f4f30', '#d99a5a']], kind = (i, j) => { const q = Math.sin(i * .62 + 1) + Math.sin(j * .74 + 2) + Math.sin((i + j) * .45); return q > .8 ? 1 : q < -.95 ? 2 : 0; };
+  const geo = () => { const R = Math.min(w * .72, h * .4); return [w / 2, h * .55 + R, R]; };
+   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const u = (i + .5) / N * 2 - 1, v = (j + .5) / N * 2 - 1, rr = u * u + v * v; if (rr > 1) continue;
+    const lit = .5 - .5 * (u * .55 + v * .83), core = false, ore = Math.random() < .035;
+    const L3 = LAND[kind(i, j)], lk = Math.max(0, Math.min(1, lit + (Math.random() - .5) * .14)); cells.push({ u, v, rr, lit, core, ore, col: lk < .5 ? mixH(L3[0], L3[1], lk * 2) : mixH(L3[1], L3[2], lk * 2 - 1), vx: 0, vy: 0, vz: 0, px: 0, py: 0, pz: 1, rot: 0, vr: 0 }); }
   const PAL = ['#0c2a33', '#10404a', '#155a63', '#1b737a', '#26908f', '#3fb2a6', '#6bd8c4'];
   let t0 = performance.now(), phase = 0, pt = 0, done = false, beam = 0;
   const go = () => { if (phase) return; phase = 1; pt = 0; d.querySelector('#stgo').style.display = 'none'; d.querySelector('.st-t').style.transition = 'opacity .6s'; d.querySelector('.st-t').style.opacity = '0'; try { SND.fx.warp(); } catch (e) {} vib && vib([30, 40, 80]);
     for (const c of cells) { const a = Math.atan2(c.v, c.u) + (Math.random() - .5) * .6, sp = .6 + Math.random() * 1.6 + (1 - c.rr) * .6; c.vx = Math.cos(a) * sp; c.vy = Math.sin(a) * sp; c.vz = .8 + Math.random() * 2.2; c.vr = (Math.random() - .5) * 8; } };
   const end = () => { if (done) return; done = true; d.classList.add('out'); setTimeout(() => { d.remove(); removeEventListener('resize', fit); }, 450); updVid(); };
-  d.querySelector('#stc').onclick = e => { const R = Math.min(w, h * .8) * .26, dx = e.clientX - w / 2, dy = e.clientY - h * .53; if (dx * dx + dy * dy <= (R * 1.5) ** 2) go(); }; // nur der Planet in der Mitte startet
+  d.querySelector('#stc').onclick = go;
   const frame = now => { if (done) return; const T = (now - t0) / 1000; const dt = 1 / 60; if (phase) pt += dt;
-    x.fillStyle = '#03050b'; x.fillRect(0, 0, w, h);
-    const cx = w / 2, cy = h * .53, R = Math.min(w, h * .8) * .26, warp = phase ? Math.min(1, pt / .9) : 0;
+    x.fillStyle = '#070516'; x.fillRect(0, 0, w, h); if (BGI.complete && BGI.naturalWidth) { const q = Math.max(w / BGI.naturalWidth, h / BGI.naturalHeight); x.drawImage(BGI, (w - BGI.naturalWidth * q) / 2, (h - BGI.naturalHeight * q) / 2, BGI.naturalWidth * q, BGI.naturalHeight * q); }
+    const [cx, cy, R] = geo(), warp = phase ? Math.min(1, pt / .9) : 0;
     // Nebel
     const ng = x.createRadialGradient(cx, cy, R * .2, cx, cy, Math.max(w, h) * .7); ng.addColorStop(0, `rgba(92,232,240,${.10 + .08 * Math.sin(T * 1.3)})`); ng.addColorStop(.5, 'rgba(120,60,200,.08)'); ng.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = ng; x.fillRect(0, 0, w, h);
     // Sterne (beim Aufbohren: Hyperraum-Streifen)
@@ -3447,15 +3434,15 @@ function startScreen() {
     for (const c of cells) { let px, py, sc = 1;
       if (!phase) { px = cx + c.u * R; py = cy + c.v * R + wob; }
       else { c.px += c.vx * dt * R * 1.4; c.py += c.vy * dt * R * 1.4; c.pz += c.vz * dt; c.rot += c.vr * dt; sc = c.pz; px = cx + (c.u * R + c.px) * sc; py = cy + (c.v * R + c.py) * sc; }
-      const k = c.core ? (Math.sin(T * 6) * .5 + .5) : 0; let col = c.core ? (k > .5 ? '#fff3b0' : '#ffd23f') : c.ore ? '#ffd23f' : PAL[Math.max(0, Math.min(6, Math.round(1 + c.lit * 5)))];
+      const k = c.core ? (Math.sin(T * 6) * .5 + .5) : 0; let col = c.core ? (k > .5 ? '#fff3b0' : '#ffd23f') : c.ore ? '#ffc93c' : c.col;
       x.save(); x.translate(px, py); if (phase) x.rotate(c.rot); x.globalAlpha = phase ? Math.max(0, 1 - pt / 1.4) : 1; x.fillStyle = col; const z = cs * sc; x.fillRect(-z / 2, -z / 2, z, z);
-      if (!c.core && !phase) { x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(-z / 2, -z / 2, z, Math.max(1, z / 6)); x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(-z / 2, z / 2 - Math.max(1, z / 6), z, Math.max(1, z / 6)); }
+      if (!c.core && !phase) { x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(-z / 2, -z / 2, z, Math.max(1, z / 6)); x.fillStyle = 'rgba(0,0,0,.13)'; x.fillRect(-z / 2, z / 2 - Math.max(1, z / 6), z, Math.max(1, z / 6)); }
       x.restore(); }
-    // glühender Kern + Risse
-    if (!phase) { const pulse = .6 + .4 * Math.sin(T * 3); const kg = x.createRadialGradient(cx, cy + wob, 0, cx, cy + wob, R * .55); kg.addColorStop(0, `rgba(255,230,120,${.55 * pulse})`); kg.addColorStop(1, 'rgba(255,200,60,0)'); x.globalCompositeOperation = 'lighter'; x.fillStyle = kg; x.beginPath(); x.arc(cx, cy + wob, R * .55, 0, 7); x.fill(); x.globalCompositeOperation = 'source-over';
-      x.strokeStyle = `rgba(255,220,120,${.5 + .4 * pulse})`; x.lineWidth = 2; for (let q = 0; q < 5; q++) { const a = q * 1.257 + .3; x.beginPath(); x.moveTo(cx, cy + wob); x.lineTo(cx + Math.cos(a) * R * .35, cy + wob + Math.sin(a) * R * .35); x.lineTo(cx + Math.cos(a + .25) * R * .62, cy + wob + Math.sin(a + .25) * R * .62); x.stroke(); }
-      // kreisender Bohr-Satellit
-      const oa = T * .9, ox = cx + Math.cos(oa) * R * 1.35, oy = cy + Math.sin(oa) * R * .45; if (Math.sin(oa) < 0 || true) { x.fillStyle = '#5ce8f0'; x.fillRect(ox - 3, oy - 3, 6, 6); x.fillStyle = '#fff'; x.fillRect(ox - 1, oy - 1, 2, 2); x.globalAlpha = .4; x.fillRect(ox - Math.cos(oa) * 10 - 1, oy - Math.sin(oa) * 4 - 1, 2, 2); x.globalAlpha = 1; } }
+    // Schiff schwebt über dem Planeten und bohrt
+    if (SHP.complete && SHP.naturalWidth) { const z = Math.min(w * .42, h * .19), sy = cy - R - z * .95 + Math.sin(T * 1.6) * 6 - (phase ? pt * pt * h * .5 : 0), top = cy - R;
+      if (!phase) { x.globalCompositeOperation = 'lighter'; const bw = 5 + Math.sin(T * 30) * 1.5; x.fillStyle = 'rgba(92,232,240,.35)'; x.fillRect(cx - bw * 1.8, sy + z * .4, bw * 3.6, top - sy - z * .4 + 8); x.fillStyle = '#e8ffff'; x.fillRect(cx - bw / 2, sy + z * .4, bw, top - sy - z * .4 + 8); x.globalCompositeOperation = 'source-over';
+        for (let q = 0; q < 14; q++) { const k = (T * 1.3 + q * .137) % 1, a = -Math.PI / 2 + (q / 13 - .5) * 2.3, d2 = k * R * .55, s3 = 7 * (1 - k) + 1; x.fillStyle = q % 3 ? '#ffc93c' : '#fff'; x.globalAlpha = 1 - k; x.fillRect(cx + Math.cos(a) * d2, top + Math.sin(a) * d2 + k * k * 50, s3, s3); } x.globalAlpha = 1; }
+      x.save(); x.translate(cx, sy); x.rotate(Math.PI); x.imageSmoothingEnabled = false; x.drawImage(SHP, -z / 2, -z / 2, z, z); x.restore(); }
     // Bohrstrahl + Blitz
     if (phase) { if (pt < .35) { const bw = R * .5 * (1 - pt / .35); x.globalCompositeOperation = 'lighter'; const bg = x.createLinearGradient(cx - bw, 0, cx + bw, 0); bg.addColorStop(0, 'rgba(92,232,240,0)'); bg.addColorStop(.5, 'rgba(255,255,255,.95)'); bg.addColorStop(1, 'rgba(92,232,240,0)'); x.fillStyle = bg; x.fillRect(cx - bw, 0, bw * 2, cy); x.globalCompositeOperation = 'source-over'; }
       const fl = Math.max(0, 1 - Math.abs(pt - .3) / .25); if (fl > 0) { x.fillStyle = `rgba(255,255,255,${fl * .9})`; x.fillRect(0, 0, w, h); }
@@ -3507,7 +3494,7 @@ function renderStats(L) {
 const CRL = () => K2() ? CRATES.filter(k => k.w).map(k => Object.assign({}, k, { ab: 0, d: k.ab ? 'Schiffsteil (mind. selten)' : k.d })) : CRATES;
 function renderShop(L) {
   const D = dly();
-  L.innerHTML = `<div class="skh" style="border-left-color:#ffe94d"><span>Tagesmissionen · 🔥 ${D.streak || 0} ${D.streak === 1 ? 'Tag' : 'Tage'} in Folge</span><b style="font-size:11px">${nextDayTxt()}</b></div>
+  L.innerHTML = `<div class="skh" style="border-left-color:#ffe94d"><span>Missionen · ${D.streak || 0} ${D.streak === 1 ? 'Tag' : 'Tage'} in Folge</span><b style="font-size:11px">${nextDayTxt()}</b></div>
     <div class="mis">${D.ms.map((m, i) => { const M = MPOOL.find(x => x.id === m.id), dn = m.p >= M.n; return `<div class="${m.c ? 'c' : dn ? 'd' : ''}"><div class="mt"><b>${M.t}</b><small>${rwTxt(M.rw)}</small><i><s style="width:${Math.min(100, m.p / M.n * 100)}%"></s></i><em>${m.p}/${M.n}</em></div><button class="br" data-mi="${i}" ${dn && !m.c ? '' : 'disabled'}>${m.c ? '✓' : 'Abholen'}</button></div>`; }).join('')}
       <div class="${D.bonus ? 'c' : D.ms.every(m => m.c) ? 'd' : ''}"><div class="mt"><b>Bonus: alle 3 geschafft</b><small>Ultimative Kiste</small></div><button class="br" id="mibo" ${D.ms.every(m => m.c) && !D.bonus ? '' : 'disabled'}>${D.bonus ? '✓' : 'Abholen'}</button></div></div>
     <div class="skh"><span>Shop</span><b>◆ ${fmt(S.cry)}</b></div>
@@ -3551,8 +3538,8 @@ function renderHangar(L) {
   L.innerHTML = wingHtml() + `
     <div class="hg-hero" style="--rc:${RAR[eh.r].c}"><div class="hg-ship">${itemSvg(eh, 108)}</div><div class="hg-sum"><b>${eh.n}</b>${['h', 'r', 't'].map(s2 => { const it = eqItem(s2); return `<div><span>${SLOT[s2].n}</span><span>+${pct(it)} % ${SLOT[s2].st}</span></div>`; }).join('')}<div><span>Sammlung</span><span>${ownAll}/${ITEMS.length}</span></div></div></div>
     <div class="hg-info">⬆ Jedes Teil levelt einzeln: <b>${DUPN} Doppelte = +1 Stufe</b> (max. ${ITEM_MAX}). Einschmelzen gibt ✦ (Legendär: ⬢).</div>
-    <button class="br unl" id="lvall" style="margin:0 0 8px" ${canLv.length ? '' : 'disabled'}>${canLv.length ? '⬆ ALLE LEVELN · ' + canLv.length + ' TEILE BEREIT' : 'NOCH KEIN TEIL BEREIT ZUM LEVELN'}</button>
-    <button class="br unl" id="best" style="margin:0 0 10px">${ITEMS.some(it => S.inv[it.id] && better(it)) ? '⬆ BESTE AUSRÜSTEN · BESSERE TEILE DA' : '✓ BESTE AUSRÜSTEN'}</button>
+    <button class="br unl" id="lvall" style="margin:0 0 8px" ${canLv.length ? '' : 'disabled'}>${canLv.length ? 'Alle leveln · ' + canLv.length + ' bereit' : 'Noch kein Teil bereit zum Leveln'}</button>
+    <button class="br unl" id="best" style="margin:0 0 10px">${ITEMS.some(it => S.inv[it.id] && better(it)) ? 'Beste ausrüsten · bessere Teile da' : 'Beste Teile ausgerüstet'}</button>
     <div class="hg-h"><span>Ausgerüstet</span></div>
     <div class="hg-load">${['h', 'r', 't'].map(s => { const it = eqItem(s); return `<button data-it="${it.id}" data-r="${it.r}" style="--rc:${RAR[it.r].c}"><span class="hg-slot">${SLOT[s].n} · Lv. ${ILV(it.id)}</span><span class="hg-ic">${itemSvg(it, 40)}</span><b>${it.n}</b><small>+${pct(it)} % ${SLOT[s].st}</small><i class="hg-rar">${RAR[it.r].n}${PERKS[s].filter(([l]) => ILV(it.id) >= l).length ? ' · ★' + PERKS[s].filter(([l]) => ILV(it.id) >= l).length : ''}</i></button>`; }).join('')}</div>
     ${HATK[eqItem('h').id] ? `<div class="hab2">⚔ Rumpf-Attacke: <b style="color:var(--txt)">${HATK[eqItem('h').id].n}</b> – ${HATK[eqItem('h').id].d} · ${Math.round(hullPow() * 100)} % deiner Waffen-DPS${hab ? `<br>★ Bonus: ${hab.d} · x${hullK().toFixed(1)} durch die Stufe` : ''}</div>` : ''}
@@ -3562,7 +3549,7 @@ function renderHangar(L) {
       return `<div class="hg-cat"><div class="hg-ch"><b>${SLOT[s].n}</b><span>${SLOT[s].st}</span><em>${own}/${list.length}</em></div>
       <div class="hg-grid">${list.filter(it => S.inv[it.id]).map(it => { const on = S.eq[it.s] === it.id, d = (S.dup || {})[it.id] || 0, l = ILV(it.id), mx = l >= ITEM_MAX;
         return `<button data-it="${it.id}" data-r="${it.r}" class="${on ? 'on' : ''}" style="--rc:${RAR[it.r].c}"><span class="hg-lvb">Lv.${l}</span><span class="hg-ic">${itemSvg(it, 32)}</span><b>${it.n}</b><small>+${pct(it)} %</small><i class="hg-dp"><s style="width:${mx ? 100 : Math.min(100, d / DUPN * 100)}%"></s></i><em class="hg-dt">${mx ? 'MAX' : d + '/' + DUPN}</em>${on ? '<span class="eqb">✓</span>' : ''}${better(it) ? '<span class="hg-up">⬆</span>' : ''}</button>`; }).join('')}</div></div>`; }).join('')}
-    <button class="br unl" data-shop="1" style="margin:4px 0 12px">🛒 KISTEN-SHOP</button>`;
+    <button class="br unl" data-shop="1" style="margin:4px 0 12px">Kisten-Shop</button>`;
   L.querySelectorAll('[data-it]').forEach(b => b.onclick = () => { hSel = b.dataset.it; render(); });
   wingBind(L);
   $('best').onclick = bestEquip;
@@ -3740,11 +3727,11 @@ async function resetGame() { const keep = S.newsV; S = fresh(); S.newsV = keep; 
 function openSettings() {
   const v = SND.vol;
   overlay(`<h2>Einstellungen</h2>
-    <div class="vrow"><span>🎵 Musik</span><input type="range" min="0" max="100" value="${Math.round(v.m * 100)}" id="vm"><b id="vmv">${Math.round(v.m * 100)}</b></div>
-    <div class="vrow"><span>🎶 Soundtrack</span><select id="vtr" style="flex:1;min-width:0;background:#0d1a20;color:#e8f4f6;border:1px solid #2a4650;border-radius:8px;padding:7px 8px;font:inherit"><option value="space" ${SND.track === 'space' ? 'selected' : ''}>🌌 Sternenstaub (Weltraum)</option><option value="lofi" ${SND.track === 'lofi' ? 'selected' : ''}>☕ Lo-Fi (klassisch)</option></select></div>
-    <div class="vrow"><span>💥 Effekte</span><input type="range" min="0" max="100" value="${Math.round(v.s * 100)}" id="vs"><b id="vsv">${Math.round(v.s * 100)}</b></div>
+    <div class="vrow"><span>Musik</span><input type="range" min="0" max="100" value="${Math.round(v.m * 100)}" id="vm"><b id="vmv">${Math.round(v.m * 100)}</b></div>
+    <div class="vrow"><span>Soundtrack</span><select id="vtr" style="flex:1;min-width:0;"><option value="space" ${SND.track === 'space' ? 'selected' : ''}>🌌 Sternenstaub (Weltraum)</option><option value="lofi" ${SND.track === 'lofi' ? 'selected' : ''}>☕ Lo-Fi (klassisch)</option></select></div>
+    <div class="vrow"><span>Effekte</span><input type="range" min="0" max="100" value="${Math.round(v.s * 100)}" id="vs"><b id="vsv">${Math.round(v.s * 100)}</b></div>
     <label class="vrow" style="cursor:pointer"><span>📳 Vibration</span><input type="checkbox" id="vvib" ${vibOn ? 'checked' : ''} style="flex:none;width:22px;height:22px"><b style="width:auto;flex:1;text-align:left;font-size:11px;color:#8fa3a8">${navigator.vibrate ? '' : 'geht auf diesem Gerät nicht'}</b></label>
-    <div class="vrow"><span>✨ Grafik</span><select id="vgfx" style="flex:1;min-width:0;background:#0d1a20;color:#e8f4f6;border:1px solid #2a4650;border-radius:8px;padding:7px 8px;font:inherit">${['Niedrig', 'Mittel', 'Hoch'].map((n, k) => `<option value="${k}" ${GFX === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div class="vrow"><span>Grafik</span><select id="vgfx" style="flex:1;min-width:0;">${['Niedrig', 'Mittel', 'Hoch'].map((n, k) => `<option value="${k}" ${GFX === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     <label class="vrow" style="cursor:pointer"><span>👾 Pixel-Art-Grafik</span><input type="checkbox" id="vretro" ${RETRO ? 'checked' : ''} style="flex:none;width:22px;height:22px"><b style="width:auto;flex:1;text-align:left;font-size:11px;color:#8fa3a8">scharfe Pixel wie im Titelbild (aus = weicher, höhere Auflösung)</b></label>
     <p style="margin-top:8px">${logged() ? '☁ Dein Stand wird auf deinem Konto gespeichert.' : '💾 Ohne Konto wird nur auf diesem Gerät gespeichert.'} · Version ${VLABEL}</p>
     ${logged() ? `<div class="sync"><button id="vup">⬆ Diesen Stand ins Konto</button><button id="vdn">⬇ Stand vom Konto laden</button></div>` : ''}

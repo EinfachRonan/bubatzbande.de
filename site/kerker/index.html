@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kerkerzeit (v0.3)</title>
+<meta name="claude:search" content="Kerkerzeit ist ein Dungeon-Actionspiel im Browser: Als Mondfalterin Vesper, Hirsch-Dirigent Cantor, Glockenschildkröte Kampan oder Krötenpfeifer Bordun gegen Wellen der Verstummten in einer versunkenen Abtei. Vier Bosse, Tore, Truhen, Runen und Schreine. Für PC und Handy.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kerkerzeit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b090a">
+<style>
+@font-face{font-family:Pirata;src:url(pirata-one-latin-400.woff2) format('woff2');font-display:block}
+@font-face{font-family:Aleg;src:url(alegreya-sans-latin-500.woff2) format('woff2');font-weight:500}
+@font-face{font-family:Aleg;src:url(alegreya-sans-latin-800.woff2) format('woff2');font-weight:800}
+:root{--bein:#e9dcc0;--matt:#a89a80;--gold:#e8b550;--blut:#b3202a;--stein:#171316;--rand:#4a3c30;--glut:#ff7a2a;--so:env(safe-area-inset-top,0px);--su:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0b090a;color:var(--bein);font:500 17px/1.35 Aleg,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+#bild{position:fixed;inset:0;width:100%!important;height:100%!important;display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+svg{fill:currentColor;display:block}
+kbd{font:800 12px/1 Aleg,sans-serif;background:var(--bein);color:#1a1412;border-radius:3px;padding:3px 6px}
+h1,h2,.pi{font-family:Pirata,serif;font-weight:400;line-height:1}
+.fenster{position:fixed;inset:0;display:none;z-index:20}.fenster.an{display:flex}
+/* Laden */
+#laden{background:#0b090a;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;text-align:center}
+#laden h1{font-size:clamp(64px,16vw,132px)}
+.lb{width:min(340px,70vw);height:6px;background:#2a211c;overflow:hidden}.lb i{display:block;height:100%;background:var(--glut);transform-origin:0 0;transform:scaleX(0);transition:transform .25s}
+#ladet{color:var(--matt)}
+/* Menü */
+#menue{flex-direction:column;justify-content:space-between;padding:calc(26px + var(--so)) calc(44px + var(--sr)) calc(28px + var(--su)) calc(44px + var(--sl));background:linear-gradient(90deg,transparent 50%,rgba(8,6,7,.86) 68%),linear-gradient(0deg,rgba(8,6,7,.85),transparent 34%)}
+#menue h1{font-size:clamp(58px,8vw,112px);text-shadow:0 3px 22px #000}
+#menue .kopf p{color:#e9dcc0;margin-top:4px;max-width:17em;text-wrap:balance;text-shadow:0 1px 3px #000,0 0 14px #000,0 0 14px #000}
+#info{position:absolute;right:calc(44px + var(--sr));top:50%;transform:translateY(-56%);width:min(330px,34vw);display:grid;gap:14px}
+#kn{font-size:58px}#kt{color:var(--gold);font-weight:800;margin-top:-10px}#kx{max-width:34ch}
+#kw{display:grid;gap:7px}#kw div{display:grid;grid-template-columns:74px 1fr;align-items:center;color:#d9ccb0}#kw i{height:7px;background:rgba(255,235,200,.13)}#kw b{display:block;height:100%;background:var(--bein);transform-origin:0 0;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#kf{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}#kf li{display:flex;gap:9px;align-items:center;font-size:16px}#kf svg{width:22px;height:22px;color:var(--gold);flex:none}
+.unten{display:flex;align-items:flex-end;justify-content:space-between;gap:22px}
+#klassen{display:flex;gap:10px}#klassen button{padding:12px 20px 11px;background:rgba(20,16,17,.86);border-bottom:3px solid var(--rand);font:400 25px/1 Pirata,serif;color:var(--matt);transition:color .15s,background .15s}#klassen button:hover{color:var(--bein)}#klassen button[aria-pressed=true]{color:var(--bein);border-color:var(--glut);background:#2b1d18}
+.haupt{background:var(--blut);color:#fff3df;font:400 34px/1 Pirata,serif;padding:15px 38px 14px;transition:background .15s,transform .1s}.haupt:hover{background:#cd2c36}.haupt:active{transform:scale(.97)}
+.neben{color:var(--matt);padding:11px 14px;font-size:17px}.neben:hover{color:var(--bein)}
+#best{color:var(--gold);font-weight:800;min-height:1.4em}
+/* Spielanzeige */
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;text-shadow:0 1px 4px #000,0 0 2px #000}body[data-z=spiel] #hud,body[data-z=pause] #hud,body[data-z=segen] #hud{opacity:1}
+#fk{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(255,240,215,.75);box-shadow:0 0 3px #000}
+#leben{position:absolute;left:calc(30px + var(--sl));bottom:calc(28px + var(--su));width:min(330px,36vw)}
+.balken{position:relative;height:20px;background:rgba(12,8,8,.78);overflow:hidden}.balken i{position:absolute;inset:0;transform-origin:0 0}#hpz,#bossz{background:#e9b48a}#hpf{background:linear-gradient(#d8323c,#8f1620)}#hpt{position:absolute;inset:0;text-align:center;font:800 14px/20px Aleg,sans-serif}
+#st{height:5px;margin-top:4px}#stf{background:#d9c99a}
+.gz{display:flex;align-items:center;gap:8px;margin-bottom:9px}.gz svg{width:22px;height:22px;color:var(--gold)}#goldz{font:800 27px/1 Aleg,sans-serif;color:#ffdf9c;font-variant-numeric:tabular-nums}#goldp{color:var(--gold);opacity:0;font-weight:800}
+#perks{display:flex;gap:6px;margin-left:auto}#perks i{width:26px;height:26px;border-radius:50%;background:var(--f);color:#140d0b;font:400 18px/26px Pirata,serif;text-align:center;text-shadow:none}#perks .r{border-radius:4px}
+#welle{position:absolute;right:calc(30px + var(--sr));top:calc(20px + var(--so));text-align:right}#wellez{font-size:62px;color:var(--bein)}#naechste{color:var(--matt)}
+#tasten{position:absolute;right:calc(30px + var(--sr));bottom:calc(28px + var(--su));display:flex;gap:12px;align-items:flex-end}
+.ta{position:relative;width:58px;height:58px;border-radius:50%;background:rgba(18,13,13,.82);box-shadow:inset 0 0 0 2px rgba(233,220,192,.3);display:grid;place-items:center;--cd:0deg;text-shadow:none}.ta svg{width:30px;height:30px}.ta::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(5,3,4,.78) var(--cd),transparent 0)}.ta em{position:absolute;font:800 20px/1 Aleg,sans-serif;font-style:normal;text-shadow:0 1px 3px #000}.ta kbd{position:absolute;bottom:-9px}.ta.an{box-shadow:inset 0 0 0 3px var(--gold)}#fu{width:72px;height:72px}#fu svg{width:38px;height:38px}#fu.voll{background:var(--blut);box-shadow:0 0 22px rgba(255,90,40,.75),inset 0 0 0 2px #ffd9a0}#ft em{right:0;bottom:2px;background:var(--bein);color:#1a1412;border-radius:9px;padding:2px 6px;font-size:14px;text-shadow:none}
+.nurtouch{display:none}
+#tipp{position:absolute;left:50%;top:62%;transform:translateX(-50%);display:none;align-items:center;gap:11px;background:rgba(14,10,10,.85);padding:10px 16px;text-shadow:none;width:max-content;max-width:88vw}#tipp.an{display:flex}#tipp b{color:var(--gold);white-space:nowrap}#tipp b.arm{color:#e0705a}#tipp kbd svg{width:18px;height:18px}
+#ansage{position:absolute;left:0;right:0;top:21%;text-align:center;opacity:0;padding:0 16px}#ansage b{display:block;font:400 clamp(44px,7vw,84px)/1 Pirata,serif}#ansage span{color:var(--bein);font-size:20px}#ansage.an{animation:ans 3.4s both}@keyframes ans{0%{opacity:0;transform:scale(1.12);filter:blur(6px)}9%{opacity:1;transform:none;filter:none}80%{opacity:1}100%{opacity:0}}
+#ruf{position:absolute;left:0;right:0;top:41%;text-align:center;font:800 21px/1 Aleg,sans-serif;opacity:0;transition:opacity .2s}#ruf.an{opacity:1}#ruf.gross{font:400 52px/1 Pirata,serif;color:#ffd9a0}
+#mech{position:absolute;left:50%;bottom:calc(30px + var(--su));transform:translateX(-50%);width:min(230px,20vw);text-align:center;font-weight:800;color:var(--bein)}#mech span{display:block;font-size:16px;margin-bottom:4px}#mechb{height:9px}#mechb i{background:linear-gradient(90deg,#c98a35,#ffd98a);transform:scaleX(0)}#mechb u{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,245,220,.55);z-index:1}#mechp{display:flex;justify-content:center;gap:7px}#mechp svg{width:25px;height:25px;color:rgba(233,220,192,.42);filter:drop-shadow(0 1px 2px #000);transition:color .12s,transform .12s}#mechp .an{color:#ffd98a;transform:scale(1.14);filter:drop-shadow(0 0 5px #ffab3a)}#mech.voll span{color:#ffdf9c}#mech.voll #mechb i{background:linear-gradient(90deg,#ffb84a,#fff0c0)}[hidden]{display:none!important}
+.touch #mech{bottom:auto;top:calc(118px + var(--so));width:190px}
+#boni{position:absolute;left:0;right:0;top:calc(112px + var(--so));text-align:center;font-weight:800;color:var(--gold);white-space:pre}
+#boss{position:absolute;left:50%;top:calc(22px + var(--so));transform:translateX(-50%);width:min(600px,52vw);text-align:center;opacity:0;transition:opacity .5s}#boss.an{opacity:1}#bossn{font-size:36px}#bosst{color:var(--matt);margin-left:10px}#boss .balken{height:13px;margin-top:5px}#bossf{background:linear-gradient(#e0572c,#8c1c14)}
+#wunde{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px;opacity:0}#wunde::before{content:"";position:absolute;left:50%;top:0;width:110px;height:26px;margin-left:-55px;border-radius:60% 60% 0 0/100% 100% 0 0;border-top:7px solid #e8303a}#wunde.an{animation:wu .9s both}@keyframes wu{0%{opacity:.95}100%{opacity:0}}
+#pfeil{position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-115px;opacity:0;transition:opacity .2s}#pfeil.an{opacity:.85}#pfeil::before{content:"";position:absolute;left:50%;top:0;margin-left:-9px;border:9px solid transparent;border-bottom:14px solid var(--glut)}
+.zahl{position:absolute;left:0;top:0;opacity:0;font:800 21px/1 Aleg,sans-serif;color:#fff1d6}.zahl.k{font-size:33px;color:#ffc04a}.zahl.d{font-size:16px;color:#ff9a5a}
+#bpause{position:absolute;pointer-events:auto;display:none}
+#stick{position:absolute;width:116px;height:116px;margin:-58px;border-radius:50%;background:rgba(233,220,192,.09);box-shadow:inset 0 0 0 2px rgba(233,220,192,.28);opacity:0}#stick.an{opacity:1}#stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(233,220,192,.6)}#stick.renn{box-shadow:inset 0 0 0 3px var(--glut)}
+/* Fenster im Spiel */
+#segen,#pause,#ende{flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:calc(20px + var(--so)) 20px calc(20px + var(--su));background:rgba(9,6,7,.76);text-align:center}
+#segen,#pause,#ende{justify-content:safe center;overflow:auto;touch-action:pan-y}
+#segen h2,#pause h2,#ende h2{font-size:clamp(46px,7vw,76px)}
+.karten{display:flex;gap:16px;justify-content:center}.karten button{width:226px;padding:26px 18px 20px;background:var(--stein);border-bottom:4px solid var(--rand);display:grid;justify-items:center;align-content:start;gap:9px;transition:transform .15s,border-color .15s,background .15s}.karten button:hover{transform:translateY(-5px);border-color:var(--glut);background:#251a18}.karten svg{width:48px;height:48px;color:var(--gold)}.karten b{font:400 29px/1 Pirata,serif}.karten span{color:var(--matt);min-height:2.7em}
+.knopfe{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}#endz{display:flex;gap:34px}#endz b{display:block;font:800 36px/1 Aleg,sans-serif;font-variant-numeric:tabular-nums}#endz span{color:var(--matt)}
+#pause .hilfe{display:grid;grid-template-columns:auto auto;gap:7px 16px;text-align:left;align-items:center}#pause .hilfe kbd{justify-self:end}.touch #pause .hilfe{display:none}label{display:flex;gap:12px;align-items:center;color:var(--matt)}input[type=range]{accent-color:var(--glut);width:170px}
+/* Handy */
+.touch .ta kbd{display:none}.touch .nurtouch{display:grid}.touch #bpause{display:grid;pointer-events:auto}.touch .ta,.touch #tipp{pointer-events:auto}.touch .ta.ge{background:rgba(120,60,40,.85)}
+.touch #tasten{width:236px;height:252px;display:block;right:calc(10px + var(--sr));bottom:calc(16px + var(--su))}.touch #tasten .ta{position:absolute}.touch #fh{width:92px;height:92px;right:14px;bottom:20px}.touch #fh svg{width:46px;height:46px}.touch #f2{width:64px;height:64px;right:118px;bottom:14px}.touch #fq{width:64px;height:64px;right:104px;bottom:90px}.touch #fu{width:70px;height:70px;right:22px;bottom:124px}.touch #ft{width:52px;height:52px;right:182px;bottom:70px}.touch #fj{width:52px;height:52px;right:108px;bottom:168px}
+.touch #leben{bottom:auto;top:calc(12px + var(--so));left:calc(14px + var(--sl));width:min(240px,46vw);display:flex;flex-direction:column}.touch .gz{order:9;margin:7px 0 0}.touch #goldz{font-size:21px}.touch #welle{top:calc(8px + var(--so));right:calc(62px + var(--sr))}.touch #wellez{font-size:42px}.touch #bpause{right:calc(10px + var(--sr));top:calc(10px + var(--so));width:42px;height:42px}.touch #bpause svg{width:20px;height:20px}.touch #zahlen .zahl{font-size:18px}.touch #zahlen .zahl.k{font-size:26px}.touch #tipp{top:56%;font-size:16px}
+@media (orientation:portrait){
+ #menue{padding-left:20px;padding-right:20px;background:linear-gradient(0deg,rgba(8,6,7,.96) 26%,rgba(8,6,7,.72) 40%,transparent 56%),linear-gradient(180deg,rgba(8,6,7,.7),transparent 20%)}#menue .kopf{text-align:center}#menue h1{font-size:clamp(56px,18vw,96px)}
+ #menue .kopf p{max-width:none}#info{position:static;transform:none;width:auto;margin-top:auto;gap:7px;text-align:center;justify-items:center}#kn{font-size:42px}#kt{margin-top:-4px}#kx{font-size:16px;min-height:2.7em}#kw{display:none}#kf{grid-template-columns:repeat(4,1fr);width:100%;gap:4px;margin-top:4px}#kf li{flex-direction:column;gap:4px;font-size:13.500px;line-height:1.1}
+ .unten{flex-direction:column;align-items:stretch;gap:13px;margin-top:14px;text-align:center}#klassen{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#klassen button{padding:12px 2px 11px;font-size:21px}.start{display:flex;flex-direction:column-reverse;align-items:stretch;gap:4px}
+ .karten{flex-direction:column;width:min(400px,100%)}.karten button{width:100%;grid-template-columns:48px 1fr;justify-items:start;text-align:left;padding:15px 18px;gap:1px 16px}.karten svg{grid-row:1/3;align-self:center;width:42px;height:42px}.karten span{min-height:0}.karten kbd{display:none}
+ #boss{top:calc(118px + var(--so));width:84vw}#bossn{font-size:30px}#boni{top:calc(186px + var(--so))}#ansage{top:27%}#endz{gap:22px}#endz b{font-size:28px}
+}
+@media (max-height:480px) and (orientation:landscape){#menue{padding-top:calc(12px + var(--so));padding-bottom:calc(12px + var(--su))}#menue h1{font-size:52px}#info{gap:7px;transform:translateY(-66%);width:280px}#kn{font-size:38px}#kt{margin-top:-6px}#kx{font-size:15px}#kf{gap:5px 10px}#kf li{font-size:14px}#kw{gap:3px;font-size:14px}#klassen button{padding:10px 13px 9px;font-size:21px}.haupt{font-size:27px;padding:11px 28px 10px}#ansage{top:17%}#ansage b{font-size:42px}#ansage span{font-size:17px}#boss{width:40vw;top:calc(6px + var(--so))}#bossn{font-size:24px}#boni{top:calc(64px + var(--so))}.karten button{padding:15px 14px 12px;width:200px}.karten svg{width:34px;height:34px}#segen,#pause,#ende{gap:14px}.touch #tipp{top:66%}}
+@media (prefers-reduced-motion:reduce){#ansage.an{animation-name:ansr}@keyframes ansr{0%,100%{opacity:0}9%,80%{opacity:1}}}
+</style>
+</head>
+<body data-z="laden">
+<div id="hud">
+  <div id="zahlen"></div><div id="fk"></div><div id="wunde"></div><div id="pfeil"></div>
+  <div id="leben"><div class="gz"><span data-i="gold"></span><b id="goldz">0</b><span id="goldp"></span><div id="perks"></div></div><div class="balken"><i id="hpz"></i><i id="hpf"></i><span id="hpt"></span></div><div class="balken" id="st"><i id="stf"></i></div></div>
+  <div id="welle"><div class="pi" id="wellez"></div><div id="naechste"></div></div>
+  <div id="boss"><span class="pi" id="bossn"></span><span id="bosst"></span><div class="balken"><i id="bossz"></i><i id="bossf"></i></div></div>
+  <div id="mech"><span></span><div id="mechp"></div><div class="balken" id="mechb"><u></u><i></i></div></div><div id="boni"></div><div id="ansage"><b></b><span></span></div><div id="ruf"></div><div id="tipp"></div><div id="stick"><i></i></div>
+  <div id="tasten"><div class="ta" id="ft" data-f="trank" data-i="trank"><em></em><kbd>F</kbd></div><div class="ta" id="f2" data-f="zwei"><em></em></div><div class="ta" id="fq" data-f="q"><em></em></div><div class="ta" id="fu" data-f="ult"><em></em></div><div class="ta nurtouch" id="fj" data-f="sprung" data-i="sprung"></div><div class="ta nurtouch" id="fh" data-f="hieb" data-i="schwert"></div></div>
+  <button class="ta" id="bpause" aria-label="Pause" data-i="pause"></button>
+</div>
+<div class="fenster an" id="laden"><h1>Kerkerzeit</h1><div class="lb"><i id="ladef"></i></div><p id="ladet">Die Orgel wird gestimmt …</p></div>
+<div class="fenster" id="menue">
+  <div class="kopf"><h1>Kerkerzeit</h1><p>Überlebe die Wellen in der versunkenen Abtei</p></div>
+  <div id="info"><h2 id="kn"></h2><div id="kt"></div><p id="kx"></p><div id="kw"></div><ul id="kf"></ul></div>
+  <div class="unten"><div id="klassen"><button data-k="vesper">Vesper</button><button data-k="cantor">Cantor</button><button data-k="kampan">Kampan</button><button data-k="bordun">Bordun</button></div><div class="start"><span id="best"></span> <button class="neben" id="heim" hidden>Zur Startseite</button> <button class="haupt" id="los">Hinab in die Abtei</button></div></div>
+</div>
+<div class="fenster" id="segen"><h2>Wähle einen Segen</h2><div class="karten"></div></div>
+<div class="fenster" id="pause"><h2>Pause</h2><button class="haupt" id="weiter">Weiterkämpfen</button><div class="hilfe"><kbd>W A S D</kbd><span>Laufen, mit Umschalt rennen</span><kbd>Linke Maustaste</kbd><span>Angreifen, gedrückt halten geht auch</span><kbd>Rechte Maustaste</kbd><span>Zweite Fähigkeit, bei Kampan gedrückt halten</span><kbd>Q / R</kbd><span>Fähigkeit und Ultimate</span><kbd>Leertaste</kbd><span>Springen, auch über Schockwellen (Vesper gleitet beim Halten)</span><kbd>F / E</kbd><span>Heiltrank trinken, Dinge benutzen</span><kbd>V</kbd><span>Kamera wechseln</span></div><label>Umsehen <input type="range" id="maus" min=".3" max="2.5" step=".1"></label><div class="knopfe"><button class="neben" id="sicht"></button><button class="neben" id="gfx"></button><button class="neben" id="aufgeben">Aufgeben</button></div></div>
+<div class="fenster" id="ende"><h2></h2><div id="endz"></div><div class="knopfe"><button class="haupt" id="nochmal">Nochmal</button><button class="neben" id="zumenue">Figur wechseln</button></div></div>
+<script>
+// Konto-System nur auf bubatzbande.de laden; als App (GitHub Pages) läuft alles lokal
+window.AUFSEITE = /(^|\.)bubatzbande\.de$/.test(location.hostname);
+if (AUFSEITE) document.write('<script src="../bb.js?v=20261227c"><\/script>');
+</script>
+<script src="three.min.js"></script><script src="GLTFLoader.js"></script><script src="SkeletonUtils.js"></script><script src="meshopt_decoder.js"></script>
+<script src="figuren.js"></script><script src="welt.js"></script><script src="klang.js"></script><script src="kampf.js"></script><script src="held.js"></script><script src="mechanik.js"></script><script src="spiel.js"></script>
+</body>
+</html>

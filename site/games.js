@@ -16,6 +16,7 @@ const GAMES = [
 ];
 // Geheim-Spiele: erscheinen nur, wenn per „Code eingeben“ freigeschaltet (mit Konto im Profil, sonst auf diesem Gerät)
 const SECRET = [
+  { k: 'kz', url: 'kerker/', name: 'Kerkerzeit', img: 'kerker/key.jpg', pos: '50% 50%', text: 'Vier Helden mit ganz eigener Spielweise: Mondfalterin, Hirsch-Dirigent, Glockenschildkröte und Krötenpfeifer gegen die Verstummten. Runen, Schreine und vier Bosse in einer versunkenen Abtei.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
   { k: 'uf', url: 'flug/', name: 'Überflieger', img: 'flug/key.jpg', pos: '50% 50%', text: 'Flugzeug in der Schleuder zurückziehen, zielen, loslassen – Einkommen, Flugzeug und Schleuder aufrüsten und auf drei Maps bis zum Ziel grinden.', tag: 'Testphase · v0.3.4', sec: 1, cls: 'xl' },
   { k: 'sm', url: 'sturm/', name: 'Bubatz-Sturm', img: 'sturm/key.jpg', pos: '50% 50%', text: 'Lager ausbauen, Kobolde sammeln und die Festung der Blechmänner stürmen – mit Käpt’n, Wachtürmen und Pilzpanzern.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
   { k: 'kr', url: 'thron/', name: 'Königsgold', img: 'thron/key.jpg', pos: '50% 50%', text: 'Wie King Dies Rich: Der König zaubert Feuer, Frost und Blitz in die Untoten-Horde. Er stirbt – aber reich. Und nochmal.', tag: 'Testphase · v4.2', sec: 1, cls: 'xl' },
@@ -60,7 +61,7 @@ fetch('updates.json?' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).t
 // Bestenliste-Knopf an jeder Spiel-Kachel (nur für Spiele mit Bestenliste)
 const hasLb = g => { try { const b = window.BB; return !!(b && b.GAMES && b.GAMES[g.k] && !b.GAMES[g.k].off); } catch (e) { return false; } };
 ['topG', 'games', 'list'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('click', e => { const t = e.target.closest('[data-lb]'); if (!t) return; e.preventDefault(); e.stopPropagation(); try { BB.open('board', t.dataset.lb); } catch (er) {} }); });
-const GLOW = { mm: '#ffc62b', drill: '#8b5cff', runner: '#7ad94f', schach: '#f2a93b', kh: '#3fbf7a', ernte: '#e8643a', kl: '#d8364a', kt: '#5fd36a', hl: '#e0a040', hw: '#5aa0ff', ks: '#e0a83a', kk: '#7cf05a', zk: '#ff8a3a', sl: '#14c8f0', bt: '#7ee04a', fb: '#f3c443', st: '#5ef0b0', bw: '#3ea1ff', ol: '#ffb74d', wk: '#f2a93b', kr: '#ffd54a', uf: '#4ab4ff' };
+const GLOW = { mm: '#ffc62b', drill: '#8b5cff', runner: '#7ad94f', schach: '#f2a93b', kh: '#3fbf7a', ernte: '#e8643a', kl: '#d8364a', kt: '#5fd36a', hl: '#e0a040', hw: '#5aa0ff', ks: '#e0a83a', kk: '#7cf05a', zk: '#ff8a3a', sl: '#14c8f0', bt: '#7ee04a', fb: '#f3c443', st: '#5ef0b0', bw: '#3ea1ff', ol: '#ffb74d', wk: '#f2a93b', kr: '#ffd54a', kz: '#ffb84a', uf: '#4ab4ff' };
 const glow = g => GLOW[g.k] || '#b6f36a';
 const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 

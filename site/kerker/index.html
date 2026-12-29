@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Kerkerzeit (v0.5)</title>
-<meta name="claude:search" content="Kerkerzeit ist ein Quest-Abenteuer in offener Welt im Browser: Mit Artur, Mollymann, Fokuhilamann, Nille und vier weiteren Helden Aufträge im Bandendorf annehmen, Gegner jagen, Beute sammeln, Ausrüstung schmieden und vier Bosse besiegen. Für PC und Handy.">
+<title>Kerkerzeit (v0.7)</title>
+<meta name="claude:search" content="Kerkerzeit ist ein Quest-Abenteuer in offener Welt im Browser: Als Magier, Assassine, Kämpfer oder Tank Aufträge in der Stadt Himmelsrast annehmen, Gegner jagen, Beute sammeln, Ausrüstung schmieden und Bosse besiegen. Für PC und Handy.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -128,7 +128,7 @@ h1,h2,.pi{font-family:Pirata,serif;font-weight:400;line-height:1}
 <div class="fenster" id="segen"><h2>Wähle einen Segen</h2><p></p><div class="karten"></div></div>
 <div class="fenster" id="rede"><div class="rahmen"><img id="redek" alt="" src="b/koenig.webp"><div id="reden"></div><p id="redet"></p><div id="redew"></div></div></div>
 <div class="fenster" id="fenster"><div class="rahmen"><div id="fr"></div><button id="fzu" aria-label="Schließen">×</button><div id="fi"></div></div></div>
-<div class="fenster" id="pause"><h2>Pause</h2><button class="haupt" id="weiter">Weiterspielen</button><div class="hilfe"><kbd>W A S D</kbd><span>Laufen, mit Umschalt rennen</span><kbd>Linke Maustaste</kbd><span>Angreifen, gedrückt halten geht auch</span><kbd>Rechte Maustaste</kbd><span>Zweite Fähigkeit, bei Fokuhilamann und Torvald halten</span><kbd>Q / R</kbd><span>Fähigkeit und Ultimate</span><kbd>Leertaste</kbd><span>Springen, auch über Schockwellen</span><kbd>E / F</kbd><span>Reden und benutzen, Heiltrank trinken</span><kbd>I / J / M</kbd><span>Tasche, Aufträge, Karte</span><kbd>V</kbd><span>Kamera näher oder weiter weg</span></div><label>Umsehen <input type="range" id="maus" min=".3" max="2.5" step=".1"></label><div class="knopfe"><button class="neben" id="sicht">Kamera näher oder weiter</button><button class="neben" id="gfx"></button><button class="neben" id="aufgeben">Zum Hauptmenü</button></div></div>
+<div class="fenster" id="pause"><h2>Pause</h2><button class="haupt" id="weiter">Weiterspielen</button><div class="hilfe"><kbd>W A S D</kbd><span>Laufen, mit Umschalt rennen</span><kbd>Linke Maustaste</kbd><span>Angreifen, gedrückt halten geht auch</span><kbd>Rechte Maustaste</kbd><span>Zweite Fähigkeit, beim Tank gedrückt halten</span><kbd>Q / R</kbd><span>Fähigkeit und Ultimate</span><kbd>Leertaste</kbd><span>Springen, auch über Schockwellen</span><kbd>E / F</kbd><span>Reden und benutzen, Heiltrank trinken</span><kbd>I / J / M</kbd><span>Tasche, Aufträge, Karte</span><kbd>V</kbd><span>Kamera näher oder weiter weg</span></div><label>Umsehen <input type="range" id="maus" min=".3" max="2.5" step=".1"></label><div class="knopfe"><button class="neben" id="sicht">Kamera näher oder weiter</button><button class="neben" id="gfx"></button><button class="neben" id="aufgeben">Zum Hauptmenü</button></div></div>
 <div class="fenster" id="ende"><h2>Umgehauen</h2><p id="endx"></p><button class="haupt" id="nochmal">Am Lagerfeuer aufwachen</button></div>
 <div id="blende"></div>
 <script>
@@ -137,6 +137,6 @@ window.AUFSEITE = /(^|\.)bubatzbande\.de$/.test(location.hostname);
 if (AUFSEITE) document.write('<script src="../bb.js?v=20261227c"><\/script>');
 </script>
 <script src="three.min.js"></script><script src="GLTFLoader.js"></script><script src="SkeletonUtils.js"></script><script src="meshopt_decoder.js"></script>
-<script src="figuren.js"></script><script src="welt.js"></script><script src="klang.js"></script><script src="kampf.js"></script><script src="held.js"></script><script src="mechanik.js"></script><script src="rpg.js"></script><script src="spiel.js"></script>
+<script src="figuren.js"></script><script src="bewegung.js"></script><script src="taten.js"></script><script src="welt.js"></script><script src="klang.js"></script><script src="kampf.js"></script><script src="held.js"></script><script src="mechanik.js"></script><script src="rpg.js"></script><script src="spiel.js"></script>
 </body>
 </html>

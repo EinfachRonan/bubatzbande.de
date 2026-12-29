@@ -127,15 +127,16 @@ def fellen(F,t,bone,n,abst,wo,richt,laenge,breite,farbe,m='pelz',seed=1,heben=.3
         b=join(*[x[0] for x in L]);l=join(*[x[1] for x in L]);F.add(M(b) if M else b,m,bone,tint=c,ang=75,wf=wf,dec=dec,leicht=(M(l) if M else l) if leicht else None)
 # ---------------- Körperteile ----------------
 def paar(p,k): return (p[0]*k,p[1],p[2])
+HG=[.14]   # Länge des Handgelenks; bei schrägen Unterarmen kürzer, sonst sticht es durch die Armschiene
 def faust(F,k,J=J,g=1.,m='haut',tint=(.62,.36,.24),offen=False,h=.0042):
     """Hand; geschlossen um einen Griff entlang y"""
     x,y,z=paar(J['ha'],k);t=Ton((x-.11*g,y-.12*g,z-.12*g),(x+.11*g,y+.13*g,z+.17*g),h)
     if not offen:
-        t.plus(ell((x+k*.010*g,y+.002,z+.045*g),(.027*g,.048*g,.040*g)),0).plus(seil_([(x,y+.005,z+.14*g),(x+k*.004,y+.003,z+.07*g)],[.032*g,.029*g]),.02)
+        t.plus(ell((x+k*.010*g,y+.002,z+.045*g),(.027*g,.048*g,.040*g)),0).plus(seil_([(x,y+.005,z+HG[0]*g),(x+k*.004,y+.003,z+.07*g)],[.032*g,.029*g]),.02)
         for i in range(4): fy=y+(-.036+i*.0245)*g;q=1-.10*(i==3);t.plus(seil_([(x+k*.014*g,fy,z+.050*g),(x+k*.040*g,fy,z+.022*g),(x+k*.034*g,fy,z-.018*g),(x+k*.004*g,fy,z-.031*g),(x-k*.022*g,fy,z-.018*g)],[.0130*g*q,.0142*g*q,.0132*g*q,.0125*g*q,.0095*g*q]),.0055)
         t.plus(seil_([(x-k*.006*g,y-.022*g,z+.060*g),(x-k*.032*g,y-.046*g,z+.026*g),(x-k*.022*g,y-.056*g,z-.010*g)],[.0165*g,.0155*g,.0115*g]),.008)
     else:
-        t.plus(ell((x,y,z+.02*g),(.020*g,.042*g,.044*g)),0).plus(seil_([(x,y+.005,z+.14*g),(x,y+.003,z+.05*g)],[.032*g,.028*g]),.02)
+        t.plus(ell((x,y,z+.02*g),(.020*g,.042*g,.044*g)),0).plus(seil_([(x,y+.005,z+HG[0]*g),(x,y+.003,z+.05*g)],[.032*g,.028*g]),.02)
         for i in range(4): fy=y+(-.033+i*.022)*g;l=(.075,.085,.080,.062)[i]*g;t.plus(seil_([(x,fy,z-.010*g),(x-k*.004*g,fy*1.0+(i-1.5)*.004,z-.010*g-l*.55),(x-k*.022*g,fy+(i-1.5)*.007,z-.010*g-l)],[.0125*g,.0115*g,.0085*g]),.006)
         t.plus(seil_([(x-k*.002*g,y-.030*g,z+.040*g),(x-k*.016*g,y-.066*g,z+.008*g),(x-k*.026*g,y-.074*g,z-.026*g)],[.0165*g,.0135*g,.0095*g]),.008)
     F.add(t.netz(1),m,'hand.'+('L' if k>0 else 'R'),tint=tint,ang=75,dec=1.2);return t

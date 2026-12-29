@@ -71,7 +71,7 @@ class Figur {
     for (const n of this.bl) { if (n === 'root') continue; const c = this.cur[n], z = P[n]; for (let i = 0; i < 3; i++) c[i] += ((z ? z[i] : 0) - c[i]) * k; this.k[n].quaternion.setFromEuler(_e.set(c[0] * D, c[1] * D, c[2] * D * (this.arm[n] || 1), 'ZYX')); }
     const h = this.k.pelvis || this.k.body; if (h) { const p = P._h || [0, 0, 0], u = h.userData; u.h = u.h || [0, 0, 0]; for (let i = 0; i < 3; i++) u.h[i] += (p[i] - u.h[i]) * k; h.position.set(u.p0.x + u.h[0], u.p0.y + u.h[1], u.p0.z + u.h[2]); }
   }
-  spiele(c, tempo = 1) { this.clip = { c, t: 0, tempo, w: 0 }; }
+  spiele(c, tempo = 1) { if (KZ.BEWEG && KZ.BEWEG.kann(this.name)) { c = c.hel || c; if (!c.neu) return; KZ.BEWEG.spiele(this, c, tempo); } this.clip = { c, t: 0, tempo, w: 0 }; }
   /* Knochen als lose Teile: jedes fliegt für sich */
   zerfall(stoss, kraft = 1) {
     this.g.updateMatrixWorld(true); const inv = _m.copy(this.root.parent.matrixWorld).invert(); this.tr = [];
@@ -90,7 +90,7 @@ class Figur {
   }
   zurueck() {
     this.tr = null; for (const n of this.bl) { const b = this.k[n]; b.userData.eltern.add(b); b.position.copy(b.userData.p0); b.quaternion.identity(); this.cur[n] = [0, 0, 0]; b.userData.h = null; } if (this.root) this.root.rotation.set(-Math.PI / 2, 0, 0);
-    this.u.uDis.value = 0; this.u.uFlash.value.setRGB(0, 0, 0); this.clip = null; this.t = Math.random() * 9; this.weg = Math.random() * 9;
+    this.u.uDis.value = 0; this.u.uFlash.value.setRGB(0, 0, 0); this.clip = null; this.B = null; this.ein = null; this.t = Math.random() * 9; this.weg = Math.random() * 9;
   }
 }
 const _m = new THREE.Matrix4();
@@ -168,7 +168,7 @@ function spinnePose(f, v) {
   const P = {}, at = Math.sin(f.t * 1.7), z = Math.sin(f.t * 9) * 4; add(P, 'abd', at * 3 + 2, 0, Math.sin(f.weg * .5) * 5); add(P, 'fangL', z, 0, 4); add(P, 'fangR', -z, 0, -4); add(P, 'palpL', z * 2, 0, z); add(P, 'palpR', -z * 2, 0, -z); P._h = [0, 0, at * .025]; return P;
 }
 Figur.prototype.bewege = function (dt, v = 0) {
-  this.t += dt; if (this.tr) { this.truemmer(dt); return; }
+  this.t += dt; if (this.tr) { this.truemmer(dt); return; } if (KZ.BEWEG && KZ.BEWEG.kann(this.name)) { KZ.BEWEG.lauf(this, dt, v); return; }
   const sp = this.k.abd, k = 1 - Math.exp(-dt * (this.steif || 16)); this.kk = k; let P = sp ? spinnePose(this, v) : this.k.vaL ? vierbein(this, v, dt) : zweibein(this, v, dt);
   if (this.clip) {
     const c = this.clip; c.t += dt * c.tempo; const Q = clipPose(c.c, c.t), e = c.c.d || c.c.k[c.c.k.length - 1][0], ein = Math.min(1, c.t / .09), aus = c.c.halten ? 1 : Math.max(0, Math.min(1, (e - c.t) / .16)), w = ein * aus;

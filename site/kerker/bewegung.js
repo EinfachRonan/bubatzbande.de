@@ -88,7 +88,7 @@ const qz = new THREE.Quaternion();
 const leer = () => { const P = {}; for (const n of NAMEN) P[n] = new Array(KANAL[n]).fill(0); return P; }, EIN = { vx: 0, vy: 0, dreh: 0, gier: 0, luft: 0, steig: 0, nick: 0, blick: 0, kampf: 0, boden: null };
 function bau(f) {
   const k = f.k, p = n => k[n].userData.p0, B = { f, alt: {}, s: STIL[f.name], vx: 0, vy: 0, ri: 0, hy: 0, ph: 0, zur: 0, t: Math.random() * 20, lu: 0, fuss: { L: { y: 0, s: 1, v: 0 }, R: { y: 0, s: 1, v: 0 } }, bx: new Feder(2.4, .6), by: new Feder(2.2, .55), bz: new Feder(2.6, .5), kl: new Feder(2, .8), P: leer(), aus: leer(), rest: leer(), zs: 1, zd: .2, q: leer(), start: 1, eigen: 5, U: [0, 0], c: [] };
-  for (const q of ['L', 'R']) { B['bein' + q] = new Glied(p('shin' + q), p('foot' + q)); B['arm' + q] = new Glied(p('farm' + q), p('hand' + q)); } B.lg = B.beinL.l; B.kn = p('pelvis').z + p('thighL').z + p('shinL').z + p('footL').z;
+  for (const q of ['L', 'R']) { B['bein' + q] = new Glied(p('shin' + q), p('foot' + q)); B['arm' + q] = new Glied(p('farm' + q), p('hand' + q)); } B.lg = B.beinL.l; { const b = (KZ.FORM && KZ.FORM[f.name] || {}).bein || 1; if (b !== 1) { B.s = Object.assign({}, B.s); B.s.l0 *= .35 + .65 * b; B.s.l1 *= b; B.s.hoch *= b; } } B.kn = p('pelvis').z + p('thighL').z + p('shinL').z + p('footL').z;
   /* lose Teile: Umhang, Schweif */
   for (const [i, n] of ['cape1', 'cape2', 'cape3'].entries()) if (k[n]) B.c.push({ k: k[n], x: new Feder(2.4 - i * .45, .42), y: new Feder(2 - i * .35, .38) }); B.hb = new Q(); B.hz = new V(); return B;
 }

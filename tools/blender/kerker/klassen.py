@@ -55,7 +55,7 @@ def zinnen(r0,r1,h,n,z,b=.62,b_=.05,phase=0.):
 JB=dict(hip=(.165,.01,.82),knee=(.235,-.04,.47),ank=(.265,.02,.13),toe=(.290,-.18,.04),sh=(.430,.03,1.45),el=(.600,.055,1.10),wr=(.655,-.06,.78),ha=(.672,-.10,.655))
 def tank():
     """Burgwächter: eine Burg, die laufen gelernt hat. Turmschultern mit Zinnen, Turmhelm tief im Mauerkragen, Tor als Schild, Mauerblock als Hammer"""
-    F=Kl('tank',1.0);J=JB;rig(F,J);ST=(.150,.146,.152);HS=(.235,.225,.215);DU=(.036,.035,.042);G=BRONZE;LI=(.16,1.,.05);GR=(.020,.105,.042);HO=(.135,.062,.028)
+    F=Kl('tank',1.0);J=JB;rig(F,J);ST=(.40,.385,.365);HS=(.62,.585,.52);DU=(.060,.070,.105);G=HGOLD;LI=(.16,1.,.05);GR=(.018,.24,.085);HO=(.135,.062,.028)
     K=Ton((-.66,-.44,.74),(.66,.50,1.74),.0095);K.plus(ell((0,.02,.98),(.255,.205,.17)),0).plus(ell((0,.015,1.16),(.285,.225,.19)),.08).plus(ell((0,.030,1.375),(.400,.270,.225)),.10).plus(ell((0,.150,1.455),(.310,.200,.170)),.10).beide(lambda k:ell((k*.165,-.140,1.375),(.190,.125,.150)),.05);F.add(K.netz(1),'tuch','chest',tint=DU,wf=rumpf_w,ang=75)
     # Brust: zwei glatte Mauerplatten
     K.d-=.020;K.minus(quader((0,0,.85),(3,3,.52),0),.012).minus(ell((0,-.05,1.70),(.20,.20,.19)),.014).beide(lambda k:ell((k*.56,.02,1.42),(.190,.28,.24)),.012,True);n_=K.netz(1);BV=flaeche(n_);F.add(n_,'platte_','chest',tint=ST,wf=rumpf_w,ang=70)
@@ -85,7 +85,7 @@ def tank():
         gr_=1.0 if k<0 else 1.10;T=Matrix.Translation(s+Vector((k*.055,.0,.030)))@Matrix.Rotation(math.radians(k*24),4,'Y')@Matrix.Scale(gr_,4);wf=lambda p,q=q:{'chest':.45,'uarm.'+q:.55};g=lambda b:(b.transform(T),b)[1]
         F.add(g(lathe([(.150,-.200),(.214,-.215),(.232,-.150),(.226,.02),(.206,.110),(.202,.150),(.120,.155)],36)),'platte_','uarm.'+q,tint=ST,wf=wf,ang=42)
         F.add(g(join(lathe([(.205,-.232),(.246,-.226),(.256,-.200),(.246,-.168),(.205,-.166)],36),lathe([(.180,.120),(.238,.128),(.252,.150),(.252,.182),(.180,.186)],36))),'bronze','uarm.'+q,tint=G,wf=wf,ang=34,dec=1.3)
-        F.add(g(zinnen(.166,.250,.100,8,.178,.68,phase=.5)),'platte_','uarm.'+q,tint=HS,wf=wf,ang=34);F.add(g(lathe([(0,.165),(.19,.165)],20)),'platte_','uarm.'+q,tint=DU,wf=wf)
+        F.add(g(lathe([(.150,.175),(.288,.150),(.300,.172),(.276,.205),(.205,.290),(.130,.400),(.062,.505),(.020,.575),(0,.585)],28)),'tuch','uarm.'+q,tint=GR,wf=wf,ang=50);F.add(g(join(tr(leiste([(math.sin(a)*.296,-math.cos(a)*.296,.168) for a in W],[(math.sin(a),-math.cos(a),0) for a in W],.030,.022,True)),lathe([(0,.560),(.034,.568),(.046,.600),(.034,.632),(.012,.650),(0,.700)],14))),'bronze','uarm.'+q,tint=G,wf=wf,ang=45)
         rb=random.Random(4+k);Z=[];Rr=lambda z:L_(.232,.212,glatt(-.15,.11,z))
         for zz,vs in((.075,.0),(.010,26),(-.055,.0),(-.120,26)):
             for i in range(7):
@@ -132,10 +132,10 @@ def loewenkopf(F,c,s,FE,CR,MA):
     for f,X in L.items(): F.add(M(join(*X)),'fell','head',tintf=lambda v,q=Vector(MA[f]):tuple(q*L_(.42,1.22,glatt(.13,.30,((v-Vector(c))*Vector((1,.6,1)) if 0 else Vector((v.x-c[0],(v.y-c[1])*.6,v.z-c[2]))).length))),wf=w,ang=80,dec=1.1)
 def kaempfer():
     """Glutlöwe: Löwenkrieger. Riesige Mähne, blanke Muskelarme, eine Schwertschulter, Champion-Gürtel, Schwanz mit Quaste, Glutschwert"""
-    F=Kl('kaempfer',1.0);J=JK;rig(F,J);FE=(.52,.245,.075);CR=(.80,.60,.36);MA=((.150,.018,.010),(.40,.050,.012),(.62,.125,.018));RO=(.40,.020,.016);DR=(.105,.012,.014);G=HGOLD;LE=(.115,.046,.024);LI=(1.,.26,.02);ST=(.27,.245,.24)
+    F=Kl('kaempfer',1.0);J=JK;rig(F,J);FE=(.66,.32,.090);CR=(.92,.74,.48);MA=((.30,.028,.012),(.66,.085,.014),(.90,.22,.022));RO=(.62,.030,.020);DR=(.26,.014,.018);G=HGOLD;LE=(.030,.085,.190);LI=(1.,.30,.02);ST=(.46,.46,.50)
     loewenkopf(F,(0,-.060,1.790),1.42,FE,CR,MA)
     K=rumpf2(1.22,1.10,1.);x,y,z=[K.P[...,i] for i in range(3)];f=(y<-.02)&(z<1.27)&(z>.95);K.d+=(f*(np.exp(-(x/.010)**2)*.009+.007*np.exp(-((np.abs(x)-.082)/.016)**2)+.008*sum(np.exp(-((z-q)/.011)**2) for q in(1.045,1.125,1.205))*(np.abs(x)<.085))).astype(np.float32);F_,C_=Vector(FE),Vector(CR);n_=K.netz(1);BK=flaeche(n_)
-    F.add(n_,'fell','chest',tintf=lambda c:tuple((F_.lerp(C_,.85*glatt(-.03,-.10,c.y)*glatt(.17,.09,abs(c.x)))).lerp(Vector((.085,.034,.026)),glatt(1.02,1.00,c.z))),wf=rumpf_w,ang=75)
+    F.add(n_,'fell','chest',tintf=lambda c:tuple((F_.lerp(C_,.85*glatt(-.03,-.10,c.y)*glatt(.17,.09,abs(c.x)))).lerp(Vector((.022,.055,.125)),glatt(1.02,1.00,c.z))),wf=rumpf_w,ang=75)
     # Brustgeschirr: kurzer roter Panzer, unten Bauch frei
     T,BV=brust(F,1.22,1.10,1.,tint=RO,hals=.15,unten=1.245,dick=.018);W=np.linspace(-math.pi,math.pi,49)[:-1];P=[];N_=[]
     for a in W:
@@ -151,7 +151,7 @@ def kaempfer():
     ws=lambda c:(lambda t:{'pelvis':1-t,'cape2':t*(1-glatt(.72,.50,c.z)),'cape3':t*glatt(.72,.50,c.z)})(glatt(.98,.80,c.z));SP=[(0,.140,1.00),(.03,.270,.93),(.10,.360,.75),(.17,.400,.54),(.23,.470,.42)];F.add(tube(SP,[.036,.030,.025,.022,.020],n=26,res=12),'fell','cape2',tint=FE,wf=ws);e=Vector(SP[-1]);d=Vector((.06,.09,-.02));F.add(join(*[busch([e-d*.2,e+d*.4+Vector((math.cos(a)*.030,0,math.sin(a)*.030)),e+d*1.0+Vector((math.cos(a)*.040,0,math.sin(a)*.040)),e+d*1.7+Vector((math.cos(a)*.026,0,math.sin(a)*.026)),e+d*2.4],.036,.6) for a in np.linspace(0,math.tau,7)[:-1]]),'fell','cape3',tint=MA[1],wf=ws,ang=80)
     for k in(1,-1):
         q='L' if k>0 else 'R';s,e,w=[Vector(paar(J[x],k)) for x in('sh','el','wr')];n,a=Vector(paar(J['knee'],k)),Vector(paar(J['ank'],k))
-        bein2(F,k,'tuch',(.085,.034,.026),(.134,.106,.100,.074),J=J,fal=.004);arm2(F,k,'fell',FE,(.132,.104,.080),J,1.2)
+        bein2(F,k,'tuch',(.022,.055,.125),(.134,.106,.100,.074),J=J,fal=.004);arm2(F,k,'fell',FE,(.132,.104,.080),J,1.2)
         # Beinschienen mit Goldspitze, Stiefel als Pranken
         S=um(lambda v:L_(.118,.112,v),lambda v:L_(.122,.116,v),-180,180,lambda u:.470+.085*max(0,1-abs(u-.5)/.16),.150,a.y-.006,Matrix.Translation((a.x-k*.010,0,0)));setz(F,platte(S,40,12,.016,'ou',.022,.018,Vector((a.x,a.y,.3)),True),'shin.'+q,RO,G);T=Ton((a.x-.19,-.36,-.01),(a.x+.19,.17,.24),.0070);T.plus(ell((a.x,a.y,.085),(.098,.115,.085)),0).plus(ell((a.x+k*.012,-.105,.070),(.112,.125,.068)),.05)
         for i in range(4): T.plus(ell((a.x+k*.014+(i-1.5)*.052,-.215+.018*abs(i-1.5),.044),(.031,.058,.042)),.012)
@@ -173,7 +173,7 @@ def kaempfer():
 JR=dict(hip=(.105,0,.96),knee=(.145,-.055,.54),ank=(.165,.03,.12),toe=(.180,-.15,.03),sh=(.225,-.02,1.420),el=(.350,.030,1.150),wr=(.430,-.060,.920),ha=(.452,-.090,.820))
 def assassine():
     """Nachtrabe: spitze Kapuze, knochenweiße Schnabelmaske, Federmantel mit zwei Schwingen hinten, zwei Sichelklingen"""
-    F=Kl('assassine',.98);J=JR;rig(F,J);VI=(.060,.026,.130);DU=(.017,.013,.030);FV=((.038,.021,.085),(.080,.038,.180),(.170,.080,.340));LE=(.060,.040,.075);SI=(.36,.33,.44);KN=(.78,.71,.58);LI=(1.,.05,.60);SC=(.42,.018,.200);c=Vector((0,-.075,1.690))
+    F=Kl('assassine',.98);J=JR;rig(F,J);VI=(.115,.040,.300);DU=(.028,.022,.070);FV=((.060,.028,.190),(.150,.055,.420),(.330,.130,.720));LE=(.048,.036,.110);SI=(.60,.56,.70);KN=(.92,.88,.80);LI=(1.,.05,.60);SC=(.80,.030,.330);c=Vector((0,-.075,1.690))
     K=rumpf2(.78,.88,.78);F.add(K.netz(1),'tuch','chest',tint=DU,wf=rumpf_w,ang=75);T,BV=brust(F,.78,.88,.78,tint=VI,m='ledern',dick=.012,unten=1.09)
     for k in(1,-1): F.add(zug(BV,[(k*.15,1.40),(k*.02,1.27),(-k*.11,1.13)],.020,.013,n=6),'ledern','chest',tint=LE,wf=rumpf_w,ang=34)
     p,n=aufprall(BV,(0,-1,1.285),(0,1,0));A,B=raute(p+Vector((0,-.012,0)),(0,-1,0),.075,.110,.030,rand=.013);F.add(A,'glut','chest',tint=LI,ang=25);F.add(B,'bronze','chest',tint=SI,ang=34)
@@ -218,7 +218,7 @@ def assassine():
 JM=dict(hip=(.100,0,.80),knee=(.120,-.02,.46),ank=(.135,.02,.12),toe=(.150,-.16,.04),sh=(.225,.0,1.330),el=(.360,.030,1.060),wr=(.440,-.090,.850),ha=(.458,-.130,.760))
 def magier():
     """Sternenmeister: breiter Kegel. Riesiger Sternenhut über den Augen, weißer Rauschebart, Glockenärmel, goldener Planetenring am Rücken, Mondstab"""
-    F=Kl('magier',.99);J=JM;rig(F,J);BL=(.026,.075,.36);HB=(.050,.160,.56);NA=(.013,.020,.105);G=HGOLD;LI=(.05,.62,1.);HO=(.135,.062,.030);WE=((.52,.55,.66),(.72,.75,.82),(.86,.88,.92));HA=(.80,.44,.29);c=Vector((0,-.055,1.555))
+    F=Kl('magier',.99);J=JM;rig(F,J);BL=(.030,.150,.620);HB=(.84,.78,.64);NA=(.016,.050,.260);G=HGOLD;LI=(.05,.62,1.);HO=(.135,.062,.030);WE=((.52,.55,.66),(.72,.75,.82),(.86,.88,.92));HA=(.80,.44,.29);c=Vector((0,-.055,1.555))
     K=rumpf2(.80,1.05,1.10);K.P;n_=K.netz(1);n_.transform(Matrix.Translation((0,0,-.12)));wr=lambda p:rumpf_w(Vector((p.x,p.y,p.z+.10)));F.add(n_,'tuch','chest',tint=NA,wf=wr,ang=75)
     # Kopf: Nase, Brauen, Bart; Augen leuchten im Schatten der Krempe
     F.add(tr(sph(.122,1,1.02,1.08,24,16),c),'hautm','head',tintf=lambda p:tuple(Vector(HA).lerp(Vector((.16,.075,.070)),glatt(c.z+.020,c.z+.085,p.z))),ang=80);N_=Ton((-.07,-.29,1.45),(.07,-.09,1.62),.0036);N_.plus(ell(c+Vector((0,-.148,-.004)),(.041,.044,.038)),0).beide(lambda k:ell(c+Vector((k*.030,-.128,-.012)),(.022,.024,.020)),.016).plus(seil_([c+Vector((0,-.115,.040)),c+Vector((0,-.135,.012))],[.018,.024]),.03);F.add(N_.netz(1),'hautm','head',tint=(.90,.42,.28),ang=80);F.add(join(*[tr(sph(.026,1,.8,1,14,10),c+Vector((k*.074,-.088,-.014))) for k in(1,-1)]),'hautm','head',tint=(.88,.42,.29));augen(F,.050,c.y-.112,c.z+.036,.021,.017,LI,6)

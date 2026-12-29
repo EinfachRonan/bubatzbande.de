@@ -20,14 +20,14 @@ KZ.tex = tex;
 const VC = '#include <color_fragment>', EM = '#include <emissivemap_fragment>', AO = '#include <aomap_fragment>';
 KZ.material = (name, o = {}) => {
   if (name === 'licht') {
-    const m = new THREE.MeshBasicMaterial({ vertexColors: true, skinning: !!o.skin, color: new THREE.Color(1, 1, 1).multiplyScalar(o.hell || 2.6) });
+    const m = new THREE.MeshBasicMaterial({ vertexColors: true, skinning: !!o.skin, color: new THREE.Color(1, 1, 1).multiplyScalar(o.hell || 1.9) });
     m.userData.u = o.u; if (o.u) patch(m, o.u, true); return m;
   }
   const q = name === 'glut' ? 'fels' : name, orm = tex(q + '-o');
   const m = new THREE.MeshStandardMaterial({ map: tex(q + '-f', 1), normalMap: tex(q + '-n'), roughnessMap: orm, metalnessMap: orm, metalness: 1, roughness: 1, vertexColors: true, skinning: !!o.skin, normalScale: new THREE.Vector2(1, -1), envMapIntensity: o.env === undefined ? .55 : o.env });
   if (o.lm) { m.lightMap = o.lm; m.lightMapIntensity = o.lmi || 1; m.envMapIntensity = name === 'metall' ? .4 : .08; }
   if (name === 'glut') { m.emissiveMap = tex('glut-e', 1); m.emissive.setRGB(1.5, 1.1, 1.0); }
-  patch(m, o.u || { uAmb: { value: new THREE.Color(0, 0, 0) }, uFlash: { value: new THREE.Color(0, 0, 0) }, uDis: { value: 0 }, uSonne: { value: 1 } }, false, name === 'glut'); m.userData.u = o.u; return m;
+  patch(m, o.u || { uAmb: { value: new THREE.Color(0, 0, 0) }, uFlash: { value: new THREE.Color(0, 0, 0) }, uDis: { value: 0 }, uSonne: { value: 1 } }, false, name === 'glut', !!o.skin && name !== 'glut'); m.userData.u = o.u; return m;
 };
 /* gebackene Modelle bringen eigene Texturen mit */
 function eigenes(v, f) { const m = v.clone(); m.skinning = true; m.envMapIntensity = .4; m.color.setScalar(.55); m.emissiveIntensity = 1.3; m.vertexColors = false; m.side = THREE.DoubleSide; m.metalness = Math.min(1, m.metalness); (f.leucht = f.leucht || []).push(m); for (const t of [m.map, m.normalMap]) if (t) { t.anisotropy = KZ.HANDY ? 2 : 6; t.needsUpdate = true; } patch(m, f.u, false, false, true); return m; }
@@ -53,6 +53,35 @@ const GL = new THREE.GLTFLoader(); GL.setMeshoptDecoder(MeshoptDecoder);
 const VORLAGE = {};
 KZ.lade = n => VORLAGE[n] || (VORLAGE[n] = zaehl(fetch('m/' + n + '.glb').then(r => { if (!r.ok) throw new Error('Modell ' + n + ': ' + r.status); return r.arrayBuffer(); }).then(b => new Promise((res, rej) => GL.parse(b, 'm/', res, e => rej(new Error('Modell ' + n + ': ' + (e && e.message))))))));
 KZ.uni = () => ({ uAmb: { value: new THREE.Color(.1, .08, .06) }, uFlash: { value: new THREE.Color(0, 0, 0) }, uDis: { value: 0 }, uSonne: { value: 1 } });
+/* ---------- Körperbau: große Köpfe und Hände, kurze kräftige Beine. Wird einmal beim Laden in Netz und Skelett eingerechnet ----------
+   kopf, hand, fuss, rumpf, waffe: Größe   bein, arm: Länge   dick: Dicke von Armen und Beinen   umh: Länge des Umhangs */
+const MENSCH = { kopf: 1.34, bein: .80, dick: 1.12, hand: 1.24, fuss: 1.18 };
+const FORM = KZ.FORM = {
+  magier: { kopf: 1.17, bein: .90, hand: 1.22, fuss: 1.15, waffe: 1.12 }, assassine: { kopf: 1.36, bein: .82, dick: 1.18, hand: 1.36, fuss: 1.26, waffe: 1.12, umh: .86 }, kaempfer: { kopf: 1.14, bein: .82, dick: 1.10, hand: 1.18, fuss: 1.10, waffe: 1.10, umh: .86 }, tank: { kopf: 1.34, bein: .86, hand: 1.12, fuss: 1.06, waffe: 1.10, umh: .86 },
+  koenig: MENSCH, don: MENSCH, kraeuterkoenig: MENSCH, marwin: MENSCH, allan: MENSCH,
+  raubritter: { kopf: 1.42, bein: .76, dick: 1.32, hand: 1.45, fuss: 1.35, rumpf: 1.12, waffe: 1.15, umh: .8 }, strohwart: { kopf: 1.36, bein: .78, dick: 1.45, hand: 1.5, fuss: 1.4, rumpf: 1.15, umh: .8 }, fledder: { kopf: 1.42, bein: .72, dick: 1.4, hand: 1.35, fuss: 1.4, rumpf: 1.2 }, frostling: { kopf: 1.35, bein: 1, hand: 1.15 }, glutling: { kopf: 1.35, bein: 1, hand: 1.15 }, glutkoloss: { kopf: 1.35, hand: 1.2 }, wurzelschrat: { kopf: 1.45, bein: .82, dick: 1.12, hand: 1.15 },
+  pilzling: { hand: 1.3, fuss: 1.25, dick: 1.2 }, keiler: { kopf: 1.24 }, grollgar: { kopf: 1.45, bein: .85, hand: 1.2 }, corvin: { kopf: 1.45, bein: .84, dick: 1.2, hand: 1.5, waffe: 1.1, umh: .88 }, atropos: { kopf: 1.4, bein: .78, dick: 1.3, hand: 1.3, fuss: 1.25 }, eulmagus: { kopf: 1.45, bein: .80, dick: 1.25, hand: 1.4, waffe: 1.1, umh: .82 } };
+function umformen(gltf, name) {
+  const o = FORM[name]; if (!o || gltf.geformt) return gltf; gltf.geformt = 1; const g = Object.assign({ kopf: 1, bein: 1, arm: 1, dick: 1, hand: 1, fuss: 1, rumpf: 1, waffe: 1, umh: 1 }, o), W = {}, N = {}, M = [], V3 = THREE.Vector3; let root = null;
+  gltf.scene.traverse(b => { if (b.isBone && b.name === 'root') root = b; if (b.isSkinnedMesh) M.push(b); }); if (!root) return gltf;
+  const art = n => /^(head|jaw|neck)/.test(n) ? 'kopf' : /^hand/.test(n) ? 'hand' : /^grip/.test(n) ? 'waffe' : /^foot/.test(n) ? 'fuss' : /^(thigh|shin)/.test(n) ? 'bein' : /^(uarm|farm)/.test(n) ? 'arm' : /^cape/.test(n) ? 'umh' : /^(spine|chest)/.test(n) ? 'rumpf' : n;
+  const eltern = {}; const lauf = (b, p, q) => { for (const c of b.children) if (c.isBone) { const w = c.position.clone().add(p), l = c.position.clone(), e = art(b.name); if (e === 'kopf') l.multiplyScalar(g.kopf); else if (e === 'bein') l.z *= g.bein; else if (e === 'arm') l.multiplyScalar(g.arm); else if (e === 'hand') l.multiplyScalar(g.hand); else if (e === 'umh') l.z *= g.umh; else if (e === 'rumpf' && !/^(spine|chest|neck)/.test(c.name)) l.x *= g.rumpf; W[c.name] = w; const n = l.clone().add(q); N[c.name] = n; c.position.copy(l); eltern[c.name] = b.name; lauf(c, w, n); } };
+  const nu = new V3(); W.root = nu; N.root = nu; lauf(root, nu, nu);
+  /* Hüfte so weit absenken, dass die Sohlen wieder am Boden stehen */
+  if (W.footL) { const d = N.footL.z - W.footL.z * g.fuss, h = root.children.find(c => c.isBone); h.position.z -= d; for (const n in N) if (n !== 'root') N[n].z -= d; }
+  const zahl = a => { const A = a.isInterleavedBufferAttribute ? a.data.array : a.array, f = a.normalized ? 1 / (A instanceof Int16Array ? 32767 : A instanceof Uint16Array ? 65535 : A instanceof Int8Array ? 127 : 255) : 1; return (i, k) => (k === 0 ? a.getX(i) : k === 1 ? a.getY(i) : k === 2 ? a.getZ(i) : a.getW(i)) * f; };
+  const fertigG = new Map(), v = new V3(), n = new V3(), s = new V3(), d = new V3(), P = new V3(), Q = new V3(), nm = new THREE.Matrix3();
+  for (const m of M) { const B = m.skeleton.bones, I = m.skeleton.boneInverses, A = m.geometry.attributes, F = new THREE.Matrix4().makeTranslation(...W[B[0].name].toArray()).multiply(I[0]); nm.getNormalMatrix(F); let G = fertigG.get(m.geometry);
+    if (!G) { G = m.geometry.clone(); fertigG.set(m.geometry, G); const c = A.position.count, po = new Float32Array(c * 3), no = new Float32Array(c * 3), gp = zahl(A.position), gn = zahl(A.normal), gw = zahl(A.skinWeight), AR = B.map(b => art(b.name));
+      for (let i = 0; i < c; i++) { v.set(gp(i, 0), gp(i, 1), gp(i, 2)).applyMatrix4(F); n.set(gn(i, 0), gn(i, 1), gn(i, 2)).applyMatrix3(nm).normalize(); P.set(0, 0, 0); Q.set(0, 0, 0); let sum = 0;
+        for (let k = 0; k < 4; k++) { const w = gw(i, k); if (w <= 0) continue; const b = [A.skinIndex.getX(i), A.skinIndex.getY(i), A.skinIndex.getZ(i), A.skinIndex.getW(i)][k], e = AR[b], bn = B[b].name; d.copy(v).sub(W[bn]); s.set(1, 1, 1);
+          if (e === 'kopf') s.setScalar(bn === 'neck' ? 1 + (g.kopf - 1) * .5 : g.kopf); else if (e === 'hand') s.setScalar(g.hand); else if (e === 'waffe') s.setScalar(g.waffe); else if (e === 'fuss') s.setScalar(g.fuss); else if (e === 'bein') s.set(g.dick, g.dick, g.bein); else if (e === 'arm') s.set(g.dick, g.dick, g.arm); else if (e === 'umh') s.set(1, 1, g.umh); else if (e === 'rumpf') s.set(g.rumpf, g.rumpf, 1); else if (bn === 'pelvis') s.set(1 + (g.rumpf - 1) * .6, 1 + (g.rumpf - 1) * .6, d.z < 0 ? g.bein : 1);
+          P.addScaledVector(d.multiply(s).add(N[bn]), w); Q.x += n.x / s.x * w; Q.y += n.y / s.y * w; Q.z += n.z / s.z * w; sum += w; }
+        P.multiplyScalar(1 / (sum || 1)); Q.normalize(); po.set([P.x, P.y, P.z], i * 3); no.set([Q.x, Q.y, Q.z], i * 3); }
+      G.setAttribute('position', new THREE.BufferAttribute(po, 3)); G.setAttribute('normal', new THREE.BufferAttribute(no, 3)); G.boundingBox = G.boundingSphere = null; }
+    m.geometry = G; m.skeleton.boneInverses = B.map(b => new THREE.Matrix4().makeTranslation(-N[b.name].x, -N[b.name].y, -N[b.name].z)); }
+  return gltf;
+}
 const D = Math.PI / 180, _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3();
 /* ---------- Figur: eigenes Skelett, eigene Uniforms ---------- */
 class Figur {
@@ -245,10 +274,10 @@ const spiegel = c => Object.assign({}, c, { k: c.k.map(([t, P, h]) => [t, Object
 KZ.CLIP.links = spiegel(KZ.CLIP.hr);
 /* ---------- Vorrat: gleiche Figuren wiederverwenden ---------- */
 const VORRAT = {};
-KZ.figur = async n => new Figur(await KZ.lade(n), n);
+KZ.figur = async n => new Figur(umformen(await KZ.lade(n), n), n);
 KZ.holeFigur = n => { const v = VORRAT[n] || (VORRAT[n] = { frei: [], gltf: null }); const f = v.frei.pop() || new Figur(v.gltf, n); f.zurueck(); f.g.visible = true; return f; };
 KZ.gibZurueck = f => { f.g.visible = false; if (f.g.parent) f.g.parent.remove(f.g); VORRAT[f.name].frei.push(f); };
 KZ.da = n => !!(VORRAT[n] && VORRAT[n].gltf);
-KZ.bereit = async (n, zahl = 0) => { const g = await KZ.lade(n); (VORRAT[n] = VORRAT[n] || { frei: [] }).gltf = g; while (VORRAT[n].frei.length < zahl) VORRAT[n].frei.push(new Figur(g, n)); };
+KZ.bereit = async (n, zahl = 0) => { const g = umformen(await KZ.lade(n), n); (VORRAT[n] = VORRAT[n] || { frei: [] }).gltf = g; while (VORRAT[n].frei.length < zahl) VORRAT[n].frei.push(new Figur(g, n)); };
 KZ.netz = (gltf, name, u) => { const o = gltf.scene.getObjectByName(name), g = new THREE.Group(), c = o.clone(true); g.add(c); c.traverse(m => { if (m.isMesh) { const n = m.material.name; m.material = KZ.material(n, { u }); m.castShadow = true; } }); g.userData.u = u; return g; };
 })();

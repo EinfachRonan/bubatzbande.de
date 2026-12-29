@@ -1,13 +1,27 @@
-# Untergrund der Oberwelt: Gras, Weg (Pflaster in Erde), Laubstreu. Aufruf: python3 bodentex.py <ausgabeordner>
+# Untergrund der Oberwelt, gemalt statt fotografiert: Gras, Weg (runde Platten), Laubstreu. Aufruf: python3 bodentex.py <ausgabeordner>
 import sys;from tex import *
+def stufen(g,n,weich=.18):
+    """weiche Farbflächen wie mit dem breiten Pinsel"""
+    t=g*n;i=np.floor(t);f=t-i;return (i+ss(.5-weich,.5+weich,f))/n
+def bild(n,c,q=84): Image.fromarray((np.clip(c,0,1)*255).astype(np.uint8)).save(f'{OUT}/{n}-f.webp',quality=q,method=5)
 def gras():
-    g=noise(M,2.2,2,120,201);f=noise(M,1.3,20,340,202,1.6,.7);p=noise(M,2.5,1,20,203);c=mixc([.62,.66,.50],[1.,.98,.72],np.clip(p*1.3-.15,0,1))*(.62+.34*g+.42*(f-.5)+.2)[...,None];Image.fromarray((np.clip(c*.86,0,1)*255).astype(np.uint8)).save(f'{OUT}/gras-f.webp',quality=80,method=5)
+    g=np.clip((noise(M,3.0,2,18,201)-.5)*1.5+.5,0,1);k=np.clip((noise(M,2.6,8,46,202)-.5)*1.5+.5,0,1);c=mixc([.60,.72,.52],[.98,.99,.74],stufen(g*.62+k*.38,4,.3))
+    r=rng(203)
+    for _ in range(420):
+        px,py=r.integers(M),r.integers(M);l=int(r.uniform(9,19));w=r.uniform(-.5,.5);R_=l+3;jj,ii=np.mgrid[-R_:R_+1,-R_:R_+1];m=np.zeros(ii.shape)
+        for a in(w-.5,w,w+.5): u=(ii*np.sin(a)-jj*np.cos(a))/l;v=(ii*np.cos(a)+jj*np.sin(a))/l;m=np.maximum(m,ss(.03,-.03,np.abs(v)-.12*(1-u))*(u>0)*(u<1))
+        Y,X=(py+jj)%M,(px+ii)%M;c[Y,X]*=(1+(.13 if r.random()>.45 else -.13)*m)[...,None]
+    bild('gras',c*.92)
 def weg():
-    a,b,i=worley(M,150,211);r=rng(212).random((150,3))[i];g=noise(M,2.4,2,120,213);k=noise(M,1.6,14,300,214);d=b-a;da=r[...,0]>.30;st=ss(.006,.03,d)*da;c=mixc([.47,.42,.37],[.66,.59,.50],r[...,1])*(.84+.3*g+.12*(k-.5))[...,None];erde=mixc([.36,.27,.18],[.50,.39,.26],g)*(.86+.3*k)[...,None];c=mixc(erde,c,st);h=st*(.55+.2*r[...,2])+g*.2+k*.07;dun=ss(.0,.012,d)*.35+.65;c=np.where(da[...,None],c*dun[...,None],c);save('weg',c*.95,h,2.6,.85,q=80)
+    a,b,i=worley(M,70,231);r=rng(212).random((70,3))[i];g=noise(M,3.0,2,24,213);d=gf(b-a,5,mode='wrap')+(noise(M,2.4,6,60,214)-.5)*.004;st=ss(.010,.021,d);kup=ss(.012,.085,d)
+    c=mixc([.60,.57,.56],[.86,.80,.70],r[...,1])*(.90+.10*r[...,0:1]);c=c*(.80+.20*kup+.16*(stufen(g,4)-.5))[...,None]
+    y,x=np.mgrid[0:M,0:M];licht=gf(st,3,mode='wrap');kante=np.clip(np.roll(licht,(-5,-5),(0,1))-np.roll(licht,(5,5),(0,1)),-1,1);c=c*(1+.16*kante*st)[...,None]
+    fuge=mixc([.36,.37,.38],[.46,.46,.42],g);c=mixc(fuge,c,st);save('weg',c*.95,kup*.8+g*.06,2.0,.88,q=84)
 def laub():
-    r=rng(221);im=np.zeros((M,M,3));e=noise(M,2.2,2,120,222);im[:]=mixc([.15,.105,.06],[.25,.18,.10],e);y,x=np.mgrid[0:M,0:M]/M
-    F=np.array([(.42,.22,.07),(.50,.33,.10),(.34,.15,.06),(.36,.32,.11),(.25,.27,.10),(.46,.27,.12)])
-    for n in range(620):
-        px,py,w,l=r.random(),r.random(),r.uniform(0,6.283),r.uniform(.028,.055);R_=int(l*M)+3;cx,cy=int(px*M),int(py*M);jj,ii=np.mgrid[-R_:R_+1,-R_:R_+1];u=(ii*np.cos(w)+jj*np.sin(w))/M/l;v=(-ii*np.sin(w)+jj*np.cos(w))/M/l;q=.36*np.clip(1-u*u,0,1)**.8*(1-.25*u);m=ss(.02,-.02,np.abs(v)-q);sh=ss(.12,-.05,np.abs(v+.07)-q)*.45;c=F[r.integers(6)]*r.uniform(.7,1.25)*(1-.35*ss(.05,.0,np.abs(v)))[...,None]*(1+.35*np.sign(v)*.4)[...,None];Y_,X_=(cy+jj)%M,(cx+ii)%M;z=im[Y_,X_]*(1-sh[...,None]);im[Y_,X_]=z*(1-m[...,None])+c*m[...,None]
-    Image.fromarray((np.clip(im*1.25,0,1)*255).astype(np.uint8)).save(f'{OUT}/laub-f.webp',quality=80,method=5)
+    r=rng(221);e=np.clip((noise(M,3.0,2,18,222)-.5)*1.5+.5,0,1);im=mixc([.26,.17,.10],[.38,.25,.13],stufen(e,4,.3))
+    F=np.array([(.80,.36,.08),(.90,.54,.12),(.68,.22,.08),(.62,.52,.14),(.86,.44,.10)])
+    for n in range(190):
+        px,py,w,l=r.random(),r.random(),r.uniform(0,6.283),r.uniform(.036,.056);R_=int(l*M*1.2)+4;cx,cy=int(px*M),int(py*M);jj,ii=np.mgrid[-R_:R_+1,-R_:R_+1];u=(ii*np.cos(w)+jj*np.sin(w))/M/l;v=(-ii*np.sin(w)+jj*np.cos(w))/M/l
+        f=lambda dv,s:ss(s,-s,np.abs(v+dv)-.52*np.clip(1-u*u,0,1)**.7*(1-.22*u));m=f(0,.03);sh=f(.10,.10)*.35;c=F[r.integers(5)]*r.uniform(.82,1.10)*(1+.10*np.tanh(v*9)-.20*ss(.045,.0,np.abs(v))*(np.abs(u)<.8))[...,None];Y_,X_=(cy+jj)%M,(cx+ii)%M;z=im[Y_,X_]*(1-sh[...,None]);im[Y_,X_]=z*(1-m[...,None])+c*m[...,None]
+    bild('laub',im)
 gras();weg();laub()

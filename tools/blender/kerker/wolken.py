@@ -29,7 +29,7 @@ def dunkelgruen(c):
     def m(p):
         if p['m']=='feder' and p['tint'] in((.13,.16,.035),(.028,.07,.05)): p['tint']=c
     return m
-AHORN=((.72,.16,.035),(.85,.34,.05),(.60,.075,.030),(.90,.50,.08));KIRSCH=((.86,.42,.52),(.92,.60,.66),(.74,.28,.42),(.95,.76,.78));SCHNEE=((.62,.76,.84),(.80,.88,.93),(.42,.62,.74))
+AHORN=((.90,.20,.035),(.92,.32,.04),(.78,.10,.035),(.94,.42,.05));KIRSCH=((.98,.36,.52),(1.,.52,.64),(.88,.24,.44),(1.,.66,.74));SCHNEE=((.50,.80,.95),(.78,.92,1.),(.34,.66,.86))
 neu('ahorn','eiche',dunkelgruen((.40,.08,.02)),LAUB=AHORN,RINDE=(.13,.075,.055));neu('ahorn_f','eiche_f',LAUB=AHORN,RINDE=(.13,.075,.055))
 neu('kirsche','eiche',dunkelgruen((.50,.16,.25)),LAUB=KIRSCH,RINDE=(.12,.07,.075));neu('kirsche_f','eiche_f',LAUB=KIRSCH,RINDE=(.12,.07,.075))
 neu('schneetanne','fichte',dunkelgruen((.20,.36,.44)),TANNE=SCHNEE);neu('schneetanne_f','fichte_f',TANNE=SCHNEE)
@@ -48,7 +48,7 @@ def asche(p):
     else: p['tint']=(.40,.10,.03);p['tintf']=None
 neu('aschbaum','totbaum',asche);neu('aschbaum_f','totbaum_f',asche)
 neu('dornbaum','totbaum',lambda p:p.update(tint=(.20,.10,.24)) if p['m']=='holz' else p.update(tint=(.42,.18,.62),tintf=None));neu('dornbaum_f','totbaum_f',lambda p:p.update(tint=(.20,.10,.24)))
-neu('busch','busch',None,LAUB=((.16,.36,.08),(.22,.44,.10),(.10,.27,.09),(.30,.48,.12)));neu('farn','farn',lambda p:None);neu('pilze','pilze',lambda p:None);neu('blumen','blumen',lambda p:None)
+neu('busch','busch',None,LAUB=((.14,.44,.08),(.24,.54,.09),(.09,.34,.12),(.34,.58,.10)));neu('farn','farn',lambda p:None);neu('pilze','pilze',lambda p:None);neu('blumen','blumen',lambda p:None)
 @ding(1.,1.2)
 def palme():
     F=Fig('palme');P=[(0,0,-.2),(.10,0,1.2),(.36,0,2.6),(.85,.05,3.9)];F.add(join(tube(P,[.27,.19,.16,.13],n=10,res=9),*[tr(lathe([(.15,0),(.235-.005*i,.10),(.15,.16)],9),(.012*i+.0048*i*i,0,.1+i*.31),(0,3+i*1.6,0)) for i in range(12)]),'holz',None,tint=(.36,.22,.12),ang=50);L=Laub(((.20,.38,.10),(.30,.46,.12),(.42,.46,.13)),5)

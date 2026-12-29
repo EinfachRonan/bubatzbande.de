@@ -13,30 +13,45 @@ def krone(L,c,r,rz,n,l,w,seg=2,ab=.55,lagen=4,k=None):
         t=(i+.35)/lagen;a=t*math.pi*.62;ring(L,(c[0],c[1],c[2]+math.cos(a)*rz),math.sin(a)*r+.05,math.sin(a)*r+.05,max(4,round(n*(.35+math.sin(a)*.75))),l,w,ab+(1-t)*1.1,ver=(i*.37)%1,k=k,seg=seg,bieg=.3)
 def wurzeln(r,h,n=5,seed=1,raus=2.1,res=6):
     q=random.Random(seed);return [tube([(math.cos(a)*r*.4,math.sin(a)*r*.4,h),(math.cos(a)*r*.95,math.sin(a)*r*.95,h*.35),(math.cos(a)*r*raus,math.sin(a)*r*raus,-.06)],[r*.5,r*.42,r*.13],n=4,res=res) for a in [i/n*6.283+q.uniform(-.3,.3) for i in range(n)]]
-@ding(1.,2.)
+def puschel(r,n=13,seed=1,u=9,v=6,gr=.56,flach=.84):
+    """Laubballen: ein weicher Kern mit runden Buckeln, ruhige große Form wie aus Ton"""
+    q=random.Random(seed);L=[sph(r*.84,1,1,flach,u+2,v+1)]
+    for i in range(n):
+        z=1-1.62*(i+.5)/n;w=i*2.39996+seed;c=math.sqrt(max(0,1-z*z));g=r*gr*q.uniform(.82,1.18);L.append(tr(sph(g,1,1,.92,u,v),(math.cos(w)*c*r*.70,math.sin(w)*c*r*.70,z*r*.70*flach)))
+    return join(*L)
+def lichtlauf(z0,z1,u=.50,o=1.22):
+    """Laub unten satt und dunkel, oben hell"""
+    def f(co): t=min(1,max(0,(co.z-z0)/(z1-z0)));k=u+(o-u)*t*t*(3-2*t);return (k,k*(.90+.10*t),k*(1.18-.18*t))
+    return f
+@ding(1.,1.2)
 def eiche():
-    F=Fig('eiche');T=[tube([(0,0,-.2),(.06,.02,.8),(-.05,.06,1.9),(.05,0,3.1)],[.36,.25,.21,.14],n=7,res=9)]+wurzeln(.36,.55,5)
-    P=[(1.25,.1,3.15,1.05),(-1.05,.55,3.35,1.),(-.15,-1.05,3.0,.98),(.1,.25,4.35,1.15)]
-    for x,y,z,r in P[:3]: T.append(tube([(0,0,2.0),(x*.45,y*.45,2.5),(x*.85,y*.85,z)],[.13,.1,.06],n=5,res=6))
-    F.add(join(*T),'holz',None,tint=RINDE,ang=60);L=Laub(LAUB,4)
-    for i,(x,y,z,r) in enumerate(P): F.add(tr(sph(r*.86,1,1,.74,10,7),(x,y,z)),'feder',None,tint=(.13,.16,.035),ang=80);krone(L,(x,y,z-.1),r,r*.8,11,.86,.27,lagen=3)
-    L.in_(F,None);return F
-@ding(1.,2.)
-def eiche_f():
-    F=Fig('eiche_f');F.add(tube([(0,0,-.2),(0,0,1.6),(.05,0,3.1)],[.3,.21,.14],n=3,res=5),'holz',None,tint=RINDE)
-    for i,(x,y,z,r) in enumerate([(1.25,.1,3.05,1.28),(-1.05,.55,3.25,1.22),(-.15,-1.05,2.9,1.2),(.1,.25,4.3,1.38)]): F.add(rough_(tr(sph(r,1,1,.84,8,6),(x,y,z)),.16,1.6,i),'feder',None,tint=mix(LAUB[i],(.13,.16,.035),.25),ang=80)
+    F=Fig('eiche');T=[tube([(0,0,-.2),(.08,.02,.8),(-.07,.06,1.8),(.05,0,3.0)],[.46,.31,.25,.17],n=8,res=9)]+wurzeln(.44,.6,5,1,2.0)
+    P=[(1.18,.05,3.10,1.06),(-1.10,.50,3.35,1.02),(-.10,-1.05,2.95,.98),(.12,.30,4.35,1.22)]
+    for x,y,z,r in P[:3]: T.append(tube([(0,0,1.8),(x*.45,y*.45,2.4),(x*.85,y*.85,z)],[.17,.13,.08],n=5,res=6))
+    F.add(join(*T),'holz',None,tint=RINDE,ang=60)
+    for i,(x,y,z,r) in enumerate(P): F.add(tr(puschel(r,10,i+2),(x,y,z)),'feder',None,tint=LAUB[i],ang=180,wear=.3,tintf=lichtlauf(2.1,5.3))
     return F
-@ding(1.,2.)
+@ding(1.,1.2)
+def eiche_f():
+    F=Fig('eiche_f');F.add(tube([(0,0,-.2),(0,0,1.6),(.05,0,3.1)],[.38,.27,.17],n=3,res=5),'holz',None,tint=RINDE)
+    for i,(x,y,z,r) in enumerate([(1.18,.05,3.10,1.20),(-1.10,.50,3.35,1.16),(-.10,-1.05,2.95,1.12),(.12,.30,4.35,1.38)]): F.add(rough_(tr(sph(r,1,1,.86,9,6),(x,y,z)),.16,1.6,i),'feder',None,tint=LAUB[i],ang=180,wear=0,tintf=lichtlauf(2.1,5.3))
+    return F
+def rock(r,h,l,seed,seg=27):
+    """Tannenstufe: glockiger Rock mit runden Zipfeln am Saum"""
+    b=lathe([(r*.52,.10*h),(r*.90,-.02*h),(r,.05*h),(r*.86,.22*h),(r*.52,.50*h),(r*.22,.80*h),(.03,h)],seg)
+    for v in b.verts:
+        d=math.hypot(v.co.x,v.co.y);k=(d/r)**2;w=math.atan2(v.co.y,v.co.x)*l+seed;c=.5+.5*math.cos(w);f=1-.20*k*(1-c)**1.5;v.co.x*=f;v.co.y*=f;v.co.z+=h*.13*k*(1-c)
+    return b
+@ding(1.,1.)
 def fichte():
-    """Fichte: hängende Blattkränze in Stufen, Spitze aus Messing"""
-    F=Fig('fichte');F.add(join(tube([(0,0,-.2),(.02,0,1.2),(0,0,4.9)],[.27,.19,.05],n=5,res=8),*wurzeln(.27,.4,4,3)),'holz',None,tint=(.15,.085,.06),ang=60);L=Laub(TANNE,6)
-    for i in range(6):
-        z=1.75+i*.68;r=1.28*(1-i/6.6);F.add(tr(lathe([(r*.66,-.3),(r*.3,.15),(.05,.5)],9),(0,0,z)),'feder',None,tint=(.028,.07,.05),ang=80);ring(L,(0,0,z+.34),r*.2,r*.2,max(5,round(13*(1-i/8))),r*1.12+.3,.245*(1-i*.09),.66,ver=(i*.4)%1,seg=2,bieg=.34)
-    L.in_(F,None);F.add(tr(sph(.06,1,1,2.6,6,5),(0,0,5.35)),'feder',None,tint=TANNE[2]);return F
-@ding(1.,2.)
+    """Tanne: fünf dicke Röcke mit runden Zipfeln"""
+    F=Fig('fichte');F.add(join(tube([(0,0,-.2),(.02,0,1.2),(0,0,3.)],[.34,.25,.12],n=5,res=8),*wurzeln(.33,.4,4,3,1.8)),'holz',None,tint=(.17,.09,.06),ang=60)
+    for i in range(5): z=1.05+i*.82;r=1.62*(1-i/6.1);F.add(tr(rock(r,1.65-.10*i,9-i,i*1.7),(0,0,z),(0,0,i*23)),'feder',None,tint=TANNE[i%3],ang=70,wear=.3,tintf=lichtlauf(z-.1,z+1.2,.58,1.2))
+    return F
+@ding(1.,1.)
 def fichte_f():
-    F=Fig('fichte_f');F.add(tube([(0,0,-.2),(0,0,1.9)],[.25,.17],n=2,res=5),'holz',None,tint=(.15,.085,.06))
-    for i in range(4): z=1.35+i*1.0;r=1.5*(1-i/4.7);F.add(tr(lathe([(r*.55,-.08),(r,-.02),(.07,1.45)],8),(0,0,z),(0,0,i*21)),'feder',None,tint=mix(TANNE[i%3],(.03,.07,.05),.3),ang=30)
+    F=Fig('fichte_f');F.add(tube([(0,0,-.2),(0,0,1.9)],[.31,.2],n=2,res=5),'holz',None,tint=(.17,.09,.06))
+    for i in range(4): z=1.05+i*1.05;r=1.62*(1-i/4.9);F.add(tr(lathe([(r*.55,.05),(r*.94,.05),(.06,1.75)],9),(0,0,z),(0,0,i*21)),'feder',None,tint=TANNE[i%3],ang=70,wear=0,tintf=lichtlauf(z-.1,z+1.2,.58,1.2))
     return F
 @ding(1.,1.4)
 def totbaum():
@@ -66,9 +81,9 @@ def riesenpilz_f():
     F=Fig('riesenpilz_f');F.add(tube([(0,0,-.2),(.1,.05,1.1),(-.04,.08,2.3)],[.36,.23,.24],n=3,res=6),'feder',None,tint=(.70,.62,.48));F.add(tr(lathe([(.001,.95),(.9,.75),(1.45,.1),(1.3,-.02),(.2,.1)],10),(-.04,.08,2.15),(6,-5,0)),'schale',None,tint=(.56,.10,.06),ang=60);return F
 @ding(1.,.9)
 def busch():
-    F=Fig('busch');L=Laub(((.24,.31,.07),(.33,.35,.08),(.40,.33,.07)),2)
-    for x,y,r in ((0,0,.52),(.45,.15,.36),(-.38,.22,.38)): F.add(tr(sph(r*.8,1,1,.8,8,5),(x,y,r*.5)),'feder',None,tint=(.09,.12,.03),ang=80);krone(L,(x,y,r*.45),r*.8,r*.8,9,r*.92,r*.3,lagen=3)
-    L.in_(F,None);F.add(join(*[tr(sph(.045,u=6,v=4),(math.cos(i*2.4)*(.25+.045*i),math.sin(i*2.4)*(.25+.03*i),.80-.055*i-(.1 if i%3==0 else 0))) for i in range(8)]),'schale',None,tint=(.55,.05,.06));return F
+    F=Fig('busch');LB=LAUB
+    for i,(x,y,r) in enumerate(((0,0,.52),(.46,.13,.36),(-.40,.20,.38))): F.add(tr(puschel(r,7,i+4,7,5),(x,y,r*.55)),'feder',None,tint=LB[i%len(LB)],ang=180,wear=.3,tintf=lichtlauf(0,.95))
+    F.add(join(*[tr(sph(.055,u=6,v=4),(math.cos(i*2.4)*(.25+.045*i),math.sin(i*2.4)*(.25+.03*i)-.12,.86-.055*i-(.1 if i%3==0 else 0))) for i in range(8)]),'schale',None,tint=(.75,.06,.07));return F
 @ding(1.,.5)
 def farn():
     F=Fig('farn');L=Laub(((.14,.28,.07),(.20,.34,.08)),5)
@@ -89,7 +104,7 @@ def blumen():
     F=Fig('blumen');L=Laub(((.90,.62,.14),(.86,.80,.66),(.50,.20,.45)),5);S=[]
     for i in range(7):
         a=i*2.4;x,y=math.cos(a)*(.08+.05*i),math.sin(a)*(.08+.05*i);h=.42-.03*(i%4);S.append(tube([(x*.6,y*.6,-.03),(x,y,h)],.009,n=2,res=4))
-        for j in range(5): b=j/5*6.283+i;L.add((x,y,h),(math.cos(b),math.sin(b),.45),(0,0,1),.1,.035,k=i%3,seg=1)
+        for j in range(5): b=j/5*6.283+i;L.add((x,y,h),(math.cos(b),math.sin(b),.45),(0,0,1),.145,.062,k=i%3,seg=2)
     F.add(join(*S),'feder',None,tint=(.20,.30,.08));L.in_(F,None);return F
 def felsb(sx,sy,sz,seed,sub=1,**k): return stone(sx,sy,sz,seed,20,.06,sub,.02,**k)
 @ding(1.,1.2)

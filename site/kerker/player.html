@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kerkerzeit Charakter-Player</title>
+<meta name="claude:search" content="Charakter-Player zum Spiel Kerkerzeit: Hier testet man die vier Klassen Magier, Assassine, Kämpfer und Tank einzeln in 3D. Man steuert sie per Stick oder Tastatur, löst jede Bewegung und jeden Angriff per Knopf aus, dreht die Kamera und schaut alles in Zeitlupe an.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b2152">
+<style>
+@font-face{font-family:Lilita;src:url(lilita-400.woff2) format('woff2')}
+@font-face{font-family:Baloo;src:url(baloo-600.woff2) format('woff2');font-weight:500}
+@font-face{font-family:Baloo;src:url(baloo-800.woff2) format('woff2');font-weight:800}
+:root{color-scheme:dark;--bein:#fff;--matt:#b9c3f5;--gold:#ffcb3a;--bro:#5a69cc;--bro2:#ffe27a;--bro3:transparent;--flaeche:#242b63;--knopf:#3b479c;--so:env(safe-area-inset-top,0px);--su:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#86b4d4;color:var(--bein);font:500 17px/1.3 Baloo,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2{font-family:Lilita,serif;font-weight:400;line-height:1}
+#buehne{position:fixed;touch-action:none}#buehne canvas{display:block;width:100%;height:100%}
+#kopf{position:fixed;left:calc(16px + var(--sl));top:calc(12px + var(--so));color:#1b2152;pointer-events:none}#kopf h1{font-size:34px}#kopf p{font-weight:800;font-size:17px}
+#tempo{position:fixed;right:calc(12px + var(--sr));top:calc(12px + var(--so));display:flex;background:var(--flaeche);border-radius:16px;padding:4px;gap:3px}#tempo button{background:none;min-width:44px;height:44px;border-radius:7px;font-weight:800}#tempo button[aria-pressed=true]{background:var(--gold);color:#1b2152}
+#pult{position:fixed;left:0;right:0;bottom:0;background:var(--flaeche);border-top:0;padding:10px calc(10px + var(--sr)) calc(10px + var(--su)) calc(10px + var(--sl));display:grid;gap:10px}
+#klassen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#klassen button{background:#2f3880;border:3px solid var(--bro3);border-radius:14px;padding:0;overflow:hidden;font-weight:800;font-size:15px;line-height:26px}#klassen img{display:block;width:100%;height:58px;object-fit:cover;object-position:50% 22%}#klassen button[aria-pressed=true]{border-color:#fff;background:var(--k)}#klassen [data-k=magier]{--k:#3f8dff}#klassen [data-k=assassine]{--k:#b557f5}#klassen [data-k=kaempfer]{--k:#ff6b2c}#klassen [data-k=tank]{--k:#2fbf6b}
+.reihe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.reihe button{background:var(--knopf);min-height:48px;border-radius:14px;font-weight:800;font-size:15.500px;line-height:1.08;padding:4px;border-bottom:3px solid #2a3278}.reihe button:active,.reihe button.an{background:var(--gold);color:#1b2152}.reihe .gross{background:#f2455a}
+h2{font-size:22px;color:var(--bro2);margin-bottom:6px}
+#stick{position:fixed;width:112px;height:112px;border-radius:50%;background:rgba(27,33,82,.42);border:3px solid rgba(255,255,255,.75);touch-action:none;left:calc(16px + var(--sl));bottom:calc(var(--ph,330px) + 16px)}#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:var(--bein)}
+#tipp{position:fixed;right:calc(14px + var(--sr));bottom:calc(var(--ph,330px) + 16px);max-width:190px;text-align:right;color:#1b2152;font-weight:800;font-size:15px;line-height:1.2;pointer-events:none}
+#laden{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--flaeche);z-index:9;transition:opacity .3s}#laden b{font:400 48px/1 Lilita,serif}#laden u{display:block;width:220px;height:10px;border-radius:5px;background:#3b479c;overflow:hidden}#laden i{display:block;height:100%;background:var(--gold);transform-origin:0 0;transform:scaleX(.04)}#laden.weg{opacity:0;pointer-events:none}
+@media (min-width:860px){#pult{right:auto;width:430px;top:0;border-top:0;align-content:center;gap:20px;padding:20px}#klassen img{height:84px}#stick{bottom:26px;left:462px}#kopf{left:462px}#kopf h1{font-size:56px}#tipp{bottom:26px;max-width:300px}}
+@media (max-height:480px) and (orientation:landscape){#pult{right:auto;width:min(46vw,400px);top:0;border-top:0;overflow-y:auto;align-content:start}#klassen img{height:40px}.reihe button{min-height:44px}#kopf{left:calc(min(46vw,400px) + 16px)}#kopf h1{font-size:30px}#stick{left:calc(min(46vw,400px) + 16px);bottom:14px}#tipp{display:none}}
+</style>
+</head>
+<body>
+<div id="laden"><b>Charakter-Player</b><u><i></i></u><span id="ladet">Die Helden ziehen sich an …</span></div>
+<div id="buehne"></div>
+<div id="kopf"><h1 id="name">Kämpfer</h1><p id="titel"></p></div>
+<div id="tempo" role="group" aria-label="Tempo"></div>
+<div id="stick" aria-label="Laufen"><i></i></div>
+<div id="tipp"></div>
+<div id="pult"><div id="klassen"></div><div><h2>Angriffe</h2><div class="reihe" id="angriffe"></div></div><div><h2>Bewegung</h2><div class="reihe" id="gang"></div></div></div>
+<script src="three.min.js"></script><script src="GLTFLoader.js"></script><script src="SkeletonUtils.js"></script><script src="meshopt_decoder.js"></script>
+<script src="figuren.js"></script><script src="bewegung.js"></script><script src="taten.js"></script><script src="player.js"></script>
+</body>
+</html>

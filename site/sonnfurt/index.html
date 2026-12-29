@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Sonnfurt</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" href="../favicon-32.png"><link rel="apple-touch-icon" href="../icon-180.png">
+<script src="../bb.js?v=20261228k"></script>
+<script>
+/* Geheim-Spiel (Testphase): nur spielbar, wenn über „Code eingeben“ auf der Startseite freigeschaltet. */
+(function(){ var ok = false; try { ok = !!(window.BB && BB.secret('sf')); } catch(e) {}
+  if (!ok) { document.documentElement.style.display = 'none'; location.replace('../'); } })();
+</script>
+<link rel="stylesheet" href="stil.css">
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/jsm/"}}</script>
+</head><body>
+<canvas id="bild" aria-label="Spielwelt"></canvas><div id="dunst"></div><div id="rot"></div>
+<div id="flaeche"></div>
+<div id="namen" aria-hidden="true"></div><div id="zahlen" aria-hidden="true"></div>
+<div id="hud">
+  <section id="ich"><svg class="kopf" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#23407a"/><path d="M14 34C14 18 22 10 32 10s18 8 18 24v14L38 56H26L14 48Z" fill="#c9d3d6"/><path d="M32 10c10 0 18 8 18 24v14L38 56h-6Z" fill="#93a4ab"/><path d="M19 32h26v6H35v13h-6V38H19Z" fill="#16262c"/><path d="M29 4h6v14h-6Z" fill="#2f62c4"/></svg>
+    <div><b id="stufe" aria-label="Stufe">1</b><h2>Krieger</h2><div class="bar leben"><i id="lt" class="traeg"></i><i id="lb"></i><span id="lz"></span></div><div class="bar" id="ausdauer"><i id="ab"></i></div><div class="bar" id="erfahrung"><i id="eb"></i></div></div></section>
+  <section id="feind"><h2 id="feindname"></h2><div class="bar"><i id="ft" class="traeg"></i><i id="fb"></i></div></section>
+  <section id="oben"><div id="quest"><b id="ziel"></b><span id="siege"></span><span id="geld"><i></i><span id="gold">0</span></span></div><canvas id="karte" width="184" height="184" aria-label="Karte"></canvas>
+    <button id="laut" aria-label="Ton aus" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/><path class="welle" d="M16 8.5q3 3.5 0 7M18.5 6q5 6 0 12"/><path class="kreuz" d="m16 9 5 6m0-6-5 6"/></svg></button></section>
+  <pre id="mess" hidden>Messe…</pre>
+  <p id="tipp" hidden></p>
+  <div id="stick"><i id="knauf"></i></div>
+  <div id="knoepfe">
+    <button class="knopf" id="k-schlag" aria-label="Schlagen, halten für Wuchtschlag"><svg viewBox="0 0 48 48"><path d="M40 5 21 25l4 4L43 9V5Z" fill="#fff"/><path d="M40 5 21 25l2 2L43 5Z" fill="#cfe0e4"/><path d="m15 23 11 11-3 3-4-4-8 9-5-5 9-8-4-4Z" fill="#ffd35c"/></svg><span id="tat"></span></button>
+    <button class="knopf" id="k-block" aria-label="Blocken, halten"><svg viewBox="0 0 48 48"><path d="M24 5q9 6 17 5 1 22-17 33Q6 32 7 10q8 1 17-5Z" fill="#fff"/><path d="M24 11v26Q12 29 12 15q7 0 12-4Z" fill="#6fc3d6"/></svg><span>Block</span></button>
+    <button class="knopf" id="k-rolle" aria-label="Ausweichen"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="m24 12 12 12-12 12"/><path d="m11 12 12 12-12 12" opacity=".55"/></svg><span>Rolle</span></button>
+    <button class="knopf" id="k-wirbel" aria-label="Wirbelhieb"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"><path d="M40 24a16 16 0 1 1-7-13"/><path d="M31 24a7 7 0 1 1-4-6.3"/><path d="M34 3v9h-9" stroke-linejoin="round"/></svg><em id="wirbelzahl"></em><span>Wirbel</span></button>
+    <button class="knopf" id="k-trank" aria-label="Heiltrank"><svg viewBox="0 0 48 48"><path d="M19 5h10v4h-2v8q12 5 12 16 0 11-15 11T9 33q0-11 12-16V9h-2Z" fill="#fff"/><path d="M13 32h22q0 8-11 8t-11-8Z" fill="#ff5a4c"/></svg><b id="trankzahl"></b></button>
+  </div>
+  <div id="meldung" role="status"><b id="mg"></b><span id="mk"></span></div>
+</div>
+<div id="gefallen" hidden><h1>Du bist gefallen</h1><p>Rot heißt ausweichen, Gelb heißt blocken.</p><button id="weiter" class="gross">Am Wegstein aufstehen</button></div>
+<div id="dialog" role="dialog" aria-labelledby="dname" hidden><div class="tafel"><header><b id="dname"></b><span id="drolle"></span></header><p id="dtext"></p><div id="dknoepfe"></div></div></div>
+<div id="fertig" role="dialog" aria-labelledby="ftitel" hidden><div class="tafel"><h1 id="ftitel">Grenzweg befreit</h1><dl><dt>Zeit</dt><dd id="fzeit"></dd><dt>Bestzeit</dt><dd id="fbest"></dd><dt>Gold</dt><dd id="fgold"></dd><dt>Gegner</dt><dd id="fgegner"></dd><dt>Versteckte Truhe</dt><dd id="ftruhe"></dd></dl><button id="fheim" class="gross">Zurück ins Dorf</button><button id="fbleib" class="leise">Noch umsehen</button></div></div>
+<div id="blende"></div>
+<main id="start"><h1>Sonnfurt</h1><p>Der Sonnenstein verliert sein Licht. Finde heraus, wer es stiehlt.</p>
+  <div id="laden"><span id="ladetext">Welt wird geladen</span><div class="bar"><i id="ladebalken"></i></div></div><button id="los" class="gross">Spielen</button><button id="neu" class="leise" hidden>Neu anfangen</button><a class="leise" id="zurseite" href="../">Zur Startseite</a><small>Am besten quer halten. Häuser, Bäume und Bewegungen: Quaternius (CC0)</small></main>
+<script type="module" src="js/main.js"></script>
+</body></html>

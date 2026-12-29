@@ -238,6 +238,7 @@ def magier():
         if p: S_.append(richte(stern(q,.012),p,n if n.dot(d)>0 else -n))
     F.add(M(join(*S_)),'bronze','head',tint=(.78,.48,.13),ang=30);F.add(M(tr(stern(.066,.030,5,.5),(.132,.395,.300),(0,10,60))),'glut','head',tint=LI,ang=25);F.add(M(tube([(.130,.388,.375),(.132,.394,.345)],[.007,.007],n=4,res=6)),'bronze','head',tint=G)
     # Robe: Glocke mit offener Front, helles Untergewand
+    # wb gilt nur für den Rock ab zo=1.03 abwärts (oberster Rand liegt unter der Schärpe am Becken); das Oberteil ist ein eigenes Netz mit rumpf_w
     R0=lambda v:.200+.225*v**1.25;R1=lambda v:.180+.215*v**1.25;zo,zu=1.030,.055;fa=lambda S,am:(lambda u,v:(lambda p,a:Vector((p.x*(1+am*v*math.sin(a*7)),p.y*(1+am*v*math.sin(a*7)),p.z)))(S(u,v),math.atan2(S(u,v).x,-S(u,v).y)))
     def wb(c): t=glatt(.98,.62,c.z)*.62;l=glatt(-.10,.10,c.x);u=glatt(.60,.25,c.z)*.45;return {'pelvis':1-t,'thigh.L':t*l*(1-u),'thigh.R':t*(1-l)*(1-u),'shin.L':t*l*u,'shin.R':t*(1-l)*u}
     p,_=platte(fa(um(lambda v:R0(v)-.022,lambda v:R1(v)-.022,-44,44,zo,zu+.010),.0),24,24,.014,'u',.010,.010,Vector((0,0,.5)));F.add(p,'tuch','pelvis',tint=HB,wf=wb,ang=70);S=fa(um(R0,R1,26,334,zo,zu),.040);setz(F,platte(S,90,26,.018,'lru',.024,.020,Vector((0,0,.5))),'pelvis',BL,G,'tuch',wf=wb);T_=[]

@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { Raum, TAKT, KRIEGER, NEUER_STAND, epBis } from './sim.js';
+import { tageslicht } from './licht.js';
 import { ladeWelt, baueKarte, sichtloch, scheinBild, BLICK } from './welt.js';
 import { starteGeschichte } from './geschichte.js';
-import { ladeModelle, ladeBewohner, Figur } from './figuren.js';
+import { Figur, ladeFiguren, ladeGegner } from './wesen.js';
 import { ton, tonAn, tonStart } from './ton.js';
 import { SKILLS, SELTEN, punkteFrei } from './gegenstaende.js';
-import { Ausstattung, fliegenderSchild } from './ausruestung.js';
+import { Krieger, ladeKrieger, vorladen, fliegenderSchild } from './krieger.js';
 import { baueTasche, SKILLBILD } from './tasche.js';
 import { ATLAS } from './symbole.js';
 
@@ -19,12 +20,13 @@ const HEISS = window.claude?.hot;   // merkt sich den Spielstand, wenn eine neue
 let R;
 try { R = new THREE.WebGLRenderer({ canvas: $('bild'), antialias: true, powerPreference: 'high-performance' }); }
 catch { $('ladetext').textContent = 'Dein Browser zeigt hier kein 3D (WebGL ist aus).'; throw new Error('kein WebGL'); }
-R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.08;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
 const S = new THREE.Scene(); S.fog = new THREE.Fog('#a9c0bd', 32, 92);
 const K = new THREE.PerspectiveCamera(40, 1, .5, 400);
 const himmel = new THREE.HemisphereLight('#b6cdf2', '#6b5f48', 1.7); S.add(himmel); S.background = new THREE.Color('#a9c0bd');
 const sonne = new THREE.DirectionalLight('#ffd79c', 3.0); sonne.castShadow = true; sonne.shadow.mapSize.set(1024, 1024);
 Object.assign(sonne.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 60 }); sonne.shadow.bias = -.0012; sonne.shadow.normalBias = .04; S.add(sonne, sonne.target);
+tageslicht(R, S);
 const SONNE = new THREE.Vector3(-13, 21, -7);
 
 const SCHARF = Math.min(devicePixelRatio || 1, 2); let schaerfe = Math.min(SCHARF, 1.5), deckel = SCHARF, B = 1, H = 1;
@@ -33,8 +35,8 @@ addEventListener('resize', groesse); groesse();
 
 /* ---------- Spielzustand ---------- */
 const ICH = 'ich', DUMMY = { id: '', zustand: 'schlaf', x: 1e4, z: 1e4, t: 0, leben: 1, maxLeben: 1 };
-let stand = NEUER_STAND(), karten, raum, ich = { x: 0, z: 0, vx: 0, vz: 0, blick: 0, zustand: 'frei', t: 0 }, feind = DUMMY, ort = 'dorf', G, T = { offen: false }, kleid;
-let spielt = false, zoom = 1, hitstop = 0, wackel = 0, zeit = 0, puffer = 0, welt, held, modelle;
+let stand = NEUER_STAND(), karten, raum, ich = { x: 0, z: 0, vx: 0, vz: 0, blick: 0, zustand: 'frei', t: 0 }, feind = DUMMY, ort = 'dorf', G, T = { offen: false };
+let spielt = false, zoom = 1, hitstop = 0, wackel = 0, zeit = 0, puffer = 0, welt, held;
 const vorher = new Map(); const merke = () => { for (const w of [ich, ...raum.gegner.values()]) { let v = vorher.get(w.id); if (!v) vorher.set(w.id, v = {}); v.x = w.x; v.z = w.z; v.blick = w.blick; } };
 
 /* ---------- Effekte ---------- */
@@ -115,7 +117,7 @@ const TUN = {
   welle: e => { ring(e.x, e.z, e.r, e.blau ? '#a9ecff' : '#ffb03a', .4); spruehe(e.x, .5, e.z, 26, e.blau ? '#a9ecff' : '#ff9a2e', 7); ton('beben'); },
   feuer: () => ton('beben'), wallende: e => { ring(e.x, e.z, e.r, '#ffe08a', .5); spruehe(e.x, 1, e.z, 50, '#ffd75e', 9); ton('beben'); ruettel(.3); },
   phoenix: e => { ring(e.x, e.z, 6, '#ff9a2e', .9); spruehe(e.x, .6, e.z, 90, '#ffb03a', 6, null, 3); ton('sieg'); meldung('Phönix', 'Du stehst wieder auf'); },
-  fallen: e => beuteBild(e), aufgehoben: e => { beuteWeg(e.nr); ton('fund'); T.fund(e.item, e.gold); G.sichern(); taschenZahl(); },
+  fallen: e => beuteBild(e), aufgehoben: e => { if (e.item) vorladen(e.item); beuteWeg(e.nr); ton('fund'); T.fund(e.item, e.gold); G.sichern(); taschenZahl(); },
   gelernt: e => { setTimeout(() => meldung(SKILLS[e.skill].name, 'Neuer Skill gelernt'), 2500); skillKnoepfe(); },
   voll: e => { ring(e.x, e.z, 1.7, '#ffd75e', .3); ton('voll'); brumm(15); },
   heilung: e => { zahl(e.x, 2.5, e.z, '+' + e.wert, 'gruen'); spruehe(e.x, .5, e.z, 22, '#7dff9a', 2.4, null, 3); ton('trank'); },
@@ -146,8 +148,8 @@ function beuteWeg(nr) { const g = beuteB.get(nr); if (!g) return; beuteB.delete(
 // Fliegender Schild, Feuerfeld und Sonnenwall
 let flieger, fliegerArt = null; const feldM = new THREE.Mesh(new THREE.CircleGeometry(1, 36).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ff6a1a', transparent: true, opacity: .34, depthWrite: false, blending: THREE.AdditiveBlending })), wallM = new THREE.Mesh(new THREE.SphereGeometry(1.45, 20, 12), new THREE.MeshBasicMaterial({ color: '#ffc94a', transparent: true, opacity: .13, depthWrite: false, blending: THREE.AdditiveBlending })); feldM.visible = wallM.visible = false; S.add(feldM, wallM);
 function skillBild(dt, px, pz) {
-  const b = raum.geschosse[0], weg = !!b, art = stand.an.schild?.f || 'normal'; kleid.zeige(stand.an, weg);
-  if (weg) { if (fliegerArt !== art) { if (flieger) S.remove(flieger); flieger = fliegenderSchild(modelle, stand.an, { blitz: { value: 0 }, glut: { value: new THREE.Color('#5a4010') }, puls: { value: 0 } }); flieger.castShadow = true; const h = new THREE.Group(); flieger.rotation.x = -Math.PI / 2; h.add(flieger); flieger = h; S.add(h); fliegerArt = art; } flieger.position.x += (b.x - flieger.position.x) * (flieger.visible ? Math.min(1, dt * 28) : 1); flieger.position.z += (b.z - flieger.position.z) * (flieger.visible ? Math.min(1, dt * 28) : 1); flieger.position.y = 1.25; flieger.visible = true; flieger.rotation.y += dt * 26; if (bildNr % 2 === 0) spruehe(flieger.position.x, 1.25, flieger.position.z, 1, '#ffe6a8', 1); } else if (flieger) flieger.visible = false;
+  const b = raum.geschosse[0], weg = !!b, art = held.netze.schild?.geometry.uuid || ''; held.kleide(stand.an, weg);
+  if (weg) { if (fliegerArt !== art && held.netze.schild) { if (flieger) S.remove(flieger); flieger = fliegenderSchild(held); flieger.castShadow = true; const h = new THREE.Group(); flieger.rotation.x = -Math.PI / 2; h.add(flieger); flieger = h; S.add(h); fliegerArt = art; } flieger.position.x += (b.x - flieger.position.x) * (flieger.visible ? Math.min(1, dt * 28) : 1); flieger.position.z += (b.z - flieger.position.z) * (flieger.visible ? Math.min(1, dt * 28) : 1); flieger.position.y = 1.25; flieger.visible = true; flieger.rotation.y += dt * 26; if (bildNr % 2 === 0) spruehe(flieger.position.x, 1.25, flieger.position.z, 1, '#ffe6a8', 1); } else if (flieger) flieger.visible = false;
   const f = raum.felder[0]; feldM.visible = !!f; if (f) { feldM.position.set(f.x, .06, f.z); feldM.scale.setScalar(f.r); feldM.material.opacity = Math.min(.36, (f.dauer - f.t) * .7) * (.8 + Math.sin(zeit * 13) * .2); if (bildNr % 2 === 0) { const w = Math.random() * 6.28, r = Math.sqrt(Math.random()) * f.r; spruehe(f.x + Math.sin(w) * r, .1, f.z + Math.cos(w) * r, 1, '#ff8a2e', 2, null, 4); } }
   wallM.visible = ich.wirktWall > 0; if (wallM.visible) { wallM.position.set(px, 1.05, pz); wallM.scale.setScalar(1 + Math.sin(zeit * 6) * .03); wallM.material.opacity = ich.wirktWall < 1 ? .08 + .1 * (Math.sin(zeit * 22) > 0) : .14; }
   if (ich.wirktRuf > 0 && bildNr % 4 === 0) spruehe(px, .3, pz, 1, '#ff7a4a', 2, null, 4);
@@ -208,11 +210,11 @@ function feindAnim(g, h) {
 }
 
 // Jeder Gegner bekommt eine Figur, aber nur nahe Gegner werden bewegt und gezeichnet
-const figuren = new Map(), FARBEN = { knochling: { groesse: .8, ton: '#fff0d6' }, waechter: {}, boss: { groesse: 1.75, krone: true, ton: '#d9ccff', rand: '#a26bff' } };
+const figuren = new Map(), GROESSE = { knochling: .8, waechter: 1, boss: 1.75 };
 function figurFuer(g) {
   let h = figuren.get(g.id); if (h) return h;
   for (const [id, a] of figuren) { const alt = raum.gegner.get(id); if (a.typ === g.typ && (!alt || alt.zustand === 'tot' && alt.t > 4)) { figuren.delete(id); h = a; break; } }
-  if (!h) { const fig = new Figur(modelle, 'skelett', FARBEN[g.typ] || {}); h = { fig, typ: g.typ, gross: (g.art.groesse || 1), sp: new Spur(g.typ === 'boss' ? '#b58aff' : '#ff8a5a') }; h.sp.m.visible = false; S.add(fig.wurzel); }
+  if (!h) { const fig = new Figur(g.typ, GROESSE[g.typ] || 1); h = { fig, typ: g.typ, gross: (g.art.groesse || 1), sp: new Spur(g.typ === 'boss' ? '#b58aff' : '#ff8a5a') }; h.sp.m.visible = false; S.add(fig.wurzel); }
   h.nr = -1; h.seit = 9; h.fig.wurzel.position.y = 0; figuren.set(g.id, h); return h;
 }
 // Kleine Lebensbalken über verletzten Gegnern
@@ -227,7 +229,7 @@ function gegnerBild(dt, t, px, pz) {
     feindAnim(g, h);
     const an = g.zustand === 'schlaegt' && g.t < .2 || g.zustand === 'ausholen' && g.t > g.art.angriffe[g.angriff].ausholen - .12, war = h.an > zeit - .4; if (an) h.an = zeit;
     for (let i = 0, n = an ? Math.max(3, Math.ceil(dt * 160)) : 1; i < n; i++) { if (g.zustand !== 'schlaf' || i === 0 && h.ruht !== g.nr) h.fig.takt(dt / n); if (an || war) { w.updateMatrixWorld(true); h.sp.takt(h.fig, an); } } h.ruht = g.zustand === 'schlaf' ? g.nr : -1; h.sp.m.visible = an || war; if (!an && !war) h.sp.p.length = 0;
-    const be = g.zustand === 'benommen' ? .35 + Math.sin(zeit * 14) * .15 : 0; if (g.zustand === 'ruf') h.fig.u.glut.value.setRGB(.3, .2, .9); else if (g.typ === 'boss' && !be) h.fig.u.glut.value.setRGB(.04, .02, .1); else h.fig.u.glut.value.setRGB(.9, .8, .3).multiplyScalar(be);
+    const be = g.zustand === 'benommen' ? .35 + Math.sin(zeit * 14) * .15 : 0; if (g.zustand === 'ruf') h.fig.u.glut.value.setRGB(.3, .2, .9); else if (g.typ === 'boss' && !be) h.fig.u.glut.value.setRGB(.012, .006, .03); else h.fig.u.glut.value.setRGB(.9, .8, .3).multiplyScalar(be);
     const a = g.art.angriffe[g.angriff];
     if (wi < 4 && (g.zustand === 'ausholen' || g.zustand === 'schlaegt' && g.angriff === 'doppel' && !g.getroffen)) { const m = warnungen[wi++], rot = !!a.radius, u = m.material.uniforms; m.visible = true; m.position.set(rot ? g.mx : gx, .05 + wi * .004, rot ? g.mz : gz); m.rotation.y = w.rotation.y; m.scale.setScalar(rot ? a.radius : a.reichweite + .5); u.f.value.set(rot ? '#ff2d1a' : '#ffb81f'); u.b.value = rot ? 4 : a.bogen; u.t.value = g.zustand === 'ausholen' ? g.t / a.ausholen : g.t / a.zweiter; }
     if (wachZ(g)) { const n = d - (g.id === zuletzt ? 4 : 0) - (g.typ === 'boss' ? 9 : 0); if (n < wert) { wert = n; best = g; } if (g.typ !== 'boss' && g.leben < g.maxLeben && bi < 7) { const [u, o] = balkenL[bi++], W = 1.25 * h.gross, f = Math.max(.001, g.leben / g.maxLeben); for (const s of [u, o]) { s.visible = true; s.position.set(gx, 2.45 * h.gross, gz); } u.scale.set(W + .1, .2, 1); o.scale.set(W * f, .11, 1); o.center.set(.5 / f, .5); } }
@@ -383,14 +385,14 @@ function schritt(roh) {
 }
 
 // Warmer Abend im Dorf, kalte Dämmerung am Grab
-const st = (a, b) => [new THREE.Color(a), new THREE.Color(b)], [N0, N1] = st('#c9b99c', '#4a4668'), [L0, L1] = st('#ffd79c', '#a9a4e8'), [O0, O1] = st('#b6cdf2', '#7f86c8'); let duest = -1;
-function stimmung(d) { if (Math.abs(d - duest) < .004) return; duest = d; S.fog.color.copy(N0).lerp(N1, d); S.background.copy(S.fog.color); S.fog.near = misch(welt.nebel[0], 19, d); S.fog.far = misch(welt.nebel[1], 58, d); sonne.color.copy(L0).lerp(L1, d); sonne.intensity = misch(3, 2.7, d); himmel.color.copy(O0).lerp(O1, d); himmel.intensity = misch(1.7, 2.1, d); }
+const st = (a, b) => [new THREE.Color(a), new THREE.Color(b)], [N0, N1] = st('#b9ab93', '#34344a'), [L0, L1] = st('#ffdcaa', '#a9b0e0'), [O0, O1] = st('#b9cbe6', '#7a86bc'); let duest = -1;
+function stimmung(d) { if (Math.abs(d - duest) < .004) return; duest = d; S.fog.color.copy(N0).lerp(N1, d); S.background.copy(S.fog.color); S.fog.near = misch(welt.nebel[0], 19, d); S.fog.far = misch(welt.nebel[1], 58, d); sonne.color.copy(L0).lerp(L1, d); sonne.intensity = misch(3.3, 2.3, d); S.environmentIntensity = misch(.55, .42, d); himmel.color.copy(O0).lerp(O1, d); himmel.intensity = misch(.4, .8, d); }
 
 /* ---------- Kartenwechsel ---------- */
 function betrete(name) {
   if (welt) { S.remove(welt.alles); welt.weg(); }
   for (const nr of [...beuteB.keys()]) beuteWeg(nr); for (const h of figuren.values()) { h.fig.wurzel.visible = false; h.sp.m.visible = false; } for (const w of warnungen) w.visible = false; vorher.clear(); feind = DUMMY; zuletzt = ''; puffer = 0;
-  ort = name; welt = baueKarte(name); SONNE.set(...welt.sonne); S.add(welt.alles); raum = new Raum(karten[name], 1 + Math.floor(Math.random() * 1e6)); ich = raum.beitreten(ICH, stand); skillKnoepfe(); taschenZahl(); kleid.zeige(stand.an); merke(); kz.set(ich.x, 0, ich.z); duest = -1; heldNr = -1;
+  ort = name; welt = baueKarte(name); SONNE.set(...welt.sonne); S.add(welt.alles); raum = new Raum(karten[name], 1 + Math.floor(Math.random() * 1e6)); ich = raum.beitreten(ICH, stand); skillKnoepfe(); taschenZahl(); held.kleide(stand.an); merke(); kz.set(ich.x, 0, ich.z); duest = -1; heldNr = -1;
   // Figuren vorab anlegen, damit es mitten im Kampf nicht hakt
   for (const g of raum.gegner.values()) if (g.typ !== 'puppe') figurFuer(g).fig.wurzel.visible = false;
   G.angekommen(); if (window.TEST) Object.assign(window.TEST, { raum, ich, welt });
@@ -402,12 +404,12 @@ HEISS?.snapshot?.(() => ({ stand, gelernt: [...gelernt], spielt, ort }));
     const alt = await Promise.race([new Promise(r => HEISS?.ready ? HEISS.ready(r) : r(HEISS?.data)), new Promise(r => setTimeout(r, 1200))]) || {};
     let gut = null; try { gut = JSON.parse(localStorage.getItem('sonnfurt') || 'null'); } catch { /* kein Speicher erlaubt */ } if (alt.stand) gut = alt; if (gut?.stand) Object.assign(stand, gut.stand); for (const t of gut?.gelernt || []) gelernt.add(t);
     const anteil = [0, 0], zeig = (i, v) => { anteil[i] = v; $('ladebalken').style.transform = `scaleX(${anteil[0] * .35 + anteil[1] * .65})`; };
-    atlasBild = new Image(); atlasBild.src = 'assets/symbole.webp'; [modelle, karten] = await Promise.all([ladeModelle(v => zeig(0, v)), ladeWelt(v => zeig(1, v)), atlasBild.decode()]); await ladeBewohner(modelle);
-    held = new Figur(modelle, 'krieger'); kleid = new Ausstattung(held, modelle); S.add(held.wurzel); spur = new Spur('#fff0cf');
-    G = starteGeschichte({ $, S, K, R, Figur, modelle, stand: () => stand, neu: () => { for (const k of Object.keys(stand)) delete stand[k]; Object.assign(stand, NEUER_STAND()); gelernt.clear(); }, raum: () => raum, ich: () => ich, welt: () => welt, ort: () => ort, feindDa: () => feind !== DUMMY, betrete, meldung, ton, ring, spruehe, kz, B: () => [B, H], schliess: allesLos,
+    atlasBild = new Image(); atlasBild.src = 'assets/symbole.webp'; [, karten] = await Promise.all([ladeKrieger(R, stand.an).then(() => ladeFiguren(v => zeig(0, v))), ladeWelt(v => zeig(1, v)), atlasBild.decode()]);
+    held = new Krieger(); await held.bereit; await held.kleide(stand.an); S.add(held.wurzel); spur = new Spur('#fff0cf');
+    G = starteGeschichte({ $, S, K, R, Figur, stand: () => stand, neu: () => { for (const k of Object.keys(stand)) delete stand[k]; Object.assign(stand, NEUER_STAND()); gelernt.clear(); }, raum: () => raum, ich: () => ich, welt: () => welt, ort: () => ort, feindDa: () => feind !== DUMMY, betrete, meldung, ton, ring, spruehe, kz, B: () => [B, H], schliess: allesLos,
       sichern() { try { localStorage.setItem('sonnfurt', JSON.stringify({ stand, gelernt: [...gelernt] })); } catch { /* egal */ } } });
-    T = baueTasche({ $, stand: () => stand, raum: () => raum, ich: () => ich, epBis, ton, meldung, schliess: allesLos, sichern: G.sichern, geaendert: () => { kleid.zeige(stand.an); skillKnoepfe(); taschenZahl(); } }); G.tasche = () => T.auf('inventar');
-    if (location.hash.startsWith('#test')) window.TEST = { ein, schritt, K, R, S, los, betrete, stand, G, T, sichtloch }; betrete('dorf');
-    R.compile(S, K); schritt(.016); body.classList.add('bereit'); G.startbild(); if (alt.spielt) los(); requestAnimationFrame(bild);
+    T = baueTasche({ $, stand: () => stand, raum: () => raum, ich: () => ich, epBis, ton, meldung, schliess: allesLos, sichern: G.sichern, geaendert: () => { held.kleide(stand.an); skillKnoepfe(); taschenZahl(); } }); G.tasche = () => T.auf('inventar');
+    if (location.hash.startsWith('#test')) window.TEST = { held, ein, schritt, K, R, S, los, betrete, stand, G, T, sichtloch }; betrete('dorf');
+    R.compile(S, K); schritt(.016); body.classList.add('bereit'); ladeGegner(); G.startbild(); if (alt.spielt) los(); requestAnimationFrame(bild);
   } catch (e) { console.error(e); $('ladetext').textContent = 'Laden hat nicht geklappt. Lade die Seite bitte neu.'; }
 })();

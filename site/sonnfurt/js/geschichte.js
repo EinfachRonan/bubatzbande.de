@@ -64,7 +64,7 @@ export function starteGeschichte(m) {
     const K = m.raum().karte, O = K.orte; netz = baueNetz(K.wege); G.kontext = null; G.leute = []; sieg = false; startGold = m.stand().gold; knopfBild(null);
     for (const [id, L] of Object.entries(LEUTE)) {
       let f = figuren[id], da = !!O[id];
-      if (da && !f) { f = figuren[id] = new m.Figur(m.modelle, id); f.ganz('Idle_Loop'); const e = document.createElement('div'); e.className = 'schild'; e.innerHTML = '<i>!</i><b></b><span></span>'; e.children[1].textContent = L.name; e.children[2].textContent = L.rolle; $('namen').append(e); schilder[id] = e; }
+      if (da && !f) { f = figuren[id] = new m.Figur(id); f.ganz('Idle_Loop'); const e = document.createElement('div'); e.className = 'schild'; e.innerHTML = '<i>!</i><b></b><span></span>'; e.children[1].textContent = L.name; e.children[2].textContent = L.rolle; $('namen').append(e); schilder[id] = e; }
       if (f) { m.S.remove(f.wurzel); if (da) { m.S.add(f.wurzel); f.wurzel.position.set(O[id][0], 0, O[id][1]); f.blick = f.wurzel.rotation.y = O[id][2]; f.wurzel.updateMatrixWorld(true); G.leute.push({ id, x: O[id][0], z: O[id][1], f }); } } if (schilder[id]) schilder[id].hidden = !da;
     }
   };

@@ -132,7 +132,7 @@ function schmuck(f) {
   }
   return mergeGeometries(T);
 }
-const lager = new Map(), form = f => { if (!lager.has(f)) lager.set(f, { waffe, schild, helm, amulett: schmuck, ring: schmuck }[FORMEN[f].slot](f)); return lager.get(f); };
+const lager = new Map(); export const form = f => { if (!lager.has(f)) lager.set(f, { waffe, schild, helm, amulett: schmuck, ring: schmuck }[FORMEN[f].slot](f)); return lager.get(f); };
 
 /* ---------- Am Krieger anbringen ---------- */
 const lage = (x, y, z, X, Y, Z, s) => new THREE.Matrix4().makeBasis(new THREE.Vector3(...X), new THREE.Vector3(...Y), new THREE.Vector3(...Z)).setPosition(x, y, z).scale(new THREE.Vector3(s, s, s));

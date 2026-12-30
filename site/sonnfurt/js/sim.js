@@ -1,5 +1,6 @@
 // Spiellogik ohne Grafik. Läuft jetzt lokal im Browser und später unverändert in einem Server-Raum:
 // Eingaben rein (eingabe / aktion), schritt() mit festem Takt, Zustand und Ereignisse raus.
+import { SKILLS, WERTE, GRENZEN, FORMEN, PLATZ, NUR_GEWOEHNLICH, MAXRANG, wuerfle, preisVon, kistePreis, rangMal, punkteFrei, pruefeStand } from './gegenstaende.js';
 export const TAKT = 1 / 30;
 
 export const KRIEGER = {
@@ -11,7 +12,6 @@ export const KRIEGER = {
   ],
   schwer: { dauer: .72, treffer: .24, voll: .75, min: 26, max: 58, radius: 3.4, kosten: 18 },
   rolle: { dauer: .46, tempo: 13, schutzAb: .02, schutzBis: .36, kosten: 24 },
-  wirbel: { dauer: .95, takte: [.18, .42, .66], schaden: 14, radius: 3.3, abklingzeit: 8 },
   perfekt: .24, trank: { anzahl: 3, heilung: .45, abklingzeit: 1.2 },
 };
 
@@ -34,7 +34,7 @@ export const ARTEN = {
     } },
   puppe: { name: 'Übungspuppe', leben: 1e6, tempo: 0, radius: .45, groesse: 1, sicht: 0, leine: 0, standfest: 1e9, ep: 0, gold: [0, 0], angriffe: {} },
 };
-export const NEUER_STAND = () => ({ stufe: 1, ep: 0, gold: 0, waffe: 0, beutel: 0, klinge: false, auftrag: 0, laeufe: 0, siege: 0 });
+export const NEUER_STAND = () => ({ stufe: 1, ep: 0, gold: 0, waffe: 0, beutel: 0, klinge: false, auftrag: 0, laeufe: 0, siege: 0, tasche: [], an: {}, raenge: { wirbel: 1 }, plaetze: ['wirbel', null, null] });
 export const epBis = stufe => 50 + stufe * 40;
 export const AUSBAU = { waffe: [40, 90, 160], beutel: [50, 120] };
 
@@ -44,7 +44,7 @@ const klemme = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export class Raum {
   constructor(karte, saat = 7) {
-    this.karte = karte; this.zeit = 0; this.saat = saat; this.spieler = new Map(); this.gegner = new Map(); this.ereignisse = []; this.nummer = 0; this.offen = false; this.truhe = false; this.besiegt = 0;
+    this.karte = karte; this.zeit = 0; this.saat = saat; this.spieler = new Map(); this.gegner = new Map(); this.ereignisse = []; this.nummer = 0; this.offen = false; this.truhe = false; this.besiegt = 0; this.beute = []; this.geschosse = []; this.felder = [];
     for (const [typ, x, z, gruppe] of karte.gegner || []) this.neuerGegner(typ, x, z, gruppe);
   }
   neuerGegner(typ, x, z, gruppe, zustand) {
@@ -59,27 +59,56 @@ export class Raum {
   leereEreignisse() { const e = this.ereignisse; this.ereignisse = []; return e; }
 
   beitreten(id, stand = NEUER_STAND(), ort = this.karte.orte.start) {
+    pruefeStand(stand);
     const p = {
       id, stand, punkt: [ort[0], ort[1]], x: ort[0], z: ort[1], vx: 0, vz: 0, blick: ort[2] ?? Math.PI, zustand: 'frei', t: 0, nr: 0,
-      leben: 0, maxLeben: 0, maxTraenke: 0, staerke: 1, ausdauer: KRIEGER.ausdauer, ausdauerPause: 0, traenke: KRIEGER.trank.anzahl, trankCd: 0,
-      wirbelCd: 0, kombo: 0, ladung: 0, blockSeit: 9, getroffen: false, takt: 0, wunsch: null, wunschT: 0, kampf: 9, siege: 0,
-      ein: { x: 0, z: 0, block: false, halten: false }, haltZeit: 0, laeuft: 0,
+      leben: 0, maxLeben: 0, maxTraenke: 0, staerke: 1, ausdauer: 0, maxAusdauer: KRIEGER.ausdauer, ausdauerPause: 0, traenke: KRIEGER.trank.anzahl, trankCd: 0,
+      cd: {}, wirktRuf: 0, wirktWall: 0, geschluckt: 0, heil: 0, phoenixWeg: false, zx: 0, zz: 0, kombo: 0, ladung: 0, blockSeit: 9, getroffen: false, takt: 0, wunsch: null, wunschT: 0, kampf: 9, siege: 0,
+      ein: { x: 0, z: 0, block: false, halten: false, ziel: null }, haltZeit: 0, laeuft: 0,
     };
-    this.werte(p); p.leben = p.maxLeben; p.traenke = p.maxTraenke; this.spieler.set(id, p); return p;
+    this.werte(p); p.leben = p.maxLeben; p.ausdauer = p.maxAusdauer; p.traenke = p.maxTraenke; this.spieler.set(id, p); return p;
   }
   // Stufe und Ausrüstung in Kampfwerte umrechnen
-  werte(p) { const s = p.stand; p.maxLeben = KRIEGER.leben + (s.stufe - 1) * 14; p.staerke = 1 + (s.stufe - 1) * .07 + s.waffe * .1 + (s.klinge ? .15 : 0); p.maxTraenke = KRIEGER.trank.anzahl + s.beutel; }
+  werte(p) {
+    const s = p.stand, w = {}; for (const k in WERTE) w[k] = 0; p.eff = new Set();
+    for (const g of Object.values(s.an)) if (g) { for (const k in g.w) w[k] += g.w[k]; const e = FORMEN[g.f].effekt; if (e) p.eff.add(e); } for (const k in GRENZEN) w[k] = Math.min(GRENZEN[k], w[k]);
+    p.w = w; p.maxLeben = KRIEGER.leben + (s.stufe - 1) * 14 + Math.round(w.leben); p.staerke = 1 + (s.stufe - 1) * .07 + s.waffe * .1 + w.schaden / 100; p.maxTraenke = KRIEGER.trank.anzahl + s.beutel; p.maxAusdauer = KRIEGER.ausdauer + w.ausdauer;
+    p.leben = Math.min(p.leben, p.maxLeben); p.ausdauer = Math.min(p.ausdauer, p.maxAusdauer);
+  }
   belohne(p, ep, gold, x, z) {
     const s = p.stand; s.ep += ep; s.gold += gold; this.melde('beute', { id: p.id, ep, gold, x, z });
-    while (s.ep >= epBis(s.stufe)) { s.ep -= epBis(s.stufe); s.stufe++; this.werte(p); p.leben = p.maxLeben; this.melde('aufstieg', { id: p.id, stufe: s.stufe, x: p.x, z: p.z }); }
+    while (s.ep >= epBis(s.stufe)) { s.ep -= epBis(s.stufe); s.stufe++; const vor = { ...s.raenge }; pruefeStand(s); this.werte(p); p.leben = p.maxLeben; this.melde('aufstieg', { id: p.id, stufe: s.stufe, x: p.x, z: p.z }); for (const k in s.raenge) if (!vor[k]) this.melde('gelernt', { id: p.id, skill: k }); }
   }
+
+  /* ---------- Beute, Tasche, Skills verwalten ---------- */
+  lasseFallen(p, item, x, z) { const a = this.zufall() * 6.28, b = { nr: ++this.nummer, item, x: x + Math.sin(a) * .9, z: z + Math.cos(a) * .9, t: 0, p: p.id }; this.beute.push(b); this.melde('fallen', { nr: b.nr, item, x: b.x, z: b.z }); }
+  // Ist die Tasche voll, wird das Schwächste zu Gold. So geht nie etwas Gutes verloren.
+  nimm(p, item, nr) {
+    const s = p.stand; item.neu = true; s.tasche.push(item); let gold = 0;
+    if (s.tasche.length > PLATZ) { let w = 0; s.tasche.forEach((g, i) => { const b = s.tasche[w]; if (g.q - b.q || g.s - b.s) { if (g.q < b.q || g.q === b.q && g.s < b.s) w = i; } }); gold = preisVon(s.tasche.splice(w, 1)[0]); s.gold += gold; }
+    this.melde('aufgehoben', { id: p.id, nr, item, gold, x: p.x, z: p.z });
+  }
+  sammleAlles(id) { const p = this.spieler.get(id); if (!p) return; for (const b of this.beute) if (b.p === id) this.nimm(p, b.item, b.nr); this.beute = this.beute.filter(b => b.p !== id); }
+  beuteSchritt() {
+    if (!this.beute.length) return;
+    this.beute = this.beute.filter(b => { const p = this.spieler.get(b.p); if (!p) return false; b.t += TAKT; const d = Math.hypot(p.x - b.x, p.z - b.z); if (p.zustand === 'tot' || b.t < .9 || (d > 2.2 && !(this.ende && b.t > 1.6))) return true; this.nimm(p, b.item, b.nr); return false; });
+  }
+  anlegen(id, i) { const p = this.spieler.get(id), s = p.stand, g = s.tasche[i]; if (!g) return false; const k = FORMEN[g.f].slot, alt = s.an[k]; delete g.neu; s.an[k] = g; if (alt) s.tasche[i] = alt; else s.tasche.splice(i, 1); this.nachWerten(p); return true; }
+  ablegen(id, slot) { const p = this.spieler.get(id), s = p.stand; if (!s.an[slot] || s.tasche.length >= PLATZ) return false; s.tasche.push(s.an[slot]); delete s.an[slot]; this.nachWerten(p); return true; }
+  nachWerten(p) { const a = p.leben / p.maxLeben; this.werte(p); if (p.zustand !== 'tot') p.leben = Math.max(1, Math.round(a * p.maxLeben)); }   // Anteil bleibt gleich, Umziehen heilt nicht
+  verkaufe(id, i) { const s = this.spieler.get(id).stand, g = s.tasche[i]; if (!g) return 0; const gold = preisVon(g); s.tasche.splice(i, 1); s.gold += gold; return gold; }
+  kiste(id) { const p = this.spieler.get(id), s = p.stand, preis = kistePreis(s.stufe); if (s.gold < preis) return null; s.gold -= preis; const g = wuerfle(() => this.zufall(), s.stufe, { mind: this.zufall() < .5 ? 1 : 0 }); this.nimm(p, g); return g; }
+  steigere(id, k) { const s = this.spieler.get(id).stand; if (!s.raenge[k] || s.raenge[k] >= MAXRANG || punkteFrei(s) < 1) return false; s.raenge[k]++; return true; }
+  verlerne(id) { const s = this.spieler.get(id).stand; for (const k in s.raenge) s.raenge[k] = 1; }
+  belege(id, platz, k) { const s = this.spieler.get(id).stand; if (!s.raenge[k] || !(platz in s.plaetze)) return false; const alt = s.plaetze.indexOf(k); if (alt >= 0) s.plaetze[alt] = s.plaetze[platz]; s.plaetze[platz] = k; return true; }
   kaufe(id, was) {
     const p = this.spieler.get(id), preis = AUSBAU[was][p.stand[was]]; if (preis == null || p.stand.gold < preis) return false;
     p.stand.gold -= preis; p.stand[was]++; this.werte(p); p.traenke = p.maxTraenke; return true;
   }
   oeffneTruhe(id) {
     const p = this.spieler.get(id), o = this.karte.orte.truhe; if (this.truhe || !o || Math.hypot(p.x - o[0], p.z - o[1]) > 3.4) return false;
-    this.truhe = true; const neu = !p.stand.klinge; p.stand.klinge = true; this.werte(p); this.belohne(p, 20, 25, o[0], o[1]); this.melde('truhe', { id, neu }); return true;
+    this.truhe = true; const neu = !p.stand.klinge; p.stand.klinge = p.stand.klingeDa = true; this.belohne(p, 20, 25, o[0], o[1]);
+    this.lasseFallen(p, wuerfle(() => this.zufall(), Math.max(2, p.stand.stufe), neu ? { form: 'sonne' } : { mind: 1 }), p.x, p.z); this.melde('truhe', { id, neu }); return true;
   }
   eingabe(id, e) { const p = this.spieler.get(id); if (p) Object.assign(p.ein, e); }
   aktion(id, name) { const p = this.spieler.get(id); if (p) { p.wunsch = name; p.wunschT = .28; } }
@@ -89,9 +118,10 @@ export class Raum {
     this.zeit += TAKT;
     for (const p of this.spieler.values()) this.spielerSchritt(p);
     for (const g of this.gegner.values()) this.gegnerSchritt(g);
+    this.geschossSchritt(); this.feldSchritt(); this.beuteSchritt();
     for (const p of this.spieler.values()) { this.bewege(p, KRIEGER.radius); }
     for (const g of this.gegner.values()) { if (g.typ !== 'puppe') this.bewege(g, g.art.radius); }
-    for (const p of this.spieler.values()) if (p.zustand !== 'tot' && p.zustand !== 'rolle') for (const g of this.gegner.values()) {
+    for (const p of this.spieler.values()) if (!['tot', 'rolle', 'sprung'].includes(p.zustand)) for (const g of this.gegner.values()) {
       if (g.zustand === 'tot' || g.zustand === 'schlaf' || g.zustand === 'puppe') continue;
       const d = abstand(p, g), m = KRIEGER.radius + g.art.radius + .15;
       if (d < m && d > .001) { const k = (m - d) / d; p.x += (p.x - g.x) * k * .8; p.z += (p.z - g.z) * k * .8; g.x -= (p.x - g.x) * k * .2; g.z -= (p.z - g.z) * k * .2; }
@@ -129,14 +159,16 @@ export class Raum {
   }
 
   // Zielhilfe: nächster Gegner in Reichweite, bevorzugt in Stick-Richtung
+  // Mit der Maus gibt ein.ziel die Blickrichtung vor, sonst zählt der Stick
+  richtung(p) { return p.ein.ziel != null ? p.ein.ziel : Math.hypot(p.ein.x, p.ein.z) > .3 ? Math.atan2(p.ein.x, p.ein.z) : null; }
   ziel(p, weite) {
-    let best = null, wert = 1e9; const s = Math.hypot(p.ein.x, p.ein.z);
+    let best = null, wert = 1e9; const ri = this.richtung(p), maus = p.ein.ziel != null;
     for (const g of this.gegner.values()) {
       if (g.zustand === 'tot' || g.zustand === 'schlaf') continue;
       const d = abstand(p, g); if (d > weite) continue;
-      const w = s > .3 ? Math.abs(winkel(Math.atan2(g.x - p.x, g.z - p.z) - Math.atan2(p.ein.x, p.ein.z))) : 0;
-      if (w > 1.7) continue;
-      if (d + w * 2 < wert) { wert = d + w * 2; best = g; }
+      const w = ri != null ? Math.abs(winkel(Math.atan2(g.x - p.x, g.z - p.z) - ri)) : 0, k = d + w * (maus ? 5 : 2);
+      if (w > (maus && d > 2.5 ? 1 : 1.7)) continue;
+      if (k < wert) { wert = k; best = g; }
     }
     return best;
   }
@@ -145,15 +177,16 @@ export class Raum {
 
   spielerSchritt(p) {
     p.t += TAKT; p.wunschT -= TAKT; if (p.wunschT <= 0) p.wunsch = null;
-    p.trankCd = Math.max(0, p.trankCd - TAKT); p.wirbelCd = Math.max(0, p.wirbelCd - TAKT); p.kampf += TAKT; p.ausdauerPause -= TAKT;
-    if (p.ausdauerPause <= 0) p.ausdauer = Math.min(KRIEGER.ausdauer, p.ausdauer + (p.zustand === 'block' ? 14 : 34) * TAKT);
+    p.trankCd = Math.max(0, p.trankCd - TAKT); for (const k in p.cd) p.cd[k] = Math.max(0, p.cd[k] - TAKT); this.wirkung(p); p.kampf += TAKT; p.ausdauerPause -= TAKT;
+    if (p.ausdauerPause <= 0) p.ausdauer = Math.min(p.maxAusdauer, p.ausdauer + (p.zustand === 'block' ? 14 : 34) * TAKT);
     p.haltZeit = p.ein.halten ? p.haltZeit + TAKT : 0;
     const imLager = !!this.karte.sicher;
+    if (p.zustand !== 'tot' && p.eff.has('stern')) p.leben = Math.min(p.maxLeben, p.leben + p.maxLeben * .012 * TAKT);
     if (p.zustand !== 'tot' && p.kampf > 5) p.leben = Math.min(p.maxLeben, p.leben + (imLager ? 30 : 5) * TAKT);
     if (imLager && p.kampf > 4 && p.traenke < p.maxTraenke) { p.traenke = p.maxTraenke; this.melde('nachschub', { id: p.id }); }
     const s = Math.min(1, Math.hypot(p.ein.x, p.ein.z)), rx = s > .12 ? p.ein.x : 0, rz = s > .12 ? p.ein.z : 0;
     const bremse = k => { p.vx *= k; p.vz *= k; };
-    const geh = f => { const a = .35; p.vx += (rx * KRIEGER.tempo * f - p.vx) * a; p.vz += (rz * KRIEGER.tempo * f - p.vz) * a; };
+    const geh = f => { const a = .35; p.vx += (rx * KRIEGER.tempo * (1 + p.w.tempo / 100) * f - p.vx) * a; p.vz += (rz * KRIEGER.tempo * (1 + p.w.tempo / 100) * f - p.vz) * a; };
     const dreh = (soll, k) => { p.blick = winkel(p.blick + winkel(soll - p.blick) * k); };
     p.laeuft = Math.hypot(p.vx, p.vz);
 
@@ -161,7 +194,7 @@ export class Raum {
     if (p.wunsch === 'trank') {
       p.wunsch = null;
       if (p.traenke > 0 && p.trankCd <= 0 && p.leben < p.maxLeben) {
-        p.traenke--; p.trankCd = KRIEGER.trank.abklingzeit; const h = Math.min(p.maxLeben - p.leben, p.maxLeben * KRIEGER.trank.heilung);
+        p.traenke--; p.trankCd = KRIEGER.trank.abklingzeit; const h = Math.min(p.maxLeben - p.leben, p.maxLeben * KRIEGER.trank.heilung * (1 + p.w.trank / 100));
         p.leben += h; this.melde('heilung', { id: p.id, x: p.x, z: p.z, wert: Math.round(h) });
       } else this.melde('leer', { id: p.id });
     }
@@ -171,15 +204,14 @@ export class Raum {
     const kannAbbrechen = p.zustand === 'frei' || p.zustand === 'block' || p.zustand === 'laden' || (p.zustand === 'schlag' && p.t > KRIEGER.kombo[p.kombo].treffer + .04) || (p.zustand === 'schwer' && p.t > .5);
     if (p.wunsch === 'rolle' && kannAbbrechen) {
       p.wunsch = null;
-      if (this.verbrauche(p, KRIEGER.rolle.kosten)) {
+      if (this.verbrauche(p, KRIEGER.rolle.kosten * (p.eff.has('sturm') ? .5 : 1))) {
         if (s > .2) p.blick = Math.atan2(rx, rz);
         this.setze(p, 'rolle'); this.melde('rolle', { id: p.id, x: p.x, z: p.z });
       }
     }
-    if (p.wunsch === 'wirbel' && kannAbbrechen) {
-      p.wunsch = null;
-      if (p.wirbelCd <= 0) { p.wirbelCd = KRIEGER.wirbel.abklingzeit; p.takt = 0; this.setze(p, 'wirbel'); this.melde('wirbel', { id: p.id }); }
-      else this.melde('leer', { id: p.id });
+    if (SKILLS[p.wunsch] && kannAbbrechen) {
+      const k = p.wunsch, r = p.stand.raenge[k]; p.wunsch = null;
+      if (r && p.stand.plaetze.includes(k) && !(p.cd[k] > 0)) this.starteSkill(p, k, r); else this.melde('leer', { id: p.id, skill: k });
     }
 
     switch (p.zustand) {
@@ -191,7 +223,8 @@ export class Raum {
       }
       case 'schlag': {
         const k = KRIEGER.kombo[p.kombo]; bremse(.8);
-        if (!p.getroffen && p.t >= k.treffer) { p.getroffen = true; this.schlagTrifft(p, k.reichweite, k.bogen, k.schaden, k.stoss, p.kombo === 2 ? 'wucht' : 'leicht'); }
+        if (!p.getroffen && p.t >= k.treffer) { p.getroffen = true; this.schlagTrifft(p, k.reichweite, k.bogen, k.schaden, k.stoss, p.kombo === 2 ? 'wucht' : 'leicht');
+          if (p.kombo === 2 && p.eff.has('sonnenfeuer')) { const x = p.x + Math.sin(p.blick) * 2.2, z = p.z + Math.cos(p.blick) * 2.2; this.melde('welle', { x, z, r: 2.8 }); this.rundum(p, x, z, 2.8, 10, 0, 'feuer'); } }
         if (p.t >= k.weiter && p.wunsch === 'schlag') { this.beginneSchlag(p, (p.kombo + 1) % 3); break; }
         if (p.t >= k.weiter && p.haltZeit > .3) { this.setze(p, 'laden'); p.ladung = 0; break; }
         if (p.t >= k.dauer) this.setze(p, 'frei');
@@ -199,7 +232,7 @@ export class Raum {
       }
       case 'laden': {
         geh(.38); const z = this.ziel(p, 7);
-        if (z) dreh(Math.atan2(z.x - p.x, z.z - p.z), .3); else if (s > .12) dreh(Math.atan2(rx, rz), .3);
+        if (z) dreh(Math.atan2(z.x - p.x, z.z - p.z), .3); else if (p.ein.ziel != null) dreh(p.ein.ziel, .3); else if (s > .12) dreh(Math.atan2(rx, rz), .3);
         const vor = p.ladung; p.ladung = Math.min(1, p.ladung + TAKT / KRIEGER.schwer.voll);
         if (vor < 1 && p.ladung >= 1) this.melde('voll', { id: p.id, x: p.x, z: p.z });
         if (!p.ein.halten) {
@@ -216,20 +249,56 @@ export class Raum {
           p.getroffen = true; const cx = p.x + Math.sin(p.blick) * 1.7, cz = p.z + Math.cos(p.blick) * 1.7;
           this.melde('beben', { x: cx, z: cz, r: k.radius * (.6 + .4 * p.ladung), id: p.id });
           for (const g of this.gegner.values()) if (Math.hypot(g.x - cx, g.z - cz) < k.radius * (.6 + .4 * p.ladung) + g.art.radius)
-            this.gegnerTreffen(g, p, Math.round(k.min + (k.max - k.min) * p.ladung), 13 * (.5 + p.ladung * .5), 'schwer');
+            this.gegnerTreffen(g, p, (k.min + (k.max - k.min) * p.ladung) * (p.eff.has('glut') ? 1.4 : 1), 13 * (.5 + p.ladung * .5), 'schwer');
         }
         if (p.t >= k.dauer) this.setze(p, 'frei');
         break;
       }
       case 'wirbel': {
-        const k = KRIEGER.wirbel; geh(.75);
+        const k = SKILLS.wirbel, r = p.rang; geh(.75);
         if (p.takt < k.takte.length && p.t >= k.takte[p.takt]) {
           p.takt++; this.melde('schwung', { id: p.id });
-          for (const g of this.gegner.values()) if (abstand(p, g) < k.radius + g.art.radius) this.gegnerTreffen(g, p, k.schaden, p.takt === 3 ? 9 : 2, p.takt === 3 ? 'wucht' : 'leicht');
+          for (const g of this.gegner.values()) {
+            const d = abstand(p, g); if (r >= 3 && p.takt < 3 && d < 6.5 && d > 2 && !['tot', 'schlaf', 'puppe', 'boss'].includes(g.zustand) && g.typ !== 'boss' && g.typ !== 'puppe') { g.vx = (p.x - g.x) / d * 11; g.vz = (p.z - g.z) / d * 11; }
+            if (d < k.radius + g.art.radius) this.gegnerTreffen(g, p, k.schaden * rangMal(r), p.takt === 3 ? 9 : r >= 3 ? 0 : 2, p.takt === 3 ? 'wucht' : 'leicht');
+          }
         }
         if (p.t >= k.dauer) this.setze(p, 'frei');
         break;
       }
+      case 'stoss': {
+        const k = SKILLS.stoss, alle = p.rang >= 3;
+        if (p.t < k.lauf && !(p.getroffen && !alle)) {
+          p.vx = Math.sin(p.blick) * k.tempo; p.vz = Math.cos(p.blick) * k.tempo;
+          for (const g of this.gegner.values()) {
+            if (p.ziele.has(g.id) || ['tot', 'schlaf'].includes(g.zustand) || abstand(p, g) > g.art.radius + (alle ? 1.8 : 1.4)) continue;
+            if (Math.abs(winkel(Math.atan2(g.x - p.x, g.z - p.z) - p.blick)) > 1.6) continue;
+            p.ziele.add(g.id); p.getroffen = true; this.gegnerTreffen(g, p, k.schaden * rangMal(p.rang), 9, 'stoss'); if (!alle) break;
+          }
+        } else bremse(.55);
+        if (p.t >= k.dauer) this.setze(p, 'frei');
+        break;
+      }
+      case 'sprung': {
+        const k = SKILLS.sprung;
+        if (p.t < k.luft) { const rest = Math.max(TAKT, k.luft - p.t); p.vx = (p.zx - p.x) / rest; p.vz = (p.zz - p.z) / rest; const v = Math.hypot(p.vx, p.vz); if (v > 20) { p.vx *= 20 / v; p.vz *= 20 / v; } }
+        else {
+          bremse(.3);
+          if (!p.getroffen) {
+            p.getroffen = true; this.melde('beben', { x: p.x, z: p.z, r: k.radius, id: p.id, sprung: true }); this.rundum(p, p.x, p.z, k.radius, k.schaden * rangMal(p.rang), 11, 'schwer');
+            if (p.rang >= 3) { this.felder.push({ x: p.x, z: p.z, r: 2.9, t: 0, dauer: 3, takt: .5, p: p.id, schaden: 6 * rangMal(p.rang) }); this.melde('feuer', { x: p.x, z: p.z, r: 2.9, dauer: 3 }); }
+          }
+        }
+        if (p.t >= k.dauer) this.setze(p, 'frei');
+        break;
+      }
+      case 'wurf': {
+        const k = SKILLS.wurf; geh(.5);
+        if (!p.getroffen && p.t >= k.los) { p.getroffen = true; const z = this.ziel(p, 13); this.geschosse.push({ nr: ++this.nummer, p: p.id, x: p.x, z: p.z, vx: Math.sin(p.blick), vz: Math.cos(p.blick), ziel: z ? z.id : null, war: new Set(), rest: p.rang >= 3 ? 5 : k.ziele, schaden: k.schaden * rangMal(p.rang), t: 0, heim: false }); this.melde('wurf', { id: p.id }); }
+        if (p.t >= k.dauer) this.setze(p, 'frei');
+        break;
+      }
+      case 'rufen': { geh(.35); if (p.t >= .5) this.setze(p, 'frei'); break; }
       default: {
         if (p.wunsch === 'schlag') { this.beginneSchlag(p, 0); break; }
         if (p.haltZeit > .3 && !p.ein.block) { this.setze(p, 'laden'); p.ladung = 0; break; }
@@ -245,67 +314,113 @@ export class Raum {
     }
   }
 
+  /* ---------- Skills ---------- */
+  starteSkill(p, k, r) {
+    p.cd[k] = SKILLS[k].abkling * (1 - p.w.abkling / 100); p.rang = r; p.takt = 0; const S = SKILLS[k], z = this.ziel(p, (S.weite || 13) + 1);
+    if (k !== 'wirbel' && k !== 'ruf' && k !== 'wall') { if (z) p.blick = Math.atan2(z.x - p.x, z.z - p.z); else if (this.richtung(p) != null) p.blick = this.richtung(p); }
+    if (k === 'stoss') p.ziele = new Set();
+    if (k === 'sprung') { const d = z ? klemme(abstand(p, z) - z.art.radius - .7, 0, S.weite) : 4.5; p.zx = p.x + Math.sin(p.blick) * d; p.zz = p.z + Math.cos(p.blick) * d; }
+    if (k === 'ruf') { p.wirktRuf = S.wirkt; p.rufMehr = S.mehr * rangMal(r); p.rufDrei = r >= 3; const h = Math.min(p.maxLeben - p.leben, p.maxLeben * S.heil * rangMal(r)); p.leben += h; if (h >= 1) this.melde('heilung', { id: p.id, x: p.x, z: p.z, wert: Math.round(h) }); }
+    if (k === 'wall') { p.wirktWall = S.wirkt; p.geschluckt = 0; p.wallRang = r; }
+    this.setze(p, k === 'ruf' || k === 'wall' ? 'rufen' : k); this.melde('skill', { id: p.id, skill: k, x: p.x, z: p.z });
+  }
+  rundum(p, x, z, r, schaden, stoss, art) { for (const g of this.gegner.values()) if (Math.hypot(g.x - x, g.z - z) < r + g.art.radius) this.gegnerTreffen(g, p, schaden, stoss, art); }
+  wirkung(p) {   // laufende Wirkungen von Kriegsruf und Sonnenwall
+    if (p.zustand === 'tot') { p.wirktRuf = p.wirktWall = 0; return; }
+    if (p.wirktRuf > 0) { p.wirktRuf -= TAKT; if (p.rufDrei) p.ausdauer = p.maxAusdauer; }
+    if (p.wirktWall > 0 && (p.wirktWall -= TAKT) <= 0) {
+      const S = SKILLS.wall; this.melde('wallende', { id: p.id, x: p.x, z: p.z, r: S.radius }); this.rundum(p, p.x, p.z, S.radius, S.schaden * rangMal(p.wallRang) + Math.min(60, p.geschluckt), 10, 'wucht');
+      if (p.wallRang >= 3 && p.geschluckt > 1) { const h = Math.min(p.maxLeben - p.leben, p.geschluckt / 2); p.leben += h; if (h >= 1) this.melde('heilung', { id: p.id, x: p.x, z: p.z, wert: Math.round(h) }); }
+    }
+  }
+  geschossSchritt() {
+    if (!this.geschosse.length) return; const S = SKILLS.wurf;
+    this.geschosse = this.geschosse.filter(b => {
+      const p = this.spieler.get(b.p); b.t += TAKT; if (!p || p.zustand === 'tot' || b.t > 3 || p.ein.block) { this.melde('fang', { id: b.p }); return false; }   // Blocken ruft den Schild sofort zurück
+      let g = this.gegner.get(b.ziel); if (g && g.zustand === 'tot') g = null; const z = b.heim ? p : g, w = S.tempo * TAKT;
+      if (!z) { b.x += b.vx * w; b.z += b.vz * w; if (b.t > .4 || b.war.size) b.heim = true; return true; }
+      const dx = z.x - b.x, dz = z.z - b.z, d = Math.hypot(dx, dz) || .01; if (d > w + .4) { b.x += dx / d * w; b.z += dz / d * w; return true; }
+      if (b.heim) { this.melde('fang', { id: b.p }); return false; }
+      b.x = g.x; b.z = g.z; b.war.add(g.id); b.rest--; this.gegnerTreffen(g, p, b.schaden, 3, 'leicht'); let best = null, wert = S.sprung;
+      if (b.rest > 0) for (const h of this.gegner.values()) if (!b.war.has(h.id) && !['tot', 'schlaf'].includes(h.zustand)) { const e = abstand(b, h); if (e < wert) { wert = e; best = h; } }
+      if (best) b.ziel = best.id; else b.heim = true; return true;
+    });
+  }
+  feldSchritt() {
+    if (!this.felder.length) return;
+    this.felder = this.felder.filter(f => { const p = this.spieler.get(f.p); f.t += TAKT; if (!p) return false; if (f.t >= f.takt) { f.takt += .5; this.rundum(p, f.x, f.z, f.r, f.schaden, 0, 'feuer'); } return f.t < f.dauer; });
+  }
+
   beginneSchlag(p, n) {
     p.wunsch = null; p.kombo = n; const k = KRIEGER.kombo[n], z = this.ziel(p, 5.6); let v = k.schub;
     if (z) { p.blick = Math.atan2(z.x - p.x, z.z - p.z); v = klemme((abstand(p, z) - 1.15 - z.art.radius) / .16, 0, 17); }
-    else if (Math.hypot(p.ein.x, p.ein.z) > .2) p.blick = Math.atan2(p.ein.x, p.ein.z);
+    else if (this.richtung(p) != null) p.blick = this.richtung(p);
     p.vx = Math.sin(p.blick) * v; p.vz = Math.cos(p.blick) * v;
     this.setze(p, 'schlag'); this.melde('schwung', { id: p.id, n });
   }
   schlagTrifft(p, weite, bogen, schaden, stoss, art) {
-    for (const g of this.gegner.values()) {
+    let traf = false; for (const g of this.gegner.values()) {
       const d = abstand(p, g) - g.art.radius;
-      if (d < weite && Math.abs(winkel(Math.atan2(g.x - p.x, g.z - p.z) - p.blick)) < bogen) this.gegnerTreffen(g, p, schaden, stoss, art);
+      if (d < weite && Math.abs(winkel(Math.atan2(g.x - p.x, g.z - p.z) - p.blick)) < bogen) { traf = true; this.gegnerTreffen(g, p, schaden, stoss, art); }
     }
+    if (traf && p.eff.has('faust')) for (const k in p.cd) p.cd[k] = Math.max(0, p.cd[k] - .3);
   }
 
   gegnerTreffen(g, p, schaden, stoss, art) {
     if (['tot', 'schlaf', 'erwacht'].includes(g.zustand)) return;
     if (g.zustand === 'ruf') { this.melde('immun', { x: g.x, z: g.z }); return; }
-    const benommen = g.zustand === 'benommen', krit = benommen || this.zufall() < .1;
-    schaden = Math.round(schaden * p.staerke * (krit ? 1.5 : 1) * (.92 + this.zufall() * .16));
+    const benommen = g.zustand === 'benommen', krit = art !== 'feuer' && (benommen || this.zufall() < .1 + p.w.krit / 100);
+    schaden = Math.round(schaden * p.staerke * (p.wirktRuf > 0 ? 1 + p.rufMehr : 1) * (krit ? 1.5 : 1) * (.92 + this.zufall() * .16));
     const a0 = Math.atan2(g.x - p.x, g.z - p.z);
     if (g.zustand === 'puppe') { this.melde('treffer', { ziel: g.id, x: g.x, z: g.z, wert: schaden, krit, art, a: a0 }); return; }
+    if (p.eff.has('sog') && p.zustand !== 'tot') { p.heil += Math.min(schaden, g.leben) * .06; const h = Math.floor(p.heil); if (h && p.leben < p.maxLeben) { p.leben = Math.min(p.maxLeben, p.leben + h); } p.heil -= h; }
     g.leben -= schaden; p.kampf = 0; g.ziel = p.id; g.wut += schaden;
     const a = Math.atan2(g.x - p.x, g.z - p.z), wind = g.zustand === 'ausholen';
-    if ((!wind && g.zustand !== 'schlaegt') || art === 'schwer') { g.vx = Math.sin(a) * stoss; g.vz = Math.cos(a) * stoss; }
+    if (stoss && ((!wind && g.zustand !== 'schlaegt') || art === 'schwer' || art === 'stoss')) { g.vx = Math.sin(a) * stoss; g.vz = Math.cos(a) * stoss; }
     this.melde('treffer', { ziel: g.id, x: g.x, z: g.z, wert: schaden, krit, art, a });
     if (g.leben <= 0) {
       g.leben = 0; this.setze(g, 'tot'); g.vx = Math.sin(a) * 6; g.vz = Math.cos(a) * 6; p.siege++; this.besiegt++; this.melde('besiegt', { id: g.id, typ: g.typ, durch: p.id, x: g.x, z: g.z });
-      const [u, o] = g.art.gold; this.belohne(p, g.art.ep, u + Math.round(this.zufall() * (o - u)), g.x, g.z); p.stand.siege++;
-      if (g.typ === 'boss') { for (const h of this.gegner.values()) if (h.gruppe === 9 && h.zustand !== 'tot') { h.leben = 0; this.setze(h, 'tot'); } this.melde('bosstot', { x: g.x, z: g.z }); }
+      const [u, o] = g.art.gold; this.belohne(p, g.art.ep, u + Math.round(this.zufall() * (o - u)), g.x, g.z); p.stand.siege++; if (p.eff.has('krone')) for (const k in p.cd) p.cd[k] = Math.max(0, p.cd[k] - 1.5); this.beuteVon(g, p);
+      if (g.typ === 'boss') { for (const h of this.gegner.values()) if (h.gruppe === 9 && h.zustand !== 'tot') { h.leben = 0; this.setze(h, 'tot'); } this.ende = true; this.melde('bosstot', { x: g.x, z: g.z }); }
       else if (this.zufall() < .16 && p.traenke < p.maxTraenke) { p.traenke++; this.melde('trankfund', { x: g.x, z: g.z }); }
-    } else if (benommen) { /* bleibt benommen */ }
-    else if (art === 'schwer' || (g.wut >= g.art.standfest && g.taumelPause <= 0)) { g.wut = 0; g.taumelPause = 5; this.setze(g, 'getaumelt'); }
+    } else if (benommen || art === 'feuer') { /* bleibt, wie er ist */ }
+    else if (art === 'stoss' && g.typ !== 'boss') { g.wut = 0; this.setze(g, 'benommen'); this.melde('betaeubt', { x: g.x, z: g.z }); }
+    else if (art === 'schwer' || art === 'stoss' || (g.wut >= g.art.standfest && g.taumelPause <= 0)) { g.wut = 0; g.taumelPause = 5; this.setze(g, 'getaumelt'); }
     else if (!wind && g.zustand === 'jagt' && g.zuckPause <= 0) { g.zuckPause = 2.4; this.setze(g, 'zuckt'); } // sonst kontert er: kein Dauer-Lähmen
   }
 
+  beuteVon(g, p) {
+    if (g.gruppe === 9) return; const z = () => this.zufall(), st = Math.max(1, p.stand.stufe);
+    if (g.typ === 'boss') { this.lasseFallen(p, wuerfle(z, st, NUR_GEWOEHNLICH ? { plus: 1 } : z() < .22 ? { form: Object.keys(FORMEN).filter(k => FORMEN[k].effekt && k !== 'sonne')[Math.floor(z() * 9) % 9] } : { selten: 2 }), g.x, g.z); this.lasseFallen(p, wuerfle(z, st, { mind: 1 }), g.x, g.z); }
+    else if (z() < (g.typ === 'waechter' ? .7 : .26)) this.lasseFallen(p, wuerfle(z, st), g.x, g.z);
+  }
   spielerTreffen(p, g, a) {
-    if (p.zustand === 'tot') return;
+    if (p.zustand === 'tot' || p.zustand === 'sprung' && p.t < SKILLS.sprung.luft + .1 || p.schon > this.zeit) return;
     const r = KRIEGER.rolle;
-    if (p.zustand === 'rolle' && p.t >= r.schutzAb && p.t <= r.schutzBis) { this.melde('ausgewichen', { id: p.id, x: p.x, z: p.z }); p.ausdauer = Math.min(100, p.ausdauer + 14); return; }
+    if (p.zustand === 'rolle' && p.t >= r.schutzAb && p.t <= r.schutzBis) { this.melde('ausgewichen', { id: p.id, x: p.x, z: p.z }); p.ausdauer = Math.min(p.maxAusdauer, p.ausdauer + 14); return; }
     p.kampf = 0; const w = Math.atan2(p.x - g.x, p.z - g.z);
     const vorne = Math.abs(winkel(w + Math.PI - p.blick)) < 1.5;
     if (p.zustand === 'block' && vorne && a.blockbar) {
       if (p.blockSeit <= KRIEGER.perfekt) {
-        p.ausdauer = Math.min(100, p.ausdauer + 20); this.setze(g, 'benommen'); g.wut = 0; g.vx = -Math.sin(w) * 5; g.vz = -Math.cos(w) * 5;
-        this.melde('perfekt', { id: p.id, x: p.x, z: p.z, a: w }); return;
+        p.ausdauer = Math.min(p.maxAusdauer, p.ausdauer + 20); this.setze(g, 'benommen'); g.wut = 0; g.vx = -Math.sin(w) * 5; g.vz = -Math.cos(w) * 5;
+        this.melde('perfekt', { id: p.id, x: p.x, z: p.z, a: w }); if (p.eff.has('konter')) { this.melde('welle', { x: p.x, z: p.z, r: 4, blau: true }); this.rundum(p, p.x, p.z, 4, 24, 8, 'wucht'); } return;
       }
       p.ausdauer -= a.schaden * 1.5; p.ausdauerPause = .8; p.vx = Math.sin(w) * 5; p.vz = Math.cos(w) * 5;
       if (p.ausdauer <= 0) { p.ausdauer = 0; this.setze(p, 'gebrochen'); this.melde('gebrochen', { id: p.id, x: p.x, z: p.z }); }
       else { p.nr++; this.melde('geblockt', { id: p.id, x: p.x, z: p.z, a: w }); }
       return;
     }
-    const schaden = Math.round(a.schaden * (.92 + this.zufall() * .16)); p.leben -= schaden;
-    p.vx = Math.sin(w) * (a.blockbar ? 6 : 11); p.vz = Math.cos(w) * (a.blockbar ? 6 : 11);
+    let schaden = a.schaden * (.92 + this.zufall() * .16) * (1 - p.w.schutz / 100); if (p.wirktWall > 0) { p.geschluckt += schaden * .6; schaden *= .4; } if (p.eff.has('trotz') && p.leben < p.maxLeben * .35) schaden *= .7; schaden = Math.max(1, Math.round(schaden)); p.leben -= schaden;
+    const fest = p.wirktWall > 0 || ['wirbel', 'stoss', 'sprung', 'rufen'].includes(p.zustand); if (!fest) p.vx = Math.sin(w) * (a.blockbar ? 6 : 11); if (!fest) p.vz = Math.cos(w) * (a.blockbar ? 6 : 11);
     this.melde('schaden', { id: p.id, x: p.x, z: p.z, wert: schaden, a: w });
-    if (p.leben <= 0) { p.leben = 0; this.setze(p, 'tot'); this.melde('gefallen', { id: p.id }); }
-    else if (p.zustand !== 'wirbel') this.setze(p, 'treffer');
+    if (p.leben <= 0 && p.eff.has('phoenix') && !p.phoenixWeg) { p.phoenixWeg = true; p.leben = Math.round(p.maxLeben * .4); p.schon = this.zeit + 1.5; this.setze(p, 'frei'); this.melde('phoenix', { id: p.id, x: p.x, z: p.z }); }
+    else if (p.leben <= 0) { p.leben = 0; this.setze(p, 'tot'); this.melde('gefallen', { id: p.id }); }
+    else if (!fest) this.setze(p, 'treffer');
   }
 
   wiederbeleben(id) {
     const p = this.spieler.get(id); if (!p || p.zustand !== 'tot') return;
-    Object.assign(p, { x: p.punkt[0], z: p.punkt[1], vx: 0, vz: 0, blick: Math.PI, leben: p.maxLeben, ausdauer: 100, traenke: p.maxTraenke, wirbelCd: 0, kampf: 9 });
+    Object.assign(p, { x: p.punkt[0], z: p.punkt[1], vx: 0, vz: 0, blick: Math.PI, leben: p.maxLeben, ausdauer: p.maxAusdauer, traenke: p.maxTraenke, cd: {}, kampf: 9 });
     this.setze(p, 'frei'); this.melde('zurueck', { id });
   }
 

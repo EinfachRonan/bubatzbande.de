@@ -1,6 +1,7 @@
 // Dorfbewohner, Auftrag, Gespräche, Reisen, Wegweiser. Kennt die Spielwelt nur über das Paket m aus main.js.
 import * as THREE from 'three';
 import { AUSBAU } from './sim.js';
+import { kistePreis, nameVon } from './gegenstaende.js';
 
 const LEUTE = {
   marta: { name: 'Marta', rolle: 'Dorfälteste' },
@@ -28,7 +29,7 @@ export function starteGeschichte(m) {
     marta() {
       const s = m.stand(), L = LEUTE.marta;
       if (s.auftrag === 0) zeige(L.name, L.rolle, 'Da bist du ja! Unser Sonnenstein wird jede Nacht schwächer. Auf dem alten Grenzweg ist Grabfürst Morvain erwacht, und seine Knochlinge kommen immer näher. Schlag ihn, bevor das Licht ausgeht.', [['Ich mach das', () => { s.auftrag = 1; m.sichern(); zu(); m.meldung('Neuer Auftrag', 'Besiege Grabfürst Morvain'); m.ton('sieg'); }], ['Später', zu, { still: true }]]);
-      else if (s.auftrag === 1) zeige(L.name, L.rolle, 'Das Nordtor steht offen. Folge dem Grenzweg über die Brücke bis zum Grabtor. Es öffnet sich erst, wenn die Wachen davor gefallen sind.', [['Bin schon weg', zu]]);
+      else if (s.auftrag === 1) zeige(L.name, L.rolle, 'Das Stadttor steht offen. Folge dem Grenzweg über die Brücke bis zum Grabtor. Es öffnet sich erst, wenn die Wachen davor gefallen sind.', [['Bin schon weg', zu]]);
       else if (s.auftrag === 2) zeige(L.name, L.rolle, 'Der Stein leuchtet wieder! Ganz Sonnfurt hat es gesehen. Nimm das hier, du hast es dir verdient.', [['Belohnung nehmen', () => { s.auftrag = 3; zu(); m.raum().belohne(m.ich(), 60, 80, m.ich().x, m.ich().z); m.meldung('Auftrag erfüllt', 'Sonnfurt ist sicher'); m.ton('sieg'); m.sichern(); }, { preis: '80 Gold' }]]);
       else zeige(L.name, L.rolle, 'Ohne dich wäre es hier dunkel. Alte Knochen bleiben aber nie lange liegen, also schau ruhig wieder auf dem Grenzweg vorbei. ' + (s.klinge ? 'Und die Sonnenklinge steht dir verdammt gut.' : 'Man erzählt sich, bei den Gräbern westlich der Ruine steht noch eine alte Truhe.'), [['Mach ich', zu]]);
     },
@@ -38,13 +39,17 @@ export function starteGeschichte(m) {
   function laden(wer, was, text, knopf, ok) {
     const s = m.stand(), L = LEUTE[wer], n = s[was], preis = AUSBAU[was][n], k = [];
     if (preis != null) k.push([knopf(n), () => { if (m.raum().kaufe('ich', was)) { zu(); const p = m.ich(); m.ton('sieg'); m.ring(p.x, p.z, 3, '#ffd75e', .7); m.spruehe(p.x, 1, p.z, 30, '#ffc65a', 4, null, 2); m.meldung(ok, was === 'waffe' ? `Stufe ${s.waffe} von ${AUSBAU.waffe.length}` : `${3 + s.beutel} Tränke pro Lauf`); m.sichern(); } }, { preis: `${preis} Gold`, aus: s.gold < preis }]);
+    if (wer === 'bram') {
+      const kp = kistePreis(s.stufe); k.push(['Ausrüstungskiste, 1 Teil für deine Stufe', () => { const g = m.raum().kiste('ich'); if (g) { zu(); m.sichern(); m.meldung(nameVon(g), 'Aus Brams Kiste'); } }, { preis: `${kp} Gold`, aus: s.gold < kp }]);
+      if (s.tasche.length) k.push(['Teile verkaufen', () => { zu(); G.tasche(); }, { still: true }]);
+    }
     k.push([preis == null ? 'Danke dir' : s.gold < preis ? 'Ich hol erst Gold' : 'Später', zu, { still: true }]); zeige(L.name, L.rolle, text(n), k);
   }
 
   /* ---------- Reisen ---------- */
   function reise(ziel) {
     if (G.reist) return; G.reist = true; G.offen = true; m.schliess(); $('blende').classList.add('zu'); m.ton('rolle');
-    setTimeout(() => { $('fertig').hidden = true; m.sichern(); m.betrete(ziel); G.offen = false; $('blende').classList.remove('zu'); G.reist = false; setTimeout(() => m.meldung(m.raum().karte.titel, G.ankunft()), 400); }, 420);
+    setTimeout(() => { $('fertig').hidden = true; m.raum().sammleAlles('ich'); m.sichern(); m.betrete(ziel); G.offen = false; $('blende').classList.remove('zu'); G.reist = false; setTimeout(() => m.meldung(m.raum().karte.titel, G.ankunft()), 400); }, 420);
   }
   G.reise = reise;
   G.ankunft = () => m.ort() === 'dorf' ? (m.stand().auftrag === 0 ? 'Sprich mit Marta am Sonnenstein' : 'Hier bist du sicher') : 'Finde den Weg zum Grabtor';
@@ -82,7 +87,7 @@ export function starteGeschichte(m) {
   // Was ist gerade zu tun? Text oben rechts und Zielpunkt
   function aufgabe() {
     const s = m.stand(), r = m.raum(), O = r.karte.orte;
-    if (m.ort() === 'dorf') return s.auftrag === 0 ? ['Sprich mit Marta', 'Dorfälteste am Sonnenstein', O.marta] : s.auftrag === 2 ? ['Kehr zu Marta zurück', 'Hol dir deine Belohnung', O.marta] : s.auftrag === 1 ? ['Geh zum Grenzweg', 'durch das Nordtor', O.tor] : ['Sonnfurt ist sicher', 'Grenzweg jederzeit wiederholbar', O.tor];
+    if (m.ort() === 'dorf') return s.auftrag === 0 ? ['Sprich mit Marta', 'Dorfälteste am Sonnenstein', O.marta] : s.auftrag === 2 ? ['Kehr zu Marta zurück', 'Hol dir deine Belohnung', O.marta] : s.auftrag === 1 ? ['Geh zum Grenzweg', 'durch das Stadttor', O.tor] : ['Sonnfurt ist sicher', 'Grenzweg jederzeit wiederholbar', O.tor];
     if (sieg) return ['Morvain ist besiegt', 'Zurück ins Dorf', [O.boss[0], O.boss[1] + 3]];
     if (r.offen) { const b = [...r.gegner.values()].find(g => g.typ === 'boss'); return ['Besiege Morvain', b.leben < b.maxLeben ? 'Rot heißt ausweichen' : 'Das Grabtor ist offen', [b.x, b.z]]; }
     const p = m.ich(), wach = [...r.gegner.values()].filter(g => (g.gruppe === 2 || g.gruppe === 4) && g.zustand !== 'tot'), dran = wach.some(g => g.gruppe === 2) ? 2 : 4; let z = null, d = 1e9; for (const g of wach) if (g.gruppe === dran) { const e = Math.hypot(g.x - p.x, g.z - p.z); if (e < d) { d = e; z = [g.x, g.z]; } }
@@ -95,7 +100,7 @@ export function starteGeschichte(m) {
   function suche(x, z) {
     if (G.offen || m.feindDa() || m.ich().zustand === 'tot') return null; const O = m.raum().karte.orte, nah = (o, r) => Math.hypot(o[0] - x, o[1] - z) < r;
     for (const l of G.leute) if (Math.hypot(l.x - x, l.z - z) < 3) return { id: l.id, text: LEUTE[l.id].name, bild: 'reden', tu: gespraech[l.id] };
-    if (m.ort() === 'dorf') return nah(O.tor, 4.2) ? { id: 'tor', text: 'Grenzweg', bild: 'gehen', tu: () => m.stand().auftrag ? reise('level1') : zeige('Nordtor', 'Wache', 'Der Grenzweg ist gefährlich geworden. Sprich zuerst mit Marta am Sonnenstein.', [['Alles klar', zu]]) } : null;
+    if (m.ort() === 'dorf') return nah(O.tor, 4.2) ? { id: 'tor', text: 'Grenzweg', bild: 'gehen', tu: () => m.stand().auftrag ? reise('level1') : zeige('Stadttor', 'Wache', 'Der Grenzweg ist gefährlich geworden. Sprich zuerst mit Marta am Sonnenstein.', [['Alles klar', zu]]) } : null;
     if (!m.raum().truhe && nah(O.truhe, 3.3)) return { id: 'truhe', text: 'Öffnen', bild: 'truhe', tu: () => { m.raum().oeffneTruhe('ich'); m.sichern(); } };
     if (nah(O.zurueck, 3.4) || (sieg && nah(O.boss, 9))) return { id: 'heim', text: 'Heim', bild: 'gehen', tu: () => reise('dorf') };
     return null;
@@ -114,6 +119,6 @@ export function starteGeschichte(m) {
     }
   };
   /* ---------- Startbild ---------- */
-  G.startbild = () => { const s = m.stand(); const alt = s.auftrag > 0 || s.ep > 0 || s.stufe > 1; $('los').textContent = alt ? `Weiterspielen, Stufe ${s.stufe}` : 'Spielen'; const n = $('neu'); n.hidden = !alt; let sicher = false; n.addEventListener('click', () => { if (!sicher) { sicher = true; n.textContent = 'Wirklich alles löschen?'; return; } m.neu(); m.sichern(); m.betrete('dorf'); n.hidden = true; $('los').textContent = 'Spielen'; }); };
+  G.startbild = () => { const s = m.stand(); const alt = s.auftrag > 0 || s.ep > 0 || s.tasche?.length || s.stufe > 1; $('los').textContent = alt ? `Weiterspielen, Stufe ${s.stufe}` : 'Spielen'; const n = $('neu'); n.hidden = !alt; let sicher = false; n.addEventListener('click', () => { if (!sicher) { sicher = true; n.textContent = 'Wirklich alles löschen?'; return; } m.neu(); m.sichern(); m.betrete('dorf'); n.hidden = true; $('los').textContent = 'Spielen'; }); };
   return G;
 }

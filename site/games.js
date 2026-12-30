@@ -16,7 +16,7 @@ const GAMES = [
 ];
 // Geheim-Spiele: erscheinen nur, wenn per „Code eingeben“ freigeschaltet (mit Konto im Profil, sonst auf diesem Gerät)
 const SECRET = [
-  { k: 'sf', url: 'sonnfurt/', name: 'Sonnfurt', img: 'sonnfurt/key.jpg', pos: '50% 50%', text: 'Fantasy-Rollenspiel fürs Handy: Hol dir im Dorf deinen Auftrag, schlag, block und roll dich über den alten Grenzweg und leg Grabfürst Morvain.', tag: 'Testphase · v0.1', sec: 1, cls: 'xl' },
+  { k: 'sf', url: 'sonnfurt/', name: 'Sonnfurt', img: 'sonnfurt/key.jpg', pos: '50% 50%', text: 'Fantasy-Rollenspiel fürs Handy: Hol dir im Dorf deinen Auftrag, schlag, block und roll dich über den alten Grenzweg und leg Grabfürst Morvain.', tag: 'Testphase · v0.2', sec: 1, cls: 'xl' },
   { k: 'kz', url: 'kerker/', name: 'Kerkerzeit', img: 'kerker/key.jpg', pos: '50% 50%', text: 'Starte als Magier, Assassine, Kämpfer oder Tank auf neun Inseln über den Wolken. Erledige Aufträge, sammle Beute und schmiede bessere Waffen. Zehn Gegnerarten, fünf Bosse.', tag: 'Testphase · v0.8', sec: 1, cls: 'xl' },
   { k: 'uf', url: 'flug/', name: 'Überflieger', img: 'flug/key.jpg', pos: '50% 50%', text: 'Flugzeug in der Schleuder zurückziehen, zielen, loslassen – Einkommen, Flugzeug und Schleuder aufrüsten und auf drei Maps bis zum Ziel grinden.', tag: 'Testphase · v0.3.4', sec: 1, cls: 'xl' },
   { k: 'sm', url: 'sturm/', name: 'Bubatz-Sturm', img: 'sturm/key.jpg', pos: '50% 50%', text: 'Lager ausbauen, Kobolde sammeln und die Festung der Blechmänner stürmen – mit Käpt’n, Wachtürmen und Pilzpanzern.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },

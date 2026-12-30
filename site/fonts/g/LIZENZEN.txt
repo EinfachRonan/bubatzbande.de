@@ -1,0 +1,7 @@
+Alle Schriften in diesem Ordner stehen unter der SIL Open Font License 1.1
+(https://openfontlicense.org) und stammen aus Google Fonts (fonts.google.com):
+Alegreya Sans, Barlow, Dela Gothic One, Lilita One, M PLUS Rounded 1c, MedievalSharp,
+Noto Sans Symbols 2, Nunito, Oswald, Pixelify Sans, Press Start 2P, Rubik, VT323.
+Sie liegen hier, damit beim Spielen keine Verbindung zu Google entsteht.
+Enthalten sind nur die Zeichensätze, die die Spiele brauchen (Latein, Latein erweitert, Symbole).
+Neues Spiel mit so einer Schrift: <link rel="stylesheet" href="../fonts/g/NAME.css">

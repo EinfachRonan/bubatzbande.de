@@ -18,8 +18,9 @@
 <body>
 <title>Schlagabtausch</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@400;700;800&family=Noto+Sans+Symbols+2&display=swap">
+<link rel="stylesheet" href="../fonts/g/dela-gothic-one.css">
+<link rel="stylesheet" href="../fonts/g/m-plus-rounded-1c.css">
+<link rel="stylesheet" href="../fonts/g/noto-sans-symbols-2.css">
 <style>
 :root{--vh:1vh}@supports (height:1dvh){:root{--vh:1dvh}}
 /* Layout: Vollbild-3D-Canvas, HUD-Schichten pro Spielmodus (walk / chess / vs / duel) */
@@ -590,21 +591,21 @@ body:not([data-mode="chess"]) #turnPop{display:none}
 
 <script src="../art.js?v=20261111b"></script>
 <script src="../bb.js?v=20261203f"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/SSAOShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/SMAAShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/math/SimplexNoise.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/SSAOPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/SMAAPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/meshopt_decoder.js"></script>
+<script src="../lib/three/three.min.js"></script>
+<script src="../lib/peerjs.min.js"></script>
+<script src="../lib/three/CopyShader.js"></script>
+<script src="../lib/three/LuminosityHighPassShader.js"></script>
+<script src="../lib/three/SSAOShader.js"></script>
+<script src="../lib/three/SMAAShader.js"></script>
+<script src="../lib/three/SimplexNoise.js"></script>
+<script src="../lib/three/EffectComposer.js"></script>
+<script src="../lib/three/ShaderPass.js"></script>
+<script src="../lib/three/SSAOPass.js"></script>
+<script src="../lib/three/UnrealBloomPass.js"></script>
+<script src="../lib/three/SMAAPass.js"></script>
+<script src="../lib/three/GLTFLoader.js"></script>
+<script src="../lib/three/SkeletonUtils.js"></script>
+<script src="../lib/three/meshopt_decoder.js"></script>
 <script src="kaempfer.js?v=1"></script>
 <script>
 (()=>{

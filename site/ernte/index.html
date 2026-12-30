@@ -16,7 +16,8 @@
 <script>
 /* Erntezeit ist seit 20.11.2026 für alle offen (keine Code-Sperre mehr) */
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../fonts/g/oswald.css">
+<link rel="stylesheet" href="../fonts/g/barlow.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:Barlow,sans-serif;color:#eee;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -254,9 +255,9 @@ body.ingame,body.ingame *{cursor:none!important}
   <button class="btn" id="again">NOCHMAL</button>
 </div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="../lib/three/three.min.js"></script>
+<script src="../lib/three/GLTFLoader.js"></script>
+<script src="../lib/three/SkeletonUtils.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -592,7 +593,7 @@ function fhLoad(){if(fhSt||!THREE.GLTFLoader)return;fhSt=1;
     for(const k of ['mauer','stein','schiefer'])tx(k+'-orm');for(const k of ['nadel','efeu','schrift','glas'])tx(k,1,false);
     ps.push(new Promise(ok=>{const L=new THREE.GLTFLoader();if(window.MeshoptDecoder)L.setMeshoptDecoder(window.MeshoptDecoder);L.load(D+'friedhof.glb'+V,g=>{T.g=g;ok();},undefined,()=>{fhSt=3;ok();});}));
     Promise.all(ps).then(()=>{if(fhSt===3||!T.g){fhSt=0;return;}try{FH=fhPrep(T);}catch(e){console.error(e);return;}fhApply();});};
-  if(window.MeshoptDecoder)go();else{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/meshopt_decoder.js';sc.onload=()=>{const r=window.MeshoptDecoder&&window.MeshoptDecoder.ready;(r&&r.then?r:Promise.resolve()).then(go);};sc.onerror=()=>{fhSt=0;};document.head.appendChild(sc);}}
+  if(window.MeshoptDecoder)go();else{const sc=document.createElement('script');sc.src='../lib/three/meshopt_decoder.js';sc.onload=()=>{const r=window.MeshoptDecoder&&window.MeshoptDecoder.ready;(r&&r.then?r:Promise.resolve()).then(go);};sc.onerror=()=>{fhSt=0;};document.head.appendChild(sc);}}
 // ganzzahlig gepackte Daten → Float, Knoten-Matrix einrechnen (nötig fürs Instancing)
 function fhGeo(o){const g=o.geometry,n=new THREE.BufferGeometry();for(const k of ['position','normal','uv','color']){const a=g.attributes[k];if(!a)continue;if(k==='color'){n.setAttribute(k,a);continue;}const N=a.count,S=a.itemSize,f=new Float32Array(N*S);for(let i=0;i<N;i++){f[i*S]=a.getX(i);f[i*S+1]=a.getY(i);if(S>2)f[i*S+2]=a.getZ(i);}
     if(a.normalized){const A=a.array||a.data.array,d=A instanceof Uint16Array?65535:A instanceof Int16Array?32767:A instanceof Uint8Array?255:127;for(let i=0;i<f.length;i++)f[i]=Math.max(f[i]/d,-1);}

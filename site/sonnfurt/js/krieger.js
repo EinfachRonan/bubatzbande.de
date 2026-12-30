@@ -25,7 +25,7 @@ function aufsatz(art) {
   if (art === 'feder') return rohr([[0, 1.845, .03], [0, 1.95, .0], [0, 1.985, -.09], [0, 1.93, -.19], [0, 1.8, -.25]], t => .012 + .042 * Math.sin(Math.min(1, t * 1.25) * Math.PI * .5) * (1 - t ** 5), .6);
   const h = s => rohr([[s * .1, 1.775, 0], [s * .165, 1.785, .005], [s * .215, 1.84, .015], [s * .225, 1.92, .03], [s * .2, 1.985, .05]], t => .031 * (1 - t) ** .75 + .002); return mergeGeometries([h(1), h(-1)]);
 }
-let umwelt;
+let umwelt; export const spiegelung = () => umwelt;
 export function umgebung(r) {   // Spiegelung fürs Metall, nur für die Figur, die Welt bleibt wie sie ist
   const e = new THREE.Scene(), k = new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
     fragmentShader: `varying vec3 p; float fl(vec3 d, vec3 m, float r){ return smoothstep(cos(r), cos(r*.55), dot(d, normalize(m))); }

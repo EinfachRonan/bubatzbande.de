@@ -7,7 +7,8 @@ import { Figur, ladeFiguren, ladeGegner } from './wesen.js';
 import { ton, tonAn, tonStart } from './ton.js';
 import { SKILLS, SELTEN, punkteFrei } from './gegenstaende.js';
 import { Krieger, ladeKrieger, vorladen, fliegenderSchild } from './krieger.js';
-import { baueTasche, SKILLBILD } from './tasche.js';
+import { baueTasche, emblem } from './tasche.js';
+import { Vorschau } from './vorschau.js';
 import { ATLAS } from './symbole.js';
 
 const $ = i => document.getElementById(i), body = document.body;
@@ -35,7 +36,7 @@ addEventListener('resize', groesse); groesse();
 
 /* ---------- Spielzustand ---------- */
 const ICH = 'ich', DUMMY = { id: '', zustand: 'schlaf', x: 1e4, z: 1e4, t: 0, leben: 1, maxLeben: 1 };
-let stand = NEUER_STAND(), karten, raum, ich = { x: 0, z: 0, vx: 0, vz: 0, blick: 0, zustand: 'frei', t: 0 }, feind = DUMMY, ort = 'dorf', G, T = { offen: false };
+let stand = NEUER_STAND(), karten, raum, vorschau, ich = { x: 0, z: 0, vx: 0, vz: 0, blick: 0, zustand: 'frei', t: 0 }, feind = DUMMY, ort = 'dorf', G, T = { offen: false };
 let spielt = false, zoom = 1, hitstop = 0, wackel = 0, zeit = 0, puffer = 0, welt, held;
 const vorher = new Map(); const merke = () => { for (const w of [ich, ...raum.gegner.values()]) { let v = vorher.get(w.id); if (!v) vorher.set(w.id, v = {}); v.x = w.x; v.z = w.z; v.blick = w.blick; } };
 
@@ -118,7 +119,6 @@ const TUN = {
   feuer: () => ton('beben'), wallende: e => { ring(e.x, e.z, e.r, '#ffe08a', .5); spruehe(e.x, 1, e.z, 50, '#ffd75e', 9); ton('beben'); ruettel(.3); },
   phoenix: e => { ring(e.x, e.z, 6, '#ff9a2e', .9); spruehe(e.x, .6, e.z, 90, '#ffb03a', 6, null, 3); ton('sieg'); meldung('Phönix', 'Du stehst wieder auf'); },
   fallen: e => beuteBild(e), aufgehoben: e => { if (e.item) vorladen(e.item); beuteWeg(e.nr); ton('fund'); T.fund(e.item, e.gold); G.sichern(); taschenZahl(); },
-  gelernt: e => { setTimeout(() => meldung(SKILLS[e.skill].name, 'Neuer Skill gelernt'), 2500); skillKnoepfe(); },
   voll: e => { ring(e.x, e.z, 1.7, '#ffd75e', .3); ton('voll'); brumm(15); },
   heilung: e => { zahl(e.x, 2.5, e.z, '+' + e.wert, 'gruen'); spruehe(e.x, .5, e.z, 22, '#7dff9a', 2.4, null, 3); ton('trank'); },
   leer: e => { ton('leer'); if (e.skill) return; $('ausdauer').classList.remove('nein'); void $('ausdauer').offsetWidth; $('ausdauer').classList.add('nein'); },
@@ -126,7 +126,7 @@ const TUN = {
   erwacht: e => { const g = raum.gegner.get(e.id); ton('erwacht'); wolke(e.x, e.z, 4, 2.4); if (g.typ === 'boss') { meldung(g.art.name, 'erwacht aus seinem Grab', 'feind'); ruettel(.6); ring(e.x, e.z, 9, '#6ff5e0', 1.2); } },
   besiegt: e => { stopp(e.typ === 'boss' ? .4 : .12); ruettel(e.typ === 'boss' ? .7 : .25); ring(e.x, e.z, e.typ === 'boss' ? 9 : 3, '#6ff5e0', .6); spruehe(e.x, 1.2, e.z, e.typ === 'boss' ? 90 : 26, '#7dffe6', 8); ton('beben'); if (zuletzt === e.id) zuletzt = ''; },
   beute: e => { if (e.gold) { muenzen(e.x, e.z, Math.min(9, 2 + e.gold / 4 | 0)); zahl(e.x, 1.6, e.z, `+${e.gold} Gold`, 'muenze'); } if (e.ep) zahl(e.x, 3, e.z, `+${e.ep} EP`, 'blau'); G.sichern(); },
-  aufstieg: e => { ton('sieg'); ring(e.x, e.z, 4, '#ffd75e', .9); ring(e.x, e.z, 2.4, '#fff2c0', .7, 1.2); spruehe(e.x, .4, e.z, 60, '#ffd75e', 4, null, 4); setTimeout(() => meldung(`Stufe ${e.stufe}`, '1 Skillpunkt, mehr Leben und mehr Schaden'), 350); feier = 1.9; taschenZahl(); },
+  aufstieg: e => { ton('sieg'); ring(e.x, e.z, 4, '#ffd75e', .9); ring(e.x, e.z, 2.4, '#fff2c0', .7, 1.2); spruehe(e.x, .4, e.z, 60, '#ffd75e', 4, null, 4); setTimeout(() => meldung(`Stufe ${e.stufe}`, '2 Skillpunkte. Tippe auf die Tasche.'), 350); feier = 1.9; taschenZahl(); },
   trankfund: e => { zahl(e.x, 2, e.z, '+1 Trank', 'gruen'); ton('trank'); },
   immun: e => zahl(e.x, 4, e.z, 'Geschützt', 'blau'),
   ruf: e => { meldung('Erhebt euch!', 'Morvain ruft Knochlinge', 'feind'); ton('erwacht'); ring(e.x, e.z, 8, '#8d6bff', 1); ruettel(.5); },
@@ -308,7 +308,7 @@ const karte = $('karte'), kg = karte.getContext('2d'), alteTexte = {}; const tex
 const balken = (i, v) => { const w = v.toFixed(3); if (alteTexte[i] !== w) { alteTexte[i] = w; $(i).style.transform = `scaleX(${w})`; } };
 // Laufende Effekte im HUD: [Feld am Helden, Skill]. Effekt-Tränke kommen später hier dazu.
 const WIRKT = [['wirktRuf', 'ruf'], ['wirktWall', 'wall']], WERTBILD = ['<path d="M20 3 9 14l-3-1-2 2 2 2-3 3 2 2 3-3 2 2 2-2-1-3L22 5V3Z"/>', '<path d="M12 2q5 3 9 2 0 13-9 18Q3 17 3 4q4 1 9-2Z"/>', '<path d="m12 1 2.500 8L23 12l-8.500 3L12 23l-2.500-8L1 12l8.500-3Z"/>'].map((p, i) => `<svg viewBox="0 0 24 24" fill="${['#ffb27a', '#9fd8ff', '#ffe07a'][i]}">${p}</svg>`);
-function skillKnoepfe() { stand.plaetze.forEach((k, i) => { const b = $('k-s' + i); b.hidden = !k; if (k) { b.children[0].innerHTML = SKILLBILD[k]; b.children[2].textContent = SKILLS[k].name; b.setAttribute('aria-label', SKILLS[k].name); } }); }
+function skillKnoepfe() { stand.plaetze.forEach((k, i) => { const b = $('k-s' + i); b.hidden = !k; if (k) { b.children[0].innerHTML = emblem(k); b.children[2].textContent = SKILLS[k].name; b.setAttribute('aria-label', SKILLS[k].name); } }); }
 function taschenZahl() { const n = stand.tasche.filter(g => T.besser(g)).length + Math.max(0, punkteFrei(stand)), e = $('taschenzahl'); e.hidden = !n; e.textContent = n; }
 let traegIch = 1, traegF = 1, traegId = '';
 function anzeige(dt) {
@@ -316,7 +316,7 @@ function anzeige(dt) {
   for (let i = 0; i < 3; i++) { const k = stand.plaetze[i]; if (!k) continue; const c = ich.cd[k] || 0, b = $('k-s' + i), v = (c / (SKILLS[k].abkling * (1 - ich.w.abkling / 100))).toFixed(3), z = c > 0 ? String(Math.ceil(c)) : ''; if (alteTexte['cd' + i] !== v) { alteTexte['cd' + i] = v; b.style.setProperty('--cd', v); } if (alteTexte['cz' + i] !== z) { alteTexte['cz' + i] = z; b.children[1].textContent = z; } }
   text('stufetext', 'Stufe ' + stand.stufe); text('az', `${Math.round(ich.ausdauer)} / ${Math.round(ich.maxAusdauer)}`); text('ez', `${stand.ep} / ${epBis(stand.stufe)} EP`);
   const mehr = ich.wirktRuf > 0 ? 1 + ich.rufMehr : 1, ks = `+${Math.round((ich.staerke * mehr - 1) * 100)} %`; for (const [i, t, a] of [['w-schaden', ks, 0], ['w-schutz', `${Math.round(ich.w.schutz)} %`, 1], ['w-krit', `${Math.round(10 + ich.w.krit)} %`, 2]]) if (alteTexte[i] !== t) { alteTexte[i] = t; $(i).innerHTML = WERTBILD[a] + t; }
-  const wk = WIRKT.filter(([k]) => ich[k] > 0).map(([k, s]) => s + Math.ceil(ich[k])).join(); if (alteTexte.wirkt !== wk) { alteTexte.wirkt = wk; $('wirkt').replaceChildren(...WIRKT.filter(([k]) => ich[k] > 0).map(([k, s]) => { const e = document.createElement('div'); e.innerHTML = SKILLBILD[s] + `<b>${Math.ceil(ich[k])}</b>`; e.setAttribute('aria-label', SKILLS[s].name); return e; })); }
+  const wk = WIRKT.filter(([k]) => ich[k] > 0).map(([k, s]) => s + Math.ceil(ich[k])).join(); if (alteTexte.wirkt !== wk) { alteTexte.wirkt = wk; $('wirkt').replaceChildren(...WIRKT.filter(([k]) => ich[k] > 0).map(([k, s]) => { const e = document.createElement('div'); e.innerHTML = emblem(s) + `<b>${Math.ceil(ich[k])}</b>`; e.setAttribute('aria-label', SKILLS[s].name); return e; })); }
   balken('lb', l); balken('lt', traegIch); balken('ab', ich.ausdauer / ich.maxAusdauer); balken('fb', f); balken('ft', traegF); text('lz', `${Math.ceil(ich.leben)} / ${ich.maxLeben}`);
   const kampf = feind !== DUMMY; $('feind').classList.toggle('da', kampf); if (kampf) { text('feindname', feind.art.name); $('feind').classList.toggle('boss', feind.typ === 'boss'); } if (feind.id !== traegId) { traegId = feind.id; traegF = f; }
   text('stufe', String(stand.stufe)); balken('eb', stand.ep / epBis(stand.stufe)); text('gold', String(stand.gold));
@@ -381,7 +381,14 @@ function schritt(roh) {
   sonne.target.position.set(kz.x, 0, kz.z); sonne.position.copy(sonne.target.position).add(SONNE); sichtloch.uHeld.value.set(px, 0, pz); K.updateMatrixWorld();
   v3.set(px, 1.1, pz).applyMatrix4(K.matrixWorldInverse); const tief = v3.z; v3.applyMatrix4(K.projectionMatrix); sichtloch.uLoch.value.set(v3.x, v3.y, flug > .3 || T.offen ? tief : 50);
   if (spielt) { anzeige(roh); zahlenTakt(roh); tippTakt(); if (bildNr % 3 === 0) minikarte(); } bildNr++;
-  R.render(S, K);
+  if (spielt && (kopfT -= roh) < 0 && !T.offen && ich.zustand === 'frei' && Math.hypot(ich.vx, ich.vz) < .1) kopfBild();
+  R.render(S, K); if (T.offen) vorschau.male(B, H, H > B, roh);
+}
+// Porträt oben links: einmal den Kopf des Helden aufnehmen, wenn sich die Ausrüstung geändert hat
+const KK = new THREE.PerspectiveCamera(27, 1, .3, 60), kopfG = $('kopfbild').getContext('2d'); let kopfT = .9;
+function kopfBild() {
+  kopfT = 1e9; const w = held.wurzel.rotation.y + .42, p = held.K.Head.getWorldPosition(new THREE.Vector3()); p.y += .03; KK.position.set(p.x + Math.sin(w) * 1.3, p.y + .05, p.z + Math.cos(w) * 1.3); KK.lookAt(p); KK.updateMatrixWorld(); const z = sichtloch.uLoch.value.z, pr = R.getPixelRatio(), n = 128 / pr; sichtloch.uLoch.value.z = 50;
+  R.setViewport(0, 0, n, n); R.setScissor(0, 0, n, n); R.setScissorTest(true); R.render(S, KK); kopfG.drawImage(R.domElement, 0, R.domElement.height - 128, 128, 128, 0, 0, 128, 128); R.setScissorTest(false); R.setViewport(0, 0, B, H); sichtloch.uLoch.value.z = z;
 }
 
 // Warmer Abend im Dorf, kalte Dämmerung am Grab
@@ -408,7 +415,7 @@ HEISS?.snapshot?.(() => ({ stand, gelernt: [...gelernt], spielt, ort }));
     held = new Krieger(); await held.bereit; await held.kleide(stand.an); S.add(held.wurzel); spur = new Spur('#fff0cf');
     G = starteGeschichte({ $, S, K, R, Figur, stand: () => stand, neu: () => { for (const k of Object.keys(stand)) delete stand[k]; Object.assign(stand, NEUER_STAND()); gelernt.clear(); }, raum: () => raum, ich: () => ich, welt: () => welt, ort: () => ort, feindDa: () => feind !== DUMMY, betrete, meldung, ton, ring, spruehe, kz, B: () => [B, H], schliess: allesLos,
       sichern() { try { localStorage.setItem('sonnfurt', JSON.stringify({ stand, gelernt: [...gelernt] })); } catch { /* egal */ } } });
-    T = baueTasche({ $, stand: () => stand, raum: () => raum, ich: () => ich, epBis, ton, meldung, schliess: allesLos, sichern: G.sichern, geaendert: () => { held.kleide(stand.an); skillKnoepfe(); taschenZahl(); } }); G.tasche = () => T.auf('inventar');
+    vorschau = new Vorschau(R); T = baueTasche({ $, vorschau, stand: () => stand, raum: () => raum, ich: () => ich, epBis, ton, meldung, schliess: allesLos, sichern: G.sichern, geaendert: () => { held.kleide(stand.an); kopfT = .6; skillKnoepfe(); taschenZahl(); } }); G.tasche = () => T.auf('inventar');
     if (location.hash.startsWith('#test')) window.TEST = { held, ein, schritt, K, R, S, los, betrete, stand, G, T, sichtloch }; betrete('dorf');
     R.compile(S, K); schritt(.016); body.classList.add('bereit'); ladeGegner(); G.startbild(); if (alt.spielt) los(); requestAnimationFrame(bild);
   } catch (e) { console.error(e); $('ladetext').textContent = 'Laden hat nicht geklappt. Lade die Seite bitte neu.'; }

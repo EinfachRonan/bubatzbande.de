@@ -1,6 +1,6 @@
 // Spiellogik ohne Grafik. Läuft jetzt lokal im Browser und später unverändert in einem Server-Raum:
 // Eingaben rein (eingabe / aktion), schritt() mit festem Takt, Zustand und Ereignisse raus.
-import { SKILLS, WERTE, GRENZEN, FORMEN, PLATZ, NUR_GEWOEHNLICH, MAXRANG, wuerfle, preisVon, kistePreis, rangMal, punkteFrei, pruefeStand } from './gegenstaende.js';
+import { SKILLS, WERTE, GRENZEN, FORMEN, PLATZ, NUR_GEWOEHNLICH, PASSIV, wuerfle, preisVon, kistePreis, rangMal, rangVon, sperre, pruefeStand } from './gegenstaende.js';
 export const TAKT = 1 / 30;
 
 export const KRIEGER = {
@@ -34,7 +34,7 @@ export const ARTEN = {
     } },
   puppe: { name: 'Übungspuppe', leben: 1e6, tempo: 0, radius: .45, groesse: 1, sicht: 0, leine: 0, standfest: 1e9, ep: 0, gold: [0, 0], angriffe: {} },
 };
-export const NEUER_STAND = () => ({ stufe: 1, ep: 0, gold: 0, waffe: 0, beutel: 0, klinge: false, auftrag: 0, laeufe: 0, siege: 0, tasche: [], an: {}, raenge: { wirbel: 1 }, plaetze: ['wirbel', null, null] });
+export const NEUER_STAND = () => ({ stufe: 1, ep: 0, gold: 0, waffe: 0, beutel: 0, klinge: false, auftrag: 0, laeufe: 0, siege: 0, tasche: [], an: {}, raenge: { wirbel: 1 }, passiv: {}, plaetze: ['wirbel', null, null] });
 export const epBis = stufe => 50 + stufe * 40;
 export const AUSBAU = { waffe: [40, 90, 160], beutel: [50, 120] };
 
@@ -71,13 +71,13 @@ export class Raum {
   // Stufe und Ausrüstung in Kampfwerte umrechnen
   werte(p) {
     const s = p.stand, w = {}; for (const k in WERTE) w[k] = 0; p.eff = new Set();
-    for (const g of Object.values(s.an)) if (g) { for (const k in g.w) w[k] += g.w[k]; const e = FORMEN[g.f].effekt; if (e) p.eff.add(e); } for (const k in GRENZEN) w[k] = Math.min(GRENZEN[k], w[k]);
+    for (const g of Object.values(s.an)) if (g) { for (const k in g.w) w[k] += g.w[k]; const e = FORMEN[g.f].effekt; if (e) p.eff.add(e); } for (const k in PASSIV) { const [n, je] = PASSIV[k].w || []; if (n) w[n] += je * rangVon(s, k); } for (const k in GRENZEN) w[k] = Math.min(GRENZEN[k], w[k]);
     p.w = w; p.maxLeben = KRIEGER.leben + (s.stufe - 1) * 14 + Math.round(w.leben); p.staerke = 1 + (s.stufe - 1) * .07 + s.waffe * .1 + w.schaden / 100; p.maxTraenke = KRIEGER.trank.anzahl + s.beutel; p.maxAusdauer = KRIEGER.ausdauer + w.ausdauer;
     p.leben = Math.min(p.leben, p.maxLeben); p.ausdauer = Math.min(p.ausdauer, p.maxAusdauer);
   }
   belohne(p, ep, gold, x, z) {
     const s = p.stand; s.ep += ep; s.gold += gold; this.melde('beute', { id: p.id, ep, gold, x, z });
-    while (s.ep >= epBis(s.stufe)) { s.ep -= epBis(s.stufe); s.stufe++; const vor = { ...s.raenge }; pruefeStand(s); this.werte(p); p.leben = p.maxLeben; this.melde('aufstieg', { id: p.id, stufe: s.stufe, x: p.x, z: p.z }); for (const k in s.raenge) if (!vor[k]) this.melde('gelernt', { id: p.id, skill: k }); }
+    while (s.ep >= epBis(s.stufe)) { s.ep -= epBis(s.stufe); s.stufe++; pruefeStand(s); this.werte(p); p.leben = p.maxLeben; this.melde('aufstieg', { id: p.id, stufe: s.stufe, x: p.x, z: p.z }); }
   }
 
   /* ---------- Beute, Tasche, Skills verwalten ---------- */
@@ -98,8 +98,10 @@ export class Raum {
   nachWerten(p) { const a = p.leben / p.maxLeben; this.werte(p); if (p.zustand !== 'tot') p.leben = Math.max(1, Math.round(a * p.maxLeben)); }   // Anteil bleibt gleich, Umziehen heilt nicht
   verkaufe(id, i) { const s = this.spieler.get(id).stand, g = s.tasche[i]; if (!g) return 0; const gold = preisVon(g); s.tasche.splice(i, 1); s.gold += gold; return gold; }
   kiste(id) { const p = this.spieler.get(id), s = p.stand, preis = kistePreis(s.stufe); if (s.gold < preis) return null; s.gold -= preis; const g = wuerfle(() => this.zufall(), s.stufe, { mind: this.zufall() < .5 ? 1 : 0 }); this.nimm(p, g); return g; }
-  steigere(id, k) { const s = this.spieler.get(id).stand; if (!s.raenge[k] || s.raenge[k] >= MAXRANG || punkteFrei(s) < 1) return false; s.raenge[k]++; return true; }
-  verlerne(id) { const s = this.spieler.get(id).stand; for (const k in s.raenge) s.raenge[k] = 1; }
+  steigere(id, k) {   // Punkt im Skill-Baum setzen, neue Skills landen auf dem ersten freien Knopf
+    const p = this.spieler.get(id), s = p.stand; if (sperre(s, k)) return false; if (PASSIV[k]) s.passiv[k] = (s.passiv[k] || 0) + 1; else { if (!s.raenge[k]) { const i = s.plaetze.indexOf(null); if (i >= 0) s.plaetze[i] = k; } s.raenge[k] = (s.raenge[k] || 0) + 1; } this.nachWerten(p); return true;
+  }
+  verlerne(id) { const p = this.spieler.get(id), s = p.stand; s.raenge = { wirbel: 1 }; s.passiv = {}; s.plaetze = s.plaetze.map(() => null); s.plaetze[0] = 'wirbel'; this.nachWerten(p); }
   belege(id, platz, k) { const s = this.spieler.get(id).stand; if (!s.raenge[k] || !(platz in s.plaetze)) return false; const alt = s.plaetze.indexOf(k); if (alt >= 0) s.plaetze[alt] = s.plaetze[platz]; s.plaetze[platz] = k; return true; }
   kaufe(id, was) {
     const p = this.spieler.get(id), preis = AUSBAU[was][p.stand[was]]; if (preis == null || p.stand.gold < preis) return false;
@@ -370,7 +372,7 @@ export class Raum {
     if (['tot', 'schlaf', 'erwacht'].includes(g.zustand)) return;
     if (g.zustand === 'ruf') { this.melde('immun', { x: g.x, z: g.z }); return; }
     const benommen = g.zustand === 'benommen', krit = art !== 'feuer' && (benommen || this.zufall() < .1 + p.w.krit / 100);
-    schaden = Math.round(schaden * p.staerke * (p.wirktRuf > 0 ? 1 + p.rufMehr : 1) * (krit ? 1.5 : 1) * (.92 + this.zufall() * .16));
+    schaden = Math.round(schaden * p.staerke * (p.wirktRuf > 0 ? 1 + p.rufMehr : 1) * (krit ? 1.5 : 1) * (g.leben < g.maxLeben * .3 ? 1 + rangVon(p.stand, 'henker') * PASSIV.henker.je / 100 : 1) * (.92 + this.zufall() * .16));
     const a0 = Math.atan2(g.x - p.x, g.z - p.z);
     if (g.zustand === 'puppe') { this.melde('treffer', { ziel: g.id, x: g.x, z: g.z, wert: schaden, krit, art, a: a0 }); return; }
     if (p.eff.has('sog') && p.zustand !== 'tot') { p.heil += Math.min(schaden, g.leben) * .06; const h = Math.floor(p.heil); if (h && p.leben < p.maxLeben) { p.leben = Math.min(p.maxLeben, p.leben + h); } p.heil -= h; }
@@ -401,7 +403,7 @@ export class Raum {
     p.kampf = 0; const w = Math.atan2(p.x - g.x, p.z - g.z);
     const vorne = Math.abs(winkel(w + Math.PI - p.blick)) < 1.5;
     if (p.zustand === 'block' && vorne && a.blockbar) {
-      if (p.blockSeit <= KRIEGER.perfekt) {
+      if (p.blockSeit <= KRIEGER.perfekt * (1 + rangVon(p.stand, 'standfest') * PASSIV.standfest.je / 100)) {
         p.ausdauer = Math.min(p.maxAusdauer, p.ausdauer + 20); this.setze(g, 'benommen'); g.wut = 0; g.vx = -Math.sin(w) * 5; g.vz = -Math.cos(w) * 5;
         this.melde('perfekt', { id: p.id, x: p.x, z: p.z, a: w }); if (p.eff.has('konter')) { this.melde('welle', { x: p.x, z: p.z, r: 4, blau: true }); this.rundum(p, p.x, p.z, 4, 24, 8, 'wucht'); } return;
       }

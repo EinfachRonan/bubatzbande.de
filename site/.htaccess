@@ -1,8 +1,23 @@
-# Immer die neueste Version laden (Browser fragt kurz nach, ob sich was geändert hat)
+# Code: immer die neueste Version laden (Browser fragt kurz nach, ob sich was geändert hat)
+# Bilder (1 Stunde) und Schriften (30 Tage) merkt sich der Browser, damit nicht bei jedem Besuch alles nachgefragt wird.
+# Bild geändert und es soll sofort überall neu sein? Im Code ?v=… an den Dateinamen hängen.
 <IfModule mod_headers.c>
-  <FilesMatch "\.(html|js|css|php|jpg|png|webp)$">
+  <FilesMatch "\.(html|js|css|php)$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
+  <FilesMatch "\.(jpg|png|webp)$">
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+  <FilesMatch "\.woff2$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
+
+# Code gepackt schicken (rund ein Drittel der Größe)
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/javascript application/javascript text/css application/json
+  </IfModule>
 </IfModule>
 
 # Archivierte Spiele (vorerst raus): Startseite statt Spiel. Bilder in den Ordnern bleiben erreichbar.

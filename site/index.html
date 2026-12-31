@@ -148,7 +148,7 @@ body .bb-toasts{bottom:calc(var(--tb) + 14px)}body .bb-toasts.top{bottom:auto}bo
 <span id="bbChip" hidden></span>
 <script src="art.js?v=20261111b"></script>
 <script src="bb.js?v=20261228k"></script>
-<script src="lofi.js?v=20261203p"></script>
+<script src="lofi.js?v=20261231a"></script>
 <script src="games.js?v=20261231b"></script>
 <script>
 "use strict";
@@ -163,7 +163,9 @@ SYM.Rangliste=['','..kkkkkkkkkk','.kkyyyyyyyykk','k.kywyyyyyyk.k','k.kywyyyyyyk.
 const WARN='<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 1h2v2h1v2h1v2h1v2h1v2h1v3H2v-3h1V9h1V7h1V5h1V3h1z" fill="#ffe600" stroke="#000" stroke-width=".6"/><path d="M7 5h2v4H7zM7 11h2v2H7z"/></svg>';
 // Echte Spielbilder (site/start/). Spiele ohne Eintrag nehmen ihr Startbild aus games.js
 const SHOT=['ernte','bw','kk','mm','drill','runner','schach','kh'];
-const klein=g=>SHOT.includes(g.k)?`start/${g.k}.webp`:g.img,gross=g=>SHOT.includes(g.k)?`start/${g.k}-g.webp`:g.img;
+// Nur kleines Bild (start/<key>.webp, 320x240). Ohne Eintrag laden Startmenü und Ordner das große Startbild, das kostet am Handy viel Speicher
+const KLEIN=['wb','sf','kz','uf','sm','kr','wk','ol','kg','st','fb','bt','sl','zk','kl','kt','hl','hw','ks'];
+const klein=g=>SHOT.includes(g.k)||KLEIN.includes(g.k)?`start/${g.k}.webp`:g.img,gross=g=>SHOT.includes(g.k)?`start/${g.k}-g.webp`:g.img;
 const setH=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h;return true}};
 const tag=g=>g.tag.replace(/^Testphase · /,'Test · ');
 const breit=matchMedia('(min-width:761px)');

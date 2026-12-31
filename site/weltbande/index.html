@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weltbande</title>
+<meta name="claude:search" content="Weltbande, ein eigenes Strategie-Brettspiel für zwei bis fünf Leute. Man öffnet einen Raum per Code oder spielt gegen Bots, verteilt Truppen auf einer Fantasie-Weltkarte, würfelt Kämpfe aus und verlegt Einheiten.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="../favicon-32.png"><link rel="apple-touch-icon" href="../icon-180.png">
+<script src="../bb.js?v=20261228k"></script>
+<script>
+/* Geheim-Spiel (Testphase): nur spielbar, wenn über „Code eingeben“ auf der Startseite freigeschaltet.
+   Kommt jemand über einen Einladungslink, merken wir uns den Raum bis nach dem Freischalten. */
+(function(){ var ok = false; try { ok = !!(window.BB && BB.secret('wb')); } catch(e) {}
+  if (!ok) { try { var c = new URLSearchParams(location.search).get('c'); if (c) sessionStorage.setItem('wb_einladung', c); } catch(e) {}
+    document.documentElement.style.display = 'none'; location.replace('../'); } })();
+</script>
+<link rel="stylesheet" href="oberflaeche.css">
+<link rel="stylesheet" href="design.css">
+</head>
+<body>
+<div id="app"><p class="laden">Spielbrett wird aufgebaut …</p></div>
+<script type="module">
+import { starten } from './oberflaeche.js';
+import { netzSolo } from './netz-solo.js';
+const app = document.getElementById('app');
+try {
+  const [{ regeln }, look] = await Promise.all([import('./regeln.js'), import('./karte.js')]);
+  // Ohne PHP (z. B. GitHub Pages) bleibt Solo gegen Bots.
+  let netz = null;
+  try {
+    netz = await (await import('./netz-php.js')).netzPhp();
+  } catch (e) { console.warn('Online nicht verfügbar', e); }
+  starten({ wurzel: app, regeln, look, netz, solo: netzSolo() });
+} catch (e) {
+  console.error(e); app.textContent = 'Das Spiel konnte nicht geladen werden. Lade die Seite bitte neu.';
+}
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@ import { partieServer } from './partie-server.js';
 import { neuerZufall } from './vertrag/zufall.js';
 import { auftragText, fehlerText, anleitung } from './texte.js';
 import { satzWert } from './regeln.js';
-import { skins } from './skins.js';
+import { skins, holzBereit } from './skins.js';
 import { rueckseite, vorderseite, symbolFarbe, symbolVon, symbolBild } from './karten.js';
 
 const FARBNAMEN = ['Rot', 'Gelb', 'Blau', 'Grün', 'Lila'];
@@ -36,7 +36,7 @@ const warte = ms => new Promise(f => setTimeout(f, ms));
 /** 3D-Brett laden. Geht es nicht (alter Browser, kein WebGL), spielt man auf der flachen Karte weiter. */
 async function lade3d(look) {
   if (!globalThis.THREE) await new Promise((ok, nein) => { const e = document.createElement('script'); e.src = new URL('three.min.js', import.meta.url); e.onload = ok; e.onerror = nein; document.head.append(e); });
-  const [{ brett3d }] = await Promise.all([import('./brett3d.js'), document.fonts?.load('20px Lilita').catch(() => {}), document.fonts?.load('700 12px Figtree').catch(() => {})]);
+  const [{ brett3d }] = await Promise.all([import('./brett3d.js'), document.fonts?.load('20px Lilita').catch(() => {}), document.fonts?.load('700 12px Figtree').catch(() => {}), ...['20px Marcellus', '500 12px Jost', '700 12px Jost'].map(f => document.fonts?.load(f).catch(() => {})), holzBereit]);
   return brett3d(look);
 }
 const PHASEN = [['Verstärken', 'M12 4v16M4 12h16'], ['Angreifen', 'M4 4l13 13M20 4L7 17M14 20l6-6M10 20l-6-6'], ['Verlegen', 'M3 8h14l-4-4M21 16H7l4 4']];
@@ -50,13 +50,13 @@ export function starten({ wurzel, regeln, look, netz, solo }) {
   let aufraeumen = () => {}, brett3 = null;
   const brettBereit = lade3d(look).then(b => { brett3 = b; }, e => console.warn('3D geht hier nicht, flache Karte', e));
   // ---------- Look und Kampf-Ansicht, merkt sich das Gerät ----------
-  let skin = 'schatzkarte', lookRaum = null, kampfArt = lager.get('wb_kampf') === 'wuerfel' ? 'wuerfel' : 'figuren';
-  /** Jede Partie startet mit der Schatzkarte. Umgestellt wird nur im Spiel, das gilt bis zum Ende dieser Partie. */
+  let skin = 'edelholz', lookRaum = null, kampfArt = lager.get('wb_kampf') === 'wuerfel' ? 'wuerfel' : 'figuren';
+  /** Jede Partie startet in Edelholz. Umgestellt wird nur im Spiel, das gilt bis zum Ende dieser Partie. */
   function setzeLook(s, merken = true) { skin = s; if (merken && lookRaum) lager.set('wb_look', { raum: lookRaum, look: s }); document.body.dataset.skin = s; skins[s].farben.forEach((f, i) => document.body.style.setProperty('--sp' + i, f)); document.body.style.setProperty('--neutral', skins[s].neutral); }
   const auswahl = (titel, liste, jetzt, f) => { const g = h('div', { class: 'auswahl', role: 'group', 'aria-label': titel }, liste.map(([k, name, farben]) => h('button', { type: 'button', 'data-w': k, 'aria-pressed': String(k === jetzt()), onclick: () => { f(k); g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.w === jetzt()))); } }, farben && h('i', { style: `background:linear-gradient(135deg,${farben[0]} 50%,${farben[1]} 50%)` }), name))); return g; };
   const lookWahl = () => auswahl('Look', Object.entries(skins).map(([k, v]) => [k, v.name, [k === 'schatzkarte' ? '#e2c68f' : v.grund, v.pfeil]]), () => skin, k => { setzeLook(k); if (brett3?.svg.isConnected) setTimeout(() => brett3.look(k), 30); });
   setzeLook(skin, false);
-  const zeige = (...x) => { lookRaum = null; setzeLook('schatzkarte', false); aufraeumen(); aufraeumen = () => {}; document.querySelectorAll('dialog').forEach(d => d.remove()); wurzel.replaceChildren(...x); };
+  const zeige = (...x) => { lookRaum = null; setzeLook('edelholz', false); aufraeumen(); aufraeumen = () => {}; document.querySelectorAll('dialog').forEach(d => d.remove()); wurzel.replaceChildren(...x); };
   const startCode = () => (new URLSearchParams(location.search).get('c') ?? '').toUpperCase().slice(0, 4);
   const meinName = () => lager.get('wb_name') ?? globalThis.BB?.profile?.name ?? '';
 
@@ -176,21 +176,22 @@ export function starten({ wurzel, regeln, look, netz, solo }) {
         info, h('button', { class: 'leicht', onclick: async () => { if (!allein) { try { await n.lobby(zugang, { t: 'platzFrei', sitz: ich }); } catch { /* Platz läuft dann ab */ } } raus('', true); } }, 'Raum verlassen'));
       if (fokus >= 0) blatt.querySelectorAll('button,input')[fokus]?.focus({ preventScroll: true });
     }
-    return { art: 'lobby', wurzel: h('main', { class: 'seite' }, blatt), neu: malen, netzweg: w => { if (w) sagen(FEHLER.offline); else if (info.textContent === FEHLER.offline) sagen(''); } };
+    return { art: 'lobby', wurzel: h('main', { class: 'seite lobby' }, blatt), neu: malen, netzweg: w => { if (w) sagen(FEHLER.offline); else if (info.textContent === FEHLER.offline) sagen(''); } };
   }
 
   // ---------- Spiel ----------
   function spiel(ctx) {
     const { P, ich, raus } = ctx, gemerkt = lager.get('wb_look');
-    lookRaum = ctx.zugang.code + ctx.zugang.schluessel.slice(0, 8); setzeLook(gemerkt?.raum === lookRaum && skins[gemerkt.look] ? gemerkt.look : 'schatzkarte', false);
+    lookRaum = ctx.zugang.code + ctx.zugang.schluessel.slice(0, 8); setzeLook(gemerkt?.raum === lookRaum && skins[gemerkt.look] ? gemerkt.look : 'edelholz', false);
     let von = null, nach = null, anzahl = 1, wuerfel = 3, sendet = false, automatik = false, offline = false, gemalt = false, bild = 0, meldUhr, lage = '', endeGezeigt = false, fremd = false;
     const verlauf = [], brett = brett3 ?? kartenBrett(tippen), arena = brett3?.arena;
     if (brett3) { brett3.neu(tippen, bonusSagen, (art, da) => { kampfArt = art; lager.set('wb_kampf', art); if (da) { schlange.push({ tu: () => arena.nochmal() }); pumpen(); } }); brett3.look(skin); arena.art = kampfArt; }
+    const maus = matchMedia('(hover:hover) and (pointer:fine)').matches, KLICK = maus ? 'Klick' : 'Tipp';
     let kampfModus = false, laedt = false, pumpt = false, tot = false, schattenStand = null; const schlange = [];
     const spielerListe = h('ul', { class: 'spieler' }), pult = h('section', { class: 'pult', 'aria-label': 'Dein Zug' }), meldung = h('button', { class: 'meldung', hidden: true, title: 'Verlauf ansehen', onclick: verlaufZeigen }), ansage = h('div', { role: 'status' }, meldung);
     const buehne = h('div', { class: 'buehne' }, brett.svg, h('div', { class: 'zoom' }, h('button', { 'aria-label': 'Näher ran', onclick: () => brett.zoom(1.35) }, '+'), h('button', { 'aria-label': 'Weiter weg', onclick: () => brett.zoom(1 / 1.35) }, '−')), ansage, pult);
     const wurzelEl = h('main', { class: brett3 ? 'spiel' : 'spiel flach' }, h('header', { class: 'kopf' }, spielerListe, h('button', { 'aria-label': 'Menü', onclick: menue }, '☰')), buehne);
-    const rundum = () => { if (!pult.isConnected) return; const quer = matchMedia('(orientation:landscape) and (max-height:500px)').matches; brett.raender?.(quer ? 0 : pult.offsetHeight + 16, quer ? pult.offsetWidth + 14 : 0); };
+    const rundum = () => { if (!pult.isConnected) return; const quer = matchMedia('(orientation:landscape) and (max-height:500px)').matches; const gross = matchMedia('(min-width:1200px) and (min-height:640px)').matches; brett.raender?.(quer ? 0 : gross ? 64 : pult.offsetHeight + 16, quer ? pult.offsetWidth + 14 : 0, gross ? pult.getBoundingClientRect().height + 28 : 0); };
     const pultBeob = new ResizeObserver(rundum); pultBeob.observe(pult); pultBeob.observe(buehne);
 
     const sp = i => P.stand.spieler.find(p => p.sitz === i);
@@ -287,12 +288,13 @@ export function starten({ wurzel, regeln, look, netz, solo }) {
     /** Wurfknopf: kurz tippen wirft, gedrückt halten lädt auf. Die Kraft ist nur Show, gewürfelt wird in den Regeln oder auf dem Server. */
     function wurfKnopf(text, seiteNr, anzahlW, aktion, klasse = 'haupt') {
       const los = async () => { arena.loslassen(); laedt = false; b.classList.remove('laedt'); if (!await tun(aktion())) arena.fallenlassen(); };
+      const an = () => { laedt = true; b.classList.add('laedt'); arena.laden(seiteNr, anzahlW()); };
       const b = h('button', { class: klasse + ' wurfknopf', disabled: sendet, 'data-k': text, oncontextmenu: e => e.preventDefault(),
-        onclick: e => { if (e.detail === 0 && !laedt && !sendet) { arena.laden(seiteNr, anzahlW()); los(); } },
-        onpointerdown: e => { if (e.button > 0 || laedt || sendet) return; laedt = true; b.classList.add('laedt'); arena.laden(seiteNr, anzahlW());
+        onclick: e => { if (e.detail === 0 && !laedt && !sendet) { an(); los(); } },
+        onpointerdown: e => { if (e.button > 0 || laedt || sendet) return; an();
           const ab = x => { if (x.pointerId !== e.pointerId) return; removeEventListener('pointerup', ab); removeEventListener('pointercancel', ab); if (tot) return; if (x.type === 'pointerup') los(); else { laedt = false; b.classList.remove('laedt'); arena.fallenlassen(); malen(); } };
-          addEventListener('pointerup', ab); addEventListener('pointercancel', ab); } }, h('span', {}, text), h('small', {}, 'oder halten'));
-      return b;
+          addEventListener('pointerup', ab); addEventListener('pointercancel', ab); } }, h('span', {}, text), h('small', {}, maus && klasse.includes('haupt') ? 'Leertaste oder halten' : 'oder halten'));
+      return Object.assign(b, { halten: an, werfen: los });
     }
     function pultMalen(st, e) {
       const mich = sp(ich), dran = st.wartetAuf === ich, t = [], taten = [];
@@ -303,7 +305,7 @@ export function starten({ wurzel, regeln, look, netz, solo }) {
       else if (!dran) {
         titel = mich?.raus ? 'Du bist raus' : st.phase === 'verteidigen' ? `${name(st.wartetAuf)} verteidigt` : `${name(st.wartetAuf)} ist dran`;
         t.push(st.kampf && st.phase === 'verteidigen' ? `${gn(st.kampf.von)} gegen ${gn(st.kampf.nach)}` : mich?.raus ? 'Du kannst noch zuschauen.' : PHASEN[phaseNr(st)]?.[0] ?? 'Aufbau');
-      } else if (e.waehlen.length) { titel = 'Such dir ein freies Gebiet aus'; t.push('Tipp es auf der Karte an.'); taten.push(autoKnopf()); }
+      } else if (e.waehlen.length) { titel = 'Such dir ein freies Gebiet aus'; t.push(`${KLICK} es auf der Karte an.`); taten.push(autoKnopf()); }
       else if (e.verteidigen) {
         const k = st.kampf; titel = st.gebiete[k.nach].sitz === ich ? `Verteidige ${gn(k.nach)}` : `Würfle für ${gn(k.nach)}`; if (st.gebiete[k.nach].sitz !== ich) t.push('Du würfelst für die neutrale Armee.'); t.push('Gleichstand gewinnt die Abwehr.');
         for (let i = e.verteidigen.maxWuerfel; i >= 1; i--) { const text = i === 1 ? '1 Würfel' : `${i} Würfel`, akt = () => ({ t: 'verteidigen', wuerfel: i }), kl = i === e.verteidigen.maxWuerfel ? 'haupt' : '';
@@ -314,11 +316,11 @@ export function starten({ wurzel, regeln, look, netz, solo }) {
       } else if (e.tauschen?.pflicht) { titel = 'Erst Karten tauschen'; t.push('Du hast zu viele Karten auf der Hand.'); taten.push(knopf('Karten tauschen', kartenZeigen, 'haupt')); }
       else if (e.setzen && st.phase === 'aufbauSetzen') {
         const neutral = st.gebiete[e.setzen.gebiete[0]]?.sitz === 'neutral';
-        titel = neutral ? 'Setz eine neutrale Truppe' : 'Setz eine Truppe'; t.push(neutral ? 'Such dir aus, welches graue Gebiet stärker wird.' : `Tipp auf ein markiertes Gebiet. Noch ${mich.vorrat} in deinem Vorrat.`);
+        titel = neutral ? 'Setz eine neutrale Truppe' : 'Setz eine Truppe'; t.push(neutral ? 'Such dir aus, welches graue Gebiet stärker wird.' : `${KLICK} auf ein markiertes Gebiet. Noch ${mich.vorrat} in deinem Vorrat.`);
         taten.push(autoKnopf());
       } else if (e.setzen) {
         titel = `${truppen(st.reserve)} zu setzen`;
-        if (von) { t.push(`Verstärkung für ${gn(von)}`); taten.push(regler(1, e.setzen.max), knopf('Setzen', () => tun({ t: 'setzen', gebiet: von, anzahl }), 'haupt')); } else t.push('Tipp auf eins deiner Gebiete.');
+        if (von) { t.push(`Verstärkung für ${gn(von)}`); taten.push(regler(1, e.setzen.max), knopf('Setzen', () => tun({ t: 'setzen', gebiet: von, anzahl }), 'haupt')); } else t.push(`${KLICK} auf eins deiner Gebiete.`);
       } else if (st.phase === 'angreifen') {
         if (von && nach) {
           const a = e.angriffe.find(a => a.von === von && a.nach === nach); titel = arena?.offen ? 'Wie viele Würfel?' : `${gn(von)} gegen ${gn(nach)}`;
@@ -329,11 +331,11 @@ export function starten({ wurzel, regeln, look, netz, solo }) {
             if (st.optionen.verteidigung === 'auto') taten.push(knopf('Schnell', () => tun({ t: 'angreifen', von, nach, wuerfel: a.maxWuerfel, serie: true }), 'schnell', { title: 'Durchkämpfen bis zur Entscheidung' }));
             taten.push(arena ? wurfKnopf('Würfeln', 0, () => wuerfel, akt) : knopf('Angreifen', () => tun(akt()), 'haupt'));
           }
-        } else { titel = von ? 'Wen greifst du an?' : 'Angreifen?'; t.push(von ? `Von ${gn(von)} aus.` : e.angriffe.length ? 'Tipp auf ein eigenes Gebiet.' : 'Gerade ist kein Angriff möglich.'); }
+        } else { titel = von ? 'Wen greifst du an?' : 'Angreifen?'; t.push(von ? `Von ${gn(von)} aus.` : e.angriffe.length ? `${KLICK} auf ein eigenes Gebiet.` : 'Gerade ist kein Angriff möglich.'); }
         if (e.angriffEnde && !arena?.offen && !nach) taten.push(knopf('Verlegen', () => tun({ t: 'angriffEnde' }), !von ? 'haupt' : null));
       } else if (st.phase === 'verlegen') {
         if (von && nach) { titel = `Von ${gn(von)} nach ${gn(nach)}`; t.push('Einmal pro Zug.'); taten.push(regler(1, e.verlegen.find(v => v.von === von).max), knopf('Verlegen', () => tun({ t: 'verlegen', von, nach, anzahl }), 'haupt')); }
-        else { titel = von ? 'Wohin damit?' : e.verlegen.length ? 'Truppen verlegen?' : 'Zug fertig'; t.push(von ? 'Tipp auf ein eigenes Gebiet.' : e.verlegen.length ? 'Einmal, wenn du willst.' : 'Mehr geht in dieser Runde nicht.'); }
+        else { titel = von ? 'Wohin damit?' : e.verlegen.length ? 'Truppen verlegen?' : 'Zug fertig'; t.push(von ? `${KLICK} auf ein eigenes Gebiet.` : e.verlegen.length ? 'Einmal, wenn du willst.' : 'Mehr geht in dieser Runde nicht.'); }
       }
       if (dran && e.zugEnde && !(arena?.offen && st.phase === 'angreifen')) taten.push(knopf('Zug beenden', () => tun({ t: 'zugEnde' }), von || st.phase !== 'verlegen' ? null : 'haupt'));
       const n = mich?.karten.length ?? 0, tauschbar = !!e.tauschen, imKampf = arena?.offen && st.phase === 'angreifen' && dran;
@@ -345,6 +347,28 @@ export function starten({ wurzel, regeln, look, netz, solo }) {
       pult.replaceChildren(...[h('div', { class: 'lage' }, zeichenP, h('div', { class: 'satz' }, h('h2', {}, titel), h('p', { 'aria-live': 'polite' }, t.join(' '))), rechts), taten.length ? h('div', { class: 'taten' }, taten) : null].filter(Boolean));
       if (fokusName) [...pult.querySelectorAll('button')].find(b => b.dataset.k === fokusName)?.focus({ preventScroll: true });
     }
+
+    // ---------- Tastatur am PC ----------
+    let haelt = null;
+    function taste(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+      const da = k => { const b = [...pult.querySelectorAll('button')].find(b => b.dataset.k === k); return b && !b.disabled ? b : null; }, druck = b => { if (!b) return; e.preventDefault(); if (pult.contains(document.activeElement)) document.activeElement.blur(); b.click(); };
+      if (e.key === ' ' || e.key === 'Enter') {
+        const f = document.activeElement, haupt = pult.querySelector('.haupt'); if (f?.matches?.('button:focus-visible') && f !== haupt) return; // selbst angesteuerter Knopf geht vor
+        e.preventDefault(); if (e.repeat || pult.inert || !haupt || haupt.disabled) return;
+        if (!haupt.halten) return druck(haupt); if (!laedt && !sendet) { haelt = haupt; haupt.halten(); } return;
+      }
+      if (pult.inert || laedt) return;
+      if (e.key === 'Escape') { if (da('Rückzug')) druck(da('Rückzug')); else if (von || nach) { von = nach = null; malen(); } }
+      else if (/^[123]$/.test(e.key)) druck(da('w' + e.key) ?? da(e.key + ' Würfel'));
+      else if (e.key === '+' || e.key === '-') druck(da(e.key === '+' ? 'plus' : 'minus'));
+      else if (e.key === 'a' || e.key === 'A') druck(da('alle')); else if (e.key === 's' || e.key === 'S') druck(da('Schnell')); else if (e.key === 'k' || e.key === 'K') druck(da('karten')); else if (e.key === 'm' || e.key === 'M') menue();
+      else { const r = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (r && brett.schieben) { e.preventDefault(); brett.schieben(...r); } }
+    }
+    const tasteHoch = e => { if ((e.key === ' ' || e.key === 'Enter') && haelt) { e.preventDefault(); const b = haelt; haelt = null; b.werfen(); } }, tasteWeg = () => { if (haelt) { const b = haelt; haelt = null; b.werfen(); } };
+    addEventListener('keydown', taste); addEventListener('keyup', tasteHoch); addEventListener('blur', tasteWeg);
+    if (brett3) brett3.info = (id, k) => { const st = schattenStand ?? P.stand; if (!st?.gebiete) return null; if (id) { const g = st.gebiete[id]; return [gn(id), g.sitz == null ? 'Noch frei' : `${name(g.sitz)}, ${truppen(g.truppen)}`]; }
+      if (!k) return null; const c = K.get(k), alle = karte.gebiete.filter(g => g.kontinent === k); return [`${c.name}: +${c.bonus} pro Zug`, `Du hast ${alle.filter(g => st.gebiete[g.id].sitz === ich).length} von ${alle.length} Gebieten`]; };
 
     // ---------- Fenster ----------
     function dialog(titel, ...inhalt) {
@@ -462,7 +486,7 @@ export function starten({ wurzel, regeln, look, netz, solo }) {
       willkommen: () => melden('Willkommen zurück, du spielst wieder selbst.', 5000),
       netzweg(w) { if (w !== offline) { offline = w; malen(); } },
       beschaeftigt: () => pumpt && !document.hidden,
-      stopp() { tot = true; schlange.length = 0; cancelAnimationFrame(bild); clearTimeout(meldUhr); pultBeob.disconnect(); brett.stopp(); document.querySelectorAll('dialog').forEach(d => d.remove()); }
+      stopp() { tot = true; haelt = null; removeEventListener('keydown', taste); removeEventListener('keyup', tasteHoch); removeEventListener('blur', tasteWeg); schlange.length = 0; cancelAnimationFrame(bild); clearTimeout(meldUhr); pultBeob.disconnect(); brett.stopp(); document.querySelectorAll('dialog').forEach(d => d.remove()); }
     };
   }
 

@@ -1,6 +1,8 @@
 // Vier Kleider für dieselbe Karte: gemalt auf eine Land- und eine Meer-Leinwand.
 import { kontinentGrenzen } from './karte.js';
 export const skins = {
+  edelholz: { name: 'Edelholz', neutral: '#8d8478', frei: '#c9a877', grund: '#1a0d07', seite: '#d9a441', metall: '#e3ae4c', farben: ['#cf2a30', '#e2a422', '#2b72c4', '#4d9a42', '#8250bd'], licht: 1.1, umgebung: .5, kante: '#c9963f',
+    arena: ['#123f3a', '#2c160b'], wuerfel: [['#c5262d', '#fff'], ['#2a6fbd', '#fff']], pfeil: '#ffd98a', rau: .0, rahmen: true, holz: true, schrift: ['Marcellus', '700', 'Jost', '500'], schild: ['rgba(38,18,8,.94)', '#fbe9c6', '#fff8e8'] },
   klassisch: { name: 'Klassisch', neutral: '#aebbb9', frei: '#e8dcc4', grund: '#0b5563', seite: '#2b1b3d', metall: '#fff0d4', farben: ['#f2557c', '#ffc93f', '#4aa8ff', '#6fd45f', '#b58cff'], licht: 1.05, umgebung: .5, kante: '#231432',
     arena: ['#4a2f69', '#2b1b3d'], wuerfel: [['#ff7a4d', '#2a1020'], ['#fff6e6', '#231432']], pfeil: '#ff7a4d', rau: .42 },
   spieltisch: { name: 'Spieltisch', neutral: '#9a9488', frei: '#d8c7a4', grund: '#2a160c', seite: '#5b3518', metall: '#e3b75c', farben: ['#c8324f', '#e0a01f', '#2f77bf', '#4c9440', '#7d58b8'], licht: 1.1, umgebung: .75, kante: '#3a2010',
@@ -10,6 +12,15 @@ export const skins = {
   schatzkarte: { name: 'Schatzkarte', neutral: '#9c9384', frei: '#e6d3a6', grund: '#33211a', seite: '#7a5230', metall: '#d8b36a', farben: ['#c4473d', '#d99a26', '#3d7f94', '#6d8b3c', '#815a86'], licht: 1.05, umgebung: .45, kante: '#4a2c1a',
     arena: ['#dcbf8a', '#6b4427'], wuerfel: [['#9c2f28', '#f7e6c0'], ['#f3e2bb', '#3b2415']], pfeil: '#8c1f1a', rau: .5, blatt: true }
 };
+/** Maserung aus Blender, grau, wird je Fläche eingefärbt. Fehlt das Bild, bleibt die Fläche glatt. */
+export const maserung = new Image(); export const holzBereit = new Promise(ok => { maserung.onload = maserung.onerror = () => ok(); maserung.src = new URL('holz.jpg', import.meta.url); });
+/** Fläche mit gebeiztem Holz füllen: `dreh` dreht die Faser, `zug` ist die Größe eines Bildes */
+export function beize(x, farbe, [X, Y, B, H], { dreh = 0, zug = 420, kraft = 1, vx = 0, vy = 0 } = {}) {
+  x.fillStyle = farbe; x.fillRect(X, Y, B, H); if (!maserung.naturalWidth) return; x.save(); x.beginPath(); x.rect(X, Y, B, H); x.clip(); x.globalCompositeOperation = 'multiply'; x.globalAlpha = kraft; x.translate(X + B / 2, Y + H / 2); x.rotate(dreh);
+  const r = Math.hypot(B, H) / 2, h = zug * 2 / 3; for (let i = Math.floor((-r - vx) / zug); i * zug + vx < r; i++) for (let j = Math.floor((-r - vy) / h); j * h + vy < r; j++) { x.save(); x.translate(i * zug + vx + zug / 2, j * h + vy + h / 2); x.scale(i & 1 ? -1 : 1, j & 1 ? -1 : 1); x.drawImage(maserung, -zug / 2 - .3, -h / 2 - .3, zug + .6, h + .6); x.restore(); }
+  x.restore();
+}
+export const mische = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 const _kasten = new Map();
 export function kasten(g) { let k = _kasten.get(g.id); if (!k) { const z = g.pfad.match(/-?[\d.]+/g).map(Number), xs = z.filter((_, i) => i % 2 === 0), ys = z.filter((_, i) => i % 2), x = Math.min(...xs), y = Math.min(...ys); _kasten.set(g.id, k = [x, y, Math.max(...xs) - x, Math.max(...ys) - y]); } return k; }
 export const RAND = 80; // Meer ragt über die Karte hinaus
@@ -60,7 +71,11 @@ export function maleLand(cv, skin, karte, P, stand, mass, nur) {
   const farbe = g => spielerFarbe(skin, stand[g.id].f);
   for (const g of gebiete) { const p = P.get(g.id), f = farbe(g), [ax, ay] = g.anker;
     x.save(); x.clip(p, 'evenodd');
-    if (skin === 'neon') {
+    if (skin === 'edelholz') { // Intarsien: jedes Gebiet ein eigenes Stück Holz mit eigener Faserrichtung
+      const k = kasten(g), n = karte.gebiete.indexOf(g), q = [k[0] - 4, k[1] - 4, k[2] + 8, k[3] + 8]; beize(x, mische(f, '#2a0d04', .14), q, { dreh: [-.16, .3, -.42, .1, .5, -.28][n % 6], zug: 460, vx: n * 71 % 400, vy: n * 113 % 280 });
+      x.globalCompositeOperation = 'soft-light'; const v = x.createRadialGradient(ax, ay, 8, ax, ay, 130); v.addColorStop(0, 'rgba(255,235,200,.5)'); v.addColorStop(1, 'rgba(30,8,0,.45)'); x.fillStyle = v; x.fillRect(...q); x.globalCompositeOperation = 'source-over';
+      x.strokeStyle = 'rgba(28,9,2,.3)'; x.lineWidth = 15; x.stroke(p); x.strokeStyle = 'rgba(28,9,2,.5)'; x.lineWidth = 6; x.stroke(p);
+    } else if (skin === 'neon') {
       x.fillStyle = '#0f0c20'; x.fillRect(0, 0, 1600, 900); x.globalAlpha = .26; x.fillStyle = f; x.fillRect(0, 0, 1600, 900);
       for (const [b, a] of [[44, .1], [28, .15], [15, .28], [7, .65]]) { x.globalAlpha = a; x.strokeStyle = f; x.lineWidth = b; x.stroke(p); }
       x.globalAlpha = 1; x.strokeStyle = '#ffffff'; x.lineWidth = 1.6; x.stroke(p);
@@ -84,9 +99,9 @@ export function maleLand(cv, skin, karte, P, stand, mass, nur) {
   }
   if (skin === 'spieltisch') rausch(x, 'soft-light', .55, 0, 0, 1600, 900);
   if (skin === 'klassisch') rausch(x, 'soft-light', .22, 0, 0, 1600, 900);
-  x.globalAlpha = skin === 'schatzkarte' ? .8 : .92; x.drawImage(kontinentBand(karte, P), 0, 0, 1600, 900); x.globalAlpha = 1;
+  x.globalAlpha = skin === 'edelholz' ? .5 : skin === 'schatzkarte' ? .8 : .92; x.drawImage(kontinentBand(karte, P), 0, 0, 1600, 900); x.globalAlpha = 1;
   // Kontinentgrenzen
-  x.strokeStyle = { neon: '#ffffff', schatzkarte: '#7c1f18', spieltisch: '#fff0c4', klassisch: '#fff6e6' }[skin]; x.lineWidth = skin === 'neon' ? 2.4 : 4;
+  x.strokeStyle = { neon: '#ffffff', schatzkarte: '#7c1f18', spieltisch: '#fff0c4', klassisch: '#fff6e6', edelholz: '#ffdf9a' }[skin]; x.lineWidth = skin === 'neon' ? 2.4 : skin === 'edelholz' ? 5 : 4;
   if (skin === 'schatzkarte') x.setLineDash([9, 7]); x.stroke(new Path2D(kontinentGrenzen)); x.setLineDash([]);
   x.restore();
 }
@@ -96,7 +111,11 @@ export function maleMeer(cv, skin, karte, P, mass) {
   const S = skins[skin], x = cv.getContext('2d'), W = 1600 + 2 * RAND, H = 900 + 2 * RAND; x.setTransform(mass, 0, 0, mass, RAND * mass, RAND * mass); x.lineJoin = x.lineCap = 'round';
   const alle = new Path2D(); for (const g of karte.gebiete) alle.addPath(P.get(g.id));
   const ring = (f, b, a = 1) => mal(x, () => { x.strokeStyle = f; x.lineWidth = b; x.stroke(alle); }, a);
-  x.fillStyle = { klassisch: '#0b5563', spieltisch: '#14444f', neon: '#07060f', schatzkarte: '#e2c68f' }[skin]; x.fillRect(-RAND, -RAND, W, H);
+  x.fillStyle = { klassisch: '#0b5563', spieltisch: '#14444f', neon: '#07060f', schatzkarte: '#e2c68f', edelholz: '#083642' }[skin]; x.fillRect(-RAND, -RAND, W, H);
+  if (skin === 'edelholz') { const v = x.createRadialGradient(800, 420, 200, 800, 450, 1050); v.addColorStop(0, '#0d5f6d'); v.addColorStop(1, '#052c3a'); x.fillStyle = v; x.fillRect(-RAND, -RAND, W, H);
+    ring('#1a7480', 64, .2); ring('#22838d', 38, .2); ring('#3a9fa3', 16, .22); rausch(x, 'soft-light', .75, -RAND, -RAND, W, H); rausch(x, 'overlay', .25, -500, -300, W * 1.7, H * 1.7);
+    x.strokeStyle = 'rgba(227,174,76,.13)'; x.lineWidth = 1.4; for (let i = 0; i <= 1600; i += 160) { x.beginPath(); x.moveTo(i, -40); x.lineTo(i, 940); x.stroke(); } for (let i = 130; i <= 900; i += 160) { x.beginPath(); x.moveTo(-40, i); x.lineTo(1640, i); x.stroke(); }
+    mal(x, () => kompass(x, 445, 640, 74, '#e3ae4c', '#0b3a45'), .55); x.strokeStyle = '#d9a441'; x.lineWidth = 4; x.strokeRect(-46, -46, 1692, 992); x.lineWidth = 1.5; x.strokeRect(-37, -37, 1674, 974); }
   if (skin === 'klassisch') { ring('#10626f', 62); ring('#17727f', 38); ring('#2a94a0', 18); }
   if (skin === 'spieltisch') { ring('#1b5561', 66); ring('#236672', 40); ring('#3a8088', 18); rausch(x, 'soft-light', .8, -RAND, -RAND, W, H);
     x.strokeStyle = 'rgba(240,206,130,.16)'; x.lineWidth = 1.5; for (let i = 0; i <= 1600; i += 100) { x.beginPath(); x.moveTo(i, -40); x.lineTo(i, 940); x.stroke(); } for (let i = 0; i <= 900; i += 100) { x.beginPath(); x.moveTo(-40, i); x.lineTo(1640, i); x.stroke(); }
@@ -112,9 +131,9 @@ export function maleMeer(cv, skin, karte, P, mass) {
     const v = x.createRadialGradient(800, 450, 520, 800, 450, 1060); v.addColorStop(0, 'rgba(110,62,20,0)'); v.addColorStop(1, 'rgba(82,40,12,.62)'); x.fillStyle = v; x.fillRect(-RAND, -RAND, W, H);
     x.strokeStyle = '#5a3319'; x.lineWidth = 3; x.strokeRect(-34, -34, 1668, 968); x.setLineDash([26, 26]); x.lineWidth = 7; x.strokeRect(-43, -43, 1686, 986); x.setLineDash([]); }
   // Seewege
-  x.strokeStyle = { neon: '#8fe9ff', schatzkarte: '#8c1f1a', spieltisch: '#f0ce82', klassisch: '#fff6e6' }[skin]; x.lineWidth = 4; x.setLineDash(skin === 'schatzkarte' ? [10, 9] : [.1, 9]);
+  x.strokeStyle = { neon: '#8fe9ff', schatzkarte: '#8c1f1a', spieltisch: '#f0ce82', klassisch: '#fff6e6', edelholz: '#ffd98a' }[skin]; x.lineWidth = 4; x.setLineDash(skin === 'schatzkarte' ? [10, 9] : [.1, 9]);
   for (const s of karte.seewege) for (const p of s.pfade) x.stroke(new Path2D(p)); x.setLineDash([]);
 }
-function kompass(x, X, Y, r) { x.save(); x.translate(X, Y); x.strokeStyle = '#4a2612'; x.lineWidth = 2; for (const q of [.62, .7]) { x.beginPath(); x.arc(0, 0, r * q, 0, 7); x.stroke(); }
-  for (let i = 0; i < 8; i++) { const l = i % 2 ? r * .62 : r; x.save(); x.rotate(i * Math.PI / 4); for (const s of [-1, 1]) { x.beginPath(); x.moveTo(0, -l); x.lineTo(s * r * .15, -r * .15); x.lineTo(0, 0); x.closePath(); x.fillStyle = s < 0 ? (i ? '#4a2612' : '#8c1f1a') : '#f0dcae'; x.fill(); x.stroke(); } x.restore(); }
-  x.fillStyle = '#4a2612'; x.font = '20px Lilita, sans-serif'; x.textAlign = 'center'; x.fillText('N', 0, -r - 7); x.restore(); }
+function kompass(x, X, Y, r, dunkel = '#4a2612', hellF) { x.save(); x.translate(X, Y); x.strokeStyle = dunkel; x.lineWidth = 2; for (const q of [.62, .7]) { x.beginPath(); x.arc(0, 0, r * q, 0, 7); x.stroke(); }
+  for (let i = 0; i < 8; i++) { const l = i % 2 ? r * .62 : r; x.save(); x.rotate(i * Math.PI / 4); for (const s of [-1, 1]) { x.beginPath(); x.moveTo(0, -l); x.lineTo(s * r * .15, -r * .15); x.lineTo(0, 0); x.closePath(); x.fillStyle = s < 0 ? (i ? dunkel : hellF ? dunkel : '#8c1f1a') : hellF ?? '#f0dcae'; x.fill(); x.stroke(); } x.restore(); }
+  x.fillStyle = dunkel; x.font = hellF ? '22px Marcellus, serif' : '20px Lilita, sans-serif'; x.textAlign = 'center'; x.fillText('N', 0, -r - 7); x.restore(); }

@@ -102,7 +102,10 @@ case 'erstellen': {
   $k = schluessel($in->schluessel ?? null); $o = optionen($in->optionen ?? null);
   aufraeumen(); if (count(glob("$dir/*.log") ?: []) >= MAX_RAEUME) kaputt('zuVieleRaeume');
   for ($i = 0, $h = false; $i < 50 && !$h; $i++) {
-    $code = ''; for ($j = 0; $j < 4; $j++) $code .= ABC[random_int(0, 23)];
+    // Code kommt aus dem Schlüssel: Ging die Antwort verloren, findet der neue Versuch denselben Raum statt einen zweiten anzulegen.
+    $w = hash('sha256', "$k $i", true); $code = ''; for ($j = 0; $j < 4; $j++) $code .= ABC[ord($w[$j]) % 24];
+    $r = is_file("$dir/$code.json") ? json_decode((string) @file_get_contents("$dir/$code.json"), true) : null;
+    foreach ($r['plaetze'] ?? [] as $p) if ($p['art'] === 'mensch' && hash_equals($p['k'], $k)) { gesehen($code, $p['sitz']); raus(['ok' => true, 'zugang' => ['code' => $code, 'sitz' => $p['sitz']], 'raum' => sicht($r)]); }
     $h = @fopen("$dir/$code.log", 'xb'); // x: klappt nur, wenn es den Raum noch nicht gibt
   }
   if (!$h) kaputt('code');

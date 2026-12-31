@@ -10,7 +10,7 @@ let basis; const teile = new Map(), bilder = new THREE.TextureLoader();
 let PFAD = 'teile/';
 
 export async function ladeBasis(pfad = 'teile/') {
-  PFAD = pfad; const r = await fetch(PFAD + 'bewegung.json' + '?v=0.3'); if (!r.ok) throw new Error('bewegung.json ' + r.status);
+  PFAD = pfad; const r = await fetch(PFAD + 'bewegung.json' + '?v=0.4'); if (!r.ok) throw new Error('bewegung.json ' + r.status);
   const j = await r.json(), l = new GLTFLoader(), clips = {};
   for (const k of ['UAL1_Standard', 'UAL2_Standard']) { const g = await l.parseAsync(Uint8Array.from(atob(j[k]), c => c.charCodeAt(0)).buffer, ''); for (const a of g.animations) { clips[a.name] = a; for (const t of a.tracks) if (t.name === 'pelvis.position') for (let i = 0; i < t.values.length; i += 3) { t.values[i + 1] -= .007; t.values[i + 2] += .03; } } }   // Figur ist etwas größer als die Vorlage der Bewegungen
   const inv = {}, geh = (n, M) => { const W = M.clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(...n.t), new THREE.Quaternion(...n.r), new THREE.Vector3(...n.s))); inv[n.n] = W.clone().invert(); n.k.forEach(c => geh(c, W)); }; geh(j.baum, new THREE.Matrix4());
@@ -20,7 +20,7 @@ const blob = b => URL.createObjectURL(new Blob([Uint8Array.from(atob(b), c => c.
 const bild = async (b64, farbe) => { const u = blob(b64), t = await bilder.loadAsync(u); URL.revokeObjectURL(u); t.flipY = false; t.anisotropy = 4; if (farbe) t.colorSpace = THREE.SRGBColorSpace; return t; };
 export function ladeTeil(id) {   // lädt Netz und drei Bilder, jedes Teil nur einmal
   if (!teile.has(id)) teile.set(id, (async () => {
-    const r = await fetch(`${PFAD}${id}.json` + '?v=0.3'); if (!r.ok) throw new Error(id + ' ' + r.status); const j = await r.json(), [map, normalMap, orm] = await Promise.all([bild(j.farbe, true), bild(j.relief), bild(j.stoff)]);
+    const r = await fetch(`${PFAD}${id}.json` + '?v=0.4'); if (!r.ok) throw new Error(id + ' ' + r.status); const j = await r.json(), [map, normalMap, orm] = await Promise.all([bild(j.farbe, true), bild(j.relief), bild(j.stoff)]);
     const b = Uint8Array.from(atob(j.b), c => c.charCodeAt(0)).buffer, n = j.n, g = new THREE.BufferGeometry(); let o = 0;
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(b, 0, n * 3), 3)); o = n * 12;
     g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(b, o, n * 2), 2)); o += n * 8;

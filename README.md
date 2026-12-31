@@ -36,6 +36,8 @@ bubatzbande.de zeigt eine Spielauswahl mit mehreren Spielen:
 
 - **Sonnfurt** (`site/sonnfurt/`, Geheim-Testphase v0.1): Fantasy-Rollenspiel fürs Handy, komplett eigenständig (eigenes Three.js, eigene Schriften, keine Bande-Figuren). Dorf Sonnfurt plus Level 1 „Der alte Grenzweg“ mit Boss. Quelle liegt im Projekt „Mmorpg“, hier nur die spielbare Kopie. Spielstand nur auf dem Gerät (`sonnfurt`). Von der Seite hängt es nur an der Freischaltung (`BB.secret('sf')`), dem Eintrag in `games.js` und dem Code-Hash in `api/bb.php`.
 
+- **Weltbande** (`site/weltbande/`, Geheim-Testphase v0.2): Strategie-Brettspiel für 2 bis 5, gegen Bots oder online per Raum-Code. Eigene Karte (SVG), eigener Look, keine fremden Server. `regeln.js` = Regeln, `bot.js` = Bots, `karte.js` = Karte, `oberflaeche.js` = Lobby und Spielfeld, `netz.php` = Räume und Spielleitung online: Der Server würfelt und prüft mit `regeln.php` (gleiche Regeln und Bots wie in JS, immer beide zusammen ändern) und schickt jedem nur, was er sehen darf (legt `rooms/` selbst an, Räume verfallen nach 7 Tagen). Tests liegen im Projektordner, nicht im Repo. An der Seite hängt nur die Freischaltung (`BB.secret('wb')`), der Eintrag in `games.js` und der Code-Hash in `api/bb.php`.
+
 **Mario-Schleuse:** Mario pusht nur auf den Branch `mario`; `.github/workflows/mario-schleuse.yml` übernimmt davon ausschließlich `site/kraeuterhoehle/` nach master (Regeln in `CLAUDE.md`).
 
 **Lofi-Radio (Startseite):** `site/lofi.js` erzeugt Lofi-Hintergrundmusik live per Web Audio (keine Audiodatei, kein Copyright). Startet beim ersten Antippen, 🎵-Knopf oben zum An/Aus (`bb_lofi`), Lautstärke = Musik-Regler.

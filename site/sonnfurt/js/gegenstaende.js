@@ -77,14 +77,41 @@ export const SKILLS = {
   wall: { name: 'Sonnenwall', ab: 6, abkling: 24, text: 'Schluckt 5 Sekunden lang 60 % Schaden und explodiert dann.', drei: 'heilt dich um den halben geschluckten Schaden', schaden: 26, dauer: .45, wirkt: 5, radius: 4.2 },
 };
 export const rangMal = r => 1 + (r - 1) * .2;
-export const punkteFrei = s => s.stufe - 1 - Object.values(s.raenge).reduce((a, r) => a + r - 1, 0);
+// Passive Knoten im Skill-Baum: w = Wert je Rang (siehe WERTE), sonst eigene Regel in sim.js
+export const PASSIV = {
+  hand: { name: 'Schwere Hand', max: 3, w: ['schaden', 3], text: 'Deine Schläge und Skills treffen härter.' },
+  auge: { name: 'Falkenauge', max: 3, w: ['krit', 2], text: 'Du triffst öfter die Stelle, an der es wehtut.' },
+  henker: { name: 'Gnadenstoß', max: 2, je: 15, einheit: '% Schaden gegen Gegner unter 30 % Leben', text: 'Wer schon wankt, fällt schneller.' },
+  haut: { name: 'Eisenhaut', max: 3, w: ['schutz', 2], text: 'Treffer tun dir weniger weh.' },
+  fuss: { name: 'Leichter Tritt', max: 2, w: ['tempo', 2.5], text: 'Du läufst schneller, auch in voller Rüstung.' },
+  standfest: { name: 'Standfest', max: 2, je: 25, einheit: '% mehr Zeit für den perfekten Block', text: 'Du liest den Schlag, bevor er kommt.' },
+  atem: { name: 'Langer Atem', max: 3, w: ['ausdauer', 8], text: 'Mehr Ausdauer zum Blocken und Ausweichen.' },
+  herz: { name: 'Löwenherz', max: 3, w: ['leben', 15], text: 'Du hältst mehr aus.' },
+  segen: { name: 'Segen der Sonne', max: 3, w: ['abkling', 3], text: 'Deine Skills sind schneller wieder bereit.' },
+};
+// Der Baum: t = Stufe im Baum, r = Lage quer dazu, von = Voraussetzung, ab = Heldenstufe. Drei Zweige: Klinge, Schild, Sonne
+export const BAUM = {
+  wirbel: { t: 0, r: 2, ab: 1 },
+  stoss: { t: 1, r: 2, von: 'wirbel', ab: 2 }, sprung: { t: 1, r: .5, von: 'wirbel', ab: 3 }, ruf: { t: 1, r: 3.5, von: 'wirbel', ab: 5 },
+  wurf: { t: 2, r: 2, von: 'stoss', ab: 4 }, hand: { t: 2, r: 0, von: 'sprung', ab: 4 }, auge: { t: 2, r: 1, von: 'sprung', ab: 5 }, atem: { t: 2, r: 3, von: 'ruf', ab: 6 }, wall: { t: 2, r: 4, von: 'ruf', ab: 6 },
+  haut: { t: 3, r: 1.5, von: 'wurf', ab: 5 }, fuss: { t: 3, r: 2.5, von: 'wurf', ab: 6 }, henker: { t: 3, r: .5, von: 'auge', ab: 7 }, herz: { t: 3, r: 3.7, von: 'wall', ab: 7 },
+  standfest: { t: 4, r: 1.5, von: 'haut', ab: 7 }, segen: { t: 4, r: 3.7, von: 'herz', ab: 8 },
+};
+export const rangVon = (s, k) => (k in SKILLS ? s.raenge[k] : s.passiv?.[k]) || 0, rangMax = k => k in SKILLS ? MAXRANG : PASSIV[k].max, knotenName = k => (SKILLS[k] || PASSIV[k]).name;
+// 2 Punkte je Stufe, Wirbel Rang 1 ist geschenkt. Alte Spielstände (Skills automatisch, 1 Punkt je Stufe) passen immer hinein.
+export const punkteFrei = s => 2 * (s.stufe - 1) + 1 - Object.keys(BAUM).reduce((a, k) => a + rangVon(s, k), 0);
+export function sperre(s, k) {   // null = Punkt kann gesetzt werden, sonst der Grund
+  const B = BAUM[k]; if (!B) return 'Unbekannt'; if (rangVon(s, k) >= rangMax(k)) return 'Voll ausgebaut'; if (B.von && !rangVon(s, B.von) && !rangVon(s, k)) return `Braucht zuerst ${knotenName(B.von)}`; if (s.stufe < B.ab) return `Ab Stufe ${B.ab}`; return punkteFrei(s) < 1 ? 'Kein Skillpunkt frei' : null;
+}
 
 // Alte Spielstände ergänzen und kaputte Einträge aussortieren
 export function pruefeStand(s) {
   const gut = g => g && FORMEN[g.f] && SELTEN[g.q] && g.w && g.s > 0;
   s.tasche = (Array.isArray(s.tasche) ? s.tasche : []).filter(gut).slice(0, PLATZ); s.an = s.an || {}; for (const k of Object.keys(s.an)) if (!SLOTS[k] || !gut(s.an[k]) || FORMEN[s.an[k].f].slot !== k) delete s.an[k];
   s.raenge = s.raenge || {}; s.plaetze = Array.isArray(s.plaetze) ? s.plaetze : ['wirbel', null, null]; while (s.plaetze.length < PLAETZE) s.plaetze.push(null);
-  for (const [k, S] of Object.entries(SKILLS)) if (s.stufe >= S.ab && !s.raenge[k]) { s.raenge[k] = 1; const i = s.plaetze.indexOf(null); if (i >= 0 && !s.plaetze.includes(k)) s.plaetze[i] = k; }
+  for (const k in s.raenge) if (!SKILLS[k] || !(s.raenge[k] > 0)) delete s.raenge[k]; else s.raenge[k] = Math.min(MAXRANG, s.raenge[k] | 0); s.raenge.wirbel = s.raenge.wirbel || 1;
+  s.passiv = s.passiv && typeof s.passiv === 'object' ? s.passiv : {}; for (const k in s.passiv) if (!PASSIV[k] || !(s.passiv[k] > 0)) delete s.passiv[k]; else s.passiv[k] = Math.min(PASSIV[k].max, s.passiv[k] | 0); if (punkteFrei(s) < 0) s.passiv = {};
+  s.plaetze = s.plaetze.map((k, i, l) => s.raenge[k] && l.indexOf(k) === i ? k : null); if (!s.plaetze.some(Boolean)) s.plaetze[0] = 'wirbel';
   if (!s.start) { s.start = true; if (!s.an.waffe) s.an.waffe = wuerfle(() => .5, 1, { form: 'waffe_01' }); }   // jeder Krieger beginnt mit dem Holzschwert
   if (s.klinge && !s.klingeDa) { s.klingeDa = true; const g = wuerfle(() => .5, Math.max(2, s.stufe), { form: 'sonne' }); const alt = s.an.waffe; s.an.waffe = g; if (alt) s.tasche.push(alt); }   // Truhe aus Version 0.1
   return s;

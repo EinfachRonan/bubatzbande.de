@@ -3,6 +3,7 @@
 import { figurGeo, figurArt, wuerfelGeo, wuerfelMat, augeOben } from './figuren.js';
 import { skins, spielerFarbe, kasten, maleLand, maleMeer, holz, rauschen, RAND } from './skins.js';
 import { kontinentSchilder } from './karte.js';
+import { fall } from './wurfphysik.js';
 
 export function brett3d({ karte, zeichen }) {
 const T = window.THREE, V = (x, y, z) => new T.Vector3(x, y, z);
@@ -213,14 +214,17 @@ function ruhe() { heerAuf(); balken.forEach(b => b.visible = false); bahnen.forE
 /* Würfel in der Hand: schweben und drehen sich, bis das Ergebnis da ist. Kraft wächst beim Halten und ist nur Show. */
 let schweb = null, letzter = null;
 const mitteT = V(0, 0, bahnZ(1)), platzZiel = i => { if (art !== 'figuren') return wPlatz(i); if (i === 2) { const L = heer[0][0]; return L ? V(L.position.x, 4.7, L.position.z) : V(-5, 1, 0); } const m = kaempfer[i < 3 ? 0 : 1][i % 3]; return m ? V(m.position.x, m.position.y + 4.2, m.position.z) : V(i < 3 ? -4 : 4, 4.2, kampfZ(i % 3)); };
+/** Hier schüttelt eine Seite ihre Würfel, dort fallen sie hin */
+const hand3 = s => art === 'figuren' ? V(seite(s) * 2.4, 3.4, breit ? 3.4 : 8.2) : V(seite(s) * 2.75, 2.6, bahnZ(1) - .2), WGR = .85;
+const fallFeld = () => art === 'figuren' ? { x: 0, z: breit ? 3.6 : 8.4, hx: breit ? 2.7 : 4.2, hz: breit ? 4.3 : 2.9, y: 0 } : { x: 0, z: bahnZ(1), hx: 4.5, hz: 4.25, y: .06 };
 function schwebSchritt(t) {
   const s = schweb, dt = Math.min(50, t - s.t); s.t = t; s.kraft = Math.min(1, s.halten ? s.kraft + dt / 1800 : s.kraft); s.wink += dt / 1000 * (3 + 9 * s.kraft); const z = art === 'figuren', an = Math.min(1, (t - s.t0) / 260), k = s.kraft;
-  s.ids.forEach((i, n) => { const w = wuerfel[i], q = platzZiel(i), a = s.wink + n * Math.PI * 2 / s.ids.length, r0 = z ? .35 + .4 * k : 1.25 + .5 * k, c = z ? q : V(i < 3 ? -2.75 : 2.75, 0, bahnZ(1) - .2), zit = k > .55 ? (k - .55) * .5 : 0;
-    w.position.set(c.x + Math.cos(a) * r0 + (Math.random() - .5) * zit, (z ? q.y + .5 : 2.6) + (1.1 + .9 * k) * an + Math.sin(s.wink * 1.7 + n) * .25 + (Math.random() - .5) * zit, c.z + Math.sin(a) * r0 + (Math.random() - .5) * zit);
+  s.ids.forEach((i, n) => { const w = wuerfel[i], q = hand3(i < 3 ? 0 : 1), a = s.wink + n * Math.PI * 2 / s.ids.length, r0 = (z ? 1.05 : 1.25) + (z ? .3 : .5) * k, c = q, zit = k > .55 ? (k - .55) * .5 : 0;
+    w.position.set(c.x + Math.cos(a) * r0 + (Math.random() - .5) * zit, q.y + (1.1 + .9 * k) * an + Math.sin(s.wink * 1.7 + n) * .25 + (Math.random() - .5) * zit, c.z + Math.sin(a) * r0 + (Math.random() - .5) * zit);
     w.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(V(Math.sin(n * 2 + 1), .5, Math.cos(n * 2 + 1)).normalize(), dt / 1000 * (5 + 19 * k))); });
   neu();
 }
-function laden(seiteNr, anzahl) { if (!kampf || kampf.laeuft) return; ruhe(); erg.replaceChildren(); schweb = { ids: Array.from({ length: anzahl }, (_, i) => seiteNr * 3 + i), kraft: 0, halten: true, wink: 0, t: performance.now(), t0: performance.now() }; schweb.ids.forEach(i => { const w = wuerfel[i]; w.visible = true; w.scale.setScalar(art === 'figuren' ? .62 : 1); w.quaternion.copy(augeOben(1 + i)); }); neu(); }
+function laden(seiteNr, anzahl) { if (!kampf || kampf.laeuft) return; ruhe(); erg.replaceChildren(); schweb = { ids: Array.from({ length: anzahl }, (_, i) => seiteNr * 3 + i), kraft: 0, halten: true, wink: 0, t: performance.now(), t0: performance.now() }; schweb.ids.forEach(i => { const w = wuerfel[i]; w.visible = true; w.scale.setScalar(art === 'figuren' ? WGR : 1); w.quaternion.copy(augeOben(1 + i)); }); neu(); }
 const loslassen = () => { if (schweb) schweb.halten = false; };
 function fallenlassen() { if (!schweb) return; schweb = null; ruhe(); }
 
@@ -232,17 +236,21 @@ async function wurf(x, schnell, wieder) {
   const { A, B } = kampf; if (wieder) { A.n = wieder.an; B.n = wieder.dn; x = wieder; }
   const { a, d } = x, fk = art === 'figuren', S = skins[skin], kraft = schweb?.kraft ?? .25; letzter = { a, d, an: A.n, dn: B.n }; kampf.laeuft = true;
   const hand = new Set(schweb?.ids ?? []); schweb = null; sag(); akopf(); if (!hand.size) ruhe();
-  const werte = [a[0], a[1], a[2], d[0], d[1]], gr = fk ? .62 : 1, richt = fk ? new T.Quaternion().setFromUnitVectors(V(0, 1, 0), acam.position.clone().sub(V(0, 4, 1)).normalize()) : null;
-  const start = wuerfel.map((w, i) => { w.visible = !!werte[i]; if (!werte[i]) return null; daempf(w, 1); w.scale.setScalar(gr); const s = i < 3 ? 0 : 1, q = augeOben(werte[i]).premultiply(new T.Quaternion().setFromAxisAngle(V(0, 1, 0), fk ? 0 : (Math.random() - .5) * .16)); if (richt) q.premultiply(richt);
-    if (!hand.has(i)) { w.position.copy(fk ? platzZiel(i) : V(seite(s) * (4.6 + (i % 3) * .3), 1.2, bahnZ(i % 3) + 1)); w.quaternion.copy(augeOben(1 + i)); }
-    return { q, q0: w.quaternion.clone(), p0: w.position.clone(), achse: V(Math.random() - .5, .35, seite(s)).normalize(), dreh: -seite(s) * Math.PI * 2 * (2 + Math.round(kraft * 3)), sinn: seite(s) }; });
-  if (!fk) neu();
-  // Hochspringen, eine Runde drehen, landen, zweimal nachhüpfen
-  const hoehe = (fk ? 2.2 : 4) + (fk ? 1 : 2.6) * kraft, hops = [[0, .6, 1], [.6, .82, .26], [.82, .96, .07]];
-  await lauf(schnell ? 260 : 1550 + 550 * kraft, t => wuerfel.forEach((w, i) => { const s = start[i]; if (!s) return; const u = Math.max(0, Math.min(1, (t - (i % 3) * .035) / .93)), z = platzZiel(i), m = weich(Math.min(1, u / .6)), hop = hops.find(h => u < h[1]), v = hop ? (u - hop[0]) / (hop[1] - hop[0]) : 0;
-    const c = fk ? z : mitteT, dx = s.p0.x - c.x, dz = s.p0.z - c.z, R = Math.min(fk ? .9 : 3.2, Math.max(fk ? .5 : 1.6, Math.hypot(dx, dz))), a0 = Math.atan2(dz, dx) + s.sinn * Math.PI * 2 * Math.min(1, u / .6), anlauf = Math.min(1, u / .15), kx = c.x + Math.cos(a0) * R, kz = c.z + Math.sin(a0) * R;
-    const px = s.p0.x + (kx - s.p0.x) * anlauf, pz = s.p0.z + (kz - s.p0.z) * anlauf; w.position.set(px + (z.x - px) * m, s.p0.y + (z.y - s.p0.y) * m + (hop ? 4 * v * (1 - v) * hoehe * hop[2] : 0), pz + (z.z - pz) * m);
-    const e = Math.min(1, u / .9), rest = (1 - e) ** 1.7; w.quaternion.copy(s.q0).slerp(s.q, weich(Math.min(1, u / .8))).premultiply(new T.Quaternion().setFromAxisAngle(s.achse, s.dreh * rest)); }));
+  const werte = [a[0], a[1], a[2], d[0], d[1]], ids = [0, 1, 2, 3, 4].filter(i => werte[i]), gross = fk ? WGR : 1, gr = fk ? .62 : 1, richt = fk ? new T.Quaternion().setFromUnitVectors(V(0, 1, 0), acam.position.clone().sub(V(0, 4, 1)).normalize()) : null;
+  wuerfel.forEach((w, i) => { w.visible = !!werte[i]; if (!werte[i]) return; daempf(w, 1); w.scale.setScalar(gross); if (!hand.has(i)) { const s = i < 3 ? 0 : 1, n = i % 3 * 2.1; w.position.copy(hand3(s)).add(V(Math.cos(n) * 1.1, .8, Math.sin(n) * 1.1)); w.quaternion.setFromEuler(new T.Euler(n, i * 1.7, n * 2)); } });
+  // Ziel nach dem Wurf: sortiert nebeneinander, der höchste zuerst. Gedreht wird nur so weit wie nötig.
+  const zielQ = (i, von) => { const q = augeOben(werte[i]), k = [0, 1, 2, 3].map(n => new T.Quaternion().setFromAxisAngle(V(0, 1, 0), n * Math.PI / 2 + (fk ? 0 : (Math.random() - .5) * .16)).multiply(q)).sort((x, y) => Math.abs(y.dot(von)) - Math.abs(x.dot(von)))[0]; return richt ? k.premultiply(richt) : k; };
+  if (schnell || ruhig) { const st = ids.map(i => ({ i, p: wuerfel[i].position.clone(), q0: wuerfel[i].quaternion.clone(), q: zielQ(i, wuerfel[i].quaternion) }));
+    await lauf(260, t => st.forEach(s => { const w = wuerfel[s.i], z = platzZiel(s.i), m = weich(t); w.position.lerpVectors(s.p, z, m); w.position.y += Math.sin(Math.PI * t) * 1.5; w.quaternion.copy(s.q0).slerp(s.q, m); w.scale.setScalar(gross + (gr - gross) * m); })); }
+  else {
+    // Hochwerfen, fallen, aufprallen, abspringen, ausrollen, liegen bleiben
+    const z = (x = 1) => (Math.random() - .5) * 2 * x, f = fall(() => ids.map(i => { const s = i < 3 ? 0 : 1; return { p: wuerfel[i].position.clone(), q: wuerfel[i].quaternion.clone(), v: V(-seite(s) * (fk ? 2.5 + 2 * kraft : 4 + 4 * kraft) + z(1.5), 11 + (fk ? 5 : 8) * kraft + z(1.5), z(3.5)), w: V(z(9), z(6), seite(s) * (9 + 9 * kraft) + z(4)) }; }), ids.map(i => werte[i]), fallFeld(), 2.15 * gross, .36 * gross);
+    await lauf(f.ms, t => ids.forEach((i, n) => f.zeige(t, n, wuerfel[i]))); if (!kampf) return;
+    ids.forEach((i, n) => { wuerfel[i].position.copy(f.ende[n].p); wuerfel[i].quaternion.copy(f.ende[n].q); }); neu(); await warte(eile ? 40 : 320); if (!kampf) return;
+    const st = ids.map((i, n) => ({ i, p: f.ende[n].p, q0: f.ende[n].q, q: zielQ(i, f.ende[n].q) }));
+    await lauf(420, t => st.forEach((s, n) => { const w = wuerfel[s.i], m = weich(t), zp = platzZiel(s.i); w.position.lerpVectors(s.p, zp, m); w.position.y += Math.sin(Math.PI * t) * (fk ? .8 : 1.6 + n * .25); w.quaternion.copy(s.q0).slerp(s.q, m); w.scale.setScalar(gross + (gr - gross) * m); }));
+  }
+  if (!kampf) return;
   for (let i = d.length; i < a.length; i++) { daempf(wuerfel[i], .45); if (!fk) wuerfel[i].scale.setScalar(.72); } neu();
   if (!schnell) await warte(eile ? 60 : 350); let va = 0, vd = 0;
   for (let i = 0; i < Math.min(a.length, d.length); i++) { if (!kampf) return; const g = a[i] > d[i], s = g ? 0 : 1; g ? vd++ : va++; g ? B.n-- : A.n--;

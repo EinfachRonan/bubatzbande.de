@@ -373,9 +373,18 @@ export function starten({ wurzel, regeln, look, netz, solo }) {
       const zeichnen = () => { const ok = !!passt(); karten.forEach(b => { const an = gewaehlt.has(b.dataset.karte); b.setAttribute('aria-pressed', String(an)); b.classList.toggle('passt', an && ok); }); los.disabled = !ok; const eigen = [...gewaehlt].filter(k => P.stand.gebiete[k]?.sitz === ich);
         extra.textContent = !gewaehlt.size ? 'Leuchtende Karten passen in einen Satz.' : !ok ? (gewaehlt.size === 3 ? 'Das ist kein Satz. Drei gleiche oder drei verschiedene.' : 'Such dir drei Karten aus.') : eigen.length ? `Satz passt! 2 Truppen extra gehen nach ${gn(eigen[0])}.` + (eigen.length > 1 ? ' Anderes Gebiet? Tipp dessen Karte zuerst an.' : '') : 'Satz passt!'; };
       const zahl = z => mich.karten.filter(k => symbolVon(k) === z).length;
+      // Symbol antippen: Was fehlt noch zum Satz und was bringt er gerade?
+      const jok = zahl('joker'), info = h('div', { class: 'satzinfo', role: 'status', hidden: true }), sorten = ['a', 'b', 'c'];
+      const reihe = (text, plaetze, da) => { let j = jok; const voll = plaetze.map((z, i) => da[i] ? 'da' : j-- > 0 ? 'joker' : ''), fehlt = voll.filter(v => !v).length;
+        return h('div', { class: 'satzreihe' + (fehlt ? '' : ' voll') }, h('span', { class: 'plaetze', 'aria-hidden': 'true' }, plaetze.map((z, i) => h('i', { class: voll[i] || null, style: `--sf:${symbolFarbe[voll[i] === 'joker' ? 'joker' : z]}` }, baustein(symbolBild(voll[i] === 'joker' ? 'joker' : z))))),
+          h('span', {}, h('b', {}, text), h('small', {}, fehlt ? `${fehlt === 1 ? 'Fehlt' : 'Fehlen'} noch ${fehlt}` : 'Komplett!')), h('strong', {}, `+${wert}`)); };
+      const knoepfe = [...sorten, 'joker'].map(z => h('button', { style: `--sf:${symbolFarbe[z]}`, class: zahl(z) ? null : 'null', 'aria-expanded': 'false', 'aria-label': `${look.symbole[z].name}: ${zahl(z)}, Satz ansehen`, onclick: e => {
+        const auf = e.currentTarget.getAttribute('aria-expanded') === 'true'; knoepfe.forEach(b => b.setAttribute('aria-expanded', 'false')); info.hidden = auf; hinweis.hidden = !auf; if (auf) return; e.currentTarget.setAttribute('aria-expanded', 'true');
+        info.replaceChildren(...[z !== 'joker' && reihe('3 gleiche', [z, z, z], [1, 2, 3].map(i => zahl(z) >= i)), reihe('3 verschiedene', sorten, sorten.map(s => zahl(s) > 0)),
+          h('p', {}, `Jeder Satz bringt gerade ${wert} Truppen, nach dem nächsten Tausch ${satzWert(P.stand.getauschteSaetze + 1)}. ${z === 'joker' ? 'Der' : 'Ein'} Joker ersetzt jedes Symbol. Zeigt eine Karte dein Gebiet, gibt es 2 extra.`)].filter(Boolean)); } }, baustein(symbolBild(z)), h('b', {}, zahl(z))));
+      const hinweis = h('p', {}, !karten.length ? 'Noch keine Karten. Eroberst du in deinem Zug ein Gebiet, bekommst du danach eine.' : `Drei gleiche oder drei verschiedene sind ein Satz. Der nächste bringt ${wert} Truppen.`);
       const zu = dialog('Deine Karten',
-        h('div', { class: 'zaehler' }, ['a', 'b', 'c', 'joker'].map(z => h('span', { style: `--sf:${symbolFarbe[z]}`, class: zahl(z) ? null : 'null', title: look.symbole[z].name }, baustein(symbolBild(z)), h('b', {}, zahl(z))))),
-        h('p', {}, !karten.length ? 'Noch keine Karten. Eroberst du in deinem Zug ein Gebiet, bekommst du danach eine.' : `Drei gleiche oder drei verschiedene sind ein Satz. Der nächste bringt ${wert} Truppen.`),
+        h('div', { class: 'zaehler' }, knoepfe), info, hinweis,
         karten.length > 0 && h('div', { class: 'karten' }, karten),
         saetze.length > 0 ? extra : karten.length > 0 && h('p', { class: 'leise' }, P.stand.wartetAuf === ich && P.stand.phase === 'verstaerken' ? 'Noch kein Satz dabei.' : 'Tauschen geht am Anfang deines Zugs.'),
         saetze.length > 0 && h('div', { class: 'taten' }, h('button', { onclick: () => { gewaehlt.clear(); saetze[0].forEach(k => gewaehlt.add(k)); zeichnen(); } }, 'Satz vorschlagen'), los),

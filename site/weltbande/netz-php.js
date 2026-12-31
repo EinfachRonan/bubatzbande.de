@@ -1,8 +1,8 @@
-// Netz für die Webseite: redet mit netz.php im selben Ordner. Verhalten wie vertrag/netz-lokal.js.
+// Netz für die Webseite: redet mit netz.php im selben Ordner. Gespielt wird auf dem Server, dazu gehört partie-server.js.
 import { neuerZufall } from './vertrag/zufall.js';
 const offline = { ok: false, grund: 'offline' };
 
-/** Gibt null zurück, wenn hier kein PHP läuft. @returns {Promise<import('./vertrag/typen').Netz | null>} */
+/** Gibt null zurück, wenn hier kein PHP läuft. @returns {Promise<import('./vertrag/typen').NetzServer | null>} */
 export async function netzPhp({ url = 'netz.php', frist = 8000, fetch: hol = (...a) => fetch(...a) } = {}) {
   async function ruf(daten) {
     const stopp = new AbortController(), uhr = setTimeout(() => stopp.abort(), frist);
@@ -27,7 +27,8 @@ export async function netzPhp({ url = 'netz.php', frist = 8000, fetch: hol = (..
     erstellen: (ich, optionen) => rein('neu', { a: 'erstellen', name: ich.name, optionen }),
     beitreten: (code, ich) => { const c = String(code).trim().toUpperCase(); return rein(c, { a: 'beitreten', code: c, name: ich.name }); },
     holen: (z, ab) => ruf({ a: 'holen', z, ab }),
-    anhaengen: (z, x) => ruf({ a: 'anhaengen', z, nach: x.nach, id: x.id, sitz: x.sitz, aktion: x.aktion }),
+    anhaengen: (z, x) => ruf({ a: 'anhaengen', z, nach: x.nach, id: x.id, aktion: x.aktion }),
+    vertreten: (z, nach) => ruf({ a: 'vertreten', z, nach }),
     lobby: (z, op) => ruf({ a: 'lobby', z, op }),
     beiNeuem: () => () => {} // PHP kann nicht anklopfen, die Oberfläche fragt regelmäßig mit holen
   };

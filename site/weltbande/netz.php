@@ -1,6 +1,7 @@
 <?php
-// Weltbande: Räume und Zugprotokoll. Vertrag: vertrag/typen.d.ts (Netz), Verhalten wie vertrag/netz-lokal.js.
-// Je Raum in rooms/: CODE.json (Raum), CODE.log (eine Zeile je Eintrag, dient auch als Sperre), CODE.p0..p4 (zuletzt gesehen).
+// Weltbande: Räume und Partien. Vertrag: vertrag/typen.d.ts (Netz und NetzServer).
+// Gespielt wird hier auf dem Server (regeln.php). Würfelsaat, Stapel, fremde Karten und Aufträge gehen nie an die Geräte.
+// Je Raum in rooms/: CODE.json (Raum), CODE.log (eine Zeile je Eintrag, dient auch als Sperre), CODE.stand (Spielstand, aus dem Protokoll neu berechenbar), CODE.p0..p4 (zuletzt gesehen).
 // Gültig ist nur, was CODE.json zählt (n, bytes). Bricht ein Schreiben ab, schneidet der nächste Zug den Rest weg.
 ini_set('display_errors', '0');
 header('Content-Type: application/json; charset=utf-8');
@@ -19,6 +20,8 @@ if (strlen($roh) > 40000) nein('zuGross');
 $in = json_decode($roh, false, 32); // Objekte bleiben Objekte, damit Aktionen unverändert gespeichert werden
 if (!is_object($in)) nein('nichtErlaubt');
 
+require __DIR__ . '/regeln.php';
+$KARTE = require __DIR__ . '/karte-daten.php';
 $dir = __DIR__ . '/rooms';
 if (!is_dir($dir)) @mkdir($dir, 0755);
 $sperre = "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n";
@@ -87,12 +90,43 @@ function zeilen($h, $r, $ab) {
   if (strlen($s) !== $r['bytes']) kaputt('protokoll');
   return array_slice(explode("\n", rtrim($s, "\n")), $ab);
 }
+// ---------- Partie ----------
+/** Voller Spielstand, nur für den Server. Fehlt die Datei oder ist sie älter, wird das Protokoll nachgespielt. */
+function stand($h, $r) {
+  global $dir, $KARTE; $x = json_decode((string) @file_get_contents("$dir/{$r['code']}.stand"), true);
+  if (is_array($x) && $x['n'] === $r['n']) return $x['s'];
+  $s = wbLeer();
+  foreach (zeilen($h, $r, 0) as $z) { $e = json_decode($z, true); $a = wbAnwenden($s, $e['sitz'], $e['aktion'], $e['zufall'], $KARTE); if (isset($a['stand'])) $s = $a['stand']; }
+  return $s;
+}
+/** Zug prüfen, würfeln, ins Protokoll. Beendet die Anfrage mit einem Grund, wenn er nicht geht. */
+function spielen(&$r, $h, $s, $id, $sitz, $von, $akt) {
+  global $dir, $KARTE; if ($r['n'] >= MAX_EINTRAEGE) nein('zuGross');
+  $zufall = bin2hex(random_bytes(16)); $a = wbAnwenden($s, $sitz, $akt, $zufall, $KARTE); if (isset($a['fehler'])) nein($a['fehler']);
+  foreach ($a['ereignisse'] as $i => $x) if ($x['t'] === 'wurf') { $a['ereignisse'][$i]['wer'] = $s['amZug']; $a['ereignisse'][$i]['gegen'] = $s['gebiete'][$x['nach']]['sitz']; }
+  $z = json_encode(['nr' => $r['n'] + 1, 'id' => $id, 'sitz' => $sitz, 'von' => $von, 'zufall' => $zufall, 'zeit' => (int) (microtime(true) * 1000), 'aktion' => $akt, 'ereignisse' => $a['ereignisse']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  if ($z === false) nein('nichtErlaubt');
+  if (!ftruncate($h, $r['bytes']) || fseek($h, $r['bytes']) !== 0 || fwrite($h, "$z\n") !== strlen($z) + 1 || !fflush($h)) kaputt('schreiben');
+  $r['n']++; $r['bytes'] += strlen($z) + 1; $r['version']++; if ($akt['t'] === 'start') $r['status'] = 'laeuft';
+  speichern($r); $f = "$dir/{$r['code']}.stand";
+  if (@file_put_contents("$f.neu", json_encode(['n' => $r['n'], 's' => $a['stand']], JSON_UNESCAPED_UNICODE)) === false || !@rename("$f.neu", $f)) @unlink($f);
+  return $a['stand'];
+}
+/** Raum, Neues seit $ab und der Stand, so wie dieser Sitz ihn sehen darf */
+function antwort($r, $h, $s, $ab, $sitz) {
+  $x = ['ok' => true, 'raum' => sicht($r), 'n' => $r['n'], 'eintraege' => [], 'stand' => null];
+  if ($r['n'] > $ab) {
+    foreach (zeilen($h, $r, max($ab, $r['n'] - 200)) as $z) { $e = json_decode($z, true); $x['eintraege'][] = ['nr' => $e['nr'], 'sitz' => $e['sitz'], 'art' => $e['aktion']['t'], 'ereignisse' => wbEreignisSicht($e['ereignisse'] ?? [], $sitz)]; }
+    $x['stand'] = wbSicht($s ?? stand($h, $r), $sitz);
+  }
+  raus($x);
+}
 function aufraeumen() {
   global $dir; $alt = time() - TAGE * 86400;
   foreach (glob("$dir/*.log") ?: [] as $f) {
     $b = substr($f, 0, -4);
     if (max((int) @filemtime($f), (int) @filemtime("$b.json")) >= $alt) continue;
-    foreach (['.json', '.json.neu', '.p0', '.p1', '.p2', '.p3', '.p4', '.log'] as $e) if (is_file($b . $e)) @unlink($b . $e);
+    foreach (['.json', '.json.neu', '.stand', '.stand.neu', '.p0', '.p1', '.p2', '.p3', '.p4', '.log'] as $e) if (is_file($b . $e)) @unlink($b . $e);
   }
 }
 
@@ -134,34 +168,39 @@ case 'beitreten': {
   raus(['ok' => true, 'zugang' => ['code' => $r['code'], 'sitz' => $p['sitz']], 'raum' => sicht($r)]);
 }
 case 'holen': {
-  [$r, $h] = oeffnen($z->code ?? null, false); platz($r, $z);
-  $ab = is_int($in->ab ?? null) ? max(0, $in->ab) : 0;
-  $l = zeilen($h, $r, $ab); $raum = json_encode(sicht($r), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-  echo '{"ok":true,"raum":' . $raum . ',"eintraege":[' . implode(',', $l) . ']}'; exit;
+  [$r, $h] = oeffnen($z->code ?? null, false); $ich = platz($r, $z);
+  antwort($r, $h, null, is_int($in->ab ?? null) ? max(0, $in->ab) : 0, $ich['sitz']);
 }
 case 'anhaengen': {
-  $id = $in->id ?? null; $nach = $in->nach ?? null; $sitz = $in->sitz ?? null; $akt = $in->aktion ?? null;
-  if (!is_string($id) || !preg_match('/^[\w-]{1,64}$/D', $id) || !is_int($nach) || !is_int($sitz) || !is_object($akt) || !is_string($akt->t ?? null)) nein('nichtErlaubt');
+  $id = $in->id ?? null; $nach = $in->nach ?? null; $akt = $in->aktion ?? null;
+  if (!is_string($id) || !preg_match('/^[\w-]{1,64}$/D', $id) || !is_int($nach) || $nach < 0 || !is_object($akt) || !is_string($akt->t ?? null)) nein('nichtErlaubt');
+  if (strlen(json_encode($akt, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) > MAX_AKTION) nein('zuGross');
+  $akt = json_decode(json_encode($akt), true);
   [$r, $h] = oeffnen($z->code ?? null, true); $ich = platz($r, $z);
-  foreach (zeilen($h, $r, 0) as $s) if (strpos($s, "\"id\":\"$id\"") !== false) {
-    $e = json_decode($s); if ($e->id === $id && $e->von === $ich['sitz']) { echo '{"ok":true,"eintrag":' . $s . '}'; exit; }
+  foreach (zeilen($h, $r, 0) as $s) if (strpos($s, "\"id\":\"$id\"") !== false) { // schon da: Antwort ging verloren
+    $e = json_decode($s, true); if ($e['id'] === $id && $e['von'] === $ich['sitz']) antwort($r, $h, null, $e['nr'] - 1, $ich['sitz']);
   }
-  $start = $akt->t === 'start';
-  if ($start ? $r['status'] !== 'lobby' || host($r) !== $ich['sitz'] || count($r['plaetze']) < 2 : $r['status'] === 'lobby') nein('nichtErlaubt');
-  $ziel = null; foreach ($r['plaetze'] as $p) if ($p['sitz'] === $sitz) $ziel = $p;
-  // Für andere spielen geht nur bei Bots und bei Leuten, die weg sind.
-  if (!$ziel || ($sitz !== $ich['sitz'] && $ziel['art'] === 'mensch' && da($r['code'], $ziel))) nein('nichtErlaubt');
-  if (strlen(json_encode($akt, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) > MAX_AKTION || $r['n'] >= MAX_EINTRAEGE) nein('zuGross');
+  if ($akt['t'] === 'start') {
+    if ($r['status'] !== 'lobby' || host($r) !== $ich['sitz'] || count($r['plaetze']) < 2) nein('nichtErlaubt');
+    if (is_array($akt['spieler'] ?? null) && $akt['spieler']) { // jemand kam oder ging genau beim Tippen auf Start
+      $l = array_column($akt['spieler'], 'sitz'); sort($l); if ($l !== array_column($r['plaetze'], 'sitz')) nein('veraltet');
+    }
+    // Wer mitspielt und wie, steht im Raum. Vom Gerät kommt nur, welche Fassung es kennt.
+    $akt = ['t' => 'start', 'karte' => $akt['karte'] ?? null, 'regelVersion' => $akt['regelVersion'] ?? null, 'optionen' => $r['optionen'],
+      'spieler' => array_map(function ($p) { return ['sitz' => $p['sitz'], 'name' => $p['name'], 'farbe' => $p['farbe'], 'bot' => $p['art'] === 'bot']; }, $r['plaetze'])];
+  } elseif ($r['status'] === 'lobby') nein('nichtErlaubt');
   if ($nach !== $r['n']) nein('veraltet');
-  if ($start && is_array($akt->spieler ?? null) && $akt->spieler) { // jemand kam oder ging genau beim Tippen auf Start
-    $s = array_map(fn($x) => $x->sitz ?? null, $akt->spieler); sort($s);
-    if ($s !== array_column($r['plaetze'], 'sitz')) nein('veraltet');
-  }
-  $e = ['nr' => $nach + 1, 'id' => $id, 'sitz' => $sitz, 'von' => $ich['sitz'], 'zufall' => bin2hex(random_bytes(16)), 'zeit' => (int) (microtime(true) * 1000), 'aktion' => $akt];
-  $s = json_encode($e, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); if ($s === false) nein('nichtErlaubt');
-  if (!ftruncate($h, $r['bytes']) || fseek($h, $r['bytes']) !== 0 || fwrite($h, "$s\n") !== strlen($s) + 1 || !fflush($h)) kaputt('schreiben');
-  $r['n']++; $r['bytes'] += strlen($s) + 1; $r['version']++; if ($start) $r['status'] = 'laeuft';
-  speichern($r); echo '{"ok":true,"eintrag":' . $s . '}'; exit;
+  $s = spielen($r, $h, stand($h, $r), $id, $ich['sitz'], $ich['sitz'], $akt); antwort($r, $h, $s, $nach, $ich['sitz']);
+}
+case 'vertreten': { // Ein Schritt für Bots und Leute, die weg sind. Was sie tun, entscheidet der Server, der Host gibt nur den Takt an.
+  $nach = $in->nach ?? null; if (!is_int($nach)) nein('nichtErlaubt');
+  [$r, $h] = oeffnen($z->code ?? null, true); $ich = platz($r, $z);
+  if ($r['status'] !== 'laeuft' || host($r) !== $ich['sitz']) nein('nichtErlaubt');
+  if ($nach !== $r['n']) nein('veraltet');
+  $s = stand($h, $r); $w = $s['wartetAuf']; $ziel = null; foreach ($r['plaetze'] as $p) if ($p['sitz'] === $w) $ziel = $p;
+  if (!$ziel || ($ziel['art'] === 'mensch' && da($r['code'], $ziel))) nein('nichtErlaubt');
+  $akt = (new WbBot(wbSicht($s, $w), $w, $KARTE, bin2hex(random_bytes(16))))->zug();
+  $s = spielen($r, $h, $s, bin2hex(random_bytes(16)), $w, $ich['sitz'], $akt); antwort($r, $h, $s, $nach, $ich['sitz']);
 }
 case 'lobby': {
   [$r] = oeffnen($z->code ?? null, true); $ich = platz($r, $z); $chef = host($r) === $ich['sitz'];

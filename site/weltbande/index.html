@@ -8,13 +8,6 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="../favicon-32.png"><link rel="apple-touch-icon" href="../icon-180.png">
 <script src="../bb.js?v=20261228k"></script>
-<script>
-/* Geheim-Spiel (Testphase): nur spielbar, wenn über „Code eingeben“ auf der Startseite freigeschaltet.
-   Kommt jemand über einen Einladungslink, merken wir uns den Raum bis nach dem Freischalten. */
-(function(){ var ok = false; try { ok = !!(window.BB && BB.secret('wb')); } catch(e) {}
-  if (!ok) { try { var c = new URLSearchParams(location.search).get('c'); if (c) sessionStorage.setItem('wb_einladung', c); } catch(e) {}
-    document.documentElement.style.display = 'none'; location.replace('../'); } })();
-</script>
 <link rel="stylesheet" href="oberflaeche.css">
 <link rel="stylesheet" href="design.css">
 </head>

@@ -125,7 +125,7 @@ input[type=text]{background:color-mix(in srgb,var(--flaeche) 82%,#fff);border-co
 
 /* ---------- Karten auf der Hand ---------- */
 dialog{background:var(--muster),var(--flaeche);border:2px solid var(--linie)}
-.zaehler{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.zaehler span{display:flex;align-items:center;justify-content:center;gap:7px;padding:6px 4px;border-radius:12px;background:var(--sf);color:#fff}.zaehler svg{width:25px;fill:#fff}.zaehler b{font:400 21px/1 var(--schrift-titel)}.zaehler .null{opacity:.4}
+.zaehler{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.zaehler button{min-height:44px;border:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:6px 4px;border-radius:12px;background:var(--sf);color:#fff}.zaehler [aria-expanded=true]{box-shadow:0 0 0 2px var(--flaeche),0 0 0 5px var(--tinte)}.zaehler svg{width:25px;fill:#fff}.zaehler b{font:400 21px/1 var(--schrift-titel)}.zaehler .null>*{opacity:.8}.zaehler .null{background:color-mix(in srgb,var(--sf) 55%,var(--flaeche))}
 .karten{gap:12px 10px;padding:8px 0 4px}
 .karten .karte{position:relative;width:92px;height:134px;border-radius:12px;background:none!important;perspective:600px;transition:transform .15s}
 .karte .dreh{position:absolute;inset:0;transform-style:preserve-3d;animation:drehen .5s cubic-bezier(.3,.9,.4,1) calc(var(--i)*70ms) both}
@@ -146,3 +146,7 @@ dialog .taten{display:flex;gap:8px;flex-wrap:wrap}dialog .taten>*{flex:1 1 150px
 [data-skin=schatzkarte] .flach .buehne{background:#d9bf8c}
 @media(max-width:340px){.auswahl button{font-size:14px;gap:5px;padding-inline:5px}.auswahl i{width:16px;height:16px}}
 @media(max-width:360px){.akopf .siegel{display:none}}
+.satzinfo{display:grid;gap:8px;padding:10px 12px;border-radius:14px;background:var(--flaeche2);border:1.5px solid var(--linie)}.satzinfo[hidden]{display:none}.satzinfo p{font-size:14px;line-height:1.3;color:var(--leise);margin:0}
+.satzreihe{display:flex;align-items:center;gap:10px}.satzreihe>span:nth-child(2){flex:1;min-width:0;line-height:1.2}.satzreihe small{display:block;font-size:13px;color:var(--leise)}.satzreihe strong{font:400 22px/1 var(--schrift-titel)}.satzreihe.voll strong{background:#2fbf71;color:#08240f;border-radius:10px;padding:5px 8px}
+.plaetze{display:flex;gap:3px;flex:none}.plaetze i{width:28px;height:32px;border-radius:7px;display:grid;place-items:center;border:2px dashed var(--sf);opacity:.55}.plaetze i svg{width:19px;fill:var(--sf)}.plaetze i:is(.da,.joker){background:var(--sf);border-style:solid;opacity:1}.plaetze i:is(.da,.joker) svg{fill:#fff}
+@media(max-width:380px){.plaetze i{width:23px;height:28px}.plaetze i svg{width:16px}.satzreihe{gap:8px}.satzreihe b{font-size:15px}.satzinfo{padding:9px}}

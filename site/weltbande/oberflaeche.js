@@ -1,5 +1,6 @@
 // Lobby, Spielfeld und Eingabe. Kennt keine Regeln: Was geht, sagt partie.erlaubt(), was passiert ist, sagen die Ereignisse.
-import { partie as neuePartie } from './vertrag/partie.js';
+import { partie } from './vertrag/partie.js';
+import { partieServer } from './partie-server.js';
 import { neuerZufall } from './vertrag/zufall.js';
 import { auftragText, fehlerText, anleitung } from './texte.js';
 
@@ -81,7 +82,7 @@ export function starten({ wurzel, regeln, look, netz, solo }) {
 
   // ---------- Raum: Lobby und Spiel teilen sich Verbindung und Takt ----------
   function raumSeite(n, zugang) {
-    const P = neuePartie({ netz: n, regeln, karte, zugang });
+    const P = (n.vertreten ? partieServer : partie)({ netz: n, regeln, karte, zugang });
     let zu = false, uhr, botUhr, ansicht = null, geladen = false, erste = true;
     const raus = (text, vergessen) => { if (vergessen && n !== solo) lager.weg('wb_zugang_' + zugang.code); startSeite(text); };
     const ctx = { P, netz: n, zugang, ich: zugang.sitz, raus, solo: n === solo, get geladen() { return geladen; }, tempo: lager.get('wb_tempo') ?? 1 };
@@ -350,7 +351,7 @@ export function starten({ wurzel, regeln, look, netz, solo }) {
         case 'zugBeginn': text = `${wer(x.sitz)}: Zug beginnt mit ${truppen(x.truppen)}`; if (live && du(x.sitz)) melden('Du bist dran!'); break;
         case 'gesetzt': text = P.stand.phase?.startsWith('aufbau') ? '' : `${wer(x.sitz)}: ${truppen(x.anzahl)} nach ${gn(x.gebiet)}`; if (live) brett.blitz(x.gebiet); break;
         case 'getauscht': text = `${wer(x.sitz)}: Kartensatz für ${truppen(x.truppen)}`; if (live) melden(text); break;
-        case 'wurf': text = `${gn(x.von)} gegen ${gn(x.nach)}: ${x.angriff.join(' ')} zu ${x.abwehr.join(' ')}`; if (live) wurfZeigen({ ...x, wer: vorher?.gebiete?.[x.von]?.sitz, gegen: vorher?.gebiete?.[x.nach]?.sitz }); break;
+        case 'wurf': text = `${gn(x.von)} gegen ${gn(x.nach)}: ${x.angriff.join(' ')} zu ${x.abwehr.join(' ')}`; if (live) wurfZeigen({ wer: vorher?.gebiete?.[x.von]?.sitz, gegen: vorher?.gebiete?.[x.nach]?.sitz, ...x }); break;
         case 'erobert': text = `${wer(x.sitz)}: ${gn(x.gebiet)} erobert`; if (live) { brett.blitz(x.gebiet); if (x.vorher === ich) melden(`${gn(x.gebiet)} ist weg, ${wer(x.sitz)} hat es erobert.`); } break;
         case 'bewegt': text = `${wer(x.sitz)}: ${truppen(x.anzahl)} von ${gn(x.von)} nach ${gn(x.nach)}`; break;
         case 'karteGezogen': text = `${wer(x.sitz)}: eine Karte gezogen`; if (live && du(x.sitz)) melden(`Neue Karte: ${G.get(x.karte)?.name ?? 'Joker'}`); break; // fremde Karten bleiben geheim

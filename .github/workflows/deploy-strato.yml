@@ -31,6 +31,9 @@ jobs:
       - name: Update-Zeiten der Spiele (für die Startseite)
         run: python3 scripts/updates.py
 
+      - name: Königsgold-Offline-App (site/kg/) aktuell bauen
+        run: python3 scripts/kg_offline.py
+
       - name: Verify site
         run: test -f site/index.html
 

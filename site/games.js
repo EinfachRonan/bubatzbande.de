@@ -5,6 +5,7 @@ const IMG = k => 'krieg/img/' + k + '.jpg';
 // Aktive Spiele (Erntezeit seit 20.11.2026 wieder für alle). Archiv (vorerst raus, Code bleibt): Bandenkrieg, Kräuter-Match, Bandenhof, Kneipen-Duell, Bubatz-Quiz
 // rel: Tag der Veröffentlichung → das Spiel steht 7 Tage als „Neu“ ganz oben (neuestes zuerst)
 const GAMES = [
+  { k: 'wb', url: 'weltbande/', name: 'Weltbande', img: 'weltbande/key.jpg', pos: '50% 50%', text: 'Strategie-Brettspiel für zwei bis fünf: Truppen verteilen, würfeln, Kontinente holen. Online per Raum-Code oder gegen Bots.', tag: 'Brettspiel · v0.4', neu: 1, rel: '2026-12-31', cls: 'xl' },
   { k: 'bw', url: 'bollwerk/', name: 'Bubatz-Bollwerk', img: 'bollwerk/key.jpg', pos: '50% 50%', text: 'Merge-Puzzle-Kampf: Kacheln aufs Feld, Pfad bauen, Waffen und Multiplikatoren sammeln, Kisten knacken – stürm Level für Level den Goblin-Turm.', tag: 'Merge-Kampf · v0.5', neu: 1, rel: '2026-12-15', cls: 'xl' },
   { k: 'kk', url: 'kapital/', name: 'Kräuter-Kapitalist', img: 'covers/kapital.jpg?v=2', pos: '50% 35%', text: 'Idle-Tycoon wie AdVenture Capitalist: vom Kräutergarten zum Königreich – die Bande führt deine Geschäfte.', tag: 'Idle · v0.8', rel: '2026-12-03', cls: 'xl' },
   { k: 'mm', url: 'muenzen/', name: 'Münz-Mühle', img: 'muenzen/key.jpg', pos: '50% 50%', text: 'Münzen springen auf Pads und bringen Kohle – fusionier sie bis zur Bubatz-Münze.', tag: 'Idle · v2.2', neu: 1, rel: '2026-12-02', cls: 'xl' },
@@ -16,7 +17,6 @@ const GAMES = [
 ];
 // Geheim-Spiele: erscheinen nur, wenn per „Code eingeben“ freigeschaltet (mit Konto im Profil, sonst auf diesem Gerät)
 const SECRET = [
-  { k: 'wb', url: 'weltbande/', name: 'Weltbande', img: 'weltbande/key.jpg', pos: '50% 50%', text: 'Strategie-Brettspiel für zwei bis fünf: Truppen verteilen, würfeln, Kontinente holen. Online per Raum-Code oder gegen Bots.', tag: 'Testphase · v0.4', sec: 1, cls: 'xl' },
   { k: 'sf', url: 'sonnfurt/', name: 'Sonnfurt', img: 'sonnfurt/key.jpg', pos: '50% 50%', text: 'Fantasy-Rollenspiel fürs Handy: Hol dir im Dorf deinen Auftrag, schlag, block und roll dich über den alten Grenzweg und leg Grabfürst Morvain.', tag: 'Testphase · v0.4', sec: 1, cls: 'xl' },
   { k: 'kz', url: 'kerker/', name: 'Kerkerzeit', img: 'kerker/key.jpg', pos: '50% 50%', text: 'Starte als Magier, Assassine, Kämpfer oder Tank auf neun Inseln über den Wolken. Erledige Aufträge, sammle Beute und schmiede bessere Waffen. Zehn Gegnerarten, fünf Bosse.', tag: 'Testphase · v0.8', sec: 1, cls: 'xl' },
   { k: 'uf', url: 'flug/', name: 'Überflieger', img: 'flug/key.jpg', pos: '50% 50%', text: 'Flugzeug in der Schleuder zurückziehen, zielen, loslassen – Einkommen, Flugzeug und Schleuder aufrüsten und auf drei Maps bis zum Ziel grinden.', tag: 'Testphase · v0.3.4', sec: 1, cls: 'xl' },

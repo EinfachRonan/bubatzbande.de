@@ -57,8 +57,7 @@ export function starten({ wurzel, regeln, look, netz, solo }) {
   const lookWahl = () => auswahl('Look', Object.entries(skins).map(([k, v]) => [k, v.name, [k === 'schatzkarte' ? '#e2c68f' : v.grund, v.pfeil]]), () => skin, k => { setzeLook(k); if (brett3?.svg.isConnected) setTimeout(() => brett3.look(k), 30); });
   setzeLook(skin, false);
   const zeige = (...x) => { lookRaum = null; setzeLook('schatzkarte', false); aufraeumen(); aufraeumen = () => {}; document.querySelectorAll('dialog').forEach(d => d.remove()); wurzel.replaceChildren(...x); };
-  const eingeladen = () => { try { return sessionStorage.getItem('wb_einladung'); } catch { return null; } }; // Link kam vor dem Freischalten
-  const startCode = () => (new URLSearchParams(location.search).get('c') ?? eingeladen() ?? '').toUpperCase().slice(0, 4);
+  const startCode = () => (new URLSearchParams(location.search).get('c') ?? '').toUpperCase().slice(0, 4);
   const meinName = () => lager.get('wb_name') ?? globalThis.BB?.profile?.name ?? '';
 
   // ---------- Start ----------
@@ -81,7 +80,6 @@ export function starten({ wurzel, regeln, look, netz, solo }) {
       laeuft = false;
       if (!a.ok) { info.textContent = FEHLER[a.grund] ?? a.grund; return; }
       if (n !== solo) lager.set('wb_zugang_' + a.zugang.code, a.zugang);
-      try { sessionStorage.removeItem('wb_einladung'); } catch { /* egal */ }
       raumSeite(n, a.zugang);
     };
     const offen = solo.offen(), codes = netz ? lager.codes() : [];

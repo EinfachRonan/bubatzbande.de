@@ -170,7 +170,6 @@ const SPR = TIERS.map((T, t) => {
     else {
       const a = Math.atan2(dy, dx), rs = (r - 2.5) * (0.5 + 0.22 * Math.cos(5 * (a + Math.PI / 2)));
       col = d < rs ? cols.emb : cols.face;
-      if (t === MAXT && Math.abs(dx) < 0.8 && dy > -1) col = mix(T.c, -0.5); // Blattstiel
       if (dx + dy < -(r - 2)) col = cols.hi;
     }
     x.fillStyle = col; x.fillRect(px, py, 1, 1);

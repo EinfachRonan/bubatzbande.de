@@ -306,7 +306,7 @@ if ($a === 'login') {
 $SECRET = [
   hash('sha256', 'bbcode:420') => ['g' => 'kh', 'name' => 'Die Legenden der Kräuterhöhle', 'v' => '0.5', 'url' => 'kraeuterhoehle/'],
   hash('sha256', 'bbcode:421') => ['g' => 'ernte', 'name' => 'Erntezeit', 'v' => '1.0', 'url' => 'ernte/'],
-  hash('sha256', 'bbcode:7878') => ['g' => 'hl', 'name' => 'Höhlenlauf', 'v' => '0.1', 'url' => 'hoehlenlauf/'],
+  hash('sha256', 'bbcode:7878') => ['g' => 'hl', 'name' => 'Höhlenlauf', 'v' => '0.5', 'url' => 'hoehlenlauf/'],
   hash('sha256', 'bbcode:0811') => ['g' => 'ks', 'name' => 'Waldschenke', 'v' => '2.6', 'url' => 'schenke/'],
   hash('sha256', 'bbcode:422') => ['g' => 'hw', 'name' => 'Höhlenwacht', 'v' => '1.7', 'url' => 'wacht/'],
   hash('sha256', 'bbcode:424') => ['g' => 'hw', 'name' => 'Höhlenwacht', 'v' => '1.7', 'url' => 'wacht/'],
@@ -323,7 +323,7 @@ $SECRET = [
   hash('sha256', 'bbcode:1859') => ['g' => 'ol', 'name' => 'Ölrausch', 'v' => '0.2', 'url' => 'oel/'],
   hash('sha256', 'bbcode:1337') => ['g' => 'wk', 'name' => 'Förderwerk', 'v' => '0.1', 'url' => 'werk/'],
   hash('sha256', 'bbcode:2412') => ['g' => 'sm', 'name' => 'Festungssturm', 'v' => '0.3', 'url' => 'sturm/'],
-  hash('sha256', 'bbcode:1312') => ['g' => 'kz', 'name' => 'Kerkerzeit', 'v' => '0.8', 'url' => 'kerker/'],
+  hash('sha256', 'bbcode:1312') => ['g' => 'kz', 'name' => 'Kerkerzeit', 'v' => '0.9', 'url' => 'kerker/'],
   hash('sha256', 'bbcode:747') => ['g' => 'uf', 'name' => 'Überflieger', 'v' => '0.3.4', 'url' => 'flug/'],
   hash('sha256', 'bbcode:3333') => ['g' => 'kr', 'name' => 'Königsgold', 'v' => '5.0', 'url' => 'thron/'],
   '09112f6427489623c26aeaf8ca49510134d6c47ad951c31d866d3ca5c54e1158' => ['g' => 'sf', 'name' => 'Sonnfurt', 'v' => '0.5', 'url' => 'sonnfurt/'],

@@ -15,7 +15,7 @@ function pixel(bild, w = bild.width, h = bild.height) { const c = document.creat
 
 let teile, stapel, relief, boeden, bodenRelief, grasBild; const karten = {}, steuer = {};
 export async function ladeWelt(fortschritt) {
-  let n = 0; const plus = p => p.then(v => (fortschritt(++n / 14), v)), json = u => plus(fetch(u + '?v=0.4').then(r => { if (!r.ok) throw new Error(u); return r.json(); }));
+  let n = 0; const plus = p => p.then(v => (fortschritt(++n / 14), v)), json = u => plus(fetch(u + '?v=0.5').then(r => { if (!r.ok) throw new Error(u); return r.json(); }));
   const [t, dorf, level1, fb, ma, ...rest] = await Promise.all([json('karten/teile.json'), json('karten/dorf.json'), json('karten/level1.json'), ...['stapel.jpg', 'maske.png', 'boden_gras.jpg', 'boden_erde.jpg', 'boden_stein.jpg', 'boden_tot.jpg', 'dorf.png', 'level1.png', 'relief.jpg', 'boden_relief.jpg', 'gras.png'].map(u => plus(bildLaden('karten/' + u)))]);
   Object.assign(karten, { dorf, level1 });
   // 16 Kacheln in einen Texturstapel: alle Bauteile teilen sich ein einziges Material

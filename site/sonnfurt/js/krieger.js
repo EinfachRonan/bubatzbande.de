@@ -1,6 +1,7 @@
 // Verbindet die neuen Figuren (held.js) mit dem Spiel: gleiche Schnittstelle wie Figur und Ausstattung vorher.
 import * as THREE from 'three';
-import { Held, ladeBasis, ladeTeil } from './held.js';
+import { Held, ladeBasis } from './held.js';
+import { LeichterHeld, ladeLeicht, ladeLeichtesTeil } from './leicht.js';
 import { FORMEN } from './gegenstaende.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -33,22 +34,20 @@ export function umgebung(r) {   // Spiegelung fürs Metall, nur für die Figur, 
     c += vec3(5.,4.3,3.3)*fl(d, vec3(.7,.75,.6), .5); c += vec3(1.6,2.1,3.)*fl(d, vec3(-.9,.35,-.6), .55); c += vec3(1.1,1.1,1.2)*fl(d, vec3(-.8,.3,.9), .4); c += vec3(.9)*fl(d, vec3(0.,1.,0.), .5); gl_FragColor = vec4(c,1.); }` }));
   e.add(k); const g = new THREE.PMREMGenerator(r); umwelt = g.fromScene(e, .02).texture; g.dispose(); k.geometry.dispose(); k.material.dispose();
 }
-export async function ladeKrieger(r, an) { umgebung(r); await ladeBasis('teile/'); await Promise.all(['waffe_k1', ...PLAETZE.map(s => an[s] ? modellVon(an[s].f) : GRUND[s] && { id: GRUND[s] }).filter(Boolean).map(m => m.id)].map(ladeTeil)); }
+export async function ladeKrieger(r, an) { umgebung(r); await Promise.all([ladeBasis('teile/', false), ladeLeicht(r)]); await Promise.all(['waffe_k1', ...PLAETZE.map(s => an[s] ? modellVon(an[s].f) : GRUND[s] && { id: GRUND[s] }).filter(Boolean).map(m => m.id)].map(ladeLeichtesTeil)); }
 
 // Blauer Stoff im Bild bekommt die Stofffarbe des Gegenstands, das Metall nur die Tönung
 const TUCH = `{ vec3 c = diffuseColor.rgb / max(diffuse, vec3(.01)); float mx = max(c.r, max(c.g, c.b)) + .001, blau = smoothstep(.35, .6, (c.b - c.r) / mx) * uTuch.a; diffuseColor.rgb = mix(diffuseColor.rgb, uTuch.rgb * dot(c, vec3(.3, .59, .11)) / .045, blau); }`;
 // Teil schon beim Aufheben laden, damit es beim Anlegen sofort da ist
-export const vorladen = g => { const m = modellVon(g.f); if (m) ladeTeil(m.id).catch(() => {}); };
-export class Krieger extends Held {
+export const vorladen = g => { const m = modellVon(g.f); if (m) ladeLeichtesTeil(m.id).catch(() => {}); };
+const krieger = Basis => class extends Basis {
   constructor() {
-    super({ haar: 'haar_kurz', rand: '#e8c890' }); this.modell.scale.setScalar(MASS); this.hand = this.K.hand_r; this.ohneSchild = false; this.k0 = new THREE.Vector3(); this.k1 = new THREE.Vector3(0, .8, 0);
+    super({ haar: 'haar_kurz', rand: '#e8c890' }); this.umwelt = umwelt; this.modell.scale.setScalar(MASS); this.hand = this.K.hand_r; this.ohneSchild = false; this.k0 = new THREE.Vector3(); this.k1 = new THREE.Vector3(0, .8, 0);
     this.u.glut = { value: new THREE.Color(0) }; this.handInv = this.skelett.boneInverses[this.skelett.bones.indexOf(this.hand)]; this.zeichen = {}; this.eigen = {};
   }
   async netz(platz, id) {
-    const n = await super.netz(platz, id), m = n.material; m.userData = { tuch: { value: new THREE.Vector4(0, 0, 0, 0) } }; const davor = m.onBeforeCompile, u = this.u; m.envMap = umwelt; m.envMapIntensity = 1.4; n.castShadow = !/^leib_(kopf|haende|fuesse)|haar|handschuhe/.test(platz);
-    m.onBeforeCompile = s => { davor(s); s.uniforms.uGlut = u.glut; s.uniforms.uTuch = m.userData.tuch; s.fragmentShader = s.fragmentShader.replace('uniform float uPuls', 'uniform vec3 uGlut; uniform vec4 uTuch; uniform float uPuls').replace('#include <map_fragment>', '#include <map_fragment>\n' + TUCH).replace('outgoingLight += uRand', 'outgoingLight += uGlut * (.25 + rl); outgoingLight += uRand'); }; m.customProgramCacheKey = () => 'krieger';
-    if (platz === 'waffe') { // Griff und Spitze der Klinge, umgerechnet auf die Hand
-      n.geometry.computeBoundingBox(); const b = n.geometry.boundingBox, x = (b.min.x + b.max.x) / 2, y = (b.min.y + b.max.y) / 2; this.k0.set(x, y, .05).applyMatrix4(this.handInv); this.k1.set(x, y, b.max.z).applyMatrix4(this.handInv); }
+    const n = await super.netz(platz, id); if (n && platz === 'waffe') { // Griff und Spitze der Klinge, umgerechnet auf die Hand
+      if (!n.geometry.boundingBox) n.geometry.computeBoundingBox(); const b = n.geometry.boundingBox, x = (b.min.x + b.max.x) / 2, y = (b.min.y + b.max.y) / 2; this.k0.set(x, y, .05).applyMatrix4(this.handInv); this.k1.set(x, y, b.max.z).applyMatrix4(this.handInv); }
     return n;
   }
   zeige() { super.zeige(); if (this.netze.schild) this.netze.schild.visible = !this.ohneSchild; }
@@ -62,10 +61,20 @@ export class Krieger extends Held {
   }
   kleide(an, ohneSchild = false) {   // an = stand.an; lädt nur, was sich geändert hat
     if (ohneSchild !== this.ohneSchild) { this.ohneSchild = ohneSchild; this.zeige(); }
-    const l = []; for (const s of PLAETZE) { const f = an[s]?.f || ''; if ((this.zeichen[s] ?? null) === f) continue; this.zeichen[s] = f; this.bau(s, f); const m = f ? modellVon(f) : GRUND[s] && { id: GRUND[s] }; l.push(this.ausruesten(s, m ? m.id : null, m || {}).then(() => { const n = this.netze[s]; if (n && m?.tuch && this.zeichen[s] === f) { const c = new THREE.Color(m.tuch); n.material.userData.tuch.value.set(c.r, c.g, c.b, 1); } })); }
+    const l = []; for (const s of PLAETZE) { const f = an[s]?.f || ''; if ((this.zeichen[s] ?? null) === f) continue; this.zeichen[s] = f; this.bau(s, f); const m = f ? modellVon(f) : GRUND[s] && { id: GRUND[s] }; l.push(this.ausruesten(s, m ? m.id : null, m || {}).then(() => { const n = this.netze[s]; if (n && m?.tuch && this.zeichen[s] === f) { const c = new THREE.Color(m.tuch); (n.material.tuch ||= new THREE.Vector4()).set(c.r, c.g, c.b, 1); } })); }
     return l.length ? Promise.all(l) : null;
   }
+};
+// Im Spiel: leichte Fassung, ein Netz für die ganze Figur
+export class Krieger extends krieger(LeichterHeld) { }
+// Für die große Ansicht im Inventar: nur das gezeigte Teil, dafür in voller Auflösung
+export class Schaustueck extends krieger(Held) {
+  async netz(platz, id) {
+    if (platz !== this.nur) return null; const n = await super.netz(platz, id), m = n.material, davor = m.onBeforeCompile, u = this.u; m.tuch = new THREE.Vector4(0, 0, 0, 0); m.envMap = umwelt; m.envMapIntensity = 1.4;
+    m.onBeforeCompile = s => { davor(s); s.uniforms.uGlut = u.glut; s.uniforms.uTuch = { value: m.tuch }; s.fragmentShader = s.fragmentShader.replace('uniform float uPuls', 'uniform vec3 uGlut; uniform vec4 uTuch; uniform float uPuls').replace('#include <map_fragment>', '#include <map_fragment>\n' + TUCH).replace('outgoingLight += uRand', 'outgoingLight += uGlut * (.25 + rl); outgoingLight += uRand'); }; m.customProgramCacheKey = () => 'krieger'; return n;
+  }
+  kleide(an) { this.nur = Object.keys(an)[0]; return super.kleide(an); }
 }
 export function fliegenderSchild(h) {   // Schild ohne Skelett, Mitte im Ursprung, Vorderseite nach +Z
-  const n = h.netze.schild, g = n.geometry.clone(); g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight'); g.rotateX(Math.PI / 2); g.center(); g.scale(1.2, 1.2, 1.2); return new THREE.Mesh(g, n.material);
+  const n = h.einzeln('schild'); n.geometry.rotateX(Math.PI / 2); n.geometry.center(); n.geometry.scale(1.2, 1.2, 1.2); return n;
 }

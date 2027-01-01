@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="%NAME%">
+<meta name="application-name" content="%NAME%">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>%NAME%: kostenlose Browserspiele</title>
+<meta name="description" content="Viele kleine Spiele für Handy und PC, direkt im Browser. Kostenlos, ohne Download und ohne Werbung.">
+<meta name="theme-color" content="#14283a">
+<!-- Startseite Version B (Jan. 2027): ein Spielbrett, jedes Feld ist ein Spiel. Vorlage liegt in versionen/b/, eingesetzt von scripts/version.py.
+     Spiele kommen aus games.js, Konto und Ranglisten aus bb.js -->
+<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Anybody;src:url(fonts/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+:root{--t:#14283a;--gd:#e3ecef;--w:#fff;--mu:#4d6272;--li:#b9cad2;--F:#5f6f7a;--f:#fff;--r:16px}
+/* Farbe je Art: --F Fläche, --f Schrift darauf */
+.A0{--F:#cf3429;--f:#fff}.A1{--F:#2459ad;--f:#fff}.A2{--F:#f4b81c;--f:#14283a}.A3{--F:#74399a;--f:#fff}.A4{--F:#177a5c;--f:#fff}.A5{--F:#566976;--f:#fff}.AX{--F:#14283a;--f:#fff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{background:var(--gd);-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;color:var(--t);font:450 17px/1.45 Anybody,system-ui,sans-serif;font-stretch:96%;padding-bottom:env(safe-area-inset-bottom);overflow-x:clip}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--t);outline-offset:3px}
+.wr{max-width:1240px;margin:0 auto;padding:0 24px}
+h1,h2,h3{margin:0;font-weight:850;font-stretch:125%;line-height:1.04;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(27px,3.2vw,40px)}
+.kn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 22px;border:3px solid var(--t);border-radius:10px;background:var(--w);font-weight:750;white-space:nowrap}
+.kn.v{background:var(--t);color:#fff}@media(hover:hover){.kn:hover{background:var(--t);color:#fff}.kn.v:hover{background:#23425d}}
+/* Kopf */
+.ko{display:flex;align-items:center;gap:6px;padding:max(12px,env(safe-area-inset-top)) 24px 12px;max-width:1240px;margin:0 auto}
+.lo{display:flex;align-items:center;gap:12px;margin-right:auto;font-weight:900;font-stretch:135%;font-size:25px;letter-spacing:-.02em;white-space:nowrap}.lo svg{width:44px;height:44px;flex:none}
+.ko .nb{background:none;border:0;min-height:48px;padding:0 13px;font-weight:650;border-radius:10px;display:flex;align-items:center;gap:8px}.ko .nb:hover{background:#cfdde3}.ko svg.ik{width:25px;height:25px}
+.ko .kn{margin-left:8px}.ko .kn img{width:32px;height:32px;border-radius:50%;object-fit:cover;margin:-4px 0 -4px -8px}.ko .kn .bb-fr{margin:-6px 0 -6px -10px}.ko .kn .bb-fr img{margin:0!important}.ko .kn i{font-style:normal;background:#cf3429;color:#fff;border-radius:99px;min-width:24px;padding:0 7px;font-size:15px}
+/* Spielbrett */
+.br{position:relative;display:grid;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--z),minmax(0,1fr));gap:4px;background:var(--t);border:10px solid var(--t);border-radius:var(--r);height:clamp(560px,calc(100dvh - 104px),760px)}
+.fe{position:relative;display:flex;flex-direction:column;background:var(--F);color:var(--f);border:0;padding:0;text-align:left;overflow:hidden;border-radius:3px}
+.fe:is(:first-child){border-top-left-radius:7px}
+.fe img{flex:1;min-height:0;width:100%;object-fit:cover;display:block;background:var(--t)}
+.fe b{display:flex;align-items:center;min-height:43px;padding:5px 10px 4px;font-weight:780;font-stretch:78%;font-size:17px;line-height:1.02;hyphens:manual}
+.fe.AX{align-items:center;justify-content:center;gap:8px;text-align:center;background:var(--w);color:var(--t)}.fe.AX svg{width:46px;height:46px;flex:none}.fe.AX b{min-height:0;padding:0 6px;font-stretch:90%}
+.fe.ec{background:var(--gd)}
+.fe:hover img{filter:brightness(1.12)}.fe.AX:hover{background:#cfdde3}
+.fe:focus-visible{outline:4px solid #fff;outline-offset:-6px;box-shadow:inset 0 0 0 9px var(--t)}
+.fe em{position:absolute;left:0;top:10px;font-style:normal;font-weight:800;font-size:14px;line-height:1;padding:6px 9px 5px;background:var(--w);color:var(--t)}
+.fe.da::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 5px #fff;pointer-events:none}
+/* Figur */
+#fig{position:absolute;width:50px;height:68px;z-index:5;pointer-events:none;transition:left .17s linear,top .17s linear;filter:drop-shadow(0 4px 0 rgba(20,40,58,.45))}#fig svg{width:100%;height:100%;display:block;transform-origin:50% 100%}
+/* Mitte */
+.mi{grid-column:2/calc(var(--c));grid-row:2/calc(var(--z));background:var(--F);color:var(--f);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);position:relative;border-radius:3px;overflow:hidden}
+.mi .bi{position:relative;background:var(--t);overflow:hidden}.mi .bi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.mi .bi svg{position:absolute;inset:0;margin:auto;width:42%;max-width:190px;color:#fff}
+.mi .tx{padding:clamp(16px,2.2vw,30px);display:flex;flex-direction:column;gap:12px;justify-content:center}
+.mi h1{font-size:clamp(28px,3.1vw,45px);font-stretch:112%;overflow-wrap:break-word;hyphens:manual}.mi p{margin:0;max-width:44ch}.mi .kl{font-size:16px;font-weight:650}
+.mi .bu{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.mi .kn{border-color:var(--t)}@media(hover:hover){.mi .kn.v:hover{background:var(--w);color:var(--t)}}.mi.AX .kn{border-color:#fff}
+.wu{background:var(--w);color:var(--t)}.wu svg{width:32px;height:32px;margin:-4px 0 -4px -8px}.wu.ro svg{animation:ro .32s linear infinite}@keyframes ro{50%{transform:rotate(180deg) scale(.82)}to{transform:rotate(360deg)}}
+/* Alle Spiele */
+section.ab{padding-top:64px}.su{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 22px;align-items:center}
+.su button{min-height:46px;padding:6px 17px;border:3px solid var(--F);border-radius:10px;background:none;font-weight:700}.su button[aria-pressed=true]{background:var(--F);color:var(--f)}.su button:not(.AX){border-color:var(--F)}
+.su input{margin-left:auto;min-height:46px;border:3px solid var(--t);border-radius:10px;background:var(--w);padding:6px 15px;width:min(260px,100%)}.su input::placeholder{color:var(--mu);opacity:1}
+.li{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,530px),1fr));gap:12px}
+.sp{display:grid;grid-template-columns:152px minmax(0,1fr);background:var(--w);border-radius:10px;overflow:hidden;min-height:124px;border-left:12px solid var(--F);position:relative}
+.sp>img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0 auto 0 0;width:152px}.sp>div{grid-column:2;padding:14px 18px 13px;display:flex;flex-direction:column;gap:5px}
+.sp h3{font-size:21px;font-stretch:104%}.sp a::after{content:"";position:absolute;inset:0}.sp:hover{box-shadow:0 0 0 3px var(--t)}.sp p{margin:0;font-size:16px;line-height:1.36;color:#2f4555}.sp .un{display:flex;gap:4px 16px;flex-wrap:wrap;margin-top:auto;font-size:15px;font-weight:650;color:var(--mu)}
+.sp .un button{position:relative;z-index:1;background:none;border:0;padding:6px 0;margin:-6px 0;font-weight:750;color:var(--t);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.leer{background:var(--w);border-radius:10px;padding:26px;margin:0}
+/* Rangliste + Konto */
+.zw{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:20px}
+.ka{background:var(--w);border-radius:var(--r);padding:20px}
+.ka select{width:100%;min-height:50px;border:3px solid var(--t);border-radius:10px;background:var(--w);padding:6px 12px;font-weight:700}
+ol.ra{list-style:none;margin:14px 0 0;padding:0}.ra li{display:flex;align-items:center;gap:13px;padding:8px 10px;border-radius:10px;cursor:pointer;min-height:56px}.ra li+li{margin-top:2px}.ra li:hover{background:var(--gd)}.ra li.du{background:#fdeebf}
+.ra li>span:first-child{width:32px;font-weight:850;font-stretch:120%;font-size:20px;text-align:center}.ra img{width:40px;height:40px;border-radius:50%;object-fit:cover;display:block}.ra b{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ra li>span:last-child{font-weight:800;font-variant-numeric:tabular-nums}
+.ra li:nth-child(1)>span:first-child{font-size:30px}
+.ich h3{font-size:25px;font-stretch:112%}.ich p{margin:10px 0 16px}.ich .kopf{display:flex;gap:16px;align-items:center}.ich .kopf img{width:72px;height:72px;border-radius:50%;object-fit:cover}.ich .bu{display:flex;gap:10px;flex-wrap:wrap}
+.ich dl{margin:16px 0;display:grid;grid-template-columns:1fr auto;gap:0 14px}.ich dt,.ich dd{margin:0;padding:9px 0;border-top:2px solid var(--gd)}.ich dd{font-weight:800;text-align:right}
+footer{margin-top:72px;background:var(--t);color:#fff}footer .wr{display:flex;flex-wrap:wrap;gap:4px 26px;align-items:center;padding-top:26px;padding-bottom:26px}footer b{font-weight:850;font-stretch:125%;margin-right:auto}footer button,footer a{background:none;border:0;padding:10px 0;min-height:44px;font-weight:600}footer button:hover{text-decoration:underline;text-underline-offset:4px}footer :focus-visible{outline-color:#fff}
+/* Dialoge */
+dialog{border:0;border-radius:var(--r);padding:26px;width:min(470px,calc(100vw - 24px));color:var(--t);background:var(--w)}dialog::backdrop{background:rgba(20,40,58,.72)}dialog h2{font-size:28px;margin-right:52px}dialog p{margin:12px 0}
+.x{position:absolute;right:14px;top:14px;width:46px;height:46px;border:0;border-radius:10px;background:var(--gd);display:grid;place-items:center}.x:hover{background:#cfdde3}.x svg{width:20px;height:20px}
+.vr{display:grid;grid-template-columns:70px 1fr 44px;gap:14px;align-items:center;min-height:54px;font-weight:700}.vr b{text-align:right;font-variant-numeric:tabular-nums}input[type=range]{accent-color:var(--t);width:100%;height:34px}
+.cf{display:flex;gap:10px}.cf input{flex:1;border:3px solid var(--t);border-radius:10px;min-height:52px;padding:4px 14px;font-size:22px;font-weight:700}#codeMsg{min-height:24px}#codeMsg.err{color:#b3241a;font-weight:700}
+/* Konto-Fenster aus bb.js im selben Look */
+body .bb-ov{background:rgba(20,40,58,.72);backdrop-filter:none;-webkit-backdrop-filter:none;font:450 16px/1.4 Anybody,sans-serif}body .bb-ov *{font-family:Anybody,sans-serif!important;text-shadow:none!important}
+body .bb-ov :where(:not(.bb-fr):not(.bb-dot):not(.bb-h)){color:var(--t)!important}
+body .bb-box{background:var(--w);border:0;border-radius:var(--r);box-shadow:none;padding:24px}body .bb-box::before{display:none}
+body .bb-h{background:none;-webkit-text-fill-color:var(--t);color:var(--t);font:850 28px/1.05 Anybody!important;font-stretch:125%!important;text-align:left;margin:0 54px 16px 0!important}
+body .bb-x{right:14px;top:14px;width:46px;height:46px;border:0;border-radius:10px;background:var(--gd)}body .bb-sub{text-align:left;font-size:16px;margin:0 0 16px}
+body .bb-tabs,body .bb-seg{background:none;border:0;padding:0;gap:6px;max-width:none}body .bb-tabs button,body .bb-seg button,body .bb-gs button{border:0;border-radius:10px;background:var(--gd);font-size:15px;font-weight:700;min-height:44px}body .bb-tabs button span{font-size:13px}
+body .bb-tabs button.on,body .bb-seg button.on,body .bb-gs button.on{background:var(--t);color:#fff!important;box-shadow:none}body .bb-tabs button.on *{color:#fff!important}
+body .bb-go,body .bb-inv-b,body .bb-acts button,body .bb-invc .a button,body .bb-rr button{border:0!important;border-radius:10px;background:var(--t);color:#fff!important;box-shadow:none;letter-spacing:0;font-weight:750;min-height:44px}body .bb-go{font-size:18px;min-height:52px}body .bb-go.alt,body .bb-no{background:var(--gd)!important;color:var(--t)!important}
+body .bb-in{border:3px solid var(--t);border-radius:10px;background:var(--w);font-size:17px}body .bb-l,body .bb-msg,body .bb-mut,body .bb-skip{font-size:15.5px}body .bb-skip{min-height:44px}
+body .bb-best div,body .bb-ach>div,body .bb-row,body .bb-rr,body .bb-rhbtn,body .bb-game,body .bb-det,body .bb-pd.p1{background:var(--gd);border:0;border-radius:10px;box-shadow:none}body .bb-row[data-u]:hover{background:#cfdde3}body .bb-row.you,body .bb-rr.on{background:#fdeebf}
+body .bb-row .n,body .bb-row .s,body .bb-sec,body .bb-best b,body .bb-uhead b{font-weight:850;font-stretch:112%}body .bb-ach b,body .bb-ach span,body .bb-best div,body .bb-ach span{font-size:14px}body .bb-row .nm small,body .bb-row .s small,body .bb-pd i,body .bb-best em,body .bb-tag,body .bb-rr .t small,body .bb-rhbtn small{font-size:13px!important}body .bb-tag{background:#f4b81c;border:0}
+body .bb-ov img{border-color:#fff!important;box-shadow:none!important}body .bb-avs button{border:4px solid transparent}body .bb-avs button.on{border-color:var(--t);box-shadow:none}body .bb-pic>span:not(.bb-fr){background:var(--t);border-color:#fff}body .bb-pw{border-color:var(--li)}
+body .bb-toast,body .bb-invc{background:var(--t);border:0;border-radius:10px;font:550 16px/1.3 Anybody,sans-serif;box-shadow:0 0 0 3px #fff}body .bb-toast b,body .bb-invc b{font-family:Anybody,sans-serif;color:#fff}body .bb-invc .a button{background:#fff;color:var(--t)!important}
+@media(max-width:900px){.wr{padding:0 12px}.ko{padding-left:12px;padding-right:10px;gap:0}.lo{font-size:19px;gap:8px;font-stretch:98%}.lo svg{width:38px;height:38px}.ko .nb{display:none}#bSet{display:flex!important;padding:0 9px}.ko .nb span{display:none}.ko .kn{padding:6px 14px;min-height:46px;margin-left:4px;max-width:128px;overflow:hidden}
+.br{border-width:6px;gap:3px;height:auto;grid-template-rows:repeat(var(--z),minmax(92px,calc((100dvh - 96px)/var(--z))));margin:0 -4px}.fe b{font-size:14px;font-stretch:62%;padding:4px 6px 3px;min-height:34px;font-weight:800}.fe.AX svg{width:34px;height:34px}.fe.AX{gap:5px}.fe.AX b{font-stretch:74%}.fe em{font-size:12.5px;padding:5px 6px 4px;top:6px}
+#fig{width:36px;height:49px}.mi{grid-template-columns:1fr;grid-template-rows:minmax(0,.8fr) auto}.mi .tx{padding:13px 12px 14px;gap:8px}.mi h1{font-size:25px;font-stretch:88%}.mi p{font-size:15px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}.mi .bu{gap:8px;margin-top:2px}.mi .kn{flex:1 1 100%;padding:8px 10px}
+section.ab{padding-top:46px}body .bb-tabs button{font-stretch:72%;padding-left:2px;padding-right:2px}.su{margin:16px 0}.su input{margin:0;width:100%;order:-1}.su button{padding:6px 13px}.sp{grid-template-columns:112px minmax(0,1fr);border-left-width:9px}.sp>img{width:112px}.sp>div{padding:11px 13px}.sp h3{font-size:19px;font-stretch:92%}.sp p{font-size:15px}.zw{grid-template-columns:1fr;gap:14px}.ka{padding:14px}footer b{width:100%}}
+@media(prefers-reduced-motion:no-preference){.neu .fe,.neu .mi{animation:le .3s both;animation-delay:calc(var(--i)*34ms)}@keyframes le{from{opacity:0;transform:scale(.86)}}.neu .mi{animation-delay:.55s}.hopp svg{animation:ho .17s linear infinite}@keyframes ho{50%{transform:translateY(-16px)}}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.wu.ro svg{animation:none}}
+</style>
+</head>
+<body>
+<header class="ko"><a class="lo" href="./"><span id="logo" style="display:contents"></span>%NAME%</a>
+  <button class="nb" data-zu="spiele"><svg class="ik" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg><span>Spiele</span></button><button class="nb" id="bRad" aria-pressed="false" aria-label="Radio"></button><button class="nb" id="bSet" aria-label="Einstellungen"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="2.800"/><circle cx="9" cy="17" r="2.800"/></svg><span>Einstellungen</span></button><button class="kn v" id="bIch">Anmelden</button></header>
+<main>
+<div class="wr"><div class="br" id="br" aria-label="Spielbrett, jedes Feld ist ein Spiel"></div></div>
+<section class="ab wr" id="spiele"><h2>Alle Spiele</h2><div class="su" id="su"></div><div class="li" id="li"></div></section>
+<section class="ab wr" id="rang"><h2>Wer führt?</h2><div class="zw"><div class="ka"><select id="q" aria-label="Rangliste von"></select><div id="rank"></div></div><div class="ka ich" id="ich"></div></div></section>
+</main>
+<footer><div class="wr"><b>%NAME%</b><button data-f="code">Code eingeben</button><button data-f="freunde">Freunde</button><button data-f="radio">Radio an oder aus</button><button data-f="set">Einstellungen</button></div></footer>
+<dialog id="dSet" aria-labelledby="dSh"><button class="x" aria-label="Schließen"></button><h2 id="dSh">Einstellungen</h2><p>Gilt für alle Spiele auf diesem Gerät.</p><label class="vr"><span>Sound</span><input type="range" min="0" max="100" id="vS"><b id="vSv"></b></label><label class="vr"><span>Musik</span><input type="range" min="0" max="100" id="vM"><b id="vMv"></b></label></dialog>
+<dialog id="dCode" aria-labelledby="dCh"><button class="x" aria-label="Schließen"></button><h2 id="dCh">Code eingeben</h2><div id="codeB"><p>Mit einem Code schaltest du Spiele frei, die noch getestet werden.</p><form class="cf" id="codeF" autocomplete="off"><input id="codeIn" inputmode="numeric" maxlength="12" aria-label="Code" autocomplete="off"><button class="kn v" type="submit">Einlösen</button></form><p id="codeMsg" role="status"></p></div><div id="won" hidden></div></dialog>
+<script src="bb.js?v=20270101b"></script>
+<script src="lofi.js?v=20270101b"></script>
+<script src="games.js?v=20270101b"></script>
+<script>
+"use strict";
+const setH=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h;return true}},SVG=(p,a='')=>`<svg viewBox="0 0 24 24" aria-hidden="true" ${a}>${p}</svg>`;
+const ICO={pokal:SVG('<path d="M6 2h12v2h4v4c0 3-2 5-4.600 5.300A6 6 0 0 1 13.500 16v2.500H17V22H7v-3.500h3.500V16a6 6 0 0 1-3.900-2.700C4 13 2 11 2 8V4h4zM4.500 6.300V8c0 1.400.6 2.300 1.500 2.700V6.300zm15 0H18v4.400c.9-.4 1.500-1.300 1.500-2.700z" fill="currentColor"/>'),
+  schl:SVG('<path d="M7.500 7a5 5 0 1 0 4.700 6.700H15V17h3.500v-3.300H22v-3.400h-9.800A5 5 0 0 0 7.500 7zm0 3.300a1.700 1.700 0 1 1 0 3.400 1.700 1.700 0 0 1 0-3.400z" fill="currentColor"/>'),
+  leute:SVG('<circle cx="8" cy="7.500" r="4" fill="currentColor"/><circle cx="17" cy="8.500" r="3.200" fill="currentColor"/><path d="M1 21c0-5 3-8 7-8s7 3 7 8zM16.500 21c0-3-.8-5.500-2.300-7.300.8-.4 1.700-.7 2.800-.7 3.300 0 6 2.600 6 8z" fill="currentColor"/>'),
+  radio:SVG('<path d="M4 7.500 17 2l.9 2.100-8 3.400H22V21H2V7.500zM7.500 11a3.700 3.700 0 1 0 0 7.400 3.700 3.700 0 0 0 0-7.400zM14 11v2.300h5.500V11zm0 4.700V18h5.500v-2.300z" fill="currentColor"/>'),
+  start:SVG('<path d="M4 2h3v20H4zM8 3h13l-3.500 5L21 13H8z" fill="currentColor"/>'),
+  glueck:SVG('<path d="M5 2h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm2.500 3.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm9 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-4.500 4.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm9 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" fill="currentColor"/>')};
+const ZU='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg>';
+const FIG='<svg viewBox="0 0 50 68" aria-hidden="true"><path d="M25 3a13.500 13.500 0 0 1 9 23.600c3.500 9 6 16 9 25.400 3 2 4.500 5 4.500 12H2.500c0-7 1.500-10 4.500-12 3-9.400 5.500-16.400 9-25.400A13.500 13.500 0 0 1 25 3z" fill="#fff" stroke="#14283a" stroke-width="5" stroke-linejoin="round"/></svg>';
+// Logo: Ring aus fünf Feldern mit Figur
+$('logo').innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#14283a"/><g fill="none" stroke-width="9">${['#cf3429','#f4b81c','#177a5c','#2459ad','#74399a'].map((c,i)=>`<circle cx="32" cy="32" r="23.500" stroke="${c}" stroke-dasharray="25.500 200" transform="rotate(${i*72-88} 32 32)"/>`).join('')}</g><path d="M32 18a7 7 0 0 1 4.600 12.300c2 5 3.400 8.700 5 13.700H22.400c1.600-5 3-8.700 5-13.700A7 7 0 0 1 32 18z" fill="#fff"/></svg>`;
+document.querySelectorAll('.x').forEach(x=>{x.innerHTML=ZU;x.onclick=()=>x.closest('dialog').close()});
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+const Ac=g=>'A'+ARTEN.indexOf(art(g)),ruhig=matchMedia('(prefers-reduced-motion:reduce)'),schmal=matchMedia('(max-width:900px)'),warte=ms=>new Promise(r=>setTimeout(r,ms));
+// Lange Wörter dürfen an sinnvollen Stellen umbrechen
+const umb=n=>esc(n).replace('Kapitalist','Kapita\u00adlist').replace('Kräuterhöhle','Kräuter\u00adhöhle').replace('abtausch','\u00adabtausch').replace('renner','\u00adrenner').replace('sturm','\u00adsturm').replace('schmiede','\u00adschmiede').replace('schleuder','\u00adschleuder');
+
+// ---------- Spielbrett ----------
+let ALLE=[],FE=[],POS=-1,laeuft=false,DIM='',TOUR=0;
+const konto=t=>{const b=B();b&&b.open(b.loggedIn||t==='board'?t:'login')};
+// Ecken und Zusatzfelder: Name, Symbol, Text, Knopf
+const X={start:['Start','start','Würfeln, ziehen, spielen. Oder tipp direkt auf ein Spiel.'],
+  rang:['Rangliste','pokal','Zehn Plätze pro Spiel, dazu eine Gesamtwertung über alles.','Rangliste ansehen',()=>$('rang').scrollIntoView()],
+  code:['Code eingeben','schl','Mit einem Code schaltest du Spiele frei, die noch getestet werden.','Code eingeben',()=>code()],
+  freunde:['Freunde','leute','Füg Freunde hinzu, vergleich Bestwerte und lad sie zum Spielen ein.','Freunde öffnen',()=>konto('friends')],
+  radio:['Radio','radio','Ruhige Musik, die auf der Seite im Hintergrund läuft.','Radio an oder aus',()=>radio()],
+  nochmal:['Nochmal würfeln','glueck','Glück gehabt, du darfst gleich nochmal.']};
+function brett(){
+  const s=schmal.matches,n=ALLE.length,G=s?[[4,6],[4,7],[4,8],[4,9]]:[[6,4],[7,4],[7,5],[8,5]],[c,z]=G.find(([a,b])=>2*(a+b)-8>=n)||G[3],F=2*(c+z)-4,br=$('br');
+  // Weg im Uhrzeigersinn ab oben links
+  const weg=[];for(let x=1;x<=c;x++)weg.push([x,1]);for(let y=2;y<=z;y++)weg.push([c,y]);for(let x=c-1;x>=1;x--)weg.push([x,z]);for(let y=z-1;y>1;y--)weg.push([1,y]);
+  const ecke={0:'start',[c-1]:'rang',[c+z-2]:'code',[2*c+z-3]:'freunde'},frei=F-4,voll=Math.min(n,frei),zus=frei-voll,ex=new Set();
+  for(let i=0;i<zus;i++)ex.add(Math.floor((i+.5)*frei/zus));
+  const sp=ALLE.slice(0,voll);let gi=0,fi=0,xi=0;const alt=FE[POS];
+  FE=weg.map((w,i)=>{if(ecke[i])return {x:ecke[i],e:1};const q=ex.has(fi++);return q||gi>=sp.length?{x:xi++%2?'radio':'nochmal'}:{g:sp[gi++]}});
+  br.style.setProperty('--c',c);br.style.setProperty('--z',z);
+  const upd=g=>isUpd(g,ALLE);
+  const h=FE.map((f,i)=>{const st=`style="grid-area:${weg[i][1]}/${weg[i][0]};--i:${i}" data-i="${i}"`;if(!f.g)return `<button class="fe AX ${f.e?'ec':''}" ${st}>${ICO[X[f.x][1]]}<b>${X[f.x][0]}</b></button>`;
+    const g=f.g;return `<a class="fe ${Ac(g)}" href="${esc(g.url)}" ${st}><img src="${esc(klein(g))}" alt=""><b>${umb(g.name)}</b>${isRel(g)?'<em>Neu</em>':upd(g)?'<em>Update</em>':''}</a>`}).join('')+'<div class="mi" id="mi"></div><div id="fig">'+FIG+'</div>';
+  if(setH(br,h)){DIM=c+'x'+z;
+    br.querySelectorAll('.fe').forEach(x=>{const i=+x.dataset.i,f=FE[i];if(!f.g)x.onclick=()=>{if(laeuft)return;zieh(i);if(X[f.x][4]&&f.x!=='radio')X[f.x][4]();if(f.x==='nochmal')wurf()};
+      x.onpointerenter=e=>{if(e.pointerType==='mouse'&&f.g&&!laeuft)zieh(i)};x.onfocus=()=>{if(!laeuft&&x.matches(':focus-visible'))zieh(i)}})}
+  // Wo steht die Figur? Gleiches Feld wie vorher, sonst: neues Spiel, zuletzt gespielt, erstes Spiel
+  let p=alt?FE.findIndex(f=>alt.g?f.g&&f.g.k===alt.g.k:f.x===alt.x):-1;
+  if(p<0||!TOUR){const hot=sp.slice().sort((a,b)=>lpMe(b)-lpMe(a))[0],ne=sp.find(isRel),k=ne||(hot&&lpMe(hot)>0?hot:sp[0]);p=FE.findIndex(f=>f.g===k)}
+  zieh(Math.max(0,p))}
+function zieh(i,nurFigur){POS=i;const br=$('br'),x=br.querySelector(`.fe[data-i="${i}"]`),f=$('fig');br.querySelectorAll('.da').forEach(y=>y.classList.remove('da'));x.classList.add('da');
+  f.style.left=x.offsetLeft+x.offsetWidth-f.offsetWidth-(schmal.matches?1:8)+'px';f.style.top=x.offsetTop+x.offsetHeight-f.offsetHeight-(schmal.matches?30:38)+'px';if(!FE[i].g)f.style.top=x.offsetTop+(schmal.matches?0:6)+'px';if(!nurFigur)mitte(FE[i])}
+let AUGE=6;
+const wuerfel=n=>{const P={1:[[16,16]],2:[[9,9],[23,23]],3:[[8,8],[16,16],[24,24]],4:[[9,9],[23,9],[9,23],[23,23]],5:[[9,9],[23,9],[16,16],[9,23],[23,23]],6:[[9,8],[23,8],[9,16],[23,16],[9,24],[23,24]]}[n];return `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.500" y="1.500" width="29" height="29" rx="6" fill="#fff" stroke="#14283a" stroke-width="3"/>${P.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.800" fill="#14283a"/>`).join('')}</svg>`};
+function mitte(f){const m=$('mi'),g=f.g,b=B();m.className='mi '+(g?Ac(g):'AX');const W=`<button class="kn wu" id="wu">${wuerfel(AUGE)}Würfeln</button>`;let h;
+  if(g){const s=b&&b.best(g.k);h=`<a class="bi" href="${esc(g.url)}" tabindex="-1" aria-hidden="true"><img src="${esc(gross(g))}" alt="" style="object-position:${SHOT.includes(g.k)?'':esc(g.pos)}"></a><div class="tx"><h1>${umb(g.name)}</h1><p>${esc(g.text)}</p>${s?`<div class="kl">Dein Bestwert: ${esc(b.fmt(g.k,s.s))}</div>`:''}<div class="bu"><a class="kn v" href="${esc(g.url)}">Spielen</a>${W}</div></div>`}
+  else{const x=X[f.x];h=`<div class="bi" style="display:grid">${ICO[x[1]]}</div><div class="tx"><h1>${x[0]}</h1><p>${x[2]}</p><div class="bu">${x[3]?`<button class="kn" id="xb">${x[3]}</button>`:''}${W}</div></div>`}
+  if(setH(m,h)){$('wu').onclick=wurf;if($('xb'))$('xb').onclick=X[f.x][4]}}
+async function wurf(){if(laeuft)return;laeuft=true;const n=AUGE=1+Math.floor(Math.random()*6),w=$('wu'),f=$('fig');w.classList.add('ro');ton([[200,0,.05],[170,.09,.05],[220,.18,.05]]);await warte(ruhig.matches?0:420);w.classList.remove('ro');w.querySelector('svg').outerHTML=wuerfel(n);await warte(ruhig.matches?0:180);
+  if(!ruhig.matches){f.classList.add('hopp');for(let k=1;k<n;k++){zieh((POS+1)%FE.length,true);ton([[330+k*40,0,.06]]);await warte(175)}}else POS=(POS+n-1)%FE.length;
+  zieh((POS+1)%FE.length);ton([[660,0,.16]]);await warte(170);f.classList.remove('hopp');laeuft=false;const nw=$('wu');nw&&nw.focus({preventScroll:true})}
+let AC=null;function ton(no){try{const v=B()&&B().vol?B().vol().s:.5;if(!v)return;AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();no.forEach(([f,t,d])=>{const o=AC.createOscillator(),g=AC.createGain(),a=AC.currentTime+.01+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16*v,a);g.gain.exponentialRampToValueAtTime(.0001,a+d);o.connect(g).connect(AC.destination);o.start(a);o.stop(a+d+.03)})}catch(e){}}
+
+// ---------- Alle Spiele ----------
+let FI='',SU='';
+$('su').innerHTML='<span id="suA" style="display:contents"></span><input type="search" id="sq" placeholder="Spiel suchen" aria-label="Spiel suchen">';$('sq').oninput=e=>{SU=e.target.value.trim().toLowerCase();liste()};
+function liste(){const b=B(),arten=ARTEN.filter(a=>ALLE.some(g=>art(g)===a));if(FI&&!arten.includes(FI))FI='';
+  if(setH($('suA'),[''].concat(arten).map(a=>`<button class="${a?'A'+ARTEN.indexOf(a):'AX'}" data-a="${a}" aria-pressed="${a===FI}">${a||'Alle'}</button>`).join('')))$('suA').querySelectorAll('button').forEach(x=>x.onclick=()=>{FI=x.dataset.a;liste();const y=$('suA').querySelector(`[data-a="${FI}"]`);y&&y.focus({preventScroll:true})});
+  const L=ALLE.filter(g=>(!FI||art(g)===FI)&&(!SU||(g.name+' '+g.text+' '+g.tag+' '+art(g)).toLowerCase().includes(SU)));
+  if(setH($('li'),L.map(g=>{const s=b&&b.best(g.k);return `<article class="sp ${Ac(g)}"><img src="${esc(klein(g))}" alt="" loading="lazy"><div><h3><a href="${esc(g.url)}">${umb(g.name)}</a></h3><p>${esc(g.text)}</p><div class="un"><span>${esc(g.sec?'Test, '+art(g):art(g))}</span>${s?`<span>Dein Bestwert: ${esc(b.fmt(g.k,s.s))}</span>`:''}${hasLb(g)?`<button data-lb="${esc(g.k)}">Rangliste</button>`:''}</div></div></article>`}).join('')||'<p class="leer">Nichts gefunden. Probier ein anderes Wort oder eine andere Art.</p>'))$('li').querySelectorAll('[data-lb]').forEach(x=>x.onclick=()=>{waehl(x.dataset.lb);$('rang').scrollIntoView()})}
+
+// ---------- Rangliste ----------
+let LBG='_all',RQ=0;
+function waehl(k){LBG=k;$('q').value=k;rank()}$('q').onchange=()=>waehl($('q').value);
+async function rank(){const el=$('rank'),b=B();if(!b)return;const n=++RQ,g=LBG,all=g==='_all',G=all?null:b.GAMES[g],val=x=>all?x.s.toLocaleString('de-DE')+' P.':G&&G.fmt?G.fmt(x.s):Math.round(x.s).toLocaleString('de-DE');
+  try{const u=encodeURIComponent((b.profile&&b.profile.id)||''),j=await(await fetch(all?'api/bb.php?a=overall&u='+u:'api/bb.php?a=top&g='+g+'&u='+u,{cache:'no-store'})).json();if(n!==RQ)return;if(!j.list)throw 0;
+    const me=b.profile,row=(x,i)=>`<li class="${x.you?'du':''}" data-u="${esc(x.id)}" tabindex="0"><span>${i}</span>${b.avH(x,'loading="lazy"')}<b>${esc(x.name)}</b><span>${esc(val(x))}</span></li>`,L=j.list.slice(0,10);
+    if(setH(el,L.length?`<ol class="ra">${L.map((x,i)=>row(x,i+1)).join('')}${j.me&&j.me.rank>10?row({...me,s:j.me.s,you:1},j.me.rank):''}</ol>`:'<p style="margin:18px 6px 6px">Noch niemand eingetragen. Hol dir Platz 1!</p>'))el.querySelectorAll('[data-u]').forEach(x=>{x.onclick=()=>b.showUser(x.dataset.u);x.onkeydown=e=>{if(e.key==='Enter')b.showUser(x.dataset.u)}});
+  }catch(e){if(n===RQ)setH(el,'<p style="margin:18px 6px 6px">Die Rangliste ist gerade nicht erreichbar. Lad die Seite gleich nochmal neu.</p>')}}
+
+// ---------- Konto ----------
+function ich(){const b=B(),P=b&&b.profile,an=b&&b.loggedIn,req=an&&P.req?P.req.length:0;
+  setH($('bIch'),an?`${b.avH(P)}<span style="overflow:hidden;text-overflow:ellipsis">${esc(P.name)}</span>${req?`<i>${req}</i>`:''}`:'Anmelden');$('bIch').onclick=()=>konto('profil');
+  let h;if(!an)h='<h3>Du fehlst noch</h3><p>Mit einem Konto landen deine Bestwerte auf der Rangliste und deine Spielstände auf jedem Gerät. Benutzername und Passwort reichen.</p><div class="bu"><button class="kn v" data-o="login">Anmelden oder registrieren</button></div>';
+  else{const be=ALLE.filter(g=>b.best(g.k)),na=Object.keys(P.ach).length;h=`<div class="kopf">${b.avH(P)}<div><h3>${esc(P.name)}</h3>${na===1?'1 Erfolg':na+' Erfolge'}</div></div>${be.length?`<dl>${be.map(g=>`<dt>${esc(g.name)}</dt><dd>${esc(b.fmt(g.k,b.best(g.k).s))}</dd>`).join('')}</dl>`:'<p>Noch keine Bestwerte. Spiel eine Runde, dann stehen sie hier.</p>'}<div class="bu"><button class="kn v" data-o="profil">Profil</button><button class="kn" data-o="friends">Freunde${req?' ('+req+')':''}</button></div>`}
+  if(setH($('ich'),h))$('ich').querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>b.open(x.dataset.o))}
+
+// ---------- Radio, Lautstärke, Code ----------
+function radioS(){const o=!!(window.BBLofi&&BBLofi.on());setH($('bRad'),ICO.radio.replace('<svg','<svg class="ik"'+(o?'':' style="opacity:.45"'))+`<span>Radio ${o?'an':'aus'}</span>`);$('bRad').setAttribute('aria-pressed',o)}
+function radio(){if(window.BBLofi){BBLofi.set(!BBLofi.on());radioS()}}$('bRad').onclick=radio;addEventListener('bb-lofi',radioS);radioS();
+const REG=[['vS','s'],['vM','m']];function regler(){const b=B(),v=b&&b.vol?b.vol():{m:.5,s:.5};REG.forEach(([i,k])=>{$(i).value=Math.round(v[k]*100);$(i+'v').textContent=$(i).value})}
+REG.forEach(([i,k])=>{$(i).oninput=e=>{const b=B();if(b&&b.setVol)b.setVol(k,e.target.value/100);regler()};$(i).onchange=()=>{if(k==='s')ton([[660,0,.15]])}});
+const einst=()=>{regler();$('dSet').showModal()};$('bSet').onclick=einst;
+function code(){$('codeB').hidden=false;$('won').hidden=true;$('codeMsg').textContent='';$('codeIn').value='';$('dCode').showModal();$('codeIn').focus()}
+$('codeF').onsubmit=async e=>{e.preventDefault();const b=B(),c=$('codeIn').value.trim(),m=$('codeMsg');if(!c||!b||!b.redeem)return;m.className='';m.textContent='Prüfe …';
+  try{const G=await b.redeem(c);$('codeB').hidden=true;$('won').hidden=false;$('won').innerHTML=`<p><b>${esc(G.name)}</b> ist freigeschaltet, Version ${esc(G.v)}.</p><p>${b.loggedIn?'Es liegt jetzt in deinem Profil. Den Code brauchst du nicht nochmal.':'Es gilt erstmal nur auf diesem Gerät. Melde dich an und gib den Code nochmal ein, dann liegt es in deinem Profil.'}</p><a class="kn v" href="${esc(G.url)}">Spielen</a>`;draw();
+  }catch(x){m.className='err';m.textContent=x&&x.message==='slow'?'Zu viele Versuche. Warte ein paar Minuten.':x&&x.message==='wrong'?'Diesen Code gibt es nicht. Prüf die Ziffern.':'Keine Verbindung. Versuch es gleich nochmal.';$('codeIn').select()}};
+document.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>({code,freunde:()=>konto('friends'),set:einst,radio})[x.dataset.f]());document.querySelector('[data-zu]').onclick=()=>$('spiele').scrollIntoView();
+
+// ---------- Los ----------
+function draw(){const b=B(),mF=MARIO.filter(g=>MFREI.includes(g.k)).map(g=>mGame(g,1)),mB=MARIO.filter(g=>!MFREI.includes(g.k)).map(g=>mGame(g,0));
+  ALLE=sortGames(GAMES.concat(mF,SECRET.concat(mB).filter(g=>b&&b.secret&&b.secret(g.k))));
+  if(!laeuft)brett();liste();ich();const ks=ALLE.filter(hasLb);if(setH($('q'),'<option value="_all">Gesamt, alle Spiele</option>'+ks.map(g=>`<option value="${esc(g.k)}">${esc(g.name)}</option>`).join('')))$('q').value=LBG}
+let da=false;try{da=!!sessionStorage.getItem('bb_an');sessionStorage.setItem('bb_an','1')}catch(e){}
+if(!da){$('br').classList.add('neu');setTimeout(()=>$('br').classList.remove('neu'),1500)}
+draw();rank();setTimeout(()=>{TOUR=1},1200);
+let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!laeuft){brett()}},120)});document.fonts&&document.fonts.ready.then(()=>{if(!laeuft&&POS>=0)zieh(POS)});
+if(window.BB){let last='',war=BB.loggedIn;
+  BB.onChange(P=>{const k=JSON.stringify([BB.loggedIn,P.name,P.rh,P.av,P.img,(P.req||[]).length,Object.keys(P.ach).length,P.best,P.unl]);if(k===last)return;last=k;if(BB.loggedIn!==war){war=BB.loggedIn;rank()}draw()})}
+</script>
+</body>
+</html>

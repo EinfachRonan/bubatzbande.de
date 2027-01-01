@@ -113,7 +113,7 @@ export function starteGeschichte(m) {
     if (ankerT > .25) { ankerT = 0; G.richtung = G.ziel && !(m.ort() === 'dorf' && m.stand().auftrag === 3) && Math.hypot(G.ziel[0] - x, G.ziel[1] - z) > 3 ? richtung(x, z, G.ziel[0], G.ziel[1]) : null; }
     const [B, H] = m.B(), s = m.stand();
     for (const l of G.leute) {
-      l.f.takt(dt); const d = Math.hypot(l.x - x, l.z - z), soll = d < 6 ? Math.atan2(x - l.x, z - l.z) : l.f.blick, w = l.f.wurzel; w.rotation.y += Math.atan2(Math.sin(soll - w.rotation.y), Math.cos(soll - w.rotation.y)) * Math.min(1, dt * 4);
+      l.f.waehleStufe(m.K, m.R.domElement.height); l.f.takt(dt); const d = Math.hypot(l.x - x, l.z - z), soll = d < 6 ? Math.atan2(x - l.x, z - l.z) : l.f.blick, w = l.f.wurzel; w.rotation.y += Math.atan2(Math.sin(soll - w.rotation.y), Math.cos(soll - w.rotation.y)) * Math.min(1, dt * 4);
       v.set(l.x, 2.55, l.z).project(m.K); const e = schilder[l.id], zeig = !G.offen && d < 16 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; e.style.opacity = zeig ? 1 : 0; if (zeig) e.style.transform = `translate(${(v.x + 1) / 2 * B}px,${(1 - v.y) / 2 * H}px) translate(-50%,-100%)`;
       const ruf = l.id === 'marta' ? s.auftrag === 0 || s.auftrag === 2 : l.id === 'bram' ? s.gold >= (AUSBAU.waffe[s.waffe] ?? 1e9) : s.gold >= (AUSBAU.beutel[s.beutel] ?? 1e9); e.classList.toggle('ruf', ruf);
     }

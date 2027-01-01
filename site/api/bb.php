@@ -1,5 +1,5 @@
 <?php
-// Bubatzbande: Konten (Benutzername + Passwort), Profil, Bestwerte, Erfolge und Bestenlisten für alle Spiele.
+// Konten (Benutzername + Passwort), Profil, Bestwerte, Erfolge und Bestenlisten für alle Spiele.
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 function out($x) { echo json_encode($x, JSON_UNESCAPED_UNICODE); exit; }
@@ -79,7 +79,7 @@ function rhOk($u, $f) {
   return is_int($n) ? count($u['ach'] ?? []) >= $n : isset($u['ach'][$n]);
 }
 function rh($u) { $f = $u['rh'] ?? ''; return $f && rhOk($u, $f) ? $f : ''; }
-// Kartensammlung & Bandengold liegen direkt im Konto. Karten werden nur zusammengeführt, nie gelöscht.
+// Kartensammlung & Münzen liegen direkt im Konto. Karten werden nur zusammengeführt, nie gelöscht.
 function metaOf($u) {
   if (isset($u['meta']) && is_array($u['meta'])) return $u['meta'];
   if (isset($u['gs']['meta']['d'])) { $m = json_decode($u['gs']['meta']['d'], true); if (is_array($m) && isset($m['cards'])) return cleanM($m); }
@@ -228,7 +228,7 @@ if ($a === 'overall') {
   flock($h, LOCK_SH); $d = load($h); flock($h, LOCK_UN); fclose($h);
   khAug($d);
   $PTS = [25, 18, 15, 12, 10, 8, 6, 4, 2]; $pts = []; $ng = [];
-  $OFF = ['krieg', 'match', 'quiz', 'duell', 'hof']; // archivierte Spiele zählen nicht mehr
+  $OFF = ['krieg', 'match', 'quiz', 'duell', 'hof', 'kz', 'uf', 'ol', 'kg', 'st', 'fb', 'kt']; // gelöschte Spiele zählen nicht mehr
   foreach ($GAMES as $g => $G) {
     if (in_array($g, $OFF, true)) continue;
     $rows = [];
@@ -306,28 +306,21 @@ if ($a === 'login') {
 $SECRET = [
   hash('sha256', 'bbcode:420') => ['g' => 'kh', 'name' => 'Die Legenden der Kräuterhöhle', 'v' => '0.5', 'url' => 'kraeuterhoehle/'],
   hash('sha256', 'bbcode:421') => ['g' => 'ernte', 'name' => 'Erntezeit', 'v' => '1.0', 'url' => 'ernte/'],
-  hash('sha256', 'bbcode:7878') => ['g' => 'hl', 'name' => 'Höhlenlauf', 'v' => '0.1', 'url' => 'hoehlenlauf/'],
-  hash('sha256', 'bbcode:0811') => ['g' => 'ks', 'name' => 'Kräuterschenke', 'v' => '2.6', 'url' => 'schenke/'],
+  hash('sha256', 'bbcode:7878') => ['g' => 'hl', 'name' => 'Höhlenlauf', 'v' => '0.5', 'url' => 'hoehlenlauf/'],
+  hash('sha256', 'bbcode:0811') => ['g' => 'ks', 'name' => 'Waldschenke', 'v' => '2.6', 'url' => 'schenke/'],
   hash('sha256', 'bbcode:422') => ['g' => 'hw', 'name' => 'Höhlenwacht', 'v' => '1.7', 'url' => 'wacht/'],
   hash('sha256', 'bbcode:424') => ['g' => 'hw', 'name' => 'Höhlenwacht', 'v' => '1.7', 'url' => 'wacht/'],
-  hash('sha256', 'bbcode:423') => ['g' => 'kt', 'name' => 'Kräuter-Titanen', 'v' => '0.3', 'url' => 'titanen/'],
-  hash('sha256', 'bbcode:222') => ['g' => 'kk', 'name' => 'Kräuter-Kapitalist', 'v' => '0.8', 'url' => 'kapital/'],
+  hash('sha256', 'bbcode:222') => ['g' => 'kk', 'name' => 'Kronen-Kapitalist', 'v' => '0.8', 'url' => 'kapital/'],
   hash('sha256', 'bbcode:666') => ['g' => 'kl', 'name' => 'Station 666', 'v' => '0.6', 'url' => 'klinik/'],
   hash('sha256', 'bbcode:0000') => ['g' => 'zk', 'name' => 'Zeitenkrieg', 'v' => '0.4', 'url' => 'zeit/'],
-  hash('sha256', 'bbcode:187') => ['g' => 'sl', 'name' => 'Bubatz-Schleuder', 'v' => '0.5', 'url' => 'schleuder/'],
-  hash('sha256', 'bbcode:777') => ['g' => 'bt', 'name' => 'Bubatz-Beet', 'v' => '0.1', 'url' => 'beet/'],
-  hash('sha256', 'bbcode:555') => ['g' => 'fb', 'name' => 'Bubatz-Fabrik', 'v' => '0.7', 'url' => 'fabrik/'],
-  hash('sha256', 'bbcode:7777') => ['g' => 'kg', 'name' => 'Kugel-Kracher', 'v' => '0.3', 'url' => 'kugel/'],
-  hash('sha256', 'bbcode:1111') => ['g' => 'st', 'name' => 'Spieleschmiede', 'v' => '0.2', 'url' => 'studio/'],
-  hash('sha256', 'bbcode:78052') => ['g' => 'bw', 'name' => 'Bubatz-Bollwerk', 'v' => '0.5', 'url' => 'bollwerk/'],
-  hash('sha256', 'bbcode:1859') => ['g' => 'ol', 'name' => 'Ölrausch', 'v' => '0.2', 'url' => 'oel/'],
-  hash('sha256', 'bbcode:1337') => ['g' => 'wk', 'name' => 'Bandenwerk', 'v' => '0.1', 'url' => 'werk/'],
-  hash('sha256', 'bbcode:2412') => ['g' => 'sm', 'name' => 'Bubatz-Sturm', 'v' => '0.3', 'url' => 'sturm/'],
-  hash('sha256', 'bbcode:1312') => ['g' => 'kz', 'name' => 'Kerkerzeit', 'v' => '0.8', 'url' => 'kerker/'],
-  hash('sha256', 'bbcode:747') => ['g' => 'uf', 'name' => 'Überflieger', 'v' => '0.3.4', 'url' => 'flug/'],
-  hash('sha256', 'bbcode:3333') => ['g' => 'kr', 'name' => 'Königsgold', 'v' => '4.2', 'url' => 'thron/'],
-  '09112f6427489623c26aeaf8ca49510134d6c47ad951c31d866d3ca5c54e1158' => ['g' => 'sf', 'name' => 'Sonnfurt', 'v' => '0.4', 'url' => 'sonnfurt/'],
-  'ad956bc5b90eac8bec5e69860be2345174b133c041fc46bdfe50f32ee1960bb3' => ['g' => 'wb', 'name' => 'Weltbande', 'v' => '0.2', 'url' => 'weltbande/'],
+  hash('sha256', 'bbcode:187') => ['g' => 'sl', 'name' => 'Steinschleuder', 'v' => '0.5', 'url' => 'schleuder/'],
+  hash('sha256', 'bbcode:777') => ['g' => 'bt', 'name' => 'Gartenwacht', 'v' => '0.1', 'url' => 'beet/'],
+  hash('sha256', 'bbcode:78052') => ['g' => 'bw', 'name' => 'Bollwerk', 'v' => '0.5', 'url' => 'bollwerk/'],
+  hash('sha256', 'bbcode:1337') => ['g' => 'wk', 'name' => 'Förderwerk', 'v' => '0.1', 'url' => 'werk/'],
+  hash('sha256', 'bbcode:2412') => ['g' => 'sm', 'name' => 'Festungssturm', 'v' => '0.3', 'url' => 'sturm/'],
+  hash('sha256', 'bbcode:3333') => ['g' => 'kr', 'name' => 'Königsgold', 'v' => '5.0', 'url' => 'thron/'],
+  '09112f6427489623c26aeaf8ca49510134d6c47ad951c31d866d3ca5c54e1158' => ['g' => 'sf', 'name' => 'Sonnfurt', 'v' => '0.5', 'url' => 'sonnfurt/'],
+  'ad956bc5b90eac8bec5e69860be2345174b133c041fc46bdfe50f32ee1960bb3' => ['g' => 'wb', 'name' => 'Feldherr', 'v' => '0.5', 'url' => 'weltbande/'],
 ];
 // Marios eigene Beta-Spiele (site/m-*): Codes erzeugt die Mario-Schleuse, Ronans Codes gehen vor
 if (is_file(__DIR__ . '/mario_codes.php')) { $mc = @include __DIR__ . '/mario_codes.php'; if (is_array($mc)) $SECRET += $mc; }
@@ -418,7 +411,7 @@ if ($a === 'inv_done') {
   $finish(['ok' => 1]);
 }
 
-// Spielstände in der Cloud (z. B. Bandenhof)
+// Spielstände in der Cloud (z. B. Kronen-Kapitalist)
 if ($a === 'gput') {
   $g = (string) ($in['g'] ?? ''); $data = (string) ($in['data'] ?? '');
   $mg = preg_match('/^m-[a-z0-9-]{2,17}$/', $g) && is_dir(__DIR__ . "/../$g"); // Marios Spiele dürfen auch im Konto speichern

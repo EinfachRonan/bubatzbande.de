@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
-<title>Bubatz-Sturm</title>
-<meta name="description" content="Bubatz-Sturm: Lager ausbauen, Kobolde sammeln, Blechfestung stürmen.">
+<title>Festungssturm</title>
+<meta name="description" content="Festungssturm: Lager ausbauen, Wichtel sammeln, Blechfestung stürmen.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="icon" href="../favicon-32.png"><link rel="apple-touch-icon" href="../icon-180.png">
 <script src="../bb.js?v=20261224"></script>
@@ -81,7 +81,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .home{color:#fff;padding:12px;text-shadow:0 1px 3px #000}
 .plain{background:none;text-decoration:underline;font:700 16px Nunito,sans-serif;padding:12px}
 </style>
-<div class="ov" id="start"><h1>Bubatz-<span>Sturm</span></h1><p id="sub"></p><button class="go" id="play">Losstürmen</button><div id="v">Version 0.3</div><a class="home" href="../">Zur Startseite</a></div>
+<div class="ov" id="start"><h1>Festungs-<span>Sturm</span></h1><p id="sub"></p><button class="go" id="play">Losstürmen</button><div id="v">Version 0.3</div><a class="home" href="../">Zur Startseite</a></div>
 <div class="ov dim" id="win" hidden><h2>Festung geknackt!</h2><p>Such dir einen Bonus aus. Der bleibt für immer.</p><div id="perks"></div></div>
 <div class="ov dim" id="lose" hidden><h2 id="loseH"></h2><p id="loseP"></p><button class="go" id="again">Sofort nochmal</button><p id="loseN"></p></div>
 <div class="ov dim" id="paused" hidden><h2>Pause</h2><button class="go" id="resume">Weiter</button><button class="plain" id="restart">Level neu starten</button><a class="home" href="../">Zur Startseite</a></div>
@@ -103,8 +103,8 @@ async function cloudLoad(){try{if(!(window.BB&&BB.cloud))return;const lim=(p,ms)
  }catch(e){}}
 const perk=k=>save.perks[k]||0;
 const PERKS=[
- ['dmg','Scharfe Samen','Alle Kobolde machen 12 % mehr Schaden'],
- ['hp','Dicke Mäntel','Alle Kobolde halten 15 % mehr aus'],
+ ['dmg','Scharfe Kerne','Alle Wichtel machen 12 % mehr Schaden'],
+ ['hp','Dicke Mäntel','Alle Wichtel halten 15 % mehr aus'],
  ['start','Volle Taschen','Du startest mit 20 Münzen mehr'],
  ['coin','Goldnase','Gegner lassen 15 % mehr Münzen fallen'],
  ['run','Flinke Stiefel','Der Käpt’n läuft 8 % schneller',4],
@@ -245,7 +245,7 @@ const ICON={
  tower(g){g.beginPath();g.arc(0,-14,30,PI,0);g.fill();g.beginPath();g.moveTo(-14,-10);g.lineTo(14,-10);g.lineTo(24,38);g.lineTo(-24,38);g.fill()},
  clock(g){g.lineWidth=10;g.beginPath();g.arc(0,-4,34,0,7);g.moveTo(0,-24);g.lineTo(0,-4);g.lineTo(16,6);g.stroke()}};
 const pc=(a,b)=>Math.round(a*100)+' % → '+Math.round(b*100)+' %';
-const INFO={go:()=>'Alle Kobolde auf dem Platz stürmen los',up:l=>'Schaden und Leben '+pc(1.2**l,1.2**(l+1))+', neue Mützenfarbe',cap:l=>'Mehr Schaden, Leben und Reichweite'+(l===1?'. Dazu: Doppelschuss!':l===3?'. Dazu: Dreifachschuss!':''),hut2:()=>'Zweite Hütte: doppelt so viel Nachschub',plat:l=>`Platz für ${capa()} → ${capa()+6} Kobolde`,tow1:()=>'Schießt auf alles, was dein Lager angreift',tow2:()=>'Noch ein Turm für die rechte Seite',mor:()=>'Rübenwerfer: weite Würfe mit Flächenschaden',fast:()=>'Alle Hütten arbeiten 25 % schneller',pan:()=>'Baut Pilzpanzer, bis zu zwei stehen bereit'};
+const INFO={go:()=>'Alle Wichtel auf dem Platz stürmen los',up:l=>'Schaden und Leben '+pc(1.2**l,1.2**(l+1))+', neue Mützenfarbe',cap:l=>'Mehr Schaden, Leben und Reichweite'+(l===1?'. Dazu: Doppelschuss!':l===3?'. Dazu: Dreifachschuss!':''),hut2:()=>'Zweite Hütte: doppelt so viel Nachschub',plat:l=>`Platz für ${capa()} → ${capa()+6} Wichtel`,tow1:()=>'Schießt auf alles, was dein Lager angreift',tow2:()=>'Noch ein Turm für die rechte Seite',mor:()=>'Rübenwerfer: weite Würfe mit Flächenschaden',fast:()=>'Alle Hütten arbeiten 25 % schneller',pan:()=>'Baut Pilzpanzer, bis zu zwei stehen bereit'};
 class Pad{constructor(d){Object.assign(this,{lv:0,paid:0,hold:0,pop:0},d);this.cv=document.createElement('canvas');this.cv.width=this.cv.height=384;this.tex=new T.CanvasTexture(this.cv);this.tex.encoding=T.sRGBEncoding;this.tex.minFilter=T.LinearFilter;this.tex.generateMipmaps=false;this.tex.anisotropy=8;this.m=new T.Mesh(pl,new T.MeshBasicMaterial({map:this.tex,transparent:true,depthWrite:false}));this.m.rotation.x=-PI/2;this.m.position.set(d.x,.13,d.z);this.m.renderOrder=1;scene.add(this.m);this.key=''}
  get cost(){return this.c?Math.round(this.c*(this.k||1)**this.lv/5)*5:0}
  get open(){return this.lv<this.max&&(!this.req||this.req())}
@@ -261,7 +261,7 @@ class Pad{constructor(d){Object.assign(this,{lv:0,paid:0,hold:0,pop:0},d);this.c
   g.font='36px "Lilita One",sans-serif';g.fillText(this.n,128,158,196);
   if(lock){g.font='26px "Lilita One",sans-serif';g.fillText('erst '+this.need,128,196,190)}
   else if(this.c){g.font='54px "Lilita One",sans-serif';const w=g.measureText(left).width;g.fillStyle=ok?'#fff4da':'#ffb09c';g.fillText(left,146,212);g.fillStyle='#1d120c';g.beginPath();g.arc(128-w/2-5,193,21,0,7);g.fill();g.fillStyle='#ffc02e';g.beginPath();g.arc(128-w/2-5,193,17,0,7);g.fill();g.fillStyle='#e29312';g.beginPath();g.arc(128-w/2-5,193,9,0,7);g.fill()}
-  else{g.font='34px "Lilita One",sans-serif';g.fillText(lab+(lab===1?' Kobold':' Kobolde'),128,204,190)}
+  else{g.font='34px "Lilita One",sans-serif';g.fillText(lab+(lab===1?' Wichtel':' Wichtel'),128,204,190)}
   g.globalAlpha=1;this.tex.needsUpdate=true}
  kill(){scene.remove(this.m);this.tex.dispose();this.m.material.dispose()}}
 
@@ -385,7 +385,7 @@ function step(dt){time+=dt;
  raidT-=dt;if(raidT<=0){wave++;raidT=Math.max(12,25-L);const n=Math.min(20,2+L+(wave>>1));for(let i=0;i<n;i++)mk('tin',rnd(-6,6),hq.z+5+rnd(2),1,{st:'raid'});if(L>4&&wave%3===0)mk('tan',0,hq.z+6,1,{st:'raid'});say('Überfall!');sfx('alarm')}
 }
 let lostCap=false,loseT=0;
-function lost(){$('loseH').textContent=lostCap?'Käpt’n gefallen':'Lager gefallen';$('loseP').textContent=lostCap?'Tipp: Bleib hinter deiner Truppe. Ohne Treffer heilt der Käpt’n nach vier Sekunden von selbst.':'Die Blechmänner haben dein Lager überrannt. Tipp: Lass immer ein paar Kobolde auf dem Platz und bau einen Wachturm.';
+function lost(){$('loseH').textContent=lostCap?'Käpt’n gefallen':'Lager gefallen';$('loseP').textContent=lostCap?'Tipp: Bleib hinter deiner Truppe. Ohne Treffer heilt der Käpt’n nach vier Sekunden von selbst.':'Die Blechmänner haben dein Lager überrannt. Tipp: Lass immer ein paar Wichtel auf dem Platz und bau einen Wachturm.';
  let n=4;const f=()=>{if(document.hidden)return;if(--n<=0)begin();else $('loseN').textContent='Level '+L+' startet neu in '+n+' …'};clearInterval(loseT);$('lose').hidden=false;f();loseT=setInterval(f,1000)}
 function won(){mode='won';save.lvl=L+1;save.pend=1;store();try{if(window.BB&&BB.record)BB.record('sm',L,{l:L})}catch(e){}offer()}
 function offer(){const o=PERKS.filter(p=>!p[3]||perk(p[0])<p[3]).sort(()=>rnd()-.5).slice(0,3),el=$('perks');el.textContent='';
@@ -428,9 +428,9 @@ function draw(dt){
  hurt=Math.max(0,hurt-dt*1.6);$('hurt').style.opacity=hurt*.7;
  if(sayT>0&&(sayT-=dt)<=0)$('big').style.opacity=0;
  const left=units.reduce((a,u)=>a+(u.team&&u.st!=='raid'?Math.min(u.hp,u.max):0),0),pr=Math.round(clamp(1-left/total,0,1)*100),fr=free(),cp=capa();
- const tip=mode==='lost'?'':cap.hp<cap.max*.35?'Käpt’n ist fast k. o. – zieh dich zurück!':camp.hp<camp.max*.45?'Dein Lager wird angegriffen!':tutor<4&&L===1?(tutor===3&&(flyT+=dt)>7?(tutor=4,''):tutor===2&&fr<8?'Sammel erst ein paar Kobolde':top3[tutor]):fr>=cp?'Platz voll: ab zum Angriff!':'';
+ const tip=mode==='lost'?'':cap.hp<cap.max*.35?'Käpt’n ist fast k. o. – zieh dich zurück!':camp.hp<camp.max*.45?'Dein Lager wird angegriffen!':tutor<4&&L===1?(tutor===3&&(flyT+=dt)>7?(tutor=4,''):tutor===2&&fr<8?'Sammel erst ein paar Wichtel':top3[tutor]):fr>=cp?'Platz voll: ab zum Angriff!':'';
  const np=mode==='play'&&!capDead&&pads.find(p=>p.near);let iS='',no=false;
- if(np){if(!np.open){iS='Kauf zuerst: '+np.need;no=true}else if(!np.c){iS=np.used?'Attacke läuft':fr?'Stehen bleiben zum Losschicken':'Noch keine Kobolde auf dem Platz';no=!fr&&!np.used}else{const m=np.cost-np.paid-gold;no=m>0;iS=no?`Dir fehlen noch ${m} Münzen`:'Stehen bleiben zum Kaufen'}}
+ if(np){if(!np.open){iS='Kauf zuerst: '+np.need;no=true}else if(!np.c){iS=np.used?'Attacke läuft':fr?'Stehen bleiben zum Losschicken':'Noch keine Wichtel auf dem Platz';no=!fr&&!np.used}else{const m=np.cost-np.paid-gold;no=m>0;iS=no?`Dir fehlen noch ${m} Münzen`:'Stehen bleiben zum Kaufen'}}
  const ik=np?[np.id,np.lv,iS].join():'';if(ik!==infoK){infoK=ik;$('info').hidden=!np;if(np){$('iN').textContent=np.n+(np.max>1&&np.c?` ${np.lv} → ${np.lv+1}`:'');$('iD').textContent=INFO[np.id](np.lv);$('iS').textContent=iS;$('info').className=no?'no':''}}
  const bk=mode!=='play'||endT>0||!units.some(u=>u.st==='go');if($('back').hidden!==bk)$('back').hidden=bk;
  const k=[gold,fr,cp,pr,tip,!!np].join();if(k!==hk){hk=k;$('gold').textContent=gold;$('men').textContent=fr+'/'+cp;$('front').firstChild.style.width=pr+'%';$('tip').textContent=tip;$('tip').hidden=!tip||!!np}
@@ -455,7 +455,7 @@ function begin(){clearInterval(loseT);up();for(const i of['start','win','lose','
 tap($('play'),()=>{audio();if(save.pend){$('start').hidden=true;mode='won';offer()}else begin()});tap($('again'),begin);tap($('restart'),begin);for(const a of document.querySelectorAll('.home'))tap(a,()=>{try{window.BB&&BB.cloud&&BB.cloud.flush()}catch(e){}location.href=a.href});
 
 /* ---------- Start ---------- */
-const subT=()=>$('sub').textContent=L>1?`Weiter bei Level ${L}: ${WORLDS[(L-1)%4].n}`:'Sammel deine Kobolde und stürm die Blechfestung';
+const subT=()=>$('sub').textContent=L>1?`Weiter bei Level ${L}: ${WORLDS[(L-1)%4].n}`:'Sammel deine Wichtel und stürm die Blechfestung';
 const boot=()=>{load();subT();cloudLoad();
  if(location.hash==='#test')window.sturm={step,stick,load,begin,save,draw,get s(){return{pads,mode,units,coins,pads,gold,cap,hq,camp,time,endT,free:free(),capa:capa(),L,squad}},set mode(m){mode=m},set gold(g){gold=g}};
  let t0=performance.now();requestAnimationFrame(function f(t){requestAnimationFrame(f);const dt=clamp((t-t0)/1000,0,.05);t0=t;if(window.sturm&&window.sturm.halt)return;if(mode==='play'||mode==='lost'&&endT>0)step(dt);else if(mode==='menu')time+=dt;music();draw(dt);if(mode==='play'&&!document.hidden){ft+=dt;if(++fn>=90){if(ft/fn>.024&&qual<3){qual++;ren.setPixelRatio(Math.min(devicePixelRatio||1,[2,1.5,1.2,1][qual]));if(qual===2){sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}if(qual===3)for(const k in I)if(I[k].h)I[k].h.visible=false;size()}ft=fn=0}}})};

@@ -6,7 +6,7 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 const GESAMT = 1389211;   // Bytes von modelle.json, für den Ladebalken
 export async function ladeModelle(fortschritt) {
   // Figuren und Bewegungen stecken als Base64 in einer JSON-Datei, weil Artefakte keine .glb ausliefern
-  const r = await fetch('assets/modelle.json' + '?v=0.4'); if (!r.ok) throw new Error('modelle.json ' + r.status);
+  const r = await fetch('assets/modelle.json' + '?v=0.5'); if (!r.ok) throw new Error('modelle.json ' + r.status);
   const lader = new GLTFLoader(), aus = {}, text = new TextDecoder(); let da = 0, roh = ''; const l = r.body.getReader();
   for (;;) { const { done, value } = await l.read(); if (done) break; roh += text.decode(value, { stream: true }); da += value.length; fortschritt(Math.min(1, da / GESAMT)); }
   for (const [name, b64] of Object.entries(JSON.parse(roh))) aus[name] = await lader.parseAsync(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer, '');
@@ -18,7 +18,7 @@ export async function ladeModelle(fortschritt) {
 
 // Dorfbewohner (marta, bram, ylva) und Boss-Krone nachladen, nur wo sie gebraucht werden. Ergänzt das Ergebnis von ladeModelle.
 export async function ladeBewohner(m) {
-  const r = await fetch('assets/bewohner.json' + '?v=0.4'); if (!r.ok) throw new Error('bewohner.json ' + r.status);
+  const r = await fetch('assets/bewohner.json' + '?v=0.5'); if (!r.ok) throw new Error('bewohner.json ' + r.status);
   const lader = new GLTFLoader(), arten = ['marta', 'bram', 'ylva', 'krone'], j = await r.json();
   await Promise.all(arten.map(async n => { m[n] = await lader.parseAsync(Uint8Array.from(atob(j[n]), c => c.charCodeAt(0)).buffer, ''); const t = m[n + 'Bild'] = await new THREE.TextureLoader().loadAsync(`assets/${n}.webp`); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; }));
   return m;

@@ -114,7 +114,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
   <div class="card">
     <span class="tag">BETA · v0.4</span>
     <h1>ZEITENKRIEG</h1>
-    <p>Bilde die Bande aus, bau Türme und reiß die feindliche Festung ein. Besiegte Gegner bringen Gold und XP – mit genug XP steigst du ins nächste Zeitalter auf. ⬆ wertet eine Einheit auf. Wisch übers Schlachtfeld zum Scrollen.</p>
+    <p>Bilde deine Truppen aus, bau Türme und reiß die feindliche Festung ein. Besiegte Gegner bringen Gold und XP – mit genug XP steigst du ins nächste Zeitalter auf. ⬆ wertet eine Einheit auf. Wisch übers Schlachtfeld zum Scrollen.</p>
     <div class="dif">
       <button class="btn" data-d="0">LEICHT<small>Feind entwickelt sich langsam</small></button>
       <button class="btn y" data-d="1">NORMAL<small>Wie im Original</small></button>
@@ -526,7 +526,7 @@ function end(win) {
   look(win ? WW : 0);
   $('endH').textContent = win ? 'SIEG!' : 'NIEDERLAGE';
   $('endH').style.color = win ? '#ffd34a' : '#e2574c';
-  $('endP').textContent = win ? (rec ? 'Neuer Rekord auf ' + DIFF[diff].n + '!' : 'Die feindliche Festung ist gefallen.') : 'Deine Burg ist gefallen. Die Bande sammelt sich neu …';
+  $('endP').textContent = win ? (rec ? 'Neuer Rekord auf ' + DIFF[diff].n + '!' : 'Die feindliche Festung ist gefallen.') : 'Deine Burg ist gefallen. Deine Truppen sammeln sich neu …';
   $('endS').innerHTML = `<div>Zeit<b>${mm}:${ss}</b></div><div>Zeitalter<b>${G.age + 1}/5</b></div><div>Besiegt<b>${G.kills}</b></div><div>Gold<b>${fmt(G.goldEarn)}</b></div>`;
   setTimeout(() => $('endO').classList.remove('hide'), 1100);
   if (win) SFX.age(); else SFX.boom();

@@ -1,7 +1,7 @@
 // Große 3D-Vorschau eines Gegenstands. Zeichnet mit dem Renderer des Spiels über das abgedunkelte Bild, kein zweites WebGL nötig.
 import * as THREE from 'three';
 import { FORMEN, SELTEN } from './gegenstaende.js';
-import { Krieger, modellVon, spiegelung } from './krieger.js';
+import { Schaustueck, modellVon, spiegelung } from './krieger.js';
 import { schmuck } from './schmuck.js';
 
 // Ausrichtung je Platz: Drehung aus der Grundhaltung, Kippung im Bild, Startwinkel, Größe
@@ -21,7 +21,7 @@ export class Vorschau {
     if (F.slot === 'ring' || F.slot === 'amulett') { pivot.add(schmuck(g.f, spiegelung())); pivot.rotation.set(...L[0]); kipp.rotation.z = L[1]; kipp.updateMatrixWorld(true); b.setFromObject(kipp); }
     else {
       if (!modellVon(g.f)) return false;
-      if (!this.held) { this.held = new Krieger(); this.held.modell.scale.setScalar(1); this.held.u.rand.value.setScalar(0); } const h = this.held; await h.bereit; await h.kleide({ [F.slot]: { f: g.f } }); if (nr !== this.nr) return true;
+      if (!this.held) { this.held = new Schaustueck(); this.held.modell.scale.setScalar(1); this.held.u.rand.value.setScalar(0); } const h = this.held; await h.bereit; await h.kleide({ [F.slot]: { f: g.f } }); if (nr !== this.nr) return true;
       const t = [h.netze[F.slot], h.eigen[F.slot]].filter(Boolean); for (const [k, n] of [...Object.entries(h.netze), ...Object.entries(h.eigen)]) if (n) n.visible = t.includes(n);
       if (F.slot === 'handschuhe') { const n = t[0], id = n.geometry.uuid; if (!n.geometry.userData.halb) { if (!this.halb.has(id)) { const q = n.geometry.clone(), ix = q.index.array, p = q.attributes.position, o = []; for (let i = 0; i < ix.length; i += 3) if (p.getX(ix[i]) > 0) o.push(ix[i], ix[i + 1], ix[i + 2]); q.setIndex(o); q.userData.halb = 1; this.halb.set(id, q); } n.geometry = this.halb.get(id); } }
       pivot.add(h.wurzel); pivot.rotation.set(...L[0]); kipp.rotation.z = L[1]; kipp.updateMatrixWorld(true); h.skelett.update();

@@ -18,9 +18,14 @@
   <IfModule mod_filter.c>
     AddOutputFilterByType DEFLATE text/javascript application/javascript text/css application/json
   </IfModule>
+  # Gepackte Dateien bekommen die Kennung "…-gzip". Ohne diese Zeile erkennt der Server sie nicht wieder und schickt alles neu
+  <IfModule mod_headers.c>
+    RequestHeader edit "If-None-Match" "^(W/)?\"(.+)-gzip\"$" "$1\"$2-gzip\", $1\"$2\""
+  </IfModule>
 </IfModule>
 
-# Archivierte Spiele (vorerst raus): Startseite statt Spiel. Bilder in den Ordnern bleiben erreichbar.
+# Gelöschte Seiten und Spiele: Startseite statt Fehlerseite. krieg/img/ bleibt erreichbar, daraus lädt Schlagabtausch
 <IfModule mod_alias.c>
-  RedirectMatch 302 ^/(krieg|match|hof|duell|quiz)/?(index\.html)?$ /
+  RedirectMatch 302 ^/(spiele\.html|(bande|match|hof|duell|quiz|oel|kugel|titanen|fabrik|studio|flug|kerker)(/.*)?)$ /
+  RedirectMatch 302 ^/krieg/?(index\.html)?$ /
 </IfModule>

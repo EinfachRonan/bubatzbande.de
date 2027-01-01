@@ -1,4 +1,4 @@
-/* Bubatzbande · Lofi-Radio
+/* Lofi-Radio
    Hintergrundmusik, die live im Browser erzeugt wird (Web Audio API).
    Keine Audiodatei, kein fremder Song → komplett frei von Copyright.
    Lautstärke folgt BB.vol().m (Einstellungen → Musik), An/Aus in localStorage „bb_lofi“. */

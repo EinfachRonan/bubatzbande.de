@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2f6b2a">
-<title>Bubatz-Bollwerk · v0.5</title>
+<title>Bollwerk · v0.6</title>
 <script src="../bb.js?v=20261203f"></script>
 <link rel="stylesheet" href="../fonts/g/lilita-one.css">
 <style>
@@ -52,7 +52,7 @@ canvas{position:absolute;display:block;touch-action:none}
 </div>
 <script>
 'use strict';
-const VER = '0.5', KEY = 'bw_save', CLOUD = 'bw';
+const VER = '0.6', KEY = 'bw_save', CLOUD = 'bw';
 const iw = innerWidth, ih = innerHeight, PORT = ih > iw * 1.05;
 const W = 600, H = PORT ? Math.round(Math.max(960, Math.min(1320, 600 * ih / iw))) : 1000;
 const $ = id => document.getElementById(id);
@@ -662,7 +662,7 @@ function menu() {
     p += `<div class="nd ${l < S.lv ? 'done' : l === S.lv ? 'cur' : ''} ${l % 5 === 0 ? 'boss' : ''}">${l % 5 === 0 && l >= S.lv ? '💀' : l}</div>`;
   }
   const next = S.lv % 5 === 0 ? 'Boss-Level! Der Goblin-König kommt.' : S.lv < 6 ? ['', 'Schwert und x-Felder', 'Neu: Bogen', 'Neu: Häuser als Karte, Eisenkisten', 'Neu: Zauberstab', 'Boss', 'Neu: Schild'][S.lv] || '' : '';
-  showOv(`<h1 class="ol">Bubatz-Bollwerk</h1>
+  showOv(`<h1 class="ol">Bollwerk</h1>
   <div class="path">${p}</div>
   <div class="cur-k ol">Level ${S.lv}${next ? ' · ' + next : ''}</div>
   <button class="btn" id="go">▶ Level ${S.lv} starten</button>

@@ -226,7 +226,7 @@ function gegnerBild(dt, t, px, pz) {
     if (g.typ === 'puppe') continue; const d = Math.hypot(g.x - px, g.z - pz), h0 = figuren.get(g.id);
     if (d > (g.typ === 'boss' ? 30 : 24) || (g.zustand === 'tot' && g.t > 4)) { if (h0) { h0.fig.wurzel.visible = false; h0.sp.m.visible = false; } continue; }
     const h = figurFuer(g), v = vorher.get(g.id) || g, w = h.fig.wurzel, gx = misch(v.x, g.x, t), gz = misch(v.z, g.z, t); w.visible = true; w.position.set(gx, g.zustand === 'tot' && g.t > 2.4 ? -(g.t - 2.4) * .8 : 0, gz); w.rotation.y = wmisch(v.blick, g.blick, t); h.seit += dt;
-    feindAnim(g, h);
+    feindAnim(g, h); h.fig.waehleStufe(K, H * schaerfe);
     const an = g.zustand === 'schlaegt' && g.t < .2 || g.zustand === 'ausholen' && g.t > g.art.angriffe[g.angriff].ausholen - .12, war = h.an > zeit - .4; if (an) h.an = zeit;
     for (let i = 0, n = an ? Math.max(3, Math.ceil(dt * 160)) : 1; i < n; i++) { if (g.zustand !== 'schlaf' || i === 0 && h.ruht !== g.nr) h.fig.takt(dt / n); if (an || war) { w.updateMatrixWorld(true); h.sp.takt(h.fig, an); } } h.ruht = g.zustand === 'schlaf' ? g.nr : -1; h.sp.m.visible = an || war; if (!an && !war) h.sp.p.length = 0;
     const be = g.zustand === 'benommen' ? .35 + Math.sin(zeit * 14) * .15 : 0; if (g.zustand === 'ruf') h.fig.u.glut.value.setRGB(.3, .2, .9); else if (g.typ === 'boss' && !be) h.fig.u.glut.value.setRGB(.012, .006, .03); else h.fig.u.glut.value.setRGB(.9, .8, .3).multiplyScalar(be);

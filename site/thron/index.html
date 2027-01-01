@@ -1892,7 +1892,7 @@ function musStop() { MWANT = null; musFade(); }
 const musicStart = () => musPlay('hof'), musicStop = () => {};
 function runIntro(fullStory) {
   if (!IK && !(M.eq && M.eq.krone)) prachtKoenig();
-  const d = $('intro'); d.innerHTML = `<canvas id="inC"></canvas><div class="in-t" id="inT"><small>DIE BUBATZBANDE PRÄSENTIERT</small><h1>KÖNIGSGOLD</h1></div><div class="in-go" id="inGo">Tipp auf die Krone</div>
+  const d = $('intro'); d.innerHTML = `<canvas id="inC"></canvas><div class="in-t" id="inT"><small>EIN KÖNIG. EIN SCHATZ. ZU VIELE FEINDE.</small><h1>KÖNIGSGOLD</h1></div><div class="in-go" id="inGo">Tipp auf die Krone</div>
     <div class="in-cap" id="inCap" style="display:none"><p id="inTx"></p><span>Weiter ▶</span></div><button class="in-sk" id="inSk" style="display:none">Überspringen</button>`;
   d.classList.add('on');
   const c2 = $('inC'), l = c2.getContext('2d'); let W = 1, H = 1, U = 1; // U = Grundgröße

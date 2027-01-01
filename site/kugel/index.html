@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f2a1a">
-<title>Kugel-Kracher · v0.3</title>
+<title>Kugel-Kracher · v0.4</title>
 <script src="../bb.js?v=20261203f"></script>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
 <style>
@@ -46,16 +46,41 @@ const cv = $('c'), g = cv.getContext('2d');
 cv.width = W; cv.height = H;
 function fit() { document.documentElement.style.setProperty('--hy', Math.max(58, (innerHeight - H * Math.min(innerWidth / W, innerHeight / H)) / 2 + 12) + 'px'); const s = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; cv.style.left = (innerWidth - W * s) / 2 + 'px'; cv.style.top = (innerHeight - H * s) / 2 + 'px'; }
 fit(); addEventListener('resize', () => { if ((innerHeight > innerWidth * 1.05) !== PORT) location.reload(); else fit(); });
-/* Bande-Figuren als Kugeln (Profilbilder der Seite) */
+/* Glaskugeln: Farbe + eigenes Zeichen (auch ohne Farbsehen zu unterscheiden) */
 const CH = [
-  ['der-gruene-kobold', 'Kobold', '#43a047'],
-  ['donpatron', 'DonPatron', '#fdd835'],
-  ['lg3', 'LG3', '#1e88e5'],
-  ['fokuhilamann', 'Fokuhilamann', '#e53935'],
-  ['marwin-der-pionier', 'Marwin', '#fb8c00'],
-  ['mr-mollymann', 'Mollymann', '#8e24aa']
+  ['blatt', 'Smaragd', '#1fa84a', '#8dffa6'],
+  ['sonne', 'Topas', '#f2b705', '#fff3a0'],
+  ['tropfen', 'Saphir', '#1976e8', '#a8dcff'],
+  ['raute', 'Rubin', '#dd2a2f', '#ffb0a8'],
+  ['dreieck', 'Bernstein', '#f2740c', '#ffd8a0'],
+  ['mond', 'Amethyst', '#8a2fc0', '#e6b8ff']
 ];
-const IM = CH.map(c => { const i = new Image(); i.src = '../bande/img/' + c[0] + '.jpg'; return i; });
+function zeichen(x, k, r) {
+  x.beginPath();
+  if (k === 0) { for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; x.moveTo(0, 0); x.arc(Math.cos(a) * r * .5, Math.sin(a) * r * .5, r * .42, 0, 7); } }
+  else if (k === 1) { for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, q = i % 2 ? r * .58 : r; x[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } x.closePath(); }
+  else if (k === 2) { x.moveTo(0, -r); x.bezierCurveTo(r * .25, -r * .45, r * .78, 0, r * .74, r * .36); x.arc(0, r * .3, r * .74, .08, Math.PI - .08); x.bezierCurveTo(-r * .78, 0, -r * .25, -r * .45, 0, -r); }
+  else if (k === 3) { x.moveTo(0, -r); x.lineTo(r * .78, 0); x.lineTo(0, r); x.lineTo(-r * .78, 0); x.closePath(); }
+  else if (k === 4) { x.moveTo(0, -r * .95); x.lineTo(r * .95, r * .68); x.lineTo(-r * .95, r * .68); x.closePath(); }
+  else { x.arc(-r * .05, 0, r * .92, .75, Math.PI * 2 - .75); x.arc(r * .42, 0, r * .7, Math.PI * 2 - 1.15, 1.15, true); x.closePath(); }
+}
+const BR = 96, IM = CH.map((c, k) => {
+  const q = document.createElement('canvas'); q.width = q.height = BR * 2; const x = q.getContext('2d'); x.translate(BR, BR);
+  const misch = (h, f) => '#' + [1, 3, 5].map(i => { const v = parseInt(h.substr(i, 2), 16); return Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)).toString(16).padStart(2, '0'); }).join('');
+  let gr = x.createRadialGradient(-BR * .3, -BR * .35, BR * .05, 0, 0, BR);
+  gr.addColorStop(0, misch(c[2], .45)); gr.addColorStop(.45, c[2]); gr.addColorStop(1, misch(c[2], -.55));
+  x.fillStyle = gr; x.beginPath(); x.arc(0, 0, BR - 1, 0, 7); x.fill();
+  // Licht, das unten durchs Glas kommt
+  gr = x.createRadialGradient(BR * .2, BR * .62, 0, BR * .2, BR * .62, BR * .6); gr.addColorStop(0, c[3] + '99'); gr.addColorStop(1, c[3] + '00');
+  x.fillStyle = gr; x.beginPath(); x.arc(0, 0, BR - 2, 0, 7); x.fill();
+  x.save(); x.translate(0, BR * .05); zeichen(x, k, BR * .5); x.fillStyle = misch(c[2], -.6); x.fill('nonzero'); x.restore();
+  zeichen(x, k, BR * .5); x.fillStyle = c[3]; x.fill('nonzero');
+  // Glanz
+  x.save(); x.rotate(-.7); gr = x.createLinearGradient(0, -BR * .9, 0, -BR * .3); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = gr; x.beginPath(); x.ellipse(0, -BR * .62, BR * .5, BR * .26, 0, 0, 7); x.fill(); x.restore();
+  x.strokeStyle = misch(c[2], -.72); x.lineWidth = BR * .07; x.beginPath(); x.arc(0, 0, BR * .96, 0, 7); x.stroke();
+  return q;
+});
 /* Spiralpfad: Einlauf rechts unten, dann nach innen */
 const pts = []; for (let x = W + 80; x >= CX; x -= 4) pts.push([x, CY + 262 * FY]);
 { const turns = 2.25, n = Math.floor(turns * 120); for (let i = 1; i <= n; i++) { const t = i / n, th = Math.PI / 2 + t * turns * 2 * Math.PI, r = 262 - 167 * t; pts.push([CX + r * FX * Math.cos(th), CY + r * FY * Math.sin(th)]); } }
@@ -83,7 +108,7 @@ function startLevel() {
   cur = pick(); nxt = pick(); st = 'play'; $('ov').style.display = 'none'; hud();
 }
 function overlay(t, p, btn, fn, showCh) {
-  $('ov').innerHTML = '<h1 class="ol">' + t + '</h1>' + (showCh ? '<div class="cr">' + CH.map(c => '<img src="../bande/img/' + c[0] + '.jpg" style="border-color:' + c[2] + '" alt="">').join('') + '</div>' : '') + '<p>' + p + '</p><button id="go">' + btn + '</button>';
+  $('ov').innerHTML = '<h1 class="ol">' + t + '</h1>' + (showCh ? '<div class="cr">' + IM.map(q => '<img src="' + q.toDataURL() + '" style="border:0;background:none" alt="">').join('') + '</div>' : '') + '<p>' + p + '</p><button id="go">' + btn + '</button>';
   $('ov').style.display = 'flex'; $('go').onclick = fn;
 }
 function newGame() { level = 1; score = 0; startLevel(); }
@@ -140,15 +165,8 @@ function update(dt) {
   parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.l -= dt; }); parts = parts.filter(p => p.l > 0);
   pops.forEach(p => { p.y -= 30 * dt; p.t -= dt; }); pops = pops.filter(p => p.t > 0);
 }
-/* Zeichnen: jede Kugel = Profilbild der Bande mit farbigem Ring */
-function ball(x, y, ci, r) {
-  g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = CH[ci][2]; g.fill(); g.clip();
-  const im = IM[ci]; if (im.complete && im.naturalWidth) g.drawImage(im, x - r, y - r, r * 2, r * 2);
-  const gr = g.createRadialGradient(x - r * .4, y - r * .45, r * .05, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(.35, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.35)');
-  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore();
-  g.beginPath(); g.arc(x, y, r - 1.5, 0, 7); g.strokeStyle = CH[ci][2]; g.lineWidth = 3.5; g.stroke();
-  g.beginPath(); g.arc(x, y, r, 0, 7); g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 1.2; g.stroke();
-}
+/* Zeichnen: fertig gerenderte Glaskugel */
+function ball(x, y, ci, r) { g.drawImage(IM[ci], x - r, y - r, r * 2, r * 2); }
 function draw() {
   g.drawImage(bgc, 0, 0);
   for (let i = b.length - 1; i >= 0; i--) { const [x, y] = at(b[i].rd); if (x < -R || x > W + R) continue; ball(x, y, b[i].c, R); }
@@ -174,7 +192,7 @@ addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault();
 $('back').onclick = () => { try { BB.cloud && BB.cloud.flush(); } catch (e) {} location.href = '../'; };
 if (new URLSearchParams(location.search).get('shot')) { newGame(); b.forEach((o, i) => { o.d = 60 + (b.length - i) * D * 0; }); }
 hud();
-overlay('Kugel-Kracher', 'Zielen mit Maus oder Finger, tippen zum Schießen. Auf die Kanone tippen, Leertaste oder Rechtsklick = Kugeln tauschen. Drei gleiche Bandenmitglieder platzen – stopp die Kette, bevor sie ins Loch rollt.', 'Los geht’s', newGame, true);
+overlay('Kugel-Kracher', 'Zielen mit Maus oder Finger, tippen zum Schießen. Auf die Kanone tippen, Leertaste oder Rechtsklick = Kugeln tauschen. Drei gleiche Kugeln platzen – stopp die Kette, bevor sie ins Loch rollt.', 'Los geht’s', newGame, true);
 requestAnimationFrame(loop);
 </script>
 </body>

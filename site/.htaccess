@@ -24,8 +24,8 @@
   </IfModule>
 </IfModule>
 
-# Archivierte Spiele (vorerst raus): Startseite statt Spiel. Bilder in den Ordnern bleiben erreichbar.
+# Gelöschte Seiten und Spiele: Startseite statt Fehlerseite. krieg/img/ bleibt erreichbar, daraus lädt Schlagabtausch
 <IfModule mod_alias.c>
-  RedirectMatch 302 ^/(spiele\.html|bande(/.*)?)$ /
-  RedirectMatch 302 ^/(krieg|match|hof|duell|quiz)/?(index\.html)?$ /
+  RedirectMatch 302 ^/(spiele\.html|(bande|match|hof|duell|quiz|oel|kugel|titanen|fabrik|studio|flug|kerker)(/.*)?)$ /
+  RedirectMatch 302 ^/krieg/?(index\.html)?$ /
 </IfModule>

@@ -1,7 +1,7 @@
 // Gemeinsame Spiele-Liste + Helfer für die Startseite (index.html).
 // Neue Spiele hier eintragen. Ruft draw() der Startseite auf, wenn Daten nachgeladen sind.
 'use strict';
-// Offene Spiele. Archiv (gesperrt per .htaccess): krieg, match, hof, duell, quiz
+// Offene Spiele
 // art: eine aus ARTEN, danach sortiert die Startseite
 // rel: Tag der Veröffentlichung → das Spiel steht 7 Tage als „Neu“ ganz oben (neuestes zuerst)
 const GAMES = [
@@ -19,19 +19,12 @@ const GAMES = [
 // Geheim-Spiele: erscheinen nur, wenn per „Code eingeben“ freigeschaltet (mit Konto im Profil, sonst auf diesem Gerät)
 const SECRET = [
   { k: 'sf', url: 'sonnfurt/', name: 'Sonnfurt', art: 'Rollenspiel', img: 'sonnfurt/key.jpg', pos: '50% 50%', text: 'Fantasy-Rollenspiel fürs Handy: Hol dir im Dorf deinen Auftrag, schlag, block und roll dich über den alten Grenzweg und leg Grabfürst Morvain.', tag: 'Testphase · v0.5', sec: 1, cls: 'xl' },
-  { k: 'kz', url: 'kerker/', name: 'Kerkerzeit', art: 'Rollenspiel', img: 'kerker/key.jpg', pos: '50% 50%', text: 'Starte als Magier, Assassine, Kämpfer oder Tank auf neun Inseln über den Wolken. Erledige Aufträge, sammle Beute und schmiede bessere Waffen. Zehn Gegnerarten, fünf Bosse.', tag: 'Testphase · v0.9', sec: 1, cls: 'xl' },
-  { k: 'uf', url: 'flug/', name: 'Überflieger', art: 'Geschick', img: 'flug/key.jpg', pos: '50% 50%', text: 'Flugzeug in der Schleuder zurückziehen, zielen, loslassen – Einkommen, Flugzeug und Schleuder aufrüsten und auf drei Maps bis zum Ziel grinden.', tag: 'Testphase · v0.3.4', sec: 1, cls: 'xl' },
   { k: 'sm', url: 'sturm/', name: 'Festungssturm', art: 'Action', img: 'sturm/key.jpg', pos: '50% 50%', text: 'Lager ausbauen, Trupp sammeln und die Festung der Blechmänner stürmen, mit Käpt’n, Wachtürmen und Pilzpanzern.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
   { k: 'wk', url: 'werk/', name: 'Förderwerk', art: 'Aufbau', img: 'werk/key.jpg', pos: '50% 50%', text: 'Wie Factorio: Erz bohren, Öfen befeuern, Bänder und Greifarme verlegen, forschen. Automatisier alles und starte am Ende die Rakete.', tag: 'Testphase · v0.2', sec: 1, cls: 'xl' },
-  { k: 'ol', url: 'oel/', name: 'Ölrausch', art: 'Aufbau', img: 'oel/key.jpg', pos: '50% 50%', text: 'Wie Turmoil: Land ersteigern, Öl suchen, Rohre ziehen – und schneller abpumpen als die gierige Konkurrenz. Die Wagen liefern von selbst.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
-  { k: 'kg', url: 'kugel/', name: 'Kugel-Kracher', art: 'Geschick', img: 'kugel/key.jpg', pos: '50% 50%', text: 'Wie Zuma: Kanone in der Mitte, drei gleiche Kugeln platzen. Stopp die Kette vor dem Loch.', tag: 'Testphase · v0.4', sec: 1, cls: 'xl' },
-  { k: 'st', url: 'studio/', name: 'Spieleschmiede', art: 'Aufbau', img: 'studio/key.jpg?v=2', pos: '50% 50%', text: 'Wie Game Dev Story: gründe dein Studio, entwickle Spiele, sammle Kritiken, Fans und Preise – schaffst du 20 Jahre?', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
-  { k: 'fb', url: 'fabrik/', name: 'Fabrikchef', art: 'Aufbau', img: 'fabrik/key.jpg?v=3', pos: '50% 50%', text: 'Idle-Tycoon wie Factory Idle: Fließbänder, Roboter, Qualität – Paletten füllen, LKWs liefern aus und bringen das Geld. Alles aufrüstbar.', tag: 'Testphase · v0.8', sec: 1, cls: 'xl' },
   { k: 'bt', url: 'beet/', name: 'Gartenwacht', art: 'Strategie', img: 'beet/key.jpg', pos: '50% 50%', text: 'Wie Plants vs. Zombies: Helden ins Beet stellen, Sonnenlicht sammeln, Monster aufhalten. 20 Level in 4 Welten, jedes Level ein neuer Held.', tag: 'Testphase · v0.3', sec: 1, cls: 'xl' },
   { k: 'sl', url: 'schleuder/', name: 'Steinschleuder', art: 'Geschick', img: 'schleuder/key.jpg', pos: '50% 50%', text: 'Stein in die Schleuder, zurückziehen, loslassen – Schleuder, Stein und Ertrag aufrüsten, bis du die Zielflagge knackst.', tag: 'Testphase · v0.6', sec: 1, cls: 'xl' },
   { k: 'zk', url: 'zeit/', name: 'Zeitenkrieg', art: 'Strategie', img: 'zeit/key.jpg', pos: '50% 60%', text: 'Wie Age of War: Truppen ausbilden und aufwerten, Türme bauen, Burg ausbauen und durch 5 Zeitalter die feindliche Festung einreißen.', tag: 'Testphase · v0.4', sec: 1, cls: 'xl' },
   { k: 'kl', url: 'klinik/', name: 'Station 666', art: 'Action', img: 'klinik/key.jpg', pos: '50% 50%', text: 'Horror: eine verlassene Klinik, kein Strom – und sie läuft noch durch die Flure.', tag: 'Testphase · v1.4', sec: 1, cls: 'xl' },
-  { k: 'kt', url: 'titanen/', name: 'Titanenjäger', art: 'Aufbau', img: 'titanen/key.jpg', pos: '50% 70%', text: 'Tap-Kampf wie Tap Titans: Ritter tippen, Helden anheuern, Bosse vor Ablauf der Zeit legen.', tag: 'Testphase · v0.4', sec: 1, cls: 'xl' },
   { k: 'hl', url: 'hoehlenlauf/', name: 'Höhlenlauf', art: 'Action', img: 'hoehlenlauf/key.jpg', pos: '50% 45%', text: 'Taverne, Begleiter, Energiekerne – kämpf dich durch die Höhle.', tag: 'Testphase · v0.5', sec: 1, cls: 'xl' },
   { k: 'hw', url: 'wacht/', name: 'Höhlenwacht', art: 'Aufbau', img: 'wacht/key.jpg', pos: '50% 0%', text: 'Idle-Auto-Battler: Deine Helden kämpfen allein, du grindest Beute, schmiedest und ziehst dich in die Taverne zurück.', tag: 'Testphase · v6.5', sec: 1, cls: 'xl' },
   { k: 'ks', url: 'schenke/', name: 'Waldschenke', art: 'Aufbau', img: 'schenke/key.jpg', pos: '50% 40%', text: 'Monster jagen, grillen, brauen, Gäste bewirten – bau Garten, Braustube, Team und lange Tafeln aus.', tag: 'Testphase · v4.2', sec: 1, cls: 'xl' },
@@ -64,7 +57,7 @@ const art = g => ARTEN.includes(g.art) ? g.art : 'Mehr';
 // Spielbilder in start/: <k>.webp (320x240) für Symbole und Kacheln, <k>-g.webp (960x720) groß.
 // SHOT = beide da, KLEIN = nur klein (groß kommt dann das Startbild). Ohne Eintrag lädt überall das große Startbild, das kostet am Handy viel Speicher
 const SHOT = ['ernte', 'mm', 'drill', 'schach', 'kh'];
-const KLEIN = ['bw', 'kk', 'runner', 'wb', 'sf', 'kz', 'uf', 'sm', 'kr', 'wk', 'ol', 'kg', 'st', 'fb', 'bt', 'sl', 'zk', 'kl', 'kt', 'hl', 'hw', 'ks'];
+const KLEIN = ['bw', 'kk', 'runner', 'wb', 'sf', 'sm', 'kr', 'wk', 'bt', 'sl', 'zk', 'kl', 'hl', 'hw', 'ks'];
 const klein = g => SHOT.includes(g.k) || KLEIN.includes(g.k) ? `start/${g.k}.webp?v=6` : g.img, gross = g => SHOT.includes(g.k) ? `start/${g.k}-g.webp?v=6` : g.img;
 // Neue Spiele: 7 Tage lang „Neu“ und ganz oben, das neueste zuerst
 const REL_TAGE = 7;

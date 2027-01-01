@@ -23,15 +23,15 @@
     kh: { name: 'Kräuterhöhle', ico: '🍄', unit: '', what: 'Weitestes Kapitel (Spiel von Mario)', url: 'kraeuterhoehle/', fmt: n => { const c = Math.floor(n / 100); return c > 6 ? 'Alle Kapitel ✓' : 'Kapitel ' + c; }, meta: m => m ? `${['', 'Magische Wiese', 'Katakomben', 'Der Friedhof', 'Schicksals Vulkan', 'Ewiger Eisgipfel', 'Die Leere'][m.ch] || 'durchgespielt'} · ${m.h} Helden` : '' },
     wk: { name: 'Förderwerk', ico: '⚙️', unit: 'Punkte', what: 'Fabrik-Punkte', url: 'werk/', meta: m => m ? [m.f ? m.f + ' Forschungen' : '', m.r ? m.r + ' 🚀' : ''].filter(Boolean).join(' · ') : '' },
     sm: { name: 'Festungssturm', ico: '⛺', unit: '', what: 'Höchstes Level', url: 'sturm/', fmt: n => 'Level ' + n, meta: m => '' },
-    kz: { name: 'Kerkerzeit', ico: '⚔️', unit: '', what: 'Höchste Stufe', url: 'kerker/', fmt: n => n > 1000 ? 'Stufe ' + (n - 1000) : 'Welle ' + n + ' (alte Version)', meta: m => m && m.c ? m.c : '' },
-    uf: { name: 'Überflieger', ico: '🛩️', unit: '', what: 'Weiteste Strecke', url: 'flug/', fmt: n => (n / 1000).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' km', meta: m => m ? ['Rübenhof', 'Goldstadt', 'Kinderzimmer'][m.m] || '' : '' },
+    kz: { off: 1, name: 'Kerkerzeit', ico: '⚔️', unit: '', what: 'Höchste Stufe', url: 'kerker/', fmt: n => n > 1000 ? 'Stufe ' + (n - 1000) : 'Welle ' + n + ' (alte Version)', meta: m => m && m.c ? m.c : '' },
+    uf: { off: 1, name: 'Überflieger', ico: '🛩️', unit: '', what: 'Weiteste Strecke', url: 'flug/', fmt: n => (n / 1000).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' km', meta: m => m ? ['Rübenhof', 'Goldstadt', 'Kinderzimmer'][m.m] || '' : '' },
     kr: { name: 'Königsgold', ico: '👑', unit: '', what: 'Höchste Welle', url: 'thron/', fmt: n => 'Welle ' + n, meta: m => m && m.g ? '🪙 ' + Math.round(m.g).toLocaleString('de-DE') : '' },
-    ol: { name: 'Ölrausch', ico: '🛢️', unit: '', what: 'Gesamtgewinn', url: 'oel/', fmt: n => '$ ' + Math.round(n).toLocaleString('de-DE'), meta: m => m && m.g ? 'bis Gebiet ' + Math.min(m.g, 99) : '' },
+    ol: { off: 1, name: 'Ölrausch', ico: '🛢️', unit: '', what: 'Gesamtgewinn', url: 'oel/', fmt: n => '$ ' + Math.round(n).toLocaleString('de-DE'), meta: m => m && m.g ? 'bis Gebiet ' + Math.min(m.g, 99) : '' },
     bw: { name: 'Bollwerk', ico: '🏰', unit: '', what: 'Höchstes Level', url: 'bollwerk/', fmt: n => 'Level ' + n, meta: m => '' },
-    kg: { name: 'Kugel-Kracher', ico: '🔴', unit: 'Punkte', what: 'Höchste Punktzahl', url: 'kugel/', meta: m => m && m.l ? `bis Level ${m.l}` : '' },
+    kg: { off: 1, name: 'Kugel-Kracher', ico: '🔴', unit: 'Punkte', what: 'Höchste Punktzahl', url: 'kugel/', meta: m => m && m.l ? `bis Level ${m.l}` : '' },
     schach: { name: 'Schlagabtausch', ico: '♞', unit: '', what: 'Schnellster Sieg gegen Herrn Holz', url: 'schach/', asc: true, fmt: fmtTime, meta: m => m && m.d ? String(m.d) : '' }
   };
-  // Archiv: Spiele mit off: 1 sind vorerst nicht spielbar (Code bleibt, Seite leitet zur Startseite um)
+  // Spiele mit off: 1 sind gelöscht. Der Eintrag bleibt, damit alte Bestwerte und Erfolge in den Konten lesbar sind
   const ON = Object.fromEntries(Object.entries(GAMES).filter(([, G]) => !G.off));
   const ACH_ALL = [
     ['profil', '🪪', 'Dabei', 'Profil angelegt'],
@@ -736,7 +736,6 @@
 
   // ---------- Einladungen in Spiele ----------
   const INV = {
-    quiz: { name: 'Partyquiz', ico: '🎤', what: 'Party-Quiz, alle am Handy', join: c => 'quiz/?c=' + encodeURIComponent(c), host: 'quiz/?host=1' },
     schach: { name: 'Schlagabtausch', ico: '♞', what: 'Schach online, 1 gegen 1', join: c => 'schach/?join=' + encodeURIComponent(c), host: 'schach/?online=1' }
   };
   const ss = { get(k) { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };

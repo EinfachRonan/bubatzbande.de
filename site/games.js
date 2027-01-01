@@ -70,4 +70,6 @@ const klein = g => SHOT.includes(g.k) || KLEIN.includes(g.k) ? `start/${g.k}.web
 const REL_TAGE = 7;
 const relT = g => g && g.rel ? new Date(g.rel + 'T00:00:00').getTime() : 0;
 const isRel = g => !!relT(g) && Date.now() - relT(g) < REL_TAGE * 864e5;
+// „Update“-Schild: 3 Tage lang, aber höchstens an den drei neuesten, damit nach einer großen Runde nicht überall eins klebt
+const isUpd = (g, list) => !isRel(g) && Date.now() / 1000 - upT(g) < 3 * 86400 && list.filter(x => !isRel(x) && upT(x) > upT(g)).length < 3;
 const sortGames = list => list.map((g, i) => ({ g, i })).sort((x, y) => (isRel(y.g) - isRel(x.g)) || (isRel(x.g) && isRel(y.g) ? relT(y.g) - relT(x.g) : 0) || (upT(y.g) - upT(x.g)) || (x.i - y.i)).map(x => x.g);

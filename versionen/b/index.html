@@ -158,7 +158,7 @@ function brett(){
   const sp=ALLE.slice(0,voll);let gi=0,fi=0,xi=0;const alt=FE[POS];
   FE=weg.map((w,i)=>{if(ecke[i])return {x:ecke[i],e:1};const q=ex.has(fi++);return q||gi>=sp.length?{x:xi++%2?'radio':'nochmal'}:{g:sp[gi++]}});
   br.style.setProperty('--c',c);br.style.setProperty('--z',z);
-  const upd=g=>!isRel(g)&&upT(g)&&Date.now()/1000-upT(g)<3*86400;
+  const upd=g=>isUpd(g,ALLE);
   const h=FE.map((f,i)=>{const st=`style="grid-area:${weg[i][1]}/${weg[i][0]};--i:${i}" data-i="${i}"`;if(!f.g)return `<button class="fe AX ${f.e?'ec':''}" ${st}>${ICO[X[f.x][1]]}<b>${X[f.x][0]}</b></button>`;
     const g=f.g;return `<a class="fe ${Ac(g)}" href="${esc(g.url)}" ${st}><img src="${esc(klein(g))}" alt=""><b>${umb(g.name)}</b>${isRel(g)?'<em>Neu</em>':upd(g)?'<em>Update</em>':''}</a>`}).join('')+'<div class="mi" id="mi"></div><div id="fig">'+FIG+'</div>';
   if(setH(br,h)){DIM=c+'x'+z;

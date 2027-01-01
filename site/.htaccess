@@ -26,5 +26,6 @@
 
 # Archivierte Spiele (vorerst raus): Startseite statt Spiel. Bilder in den Ordnern bleiben erreichbar.
 <IfModule mod_alias.c>
+  RedirectMatch 302 ^/(spiele\.html|bande(/.*)?)$ /
   RedirectMatch 302 ^/(krieg|match|hof|duell|quiz)/?(index\.html)?$ /
 </IfModule>

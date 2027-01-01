@@ -241,7 +241,7 @@ function draw(){
   $('inf').textContent=[tag(top),upT(top)?'Update '+upF(upT(top)):'',best(top)?'Dein Bestwert: '+best(top):''].filter(Boolean).join(' · ');
   $('lbG').hidden=!hasLb(top);$('lbG').onclick=()=>{waehl(top.k);auf('wHs')};
   $('nx').onclick=()=>{ZEIG=all[(all.indexOf(top)+1)%all.length].k;draw()};
-  const upd=g=>!isRel(g)&&upT(g)&&Date.now()/1000-upT(g)<3*86400;
+  const upd=g=>isUpd(g,all);
   const lbl=g=>isRel(g)?'<i class="nu">Neu</i>':upd(g)?'<i class="ud">Update</i>':'',geh=all.filter(g=>g.sec);
   // Schreibtisch: offene Spiele, das aktuelle zuerst. Freigeschaltete Geheim-Spiele liegen im Ordner „Geheim“
   setH($('sp'),[TOP,...all.filter(g=>g!==TOP)].filter(g=>!g.sec).map(g=>`<a href="${esc(g.url)}" data-k="${esc(g.k)}" draggable="false"><img src="${esc(klein(g))}" alt="" draggable="false">${lbl(g)}<span class="n">${esc(g.name)}</span></a>`).join('')+(geh.length?`<button data-geh>${px(SYM.Geheim)}<span class="n">Geheim (${geh.length})</span></button>`:''));

@@ -1,49 +1,50 @@
-/* Bubatzbande: gemeinsames Profil, Bestenlisten und Erfolge für alle Spiele.
+/* Gemeinsames Profil, Bestenlisten und Erfolge für alle Spiele.
    Einbinden mit <script src="../bb.js"></script>, dann window.BB nutzen. */
 (function () {
   'use strict';
+  const SEITE = 'Glitchkeller'; // Name der Seite, gesetzt von scripts/version.py
   const ROOT = new URL('.', document.currentScript ? document.currentScript.src : location.href).href;
   const API = ROOT + 'api/bb.php';
-  const IMG = k => ROOT + 'krieg/img/' + k + '.jpg';
-  const CHAR = { artur: 'Artur', kobold: 'Kobold', nille: 'Nille', geist: 'Grauer Geist', molly: 'Mollymann', lg3: 'LG3', fokuhila: 'Fokuhilamann', kraeuter: 'KräuterKönig', don: 'DonPatron', koenig: 'König', allan: 'Allan', marwin: 'Marwin' };
+  const IMG = k => ROOT + 'start/av/' + k + '.png';
+  const CHAR = { artur: 'Fuchs', kobold: 'Frosch', nille: 'Katze', geist: 'Eule', molly: 'Panda', lg3: 'Roboter', fokuhila: 'Löwe', kraeuter: 'Bär', don: 'Pinguin', koenig: 'Hase', allan: 'Hund', marwin: 'Alien' }; // Profilbilder in start/av/. Die Schlüssel stehen in den Konten, nicht umbenennen
   const AV = Object.keys(CHAR);
   const fmtTime = s => { s = Math.max(0, s); const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1); };
   const fmtN = n => n >= 1e12 ? (n / 1e12).toFixed(1) + 'T' : n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(Math.round(n));
   const GAMES = {
-    krieg: { off: 1, name: 'Bandenkrieg', ico: '⚔️', unit: 'Punkte', what: 'Bester Sieg', url: 'krieg/', meta: m => m && m.d ? `${m.d}${m.t ? ' · ' + fmtTime(m.t).replace(/\.\d$/, '') : ''}` : '' },
-    match: { off: 1, name: 'Kräuter-Match', ico: '🌿', unit: 'Sterne', what: 'Sterne gesamt', url: 'match/', meta: m => m && m.lv ? `bis Level ${m.lv}` : '' },
-    quiz: { off: 1, name: 'Bubatz-Quiz', ico: '🎤', unit: 'Punkte', what: 'Solo-Highscore', url: 'quiz/', meta: m => m && m.n ? `${m.r}/${m.n} richtig` : '' },
+    krieg: { off: 1, name: 'Burgenkrieg', ico: '⚔️', unit: 'Punkte', what: 'Bester Sieg', url: 'krieg/', meta: m => m && m.d ? `${m.d}${m.t ? ' · ' + fmtTime(m.t).replace(/\.\d$/, '') : ''}` : '' },
+    match: { off: 1, name: 'Dreierreihe', ico: '💎', unit: 'Sterne', what: 'Sterne gesamt', url: 'match/', meta: m => m && m.lv ? `bis Level ${m.lv}` : '' },
+    quiz: { off: 1, name: 'Partyquiz', ico: '🎤', unit: 'Punkte', what: 'Solo-Highscore', url: 'quiz/', meta: m => m && m.n ? `${m.r}/${m.n} richtig` : '' },
     duell: { off: 1, name: 'Kneipen-Duell', ico: '🍺', unit: 'Kneipenpunkte', what: 'Siege gegen den Wirt', url: 'duell/', meta: m => m && m.w ? `${m.w} Siege` : '' },
-    runner: { name: 'Kobold-Runner', ico: '🏃', unit: 'Punkte', what: 'Bester Lauf', url: 'runner/', meta: m => m && m.m ? `${m.m.toLocaleString('de-DE')} m · 🪙 ${m.c}` : '' },
-    hof: { off: 1, name: 'Bandenhof', ico: '🏡', unit: 'Gold', what: 'Gold verdient', url: 'hof/', fmt: n => n >= 1e6 ? (n / (n >= 1e9 ? 1e9 : 1e6)).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + (n >= 1e9 ? ' Mrd' : ' Mio') : Math.round(n).toLocaleString('de-DE'), meta: m => m && m.b != null ? `${m.l ? 'Hof-Stufe ' + m.l + ' · ' : ''}${m.b}/8 Bande` : '' },
+    runner: { name: 'Schatzrenner', ico: '🏃', unit: 'Punkte', what: 'Bester Lauf', url: 'runner/', meta: m => m && m.m ? `${m.m.toLocaleString('de-DE')} m · 🪙 ${m.c}` : '' },
+    hof: { off: 1, name: 'Goldhof', ico: '🏡', unit: 'Gold', what: 'Gold verdient', url: 'hof/', fmt: n => n >= 1e6 ? (n / (n >= 1e9 ? 1e9 : 1e6)).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + (n >= 1e9 ? ' Mrd' : ' Mio') : Math.round(n).toLocaleString('de-DE'), meta: m => m && m.b != null ? `${m.l ? 'Hof-Stufe ' + m.l + ' · ' : ''}${m.b}/8 Helfer` : '' },
     drill: { name: 'Galaxie-Bohrer', ico: '🚀', unit: 'Planeten', what: 'Höchster Planet', url: 'drill/', meta: m => m ? [m.pt ? '⏱ ' + (m.pt >= 3600 ? (m.pt / 3600).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' Std.' : Math.floor(m.pt / 60) + ' Min.') : '', m.n, m.w != null ? m.w + ' Warps' : '', m.d ? fmtN(m.d) + ' DPS' : ''].filter(Boolean).join(' · ') : '' },
     ernte: { name: 'Erntezeit', ico: '🧟', unit: 'Punkte', what: 'Bester Lauf', url: 'ernte/', meta: m => m && m.w ? `Welle ${m.w}${m.k ? ' · ' + m.k + ' Kills' : ''}${m.m ? ' · ' + m.m : ''}` : '' },
-    mm: { name: 'Münz-Mühle', ico: '🪙', unit: '', what: 'Höchste Stufe', url: 'muenzen/', fmt: n => { const L = Math.floor(n / 100); return L > 50 ? 'Welt ' + (Math.floor((L - 1) / 50) + 1) + ' · Stufe ' + ((L - 1) % 50 + 1) : 'Stufe ' + L; }, meta: m => m ? 'Beste Münze: ' + (['STEIN','KUPFER','BRONZE','SILBER','GOLD','PLATIN','JADE','SMARAGD','TOPAS','RUBIN','SAPHIR','AMETHYST','OPAL','DIAMANT','OBSIDIAN','MONDSTEIN','SONNENSTEIN','NEBULA','KOSMOS','BUBATZ'][m.t] || '?') : '' },
-    kh: { name: 'Kräuterhöhle', ico: '🍄', unit: '', what: 'Weitestes Kapitel (Marios Kräuterhöhle)', url: 'kraeuterhoehle/', fmt: n => { const c = Math.floor(n / 100); return c > 6 ? 'Alle Kapitel ✓' : 'Kapitel ' + c; }, meta: m => m ? `${['', 'Magische Wiese', 'Katakomben', 'Der Friedhof', 'Schicksals Vulkan', 'Ewiger Eisgipfel', 'Die Leere'][m.ch] || 'durchgespielt'} · ${m.h} Helden` : '' },
-    wk: { name: 'Bandenwerk', ico: '⚙️', unit: 'Punkte', what: 'Fabrik-Punkte', url: 'werk/', meta: m => m ? [m.f ? m.f + ' Forschungen' : '', m.r ? m.r + ' 🚀' : ''].filter(Boolean).join(' · ') : '' },
-    sm: { name: 'Bubatz-Sturm', ico: '⛺', unit: '', what: 'Höchstes Level', url: 'sturm/', fmt: n => 'Level ' + n, meta: m => '' },
-    kz: { name: 'Kerkerzeit', ico: '⚔️', unit: '', what: 'Höchste Stufe', url: 'kerker/', fmt: n => n > 1000 ? 'Stufe ' + (n - 1000) : 'Welle ' + n + ' (alte Version)', meta: m => m && m.c ? m.c : '' },
-    uf: { name: 'Überflieger', ico: '🛩️', unit: '', what: 'Weiteste Strecke', url: 'flug/', fmt: n => (n / 1000).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' km', meta: m => m ? ['Rübenhof', 'Goldstadt', 'Kinderzimmer'][m.m] || '' : '' },
+    mm: { name: 'Münz-Mühle', ico: '🪙', unit: '', what: 'Höchste Stufe', url: 'muenzen/', fmt: n => { const L = Math.floor(n / 100); return L > 50 ? 'Welt ' + (Math.floor((L - 1) / 50) + 1) + ' · Stufe ' + ((L - 1) % 50 + 1) : 'Stufe ' + L; }, meta: m => m ? 'Beste Münze: ' + (['STEIN','KUPFER','BRONZE','SILBER','GOLD','PLATIN','JADE','SMARAGD','TOPAS','RUBIN','SAPHIR','AMETHYST','OPAL','DIAMANT','OBSIDIAN','MONDSTEIN','SONNENSTEIN','NEBULA','KOSMOS','KRONE'][m.t] || '?') : '' },
+    kh: { name: 'Kräuterhöhle', ico: '🍄', unit: '', what: 'Weitestes Kapitel (Spiel von Mario)', url: 'kraeuterhoehle/', fmt: n => { const c = Math.floor(n / 100); return c > 6 ? 'Alle Kapitel ✓' : 'Kapitel ' + c; }, meta: m => m ? `${['', 'Magische Wiese', 'Katakomben', 'Der Friedhof', 'Schicksals Vulkan', 'Ewiger Eisgipfel', 'Die Leere'][m.ch] || 'durchgespielt'} · ${m.h} Helden` : '' },
+    wk: { name: 'Förderwerk', ico: '⚙️', unit: 'Punkte', what: 'Fabrik-Punkte', url: 'werk/', meta: m => m ? [m.f ? m.f + ' Forschungen' : '', m.r ? m.r + ' 🚀' : ''].filter(Boolean).join(' · ') : '' },
+    sm: { name: 'Festungssturm', ico: '⛺', unit: '', what: 'Höchstes Level', url: 'sturm/', fmt: n => 'Level ' + n, meta: m => '' },
+    kz: { off: 1, name: 'Kerkerzeit', ico: '⚔️', unit: '', what: 'Höchste Stufe', url: 'kerker/', fmt: n => n > 1000 ? 'Stufe ' + (n - 1000) : 'Welle ' + n + ' (alte Version)', meta: m => m && m.c ? m.c : '' },
+    uf: { off: 1, name: 'Überflieger', ico: '🛩️', unit: '', what: 'Weiteste Strecke', url: 'flug/', fmt: n => (n / 1000).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' km', meta: m => m ? ['Rübenhof', 'Goldstadt', 'Kinderzimmer'][m.m] || '' : '' },
     kr: { name: 'Königsgold', ico: '👑', unit: '', what: 'Höchste Welle', url: 'thron/', fmt: n => 'Welle ' + n, meta: m => m && m.g ? '🪙 ' + Math.round(m.g).toLocaleString('de-DE') : '' },
-    ol: { name: 'Ölrausch', ico: '🛢️', unit: '', what: 'Gesamtgewinn', url: 'oel/', fmt: n => '$ ' + Math.round(n).toLocaleString('de-DE'), meta: m => m && m.g ? 'bis Gebiet ' + Math.min(m.g, 99) : '' },
-    bw: { name: 'Bubatz-Bollwerk', ico: '🏰', unit: '', what: 'Höchstes Level', url: 'bollwerk/', fmt: n => 'Level ' + n, meta: m => '' },
-    kg: { name: 'Kugel-Kracher', ico: '🔴', unit: 'Punkte', what: 'Höchste Punktzahl', url: 'kugel/', meta: m => m && m.l ? `bis Level ${m.l}` : '' },
+    ol: { off: 1, name: 'Ölrausch', ico: '🛢️', unit: '', what: 'Gesamtgewinn', url: 'oel/', fmt: n => '$ ' + Math.round(n).toLocaleString('de-DE'), meta: m => m && m.g ? 'bis Gebiet ' + Math.min(m.g, 99) : '' },
+    bw: { name: 'Bollwerk', ico: '🏰', unit: '', what: 'Höchstes Level', url: 'bollwerk/', fmt: n => 'Level ' + n, meta: m => '' },
+    kg: { off: 1, name: 'Kugel-Kracher', ico: '🔴', unit: 'Punkte', what: 'Höchste Punktzahl', url: 'kugel/', meta: m => m && m.l ? `bis Level ${m.l}` : '' },
     schach: { name: 'Schlagabtausch', ico: '♞', unit: '', what: 'Schnellster Sieg gegen Herrn Holz', url: 'schach/', asc: true, fmt: fmtTime, meta: m => m && m.d ? String(m.d) : '' }
   };
-  // Archiv: Spiele mit off: 1 sind vorerst nicht spielbar (Code bleibt, Seite leitet zur Startseite um)
+  // Spiele mit off: 1 sind gelöscht. Der Eintrag bleibt, damit alte Bestwerte und Erfolge in den Konten lesbar sind
   const ON = Object.fromEntries(Object.entries(GAMES).filter(([, G]) => !G.off));
   const ACH_ALL = [
-    ['profil', '🪪', 'Teil der Bande', 'Profil angelegt'],
-    ['krieg_win', '🏰', 'Burgstürmer', 'Bandenkrieg gewonnen'],
-    ['krieg_hart', '💀', 'Spießerschreck', 'Bandenkrieg auf Schwer gewonnen'],
-    ['krieg_fast', '⚡', 'Blitzkrieg', 'Bandenkrieg in unter 10 Minuten gewonnen'],
-    ['krieg_kills', '🗡️', 'Aufräumer', '120 Gegner in einem Bandenkrieg besiegt'],
-    ['match_3', '⭐', 'Perfektionist', '3 Sterne in einem Kräuter-Level'],
-    ['match_10', '🌿', 'Kräuterkenner', 'Kräuter-Match Level 10 geschafft'],
-    ['match_30', '🌟', 'Sternensammler', '30 Sterne im Kräuter-Match'],
-    ['match_boss', '💀', 'Bosskiller', 'Erstes Boss-Level im Kräuter-Match geschafft'],
-    ['match_25', '👑', 'Kronenträger', 'Kräuter-Match Level 25 geschafft'],
-    ['match_50', '🌳', 'Kräuterlegende', 'Kräuter-Match Level 50 geschafft'],
+    ['profil', '🪪', 'Dabei', 'Profil angelegt'],
+    ['krieg_win', '🏰', 'Burgstürmer', 'Burgenkrieg gewonnen'],
+    ['krieg_hart', '💀', 'Burgenschreck', 'Burgenkrieg auf Schwer gewonnen'],
+    ['krieg_fast', '⚡', 'Blitzkrieg', 'Burgenkrieg in unter 10 Minuten gewonnen'],
+    ['krieg_kills', '🗡️', 'Aufräumer', '120 Gegner in einem Burgenkrieg besiegt'],
+    ['match_3', '⭐', 'Perfektionist', '3 Sterne in einem Level'],
+    ['match_10', '💎', 'Steinekenner', 'Dreierreihe Level 10 geschafft'],
+    ['match_30', '🌟', 'Sternensammler', '30 Sterne im Dreierreihe'],
+    ['match_boss', '💀', 'Bosskiller', 'Erstes Boss-Level im Dreierreihe geschafft'],
+    ['match_25', '👑', 'Kronenträger', 'Dreierreihe Level 25 geschafft'],
+    ['match_50', '🌳', 'Steinelegende', 'Dreierreihe Level 50 geschafft'],
     ['quiz_10', '🧠', 'Schlaumeier', 'Mindestens 10 richtige in einer Solo-Runde'],
     ['quiz_perfekt', '🎓', 'Alleswisser', 'Solo-Runde mit mindestens 10 Fragen ohne Fehler'],
     ['quiz_party', '🎤', 'Partykönig', 'Ein Online-Quiz mit mindestens 2 Leuten gewonnen'],
@@ -53,25 +54,25 @@
     ['duell_prost', '🤠', 'Schnellste Hand', 'Prost-Duell in unter 250 ms'],
     ['schach_win', '♚', 'Matt!', 'Herrn Holz im Schach geschlagen'],
     ['schach_duelle', '🥊', 'Duellant', '10 Ego-Duelle im Schach gewonnen'],
-    ['runner_1000', '🏃', 'Flinker Kobold', '1.000 Punkte im Kobold-Runner'],
-    ['runner_5000', '🌀', 'Höhlenläufer', '5.000 Punkte im Kobold-Runner'],
+    ['runner_1000', '🏃', 'Flinke Füße', '1.000 Punkte im Schatzrenner'],
+    ['runner_5000', '🌀', 'Höhlenläufer', '5.000 Punkte im Schatzrenner'],
     ['runner_gold', '🪙', 'Goldgierig', '100 Gold in einem Lauf'],
-    ['hof_klick', '👆', 'Fleißige Hände', '100-mal auf dem Bandenhof mitgeholfen'],
-    ['hof_10k', '🏡', 'Hofbesitzer', '10.000 Gold mit dem Bandenhof verdient'],
-    ['hof_mio', '💰', 'Goldgrube', '1 Million Gold mit dem Bandenhof verdient'],
-    ['hof_bande', '🤝', 'Volle Bande', 'Die ganze Bande auf den Bandenhof geholt'],
+    ['hof_klick', '👆', 'Fleißige Hände', '100-mal auf dem Goldhof mitgeholfen'],
+    ['hof_10k', '🏡', 'Hofbesitzer', '10.000 Gold mit dem Goldhof verdient'],
+    ['hof_mio', '💰', 'Goldgrube', '1 Million Gold mit dem Goldhof verdient'],
+    ['hof_bande', '🤝', 'Volles Haus', 'Alle Helfer auf den Goldhof geholt'],
     ['karten_10', '🃏', 'Sammler', '10 verschiedene Karten gesammelt'],
     ['karte_max', '🌟', 'Meisterkarte', 'Eine Karte auf Stufe 5 gebracht'],
-    ['karten_alle', '👑', 'Komplette Bande', 'Alle Karten gesammelt'],
+    ['karten_alle', '👑', 'Komplett', 'Alle Karten gesammelt'],
     ['runner_20k', '🐉', 'Drachenläufer', '20.000 Punkte in einem Runner-Lauf'],
     ['runner_x20', '⚡', 'Volle Ladung', 'Runner-Multiplikator auf ×20 gebracht'],
-    ['match_100', '🌳', 'Urwaldkönig', 'Kräuter-Match Level 100 geschafft'],
-    ['krieg_kampagne', '🏯', 'Kaiser der Bande', 'Bandenkrieg-Kampagne komplett durchgespielt'],
-    ['krieg_sterne', '🌕', 'Blutmond', 'Alle 24 Sterne in der Bandenkrieg-Kampagne'],
-    ['hof_mrd', '🪙', 'Drachenschatz', '1 Milliarde Gold mit dem Bandenhof verdient'],
+    ['match_100', '🌳', 'Urwaldkönig', 'Dreierreihe Level 100 geschafft'],
+    ['krieg_kampagne', '🏯', 'Kaiser', 'Burgenkrieg-Kampagne komplett durchgespielt'],
+    ['krieg_sterne', '🌕', 'Blutmond', 'Alle 24 Sterne in der Burgenkrieg-Kampagne'],
+    ['hof_mrd', '🪙', 'Drachenschatz', '1 Milliarde Gold mit dem Goldhof verdient'],
     ['quiz_marathon', '🔮', 'Orakel', 'Solo-Quiz mit 30 Fragen ohne einen Fehler'],
     ['karten_gold', '💠', 'Goldene Hand', '5 Karten auf Maximalstufe gebracht'],
-    ['reich', '💰', 'Dagobert', '10.000 Bandengold auf einmal besitzen'],
+    ['reich', '💰', 'Dagobert', '10.000 Münzen auf einmal besitzen'],
     ['duell_meister', '🥇', 'Kneipenlegende', '25 Kneipen-Duelle gegen den Wirt gewonnen'],
     ['drill_1', '🪐', 'Erster Abbau', 'Im Galaxie-Bohrer einen Planeten abgebaut'],
     ['drill_10', '🌌', 'Planetenfresser', 'Im Galaxie-Bohrer 10 Planeten abgebaut'],
@@ -112,13 +113,13 @@
   const logged = () => !!(P.id && P.token);
   // Profilrahmen: werden über Erfolge freigeschaltet (Zahl = so viele Erfolge insgesamt)
   const FRAMES = [
-    ['holz', 'Holzrahmen', 'profil'], ['kraut', 'Kräuterkranz', 'match_10'], ['krone', 'Königsrahmen', 'krieg_win'],
-    ['bier', 'Stammtisch', 'duell_win'], ['feuer', 'Koboldfeuer', 'runner_1000'], ['schach', 'Schachbrett', 'schach_win'],
-    ['quiz', 'Gelehrtenrahmen', 'quiz_perfekt'], ['kristall', 'Mollys Kristall', 'match_boss'], ['hof', 'Goldgrube', 'hof_mio'],
-    ['sammler', 'Kartenhai', 'karten_10'], ['gold', 'Reines Gold', 10], ['legende', 'Bandenlegende', 20],
+    ['holz', 'Holzrahmen', 'profil'], ['kraut', 'Sternenkranz', 'match_10'], ['krone', 'Königsrahmen', 'krieg_win'],
+    ['bier', 'Stammtisch', 'duell_win'], ['feuer', 'Lagerfeuer', 'runner_1000'], ['schach', 'Schachbrett', 'schach_win'],
+    ['quiz', 'Gelehrtenrahmen', 'quiz_perfekt'], ['kristall', 'Kristall', 'match_boss'], ['hof', 'Goldgrube', 'hof_mio'],
+    ['sammler', 'Kartenhai', 'karten_10'], ['gold', 'Reines Gold', 10], ['legende', 'Legende', 20],
     ['drache', 'Drachenglut', 'runner_20k'], ['sturm', 'Gewittersturm', 'runner_x20'], ['dschungel', 'Urwaldkrone', 'match_100'],
     ['kaiser', 'Kaiserkrone', 'krieg_kampagne'], ['blut', 'Blutmond', 'krieg_sterne'], ['schatz', 'Drachenschatz', 'hof_mrd'],
-    ['arkan', 'Arkane Runen', 'quiz_marathon'], ['holo', 'Holo-Glanz', 'karten_gold'], ['nordlicht', 'Nordlicht', 30], ['gott', 'Bubatz-Gottheit', -1],
+    ['arkan', 'Arkane Runen', 'quiz_marathon'], ['holo', 'Holo-Glanz', 'karten_gold'], ['nordlicht', 'Nordlicht', 30], ['gott', 'Göttlich', -1],
   ];
   const frN = f => f[2] < 0 ? ACH.length : f[2];
   const frNeed = f => typeof f[2] === 'number' ? `${frN(f)} Erfolge freischalten` : (ACH.find(a => a[0] === f[2]) || [, , '?'])[2] + ': ' + (ACH.find(a => a[0] === f[2]) || [, , , ''])[3];
@@ -252,7 +253,7 @@
 .bb-fr.f-none{padding:0}.bb-fr.f-none>img{border:2px solid #ffc94d !important}
 .f-holz::before{background:repeating-linear-gradient(35deg,#8a5a2b 0 4px,#6a3e18 4px 7px,#a87038 7px 10px);box-shadow:inset 0 0 0 1px #3a1e08,0 0 0 1px #3a1e08}
 .f-kraut::before{background:conic-gradient(from 0deg,#333e57,#7fd36a,#333e57,#5aa83c,#333e57,#7fd36a,#333e57);box-shadow:0 0 10px rgba(255,201,77,.45)}
-.f-kraut::after{content:"🌿";bottom:-12%;left:50%;transform:translateX(-50%);font-size:0.93em}
+.f-kraut::after{content:"⭐";bottom:-12%;left:50%;transform:translateX(-50%);font-size:0.93em}
 .f-krone::before{background:linear-gradient(135deg,#fff2b0,#ffc94d 40%,#8a6a10 60%,#ffe08a);box-shadow:0 0 10px rgba(240,211,122,.5)}
 .f-krone::after{content:"👑";top:-30%;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:1.11em}
 .f-bier::before{background:linear-gradient(#fff 0 22%,#f5c542 22%,#c8861a);box-shadow:0 0 8px rgba(245,197,66,.45)}
@@ -304,7 +305,7 @@
 @keyframes bbAurora{from{background-position:0 50%}to{background-position:100% 50%}}
 .f-gott::before{background:conic-gradient(#fff6c0,#ff4a4a,#ffb21a,#f0e04a,#5ad35a,#3ac8ff,#8c6cff,#ff4ad0,#fff6c0);animation:bbSpin 1.4s linear infinite}
 .f-gott{animation:bbGod 3s linear infinite;outline:2px solid rgba(255,240,180,.7);outline-offset:2px}
-.f-gott::after{content:"🌿";top:-40%;left:50%;transform:translateX(-50%);font-size:1.25em;filter:drop-shadow(0 0 6px #fff4a0) drop-shadow(0 0 2px #fff)}
+.f-gott::after{content:"🌟";top:-40%;left:50%;transform:translateX(-50%);font-size:1.25em;filter:drop-shadow(0 0 6px #fff4a0) drop-shadow(0 0 2px #fff)}
 @keyframes bbGod{0%{box-shadow:0 0 22px 6px rgba(255,80,80,.8)}33%{box-shadow:0 0 22px 6px rgba(255,201,77,.8)}66%{box-shadow:0 0 22px 6px rgba(120,120,255,.8)}100%{box-shadow:0 0 22px 6px rgba(255,80,80,.8)}}
 .bb-tclick{cursor:pointer;pointer-events:auto;border-color:#ffe08a !important}.bb-tclick .bb-tgo{margin-left:auto;font-size:26px;color:#ffe08a;padding-left:6px}.bb-tclick:hover{filter:brightness(1.15)}
 .bb-home{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;max-width:420px;margin:10px auto 0;padding:11px 14px;border-radius:10px;border:1px solid rgba(255,201,77,.55);background:rgba(0,0,0,.35);color:#ffe08a !important;text-decoration:none !important;font:800 14px Cinzel,Georgia,serif;letter-spacing:.04em;box-sizing:border-box}
@@ -473,8 +474,7 @@
     const reg = authMode === 'reg';
     let av = P.av || AV[Math.floor(Math.random() * AV.length)];
     ov.innerHTML = `<div class="bb-box bb-auth">
-      <img class="bb-hero" src="${ROOT}krieg/img/hero.jpg" alt="">
-      <div class="bb-h" style="margin-top:0">Bubatzbande</div>
+      <div class="bb-h" style="margin-top:0">${esc(SEITE)}</div>
       <div class="bb-sub">${reg ? 'Leg dein Konto an. Bestwerte und Erfolge landen dann auf der Bestenliste, auf jedem Gerät.' : 'Melde dich an, um auf die Bestenliste zu kommen.'}</div>
       <div class="bb-tabs"><button data-m="login" class="${reg ? '' : 'on'}">Anmelden</button><button data-m="reg" class="${reg ? 'on' : ''}">Registrieren</button></div>
       <form id="bbForm" autocomplete="on">
@@ -502,7 +502,7 @@
         const keep = { best: P.best, ach: P.ach, stats: P.stats };
         P = Object.assign(fresh(), keep, { token: j.token }); applyMe(j.me); mPulled = false; setTimeout(mpull, 50);
         P.dirty = true; save(); await sync();
-        toast(`${reg ? 'Willkommen in der Bande' : 'Hi'}, <b>${esc(P.name)}</b>!`, '🍻');
+        toast(`${reg ? 'Willkommen' : 'Hi'}, <b>${esc(P.name)}</b>!`, '👋');
         if (reg) unlock('profil');
         tab = 'profil'; reg ? render() : close();
       } catch (err) { msg.style.color = '#ff9a7a'; msg.textContent = ERR[err.message] || 'Hat nicht geklappt.'; }
@@ -514,7 +514,7 @@
     const bests = Object.entries(ON).map(([g, G]) => `<div>${G.ico} ${esc(G.name)}<b>${P.best[g] ? fmt(g, P.best[g].s) + (G.unit ? ' <small style="font-size:11px;color:#b5a07c">' + G.unit + '</small>' : '') : '–'}</b></div>`).join('');
     body.innerHTML = `<div class="bb-me"><label class="bb-pic" title="Foto hochladen"><span class="bb-fr f-${P.rh || 'none'}"><img id="bbAv" src="${cur()}" alt=""></span><span>📷</span><input type="file" id="bbFile" accept="image/*" hidden></label>
         <div style="flex:1;min-width:0"><div class="bb-l" style="margin:0 0 4px">Anzeigename <small style="color:#b5a07c">· Login: ${esc(P.user)}</small></div><input class="bb-in" id="bbName" maxlength="16" value="${esc(P.name)}"></div></div>
-      <div class="bb-l">Profilbild: tipp aufs Bild für ein eigenes Foto oder nimm eine Figur aus der Bande</div>
+      <div class="bb-l">Profilbild: tipp aufs Bild für ein eigenes Foto oder nimm eine fertige Figur</div>
       <div class="bb-avs">${AV.map(k => `<button data-av="${k}" class="${!P.img && k === av ? 'on' : ''}" title="${esc(CHAR[k])}"><img src="${IMG(k)}" alt=""></button>`).join('')}</div>
       <button class="bb-rhbtn" id="bbRhGo"><span class="bb-fr f-${P.rh || 'none'}"><img src="${cur()}" alt=""></span><span><b>Profilrahmen</b><small>${FRAMES.filter(f => frOk(f, P.ach)).length} von ${FRAMES.length} freigeschaltet · ${P.rh ? esc((FRAMES.find(f => f[0] === P.rh) || [, ''])[1]) + ' aktiv' : 'kein Rahmen aktiv'}</small></span><em>›</em></button>
       <div class="bb-msg" id="bbMsg"></div>
@@ -595,21 +595,21 @@
     } catch (e) { el.innerHTML = `<div class="bb-mut">Bestenliste gerade nicht erreichbar.${!ALL && P.best[g] ? `<br>Dein Bestwert: <b style="color:#fff3c4">${fmt(g, P.best[g].s)}</b>` : ''}</div>`; }
   }
   // Detail-Vergleich in der Bestenliste: Werte des Spielers neben deinen eigenen
-  const LBL = { level: 'Level', stars: 'Sterne', coins: 'Münzen', gold: 'Gold', best: 'Bestwert', dist: 'Strecke', runs: 'Läufe', wins: 'Siege', lv: 'Stufe', bg: 'Bandengold', p: 'Planet' };
+  const LBL = { level: 'Level', stars: 'Sterne', coins: 'Münzen', gold: 'Gold', best: 'Bestwert', dist: 'Strecke', runs: 'Läufe', wins: 'Siege', lv: 'Stufe', bg: 'Münzen', p: 'Planet' };
   const lbl = k => { const n = k.endsWith('#'), b = n ? k.slice(0, -1) : k; const t = LBL[b] || (b.charAt(0).toUpperCase() + b.slice(1)); return n ? t + ' (Anzahl)' : t; };
   async function gstat(g, id) { const r = await fetch(`${API}?a=gstat&g=${g}&u=${id}`, { cache: 'no-store' }); return r.json(); }
   // Galaxie-Bohrer: Schiffsdaten zum Anschauen in der Bestenliste (Kopie aus drill/index.html)
   const DR = (() => { const I = [
   { id: 'h_pfeil', s: 'h', r: 'g', n: 'Pfeilgleiter', col: '#f4fbff', poly: [[0, 14], [-10, -10], [0, -4], [10, -10]] },
-  { id: 'h_kobold', s: 'h', r: 'g', n: 'Kobold-Kreuzer', col: '#9dff6a', poly: [[0, 14], [-6, 6], [-13, 9], [-9, -2], [-11, -10], [0, -6], [11, -10], [9, -2], [13, 9], [6, 6]] },
-  { id: 'h_blatt', s: 'h', r: 's', n: 'Kräuterblatt', col: '#5fe36b', poly: [[0, 16], [-3, 6], [-12, 10], [-6, 1], [-13, -3], [-4, -4], [-2, -11], [0, -6], [2, -11], [4, -4], [13, -3], [6, 1], [12, 10], [3, 6]] },
-  { id: 'h_molly', s: 'h', r: 's', n: 'Mollys Sternjäger', col: '#6ab0ff', poly: [[0, 15], [-4, 4], [-14, 2], [-5, -2], [-8, -11], [0, -5], [8, -11], [5, -2], [14, 2], [4, 4]] },
+  { id: 'h_kobold', s: 'h', r: 'g', n: 'Gremlin-Kreuzer', col: '#9dff6a', poly: [[0, 14], [-6, 6], [-13, 9], [-9, -2], [-11, -10], [0, -6], [11, -10], [9, -2], [13, 9], [6, 6]] },
+  { id: 'h_blatt', s: 'h', r: 's', n: 'Blattgleiter', col: '#5fe36b', poly: [[0, 16], [-3, 6], [-12, 10], [-6, 1], [-13, -3], [-4, -4], [-2, -11], [0, -6], [2, -11], [4, -4], [13, -3], [6, 1], [12, 10], [3, 6]] },
+  { id: 'h_molly', s: 'h', r: 's', n: 'Sternjäger', col: '#6ab0ff', poly: [[0, 15], [-4, 4], [-14, 2], [-5, -2], [-8, -11], [0, -5], [8, -11], [5, -2], [14, 2], [4, 4]] },
   { id: 'h_geist', s: 'h', r: 'e', n: 'Geisterschiff', col: '#dfe6ff', poly: [[0, 14], [-8, 10], [-11, 0], [-11, -10], [-7, -6], [-4, -11], [0, -7], [4, -11], [7, -6], [11, -10], [11, 0], [8, 10]] },
-  { id: 'h_don', s: 'h', r: 'e', n: 'DonPatrons Goldyacht', col: '#ffd23f', poly: [[0, 14], [-5, 10], [-14, 4], [-14, -4], [-6, -10], [6, -10], [14, -4], [14, 4], [5, 10]] },
+  { id: 'h_don', s: 'h', r: 'e', n: 'Goldyacht', col: '#ffd23f', poly: [[0, 14], [-5, 10], [-14, 4], [-14, -4], [-6, -10], [6, -10], [14, -4], [14, 4], [5, 10]] },
   { id: 'h_koenig', s: 'h', r: 'l', n: 'Königsfregatte', col: '#ffb43a', poly: [[0, 16], [-8, 6], [-12, -6], [-12, -12], [-6, -7], [0, -13], [6, -7], [12, -12], [12, -6], [8, 6]] },
   { id: 'h_drache', s: 'h', r: 'l', n: 'Nullraum-Drache', col: '#ff4f7a', poly: [[0, 16], [-3, 9], [-15, 12], [-8, 2], [-15, -6], [-5, -4], [0, -12], [5, -4], [15, -6], [8, 2], [15, 12], [3, 9]] },
   { id: 'r_basis', s: 'r', r: 'g', n: 'Kohle-Reaktor', col: '#ffb06a' },
-  { id: 'r_kraut', s: 'r', r: 'g', n: 'Kräuterkern', col: '#7dff6a' },
+  { id: 'r_kraut', s: 'r', r: 'g', n: 'Smaragdkern', col: '#7dff6a' },
   { id: 'r_plasma', s: 'r', r: 's', n: 'Plasmakern', col: '#5ce8f0' },
   { id: 'r_kristall', s: 'r', r: 's', n: 'Kristallherz', col: '#b48cff' },
   { id: 'r_geist', s: 'r', r: 'e', n: 'Geisterflamme', col: '#e9f4ff' },
@@ -619,19 +619,19 @@
   { id: 't_doppel', s: 't', r: 'g', n: 'Doppeldüse', col: '#5ce8f0', f: 2 },
   { id: 't_ion', s: 't', r: 's', n: 'Ionen-Antrieb', col: '#6ab0ff', f: 1, tr: 1 },
   { id: 't_blitz', s: 't', r: 's', n: 'Blitzantrieb', col: '#ffe36a', f: 2 },
-  { id: 't_rauch', s: 't', r: 'e', n: 'Bubatz-Rauch', col: '#9dff6a', f: 1, smoke: 1 },
+  { id: 't_rauch', s: 't', r: 'e', n: 'Nebel-Düse', col: '#9dff6a', f: 1, smoke: 1 },
   { id: 't_regen', s: 't', r: 'e', n: 'Regenbogen-Schweif', col: 'rainbow', f: 2, tr: 1 },
   { id: 't_warp', s: 't', r: 'l', n: 'Warp-Triebwerk', col: '#ff4fd8', f: 3, tr: 1 }
 ]; const W = [
-  { id: 'line', n: 'Kobold-Blaster', d: 'Schießt Energie-Kugeln auf den nächsten Block' },
-  { id: 'star', n: 'Mollys Kristallstern', d: '4 rotierende Laser' },
-  { id: 'drill', n: 'Fokuhilas Bohrlanze', d: 'Durchschlagender Stoß bis zum Kern' },
+  { id: 'line', n: 'Puls-Blaster', d: 'Schießt Energie-Kugeln auf den nächsten Block' },
+  { id: 'star', n: 'Kristallstern', d: '4 rotierende Laser' },
+  { id: 'drill', n: 'Bohrlanze', d: 'Durchschlagender Stoß bis zum Kern' },
   { id: 'nova', n: 'Plasma-Nova', d: 'Plasmakugel zündet im Planeten eine Nova' },
-  { id: 'scatter', n: 'Nilles Streufeuer', d: '7 Schüsse im Fächer' },
-  { id: 'drones', n: 'DonPatrons Drohnen', d: '3 Drohnen ballern mit' },
-  { id: 'chain', n: 'Marwins Kettenblitz', d: 'Blitz springt über 6 Blöcke' },
-  { id: 'saw', n: 'LG3s Kräutersäge', d: '2 große Sägeblätter kreisen ums Schiff' },
-  { id: 'mine', n: 'Allans Minenwerfer', d: 'Minen explodieren auf der Oberfläche' },
+  { id: 'scatter', n: 'Streufeuer', d: '7 Schüsse im Fächer' },
+  { id: 'drones', n: 'Kampfdrohnen', d: '3 Drohnen ballern mit' },
+  { id: 'chain', n: 'Kettenblitz', d: 'Blitz springt über 6 Blöcke' },
+  { id: 'saw', n: 'Sternensäge', d: '2 große Sägeblätter kreisen ums Schiff' },
+  { id: 'mine', n: 'Minenwerfer', d: 'Minen explodieren auf der Oberfläche' },
   { id: 'sniper', n: 'Königsschuss', d: 'Ein Riesenschuss auf das wertvollste Erz' },
   { id: 'meteor', n: 'Meteorregen' }, { id: 'whip', n: 'Plasmapeitsche' }, { id: 'rockets', n: 'Raketenschwarm' }, { id: 'grav', n: 'Gravitonbombe' }, { id: 'tornado', n: 'Wirbelsturm' }, { id: 'x_komet', n: 'Kometenhagel' }, { id: 'x_traeger', n: 'Drohnenträger' }, { id: 'x_sturm', n: 'Sturmpeitsche' }, { id: 'x_malstrom', n: 'Mahlstrom' }, { id: 'x_prisma', n: 'Prisma-Blaster' }, { id: 'x_geist', n: 'Nova-Säge' }, { id: 'x_minen', n: 'Bohrminen' }, { id: 'x_bum', n: 'Sternbumerang' }, { id: 'x_aetz', n: 'Ätzstrahl' }, { id: 'pulsar', n: 'Pulsar' }, { id: 'lanze', n: 'Lichtlanze' }, { id: 'splitter', n: 'Splitterkanone' }, { id: 'anker', n: 'Gravitationsanker' }, { id: 'schlange', n: 'Plasmaschlange' }, { id: 'hagel', n: 'Sternenhagel' }, { id: 'turm', n: 'Kristallturm' }, { id: 'klinge', n: 'Zeitklinge' }, { id: 'vulkan', n: 'Magmakern' }, { id: 'schwarm', n: 'Nanoschwarm' }, { id: 'x_plz', n: 'Pulsarlanze' }, { id: 'x_msp', n: 'Meteorsplitter' }, { id: 'x_grube', n: 'Schlangengrube' }, { id: 'x_zturm', n: 'Zeitturm' }, { id: 'x_lava', n: 'Lavaschwarm' }, { id: 'x_frostblitz', n: 'Frostblitz' }, { id: 'x_rail', n: 'Railgun' }, { id: 'x_schwer', n: 'Schwerkraft-Meteor' }, { id: 'x_bohrsturm', n: 'Bohrsturm' }, { id: 'x_saegenring', n: 'Sägenring' }, { id: 'x_novamine', n: 'Nova-Minen' }, { id: 'boomer', n: 'Sichelbumerang' }, { id: 'frost', n: 'Frostkanone' }, { id: 'orbit', n: 'Orbitalstrahl' }, { id: 'acid', n: 'Säurewolke' }
 ]; const R = { g: { n: 'Gewöhnlich', c: '#c9d1d3', b: .1 }, s: { n: 'Selten', c: '#8dff5a', b: .25 }, e: { n: 'Episch', c: '#ff5fe0', b: .6 }, l: { n: 'Legendär', c: '#ffe94d', b: 1.5 } }; const A = {"over": "Hyperschub", "gold": "Goldrausch", "meteor": "Meteorschauer", "kanone": "Orbitalkanone", "loch": "Schwarzes Loch", "erz": "Erzradar", "zeit": "Zeitsprung"}; return { I, W, R, A }; })();
@@ -692,7 +692,7 @@
         el.innerHTML = (j.req.length ? `<div class="bb-sec">Anfragen an dich</div>` + j.req.map(x => liteRow(x, `<span class="bb-acts"><button class="bb-ok" data-acc="${x.id}">✓</button><button class="bb-no" data-dec="${x.id}">✕</button></span>`)).join('') : '')
           + `<div class="bb-sec">Deine Freunde (${j.fr.length})</div>` + (j.fr.length ? j.fr.map(x => liteRow(x, `<button class="bb-inv-b" data-g="${x.id}" data-nm="${esc(x.name)}">🎮 Einladen</button>`)).join('') : '<div class="bb-mut">Noch keine Freunde. Gib oben den Benutzernamen ein.</div>')
           + (j.sent.length ? `<div class="bb-sec">Gesendet, wartet auf Antwort</div>` + j.sent.map(x => liteRow(x, `<span class="bb-acts"><button class="bb-no" data-dec="${x.id}" title="Zurückziehen">✕</button></span>`)).join('') : '');
-        el.querySelectorAll('[data-acc]').forEach(b => b.onclick = async e => { e.stopPropagation(); try { const r = await post('accept', { u: b.dataset.acc }); applyMe(r.me); toast('Neuer Freund in der Bande!', '🤝'); } catch (x) {} render(); });
+        el.querySelectorAll('[data-acc]').forEach(b => b.onclick = async e => { e.stopPropagation(); try { const r = await post('accept', { u: b.dataset.acc }); applyMe(r.me); toast('Neuer Freund!', '🤝'); } catch (x) {} render(); });
         el.querySelectorAll('[data-dec]').forEach(b => b.onclick = async e => { e.stopPropagation(); try { const r = await post('decline', { u: b.dataset.dec }); applyMe(r.me); } catch (x) {} render(); });
         el.querySelectorAll('[data-g]').forEach(b => b.onclick = e => { e.stopPropagation(); chooseGame([b.dataset.g], b.dataset.nm); });
         el.querySelectorAll('.bb-click').forEach(r => r.onclick = () => showUser(r.dataset.u));
@@ -736,7 +736,6 @@
 
   // ---------- Einladungen in Spiele ----------
   const INV = {
-    quiz: { name: 'Bubatz-Quiz', ico: '🎤', what: 'Party-Quiz, alle am Handy', join: c => 'quiz/?c=' + encodeURIComponent(c), host: 'quiz/?host=1' },
     schach: { name: 'Schlagabtausch', ico: '♞', what: 'Schach online, 1 gegen 1', join: c => 'schach/?join=' + encodeURIComponent(c), host: 'schach/?online=1' }
   };
   const ss = { get(k) { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -840,44 +839,44 @@
     flush() { for (const g in cloudP) cloud.put(g, cloudP[g], true); },
     async get(g) { if (!logged()) return null; const j = await post('gget', { g }); return j.data ? JSON.parse(j.data) : null; }
   };
-  // ---------- Bandengold & Kartensammlung ----------
+  // ---------- Münzen & Kartensammlung ----------
   const RAR = { g: { n: 'Gewöhnlich', c: '#b5a07c', w: 64 }, s: { n: 'Selten', c: '#6ab0ff', w: 26 }, e: { n: 'Episch', c: '#c78bff', w: 8.5 }, l: { n: 'Legendär', c: '#ffb43a', w: 1.5 } };
   // [id, Name, Art, Seltenheit, Effekt-Text (x = Wert bei Stufe), Wert je Stufe, Spiel]
   const CARDS = [
-    ['der-gruene-kobold', 'Der grüne Kobold', 'char', 'e', 'Kobold-Runner: +{x} % Punkte', 6, 'runner'],
-    ['kleine-nille', 'Kleine Nille', 'char', 's', 'Kobold-Runner: Magnet hält {x} s länger', 1.5, 'runner'],
-    ['der-graue-geist', 'Der Graue Geist', 'char', 'e', 'Kobold-Runner: {x} % Chance auf Startschild', 20, 'runner'],
-    ['artur-king-kebab', 'Artur King Kebab', 'char', 's', 'Bandenkrieg: +{x} % Startgold', 8, 'krieg'],
-    ['allan-king-kebab', 'Allan King Kebab', 'char', 's', 'Bandenkrieg: Einheiten +{x} % Schaden', 4, 'krieg'],
-    ['marwin-der-pionier', 'Marwin der Pionier', 'char', 's', 'Bandenkrieg: Katapult +{x} % Schaden', 10, 'krieg'],
-    ['der-koenig-von-deutschland', 'Der König von Deutschland', 'char', 'l', 'Bandenkrieg: Burg +{x} % Leben', 8, 'krieg'],
-    ['mr-mollymann', 'Mr. Mollymann', 'char', 'e', 'Kräuter-Match: +{x} Züge pro Level', 1, 'match'],
-    ['baumgeist', 'Baumgeist', 'char', 'l', 'Kräuter-Match: Helfer laden {x} % schneller', 10, 'match'],
-    ['lg3', 'LG3', 'char', 'g', 'Bandenhof: Kräuter +{x} %', 10, 'hof'],
-    ['fokuhilamann', 'Fokuhilamann', 'char', 'g', 'Bandenhof: Waffen +{x} %', 10, 'hof'],
-    ['donpatron', 'DonPatron', 'char', 's', 'Bandenhof: Preise +{x} %', 6, 'hof'],
-    ['der-kraeuterkoenig', 'Der Kräuterkönig', 'char', 'l', 'Bandenhof: alles +{x} %', 8, 'hof'],
-    ['goldregen', 'Goldregen', 'item', 'e', '+{x} % Bandengold aus allen Spielen', 3, null],
-    ['goldene-krone', 'Goldene Krone', 'item', 'l', '+{x} % Bandengold aus allen Spielen', 4, null],
-    ['goldsack-gepluendert', 'Goldsack geplündert', 'item', 's', '+{x} % Bandengold aus allen Spielen', 2, null],
-    ['doenerpause', 'Dönerpause', 'item', 'g', '+{x} % Bandengold aus allen Spielen', 1, null],
-    ['koeniglicher-befehl', 'Königlicher Befehl', 'item', 's', '+{x} % Bandengold aus allen Spielen', 2, null],
-    ['kraeuternebel', 'Kräuternebel', 'item', 'g', '+{x} % Bandengold aus allen Spielen', 1, null],
-    ['pionier-werkzeug', 'Pionier-Werkzeug', 'item', 'g', '+{x} % Bandengold aus allen Spielen', 1, null],
-    ['grauer-fluch', 'Grauer Fluch', 'item', 'e', '+{x} % Bandengold aus allen Spielen', 3, null],
-    ['bubatz-alarm', 'Bubatz-Alarm', 'item', 'g', '+{x} % Bandengold aus allen Spielen', 1, null],
-    ['der-zoll-kommt', 'Der Zoll kommt', 'item', 's', '+{x} % Bandengold aus allen Spielen', 2, null],
-    ['kebab-koma', 'Kebab-Koma', 'item', 'g', '+{x} % Bandengold aus allen Spielen', 1, null],
-    ['kraeuterexplosion', 'Kräuterexplosion', 'item', 'e', '+{x} % Bandengold aus allen Spielen', 3, null],
-    ['falscher-koenig', 'Falscher König', 'item', 's', '+{x} % Bandengold aus allen Spielen', 2, null],
-    ['kebab-spiess', 'Kebab-Spieß', 'item', 'g', '+{x} % Bandengold aus allen Spielen', 1, null],
-    ['pionier-zirkel', 'Pionier-Zirkel', 'item', 'g', '+{x} % Bandengold aus allen Spielen', 1, null],
-    ['schattenmantel', 'Schattenmantel', 'item', 'e', '+{x} % Bandengold aus allen Spielen', 3, null],
-    ['schmiedehammer', 'Schmiedehammer', 'item', 's', '+{x} % Bandengold aus allen Spielen', 2, null]
-  ].map(([id, name, kind, r, fx, per, game]) => ({ id, name, kind, r, fx, per, game, img: ROOT + 'bande/img/' + id + '.jpg' }));
+    ['der-gruene-kobold', 'Der Springer', 'char', 'e', 'Schatzrenner: +{x} % Punkte', 6, 'runner'],
+    ['kleine-nille', 'Der Magnet', 'char', 's', 'Schatzrenner: Magnet hält {x} s länger', 1.5, 'runner'],
+    ['der-graue-geist', 'Der Schild', 'char', 'e', 'Schatzrenner: {x} % Chance auf Startschild', 20, 'runner'],
+    ['artur-king-kebab', 'Der Händler', 'char', 's', 'Burgenkrieg: +{x} % Startgold', 8, 'krieg'],
+    ['allan-king-kebab', 'Der Hauptmann', 'char', 's', 'Burgenkrieg: Einheiten +{x} % Schaden', 4, 'krieg'],
+    ['marwin-der-pionier', 'Der Ingenieur', 'char', 's', 'Burgenkrieg: Katapult +{x} % Schaden', 10, 'krieg'],
+    ['der-koenig-von-deutschland', 'Der Burgherr', 'char', 'l', 'Burgenkrieg: Burg +{x} % Leben', 8, 'krieg'],
+    ['mr-mollymann', 'Der Magier', 'char', 'e', 'Dreierreihe: +{x} Züge pro Level', 1, 'match'],
+    ['baumgeist', 'Der Helfer', 'char', 'l', 'Dreierreihe: Helfer laden {x} % schneller', 10, 'match'],
+    ['lg3', 'Der Gärtner', 'char', 'g', 'Goldhof: Ernte +{x} %', 10, 'hof'],
+    ['fokuhilamann', 'Der Schmied', 'char', 'g', 'Goldhof: Waffen +{x} %', 10, 'hof'],
+    ['donpatron', 'Der Kaufmann', 'char', 's', 'Goldhof: Preise +{x} %', 6, 'hof'],
+    ['der-kraeuterkoenig', 'Der Verwalter', 'char', 'l', 'Goldhof: alles +{x} %', 8, 'hof'],
+    ['goldregen', 'Goldregen', 'item', 'e', '+{x} % Münzen aus allen Spielen', 3, null],
+    ['goldene-krone', 'Goldene Krone', 'item', 'l', '+{x} % Münzen aus allen Spielen', 4, null],
+    ['goldsack-gepluendert', 'Goldsack geplündert', 'item', 's', '+{x} % Münzen aus allen Spielen', 2, null],
+    ['doenerpause', 'Mittagspause', 'item', 'g', '+{x} % Münzen aus allen Spielen', 1, null],
+    ['koeniglicher-befehl', 'Königlicher Befehl', 'item', 's', '+{x} % Münzen aus allen Spielen', 2, null],
+    ['kraeuternebel', 'Nebel', 'item', 'g', '+{x} % Münzen aus allen Spielen', 1, null],
+    ['pionier-werkzeug', 'Pionier-Werkzeug', 'item', 'g', '+{x} % Münzen aus allen Spielen', 1, null],
+    ['grauer-fluch', 'Fluch', 'item', 'e', '+{x} % Münzen aus allen Spielen', 3, null],
+    ['bubatz-alarm', 'Alarm', 'item', 'g', '+{x} % Münzen aus allen Spielen', 1, null],
+    ['der-zoll-kommt', 'Der Zoll kommt', 'item', 's', '+{x} % Münzen aus allen Spielen', 2, null],
+    ['kebab-koma', 'Nickerchen', 'item', 'g', '+{x} % Münzen aus allen Spielen', 1, null],
+    ['kraeuterexplosion', 'Explosion', 'item', 'e', '+{x} % Münzen aus allen Spielen', 3, null],
+    ['falscher-koenig', 'Falscher König', 'item', 's', '+{x} % Münzen aus allen Spielen', 2, null],
+    ['kebab-spiess', 'Spieß', 'item', 'g', '+{x} % Münzen aus allen Spielen', 1, null],
+    ['pionier-zirkel', 'Pionier-Zirkel', 'item', 'g', '+{x} % Münzen aus allen Spielen', 1, null],
+    ['schattenmantel', 'Schattenmantel', 'item', 'e', '+{x} % Münzen aus allen Spielen', 3, null],
+    ['schmiedehammer', 'Schmiedehammer', 'item', 's', '+{x} % Münzen aus allen Spielen', 2, null]
+  ].map(([id, name, kind, r, fx, per, game]) => ({ id, name, kind, r, fx, per, game, img: ROOT + 'start/av/artur.png' }));
   const NEED = [0, 0, 2, 4, 8, 15];        // Kopien für Stufe 2..5
-  const UPCOST = [0, 0, 60, 150, 400, 1000]; // Bandengold für Stufe 2..5
-  const PACKS = { beutel: { name: 'Kräuterbeutel', n: 3, cost: 120, img: 'goldsack-gepluendert' }, truhe: { name: 'Königstruhe', n: 5, cost: 400, img: 'goldene-krone', min: 'e' } };
+  const UPCOST = [0, 0, 60, 150, 400, 1000]; // Münzen für Stufe 2..5
+  const PACKS = { beutel: { name: 'Beutel', n: 3, cost: 120, img: 'goldsack-gepluendert' }, truhe: { name: 'Königstruhe', n: 5, cost: 400, img: 'goldene-krone', min: 'e' } };
   const MKEY = 'bb_meta';
   let M;
   try { M = JSON.parse(localStorage.getItem(MKEY) || 'null'); } catch (e) { M = null; }
@@ -893,7 +892,7 @@
     n = Math.round(n * (1 + bgBonus() / 100));
     if (!(n > 0)) return 0;
     M.bg += n; msave(); if (M.bg >= 10000) unlock('reich');
-    if (!quiet) toast(`<b>+${n} Bandengold</b>${why ? '<br>' + esc(why) : ''}`, '🪙');
+    if (!quiet) toast(`<b>+${n} Münzen</b>${why ? '<br>' + esc(why) : ''}`, '🪙');
     return n;
   }
   function spend(n) { if (M.bg < n) return false; M.bg -= n; msave(); return true; }
@@ -925,7 +924,7 @@
     if (Object.values(M.cards).filter(c => c.lv >= 5).length >= 5) unlock('karten_gold');
     return true;
   }
-  // Täglicher Bandengold-Bonus
+  // Täglicher Münzen-Bonus
   setTimeout(() => { const d = new Date().toDateString(); if (M.day !== d) { const first = !M.day; M.day = d; if (first) msave(); else earn(25, 'Tagesbonus fürs Vorbeischauen'); } }, 2500);
   // Sammlung aus dem Konto holen (anderes Gerät)
   // Karten werden zusammengeführt (höhere Stufe/mehr Kopien gewinnt), damit nie etwas verloren geht
@@ -1007,7 +1006,7 @@
   // Spiel als „gespielt“ zählen (für „Dein meistgespieltes Spiel“ auf der Startseite): erst nach 15 Sek.
   try {
     const g = location.href.slice(ROOT.length).split(/[/?#]/)[0];
-    if (/^[a-z0-9_-]{2,20}$/.test(g) && g !== 'bande' && g !== 'api') setTimeout(() => {
+    if (/^[a-z0-9_-]{2,20}$/.test(g) && g !== 'api' && g !== 'start') setTimeout(() => {
       stat('pl_' + g); // persönlich: wie oft DU dieses Spiel gespielt hast (im Konto, geräteübergreifend)
       { const now = Math.floor((Date.now() - 1767225600000) / 60000); stat('lp_' + g, Math.max(0, now - (P.stats['lp_' + g] || 0))); try { localStorage.setItem('bb_lp_' + g, String(Date.now())); } catch (e) {} } // zuletzt gespielt (Minuten seit 1.1.2026, im Konto)
       try { if (!sessionStorage.getItem('bb_play_' + g)) { sessionStorage.setItem('bb_play_' + g, '1'); fetch(API + '?a=play&g=' + g, { keepalive: true }).catch(() => {}); } } catch (e) {}

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#140f24">
-<title>Kräuter-Kapitalist · Bubatzbande</title>
+<title>Kronen-Kapitalist</title>
 <link rel="icon" href="../favicon-32.png">
 <script src="../bb.js?v=20261203f"></script>
-<script src="bande.js?v=1"></script>
+<script src="helden.js?v=1"></script>
 <style>
-/* Kräuter-Kapitalist v0.8 – eigener Pixel-Fantasy-Look: Nacht über der Burg, gestufte Pixel-Ecken, Gold & Glühwürmchen */
+/* Kronen-Kapitalist v0.8 – eigener Pixel-Fantasy-Look: Nacht über der Burg, gestufte Pixel-Ecken, Gold & Glühwürmchen */
 @font-face{font-family:Pix;src:url(../fonts/pixelify-400.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Pix;src:url(../fonts/pixelify-700.woff2) format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:Nun;src:url(../fonts/nunito-800.woff2) format('woff2');font-weight:400;font-display:swap}
@@ -156,7 +156,7 @@ nav button.on .dot{display:block;animation:bob .6s steps(2) infinite}
   <div id="sub"><div class="chip" id="engC"></div><div class="chip" id="bandeC"><i></i><span></span></div><button id="snd" class="btn" aria-label="Sound">🔊</button></div>
   <main id="list"></main>
   <nav>
-    <button data-p="man"><img src="img/i_bande.png" alt=""><span>Bande</span><i class="dot"></i></button>
+    <button data-p="man"><img src="img/i_helden.png" alt=""><span>Helden</span><i class="dot"></i></button>
     <button data-p="up"><img src="img/i_schrift.png" alt=""><span>Schriften</span><i class="dot"></i></button>
     <button data-p="eng"><img src="img/i_gem.png" alt=""><span>Gönner</span><i class="dot"></i></button>
     <button data-p="ziel"><img src="img/i_ziel.png" alt=""><span>Ziele</span><i class="dot"></i></button>
@@ -167,13 +167,13 @@ nav button.on .dot{display:block;animation:bob .6s steps(2) infinite}
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const VERSION = '0.8', OFF_MAX = 4 * 3600, SAVE_KEY = 'bb_kk', SV = 1, CLOUD = 'kk'; // Bande farmt offline höchstens 4 Stunden
+const VERSION = '0.9', OFF_MAX = 4 * 3600, SAVE_KEY = 'bb_kk', SV = 1, CLOUD = 'kk'; // Helden arbeiten offline höchstens 4 Stunden
 let offInfo = null;
 
 // ================= Daten =================
 // Werte angelehnt an Adventure Capitalist (Kosten, Faktor, Dauer, Gewinn)
 const BIZ = [
-  { n: 'Kräutergarten', img: 'garten',    ico: '🌿', col: '#6aa83a', c0: 4,           r: 1.07, t: 0.6,   p: 1 },
+  { n: 'Gemüsegarten', img: 'garten',    ico: '🥕', col: '#6aa83a', c0: 4,           r: 1.07, t: 0.6,   p: 1 },
   { n: 'Marktstand', img: 'markt',       ico: '🍎', col: '#c0503a', c0: 60,          r: 1.15, t: 3,     p: 60 },
   { n: 'Taverne', img: 'taverne',          ico: '🍺', col: '#c98a2a', c0: 720,         r: 1.14, t: 6,     p: 540 },
   { n: 'Schmiede', img: 'schmiede',         ico: '⚒️', col: '#7a8494', c0: 8640,        r: 1.13, t: 12,    p: 4320 },
@@ -187,30 +187,30 @@ const BIZ = [
 const NB = BIZ.length;
 const shade = (h, f) => '#' + h.slice(1).match(/../g).map(x => Math.round(parseInt(x, 16) * f).toString(16).padStart(2, '0')).join('');
 BIZ.forEach(B => { B.c2 = shade(B.col, 0.45); B.pic = `<img src="img/${B.img}.png" alt="">`; });
-// Manager = die Bande (Marios Pixel-Figuren), führen ein Geschäft automatisch
+// Manager = Helden aus dem Hofstaat, führen ein Geschäft automatisch
 const MAN = [
-  { n: 'Kobold',       s: 'kobold', f: '',                   c: 1e3 },
-  { n: 'Geist',        s: 'geist',  f: '',                   c: 15e3 },
-  { n: 'LG3',          s: 'lg3',    f: '',                   c: 1e5 },
-  { n: 'Marwin',       s: 'marwin', f: '',                   c: 5e5 },
-  { n: 'Foku',         s: 'foku',   f: '',                   c: 1.2e6 },
-  { n: 'Gold-Kobold',  s: 'kobold', f: 'hue-rotate(160deg) saturate(1.6)', c: 1e7 },
-  { n: 'Nebelgeist',   s: 'geist',  f: 'hue-rotate(200deg)', c: 1.111e8 },
-  { n: 'LG3 Turbo',    s: 'lg3',    f: 'hue-rotate(110deg)', c: 5.555e8 },
-  { n: 'Boss-Marwin',  s: 'marwin', f: 'hue-rotate(260deg)', c: 1e10 },
-  { n: 'Ober-Foku',    s: 'foku',   f: 'hue-rotate(60deg) saturate(1.8)', c: 1e11 }
+  { n: 'Gärtnerin Linde', s: 'bu1', f: '', c: 1e3 },
+  { n: 'Händlerin Greta', s: 'k2a', f: '', c: 15e3 },
+  { n: 'Wirt Bero', s: 'w1', f: '', c: 1e5 },
+  { n: 'Schmied Grom', s: 'f3a', f: '', c: 5e5 },
+  { n: 'Lehrling Timo', s: 'm1', f: '', c: 1.2e6 },
+  { n: 'Müller Hagen', s: 'r1', f: '', c: 1e7 },
+  { n: 'Tüftler Emil', s: 'b3b', f: '', c: 1.111e8 },
+  { n: 'Magierin Vela', s: 'ml', f: '', c: 5.555e8 },
+  { n: 'Drachenreiterin Zoe', s: 'wu2', f: '', c: 1e10 },
+  { n: 'Königin Isolde', s: 'sl', f: '', c: 1e11 }
 ];
 // Meilensteine: die ersten 6 halbieren die Zeit, alle weiteren verdoppeln den Gewinn
 const MS = [25, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1250, 1500, 1750, 2000, 2500, 3000, 3500, 4000, 4500, 5000];
 const SPEED_N = 6;
-// Upgrades: Gewinn x3 pro Geschäft + „Bande-Sponsor“ (alles x3)
+// Upgrades: Gewinn x3 pro Geschäft + „Königliche Gilde“ (alles x3)
 const UPB = [2.5e5, 5e5, 1e6, 5e6, 1e7, 2.5e7, 5e8, 1e10, 5e10, 2.5e11];
 const TIERN = ['', ' II', ' III', ' IV', ' V', ' VI', ' VII'];
 const UPN = ['Elfen-Erde', 'Frisches Obst', 'Zwergenbier', 'Mithril-Amboss', 'Stein der Weisen', 'Steinmahlwerk', 'Tiefe Ader', 'Großes Grimoire', 'Drachenei', 'Krone des Königs'];
 const UPG = [];
 for (let t = 0; t < 7; t++) {
   for (let b = 0; b < NB; b++) UPG.push({ id: 'u' + t + '_' + b, b, c: UPB[b] * Math.pow(1e6, t), n: UPN[b] + TIERN[t] });
-  UPG.push({ id: 'a' + t, b: -1, c: 1e12 * Math.pow(1e6, t), n: 'Gilde der Bande' + TIERN[t] });
+  UPG.push({ id: 'a' + t, b: -1, c: 1e12 * Math.pow(1e6, t), n: 'Königliche Gilde' + TIERN[t] });
 }
 UPG.sort((a, b) => a.c - b.c);
 const UPI = Object.fromEntries(UPG.map(u => [u.id, u]));
@@ -317,7 +317,7 @@ let toastT = 0;
 function toast(h, ms = 2200) { const t = $('toast'); t.innerHTML = h; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 
 // ================= Liste =================
-const spr = i => { const m = MAN[i], s = window.BANDE_SPR && BANDE_SPR[m.s]; return s ? `<img src="${s}" alt="" style="${m.f ? 'filter:' + m.f : ''}">` : '🧑'; };
+const spr = i => { const m = MAN[i], s = window.HELDEN_SPR && HELDEN_SPR[m.s]; return s ? `<img src="${s}" alt="" style="${m.f ? 'filter:' + m.f : ''}">` : '🧑'; };
 const R = [];
 function build() {
   const L = $('list'); L.innerHTML = '';
@@ -349,7 +349,7 @@ function buy(b, one) {
   const after = msCount(S.n[b]);
   recalc();
   if (after > before) toast(after <= SPEED_N ? `<b>${BIZ[b].n}</b><br>${MS[after - 1]} Stück!<br>Doppelt so schnell` : `<b>${BIZ[b].n}</b><br>${MS[after - 1]} Stück!<br>Gewinn x2`);
-  if (bandeK() > bkBefore) toast(`<b>Bande-Bonus!</b><br>Alle Geschäfte ab ${MS[bandeK() - 1]}<br>Alle Gewinne x2`, 3000);
+  if (bandeK() > bkBefore) toast(`<b>Reichs-Bonus!</b><br>Alle Geschäfte ab ${MS[bandeK() - 1]}<br>Alle Gewinne x2`, 3000);
   if (S.n[b] === k) render(true);
   save();
 }
@@ -376,7 +376,7 @@ function render(force) {
     r.ic.classList.toggle('tap', !S.man[b] && !S.run[b]);
     if (!txt) continue;
     const mk = S.man[b] ? 'm' : '';
-    if (r.k !== mk) { r.k = mk; r.nm.classList.toggle('on', !!S.man[b]); r.nm.innerHTML = S.man[b] ? `${window.BANDE_SPR ? `<img src="${BANDE_SPR[MAN[b].s]}" alt="" style="${MAN[b].f ? 'filter:' + MAN[b].f : ''}">` : ''}${MAN[b].n}` : ''; }
+    if (r.k !== mk) { r.k = mk; r.nm.classList.toggle('on', !!S.man[b]); r.nm.innerHTML = S.man[b] ? `${window.HELDEN_SPR ? `<img src="${HELDEN_SPR[MAN[b].s]}" alt="" style="${MAN[b].f ? 'filter:' + MAN[b].f : ''}">` : ''}${MAN[b].n}` : ''; }
     r.cnt.textContent = S.n[b];
     const k = msCount(S.n[b]), lo = k ? MS[k - 1] : 0, hi = MS[k];
     r.ic.querySelector('.msb i').style.setProperty('--p', (hi ? Math.min(100, (S.n[b] - lo) / (hi - lo) * 100) : 100) + '%');
@@ -388,10 +388,10 @@ function render(force) {
   }
   if (!txt) return;
   const mt = fmt(S.money), me = $('money'); me.textContent = mt; me.style.fontSize = mt.length > 17 ? '19px' : mt.length > 13 ? '22px' : '26px';
-  const ps = perSec(), rt = $('rate'); rt.textContent = ps > 0 ? '+' + fmt(ps, 1) + ' Gold / Sek.' : 'Tipp auf deinen Kräutergarten!'; rt.classList.toggle('idle', !(ps > 0));
+  const ps = perSec(), rt = $('rate'); rt.textContent = ps > 0 ? '+' + fmt(ps, 1) + ' Gold / Sek.' : 'Tipp auf deinen Gemüsegarten!'; rt.classList.toggle('idle', !(ps > 0));
   const bk = bandeK(), nx = MS[bk], mn = Math.min(...S.n), lo = bk ? MS[bk - 1] : 0;
   $('engC').innerHTML = `<img src="img/i_gem.png" alt=""><b>+${fI(S.eng * 2)}%</b>`;
-  $('bandeC').querySelector('span').innerHTML = `<img src="img/crown.png" alt="" style="width:16px;height:16px">Bande x${Math.pow(2, bk)}${nx ? ` · alle auf ${nx}` : ''}`;
+  $('bandeC').querySelector('span').innerHTML = `<img src="img/crown.png" alt="" style="width:16px;height:16px">Reich x${Math.pow(2, bk)}${nx ? ` · alle auf ${nx}` : ''}`;
   $('bandeC').querySelector('i').style.width = (nx ? Math.max(0, Math.min(100, (mn - lo) / (nx - lo) * 100)) : 100) + '%';
   // Hinweis-Punkte
   const navs = document.querySelectorAll('nav button');
@@ -410,8 +410,8 @@ let lastP = '';
 function renderPanel(force) {
   let t = '', h = '';
   if (panel === 'man') {
-    t = 'Die Bande';
-    h = `<p class="p">Ein Mitglied der Bande führt dein Geschäft – es läuft dann <b>von allein</b>, auch wenn du nicht da bist (bis zu 4 Std.).</p>`;
+    t = 'Dein Hofstaat';
+    h = `<p class="p">Ein Held aus deinem Hofstaat führt dein Geschäft – es läuft dann <b>von allein</b>, auch wenn du nicht da bist (bis zu 4 Std.).</p>`;
     MAN.forEach((x, i) => {
       if (S.man[i]) return;
       const can = S.money >= x.c && S.n[i] > 0;
@@ -433,27 +433,27 @@ function renderPanel(force) {
     const nw = engNew();
     h = `<div class="big"><small>Deine Gönner</small><b><img src="img/i_gem.png" alt="">${fI(S.eng)}</b><small>Jeder gibt +2% auf alle Gewinne<br>Aktuell: +${fI(S.eng * 2)}%</small></div>
       <div class="big"><small>Bei neuem Zeitalter dazu</small><b style="color:#b9ef7a">+${fI(nw)}</b><small>Danach: +${fI((S.eng + nw) * 2)}% Gewinn<br>Verdient insgesamt: ${$f(S.life, 1)}</small></div>
-      <p class="p">Ein neues Zeitalter setzt <b>Gold, Geschäfte, Bande und Schriften</b> zurück. Die Gönner bleiben für immer.</p>
+      <p class="p">Ein neues Zeitalter setzt <b>Gold, Geschäfte, Helden und Schriften</b> zurück. Die Gönner bleiben für immer.</p>
       <button class="wide ${nw > 0 ? (confirmR ? 'warn' : '') : 'no'}" data-reset>${nw > 0 ? (confirmR ? 'Wirklich? Nochmal tippen' : 'Neues Zeitalter beginnen') : 'Noch keine neuen Gönner'}</button>`;
   } else if (panel === 'off') {
     t = 'Willkommen zurück!';
     const o = offInfo || { got: 0, dt: 0 };
-    h = `<div class="big"><small>Die Bande hat für dich gefarmt</small><b><img src="img/coin.png" alt="">${fmt(o.got)}</b><small>in ${tfmt(o.dt)} Std.${o.capped ? '<br>Mehr als 4 Std. farmt die Bande nicht – schau öfter vorbei!' : ''}</small></div>
+    h = `<div class="big"><small>Dein Hofstaat hat für dich gearbeitet</small><b><img src="img/coin.png" alt="">${fmt(o.got)}</b><small>in ${tfmt(o.dt)} Std.${o.capped ? '<br>Mehr als 4 Std. arbeitet der Hofstaat nicht – schau öfter vorbei!' : ''}</small></div>
       <p class="p">Nur Geschäfte mit Manager arbeiten weiter, solange du weg bist – <b>höchstens 4 Stunden</b>.</p>
       <button class="wide" data-close>EINSAMMELN</button>`;
   } else if (panel === 'ziel') {
     t = 'Ziele';
     const bk = bandeK();
-    h = `<p class="p">Bei <b>25, 50, 100, 200, 300, 400</b> Stück wird ein Geschäft doppelt so schnell, danach gibt jeder Meilenstein <b>Gewinn x2</b>. Haben <b>alle</b> Geschäfte einen Meilenstein: Bande-Bonus, alles x2.</p>
-      <div class="it"><div class="pic"><img src="img/crown.png" alt=""></div><div class="inf"><div class="t">Bande-Bonus x${Math.pow(2, bk)}</div><div class="d">${MS[bk] ? 'Nächster: alle Geschäfte auf ' + MS[bk] + '<br>(kleinstes hat ' + Math.min(...S.n) + ')' : 'Alles geschafft!'}</div></div></div>`;
+    h = `<p class="p">Bei <b>25, 50, 100, 200, 300, 400</b> Stück wird ein Geschäft doppelt so schnell, danach gibt jeder Meilenstein <b>Gewinn x2</b>. Haben <b>alle</b> Geschäfte einen Meilenstein: Reichs-Bonus, alles x2.</p>
+      <div class="it"><div class="pic"><img src="img/crown.png" alt=""></div><div class="inf"><div class="t">Reichs-Bonus x${Math.pow(2, bk)}</div><div class="d">${MS[bk] ? 'Nächster: alle Geschäfte auf ' + MS[bk] + '<br>(kleinstes hat ' + Math.min(...S.n) + ')' : 'Alles geschafft!'}</div></div></div>`;
     BIZ.forEach((B, b) => {
       const k = msCount(S.n[b]), nx = MS[k];
       h += `<div class="it"><div class="pic" style="background:${B.col}">${B.pic}</div><div class="inf"><div class="t">${B.n}</div><div class="d">${S.n[b]} Stück${nx ? ` · nächstes Ziel ${nx}<br>${k < SPEED_N ? 'doppelt so schnell' : 'Gewinn x2'}` : '<br>Alle Ziele erreicht'}</div></div></div>`;
     });
-    h += `<p class="p" style="text-align:center;margin-top:12px;color:#5c6f9e">Kräuter-Kapitalist v${VERSION} · Zeitalter: ${S.resets + 1}</p>`;
+    h += `<p class="p" style="text-align:center;margin-top:12px;color:#5c6f9e">Kronen-Kapitalist v${VERSION} · Zeitalter: ${S.resets + 1}</p>`;
   }
   if (!force && h === lastP) return;
-  lastP = h; $('pt').innerHTML = `<img src="img/${{ man: 'i_bande', up: 'i_schrift', eng: 'i_gem', ziel: 'i_ziel', off: 'coin' }[panel]}.png" alt="">` + t; $('pb').innerHTML = h;
+  lastP = h; $('pt').innerHTML = `<img src="img/${{ man: 'i_helden', up: 'i_schrift', eng: 'i_gem', ziel: 'i_ziel', off: 'coin' }[panel]}.png" alt="">` + t; $('pb').innerHTML = h;
 }
 $('pb').addEventListener('click', e => {
   if (e.target.closest('[data-close]')) { ka(); return closePanel(); }
@@ -519,7 +519,7 @@ function loop(ts) {
   $('mode').innerHTML = MODEL[S.mode] + '<small>kaufen</small>';
   $('snd').textContent = S.snd ? '🔊' : '🔇';
   render(true);
-  if (!S.seen) { S.seen = 1; setTimeout(() => toast('<b>Kräuter-Kapitalist</b><br>Tipp auf den Kräutergarten,<br>bau dein Reich aus und<br>stell die Bande ein!', 4000), 400); }
+  if (!S.seen) { S.seen = 1; setTimeout(() => toast('<b>Kronen-Kapitalist</b><br>Tipp auf den Gemüsegarten,<br>bau dein Reich aus und<br>stell Helden ein!', 4000), 400); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => render(true));
   requestAnimationFrame(loop);
 })();

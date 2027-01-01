@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#16181c">
-<title>Bandenwerk · v0.1</title>
+<title>Förderwerk · v0.2</title>
 <script src="../bb.js?v=20261219a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -157,7 +157,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script>
 (() => {
 'use strict';
-const VER = '0.1', KEY = 'wk_save', CLOUD = 'wk';
+const VER = '0.2', KEY = 'wk_save', CLOUD = 'wk';
 const W = 64, H = 64, GAP = 0.27, FUELT = 15, CHESTCAP = 480, SILO_NEED = 10, LABT = 5;
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 const DARR = ['⬆️', '➡️', '⬇️', '⬅️'];
@@ -220,7 +220,7 @@ const TECH = [
   { id: 'bergbau', n: 'Bergbau-Produktivität', d: 'Alle Bohrer arbeiten 50 % schneller.', u: 40, p: ['rot', 'gruen'], req: ['gruenwiss'] },
   { id: 'hochofen', n: 'Hochofen', d: 'Ofen mit doppeltem Tempo.', u: 40, p: ['rot', 'gruen'], req: ['gruenwiss'] },
   { id: 'montierer2', n: 'Montierer II', d: 'Montierer mit doppeltem Tempo.', u: 50, p: ['rot', 'gruen'], req: ['gruenwiss'] },
-  { id: 'raumfahrt', n: 'Raumfahrt', d: 'Raketensilo + Raketenteile. Das große Ziel: die Bande-Rakete starten!', u: 100, p: ['rot', 'gruen'], req: ['bergbau', 'hochofen', 'montierer2'] }
+  { id: 'raumfahrt', n: 'Raumfahrt', d: 'Raketensilo + Raketenteile. Das große Ziel: die Rakete starten!', u: 100, p: ['rot', 'gruen'], req: ['bergbau', 'hochofen', 'montierer2'] }
 ];
 const TB = Object.fromEntries(TECH.map(t => [t.id, t]));
 const RT = ['', 'eisenerz', 'kupfererz', 'kohle', 'stein'];
@@ -1008,13 +1008,13 @@ function renderSheet(full) {
     return;
   }
   if (sheetKind === 'quest') {
-    $('shI').src = ICON.silo; $('shT').textContent = 'Aufträge'; $('shS').textContent = 'Ziel: die Bande-Rakete starten';
+    $('shI').src = ICON.silo; $('shT').textContent = 'Aufträge'; $('shS').textContent = 'Ziel: die Rakete starten';
     L.innerHTML = '';
     if (full) Bd.innerHTML = Q.map((q, i) => `<div class="tech${i < S.q ? ' done' : i === S.q ? ' cur' : ' lock'}"><b>${i < S.q ? '✅' : i === S.q ? '👉' : '🔒'} ${i + 1}. ${i <= S.q ? q.t : '???'}</b>${i <= S.q && Object.keys(q.r).length ? `<div class="ft" style="margin-top:4px">Belohnung: ${pills(q.r)}</div>` : ''}</div>`).join('') + helpHTML();
     return;
   }
   if (sheetKind === 'menu') {
-    $('shI').src = ICON.zahnrad; $('shT').textContent = 'Bandenwerk v' + VER; $('shS').textContent = 'Spielzeit ' + Math.floor(S.time / 60) + ' Min';
+    $('shI').src = ICON.zahnrad; $('shT').textContent = 'Förderwerk v' + VER; $('shS').textContent = 'Spielzeit ' + Math.floor(S.time / 60) + ' Min';
     L.innerHTML = '';
     if (full) Bd.innerHTML = `<div class="btns"><button class="bt" data-m="help">❓ Anleitung</button><button class="bt" data-m="center">🎯 Zur Mitte</button><button class="bt" data-m="save">💾 Speichern</button><button class="bt red" data-m="reset">🗑️ Neues Spiel</button></div>` + helpHTML();
   }
@@ -1133,8 +1133,8 @@ function launch(b) {
   tone(80, 2.5, 'sawtooth', .08, 300);
 }
 function intro() {
-  $('ov').innerHTML = `<div class="card"><h1 class="ttl">Bandenwerk<small>v${VER}</small></h1>
-  <p style="margin-top:8px">Bau eine Fabrik, die sich selbst versorgt – und schieß am Ende die Bande-Rakete ins All.</p>
+  $('ov').innerHTML = `<div class="card"><h1 class="ttl">Förderwerk<small>v${VER}</small></h1>
+  <p style="margin-top:8px">Bau eine Fabrik, die sich selbst versorgt – und schieß am Ende die Rakete ins All.</p>
   <ul><li>⛏️ <b>Gedrückt halten</b> auf Steinen/Erz = abbauen</li><li>🏗️ Gebäude unten wählen, aufs Feld tippen · Bänder <b>ziehen</b></li><li>🔄 Drehen: Pfeile zeigen, wohin ausgegeben wird</li><li>🦾 Greifarme holen von hinten und legen nach vorn</li><li>👆 Wischen = Kamera · zwei Finger = zoomen</li><li>📋 Oben steht immer dein nächster Auftrag</li></ul>
   <div class="btns"><button class="bt pri" id="go">Los geht's</button></div></div>`;
   $('ov').classList.add('on');
@@ -1142,7 +1142,7 @@ function intro() {
 }
 function winScreen() {
   $('ov').innerHTML = `<div class="card" style="text-align:center"><div style="font-size:64px">🚀</div><h1 class="ttl">Rakete gestartet!</h1>
-  <p style="margin:10px 0 4px">Die Bande ist im All. Dein Werk hat in <b>${Math.floor(S.time / 60)} Minuten</b> ${fmt(S.st.prod || 0)} Teile produziert.</p>
+  <p style="margin:10px 0 4px">Deine Rakete ist im All. Dein Werk hat in <b>${Math.floor(S.time / 60)} Minuten</b> ${fmt(S.st.prod || 0)} Teile produziert.</p>
   <p>Raketen bisher: <b>${S.rockets}</b>. Du kannst weiterbauen und noch mehr starten.</p>
   <div class="btns"><button class="bt pri" id="go">Weiterbauen</button></div></div>`;
   $('ov').classList.add('on'); $('go').onclick = () => $('ov').classList.remove('on');

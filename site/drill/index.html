@@ -6,14 +6,14 @@
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
-<meta name="apple-mobile-web-app-title" content="Bubatzbande">
-<meta name="application-name" content="Bubatzbande">
+<meta name="apple-mobile-web-app-title" content="Galaxie-Bohrer">
+<meta name="application-name" content="Galaxie-Bohrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta property="og:image" content="https://bubatzbande.de/drill/key.jpg">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Galaxie-Bohrer · Bubatzbande</title>
+<title>Galaxie-Bohrer</title>
 <meta name="theme-color" content="#050607">
 <link href="../theme.css?v=1" rel="stylesheet">
 <style>
@@ -722,15 +722,15 @@ const WICO = {
 const WCOL = { line: '#5ce8f0', star: '#ff4f7a', drill: '#4fc3ff', nova: '#8cff9a', scatter: '#ff9a3a', drones: '#c8ff5a', chain: '#a8a8ff', saw: '#e8eef2', mine: '#ff3a5c', sniper: '#ffd23f', meteor: '#ff7a2a', whip: '#3affc0', rockets: '#ff9b7a', grav: '#ff5fd0', tornado: '#8fb8ff', boomer: '#b98cff', frost: '#bfefff', orbit: '#ffcf4a', acid: '#7dff3a', pulsar: '#ff5fa8', lanze: '#5ce8f0', splitter: '#ffe94d', anker: '#b48cff', schlange: '#9dff6a', hagel: '#ff9f43', turm: '#7fe6ff', klinge: '#ff4a62', vulkan: '#ff6a2a', schwarm: '#c8d2dc' };
 const INK = '#050912';
 const WEAP = [
-  { id: 'line', n: 'Kobold-Blaster', d: 'Schießt Energie-Kugeln auf den nächsten Block' },
-  { id: 'star', n: 'Mollys Kristallstern', d: '4 rotierende Laser' },
-  { id: 'drill', n: 'Fokuhilas Bohrlanze', d: 'Durchschlagender Stoß bis zum Kern' },
+  { id: 'line', n: 'Puls-Blaster', d: 'Schießt Energie-Kugeln auf den nächsten Block' },
+  { id: 'star', n: 'Kristallstern', d: '4 rotierende Laser' },
+  { id: 'drill', n: 'Bohrlanze', d: 'Durchschlagender Stoß bis zum Kern' },
   { id: 'nova', n: 'Plasma-Nova', d: 'Plasmakugel zündet im Planeten eine Nova' },
-  { id: 'scatter', n: 'Nilles Streufeuer', d: '7 Schüsse im Fächer' },
-  { id: 'drones', n: 'DonPatrons Drohnen', d: '3 Drohnen ballern mit' },
-  { id: 'chain', n: 'Marwins Kettenblitz', d: 'Blitz springt über 6 Blöcke' },
-  { id: 'saw', n: 'LG3s Kräutersäge', d: '2 große Sägeblätter kreisen ums Schiff' },
-  { id: 'mine', n: 'Allans Minenwerfer', d: 'Minen explodieren auf der Oberfläche' },
+  { id: 'scatter', n: 'Streufeuer', d: '7 Schüsse im Fächer' },
+  { id: 'drones', n: 'Kampfdrohnen', d: '3 Drohnen ballern mit' },
+  { id: 'chain', n: 'Kettenblitz', d: 'Blitz springt über 6 Blöcke' },
+  { id: 'saw', n: 'Sternensäge', d: '2 große Sägeblätter kreisen ums Schiff' },
+  { id: 'mine', n: 'Minenwerfer', d: 'Minen explodieren auf der Oberfläche' },
   { id: 'sniper', n: 'Königsschuss', d: 'Ein Riesenschuss auf das wertvollste Erz' },
   { id: 'meteor', n: 'Meteorregen', d: 'Glühende Brocken stürzen aus dem All auf den Planeten' },
   { id: 'whip', n: 'Plasmapeitsche', d: 'Eine Energiepeitsche fegt im Bogen über die Oberfläche' },
@@ -785,7 +785,7 @@ const SYN = [
   { id: 'fokus', p: ['star', 'sniper'], n: 'Kristallfokus', c: '#ff4f7a', b: { sniper: .6, star: .2 }, d: 'Der Kristallstern bündelt den Königsschuss: Königsschuss +60 %, Kristallstern +20 % Schaden.' },
   { id: 'kern', p: ['drill', 'nova'], n: 'Kernschmelze', c: '#6effaa', b: { drill: .4, nova: .4 }, d: 'Die Bohrlanze bringt das Plasma tief rein: beide Waffen +40 % Schaden.' },
   { id: 'schwarm', p: ['drones', 'scatter'], n: 'Schwarmfeuer', c: '#ffd23f', b: { drones: .35, scatter: .35 }, d: 'Drohnen markieren Ziele fürs Streufeuer: beide Waffen +35 % Schaden.' },
-  { id: 'linse', p: ['line', 'orbit'], n: 'Fokuslinse', c: '#ffcf4a', b: { orbit: .4, line: .3 }, d: 'Der Kobold-Blaster lenkt den Orbitalstrahl: Strahl +40 %, Blaster +30 % Schaden.' },
+  { id: 'linse', p: ['line', 'orbit'], n: 'Fokuslinse', c: '#ffcf4a', b: { orbit: .4, line: .3 }, d: 'Der Puls-Blaster lenkt den Orbitalstrahl: Strahl +40 %, Blaster +30 % Schaden.' },
   { id: 'gift', p: ['acid', 'tornado'], n: 'Giftsturm', c: '#7dff3a', b: { acid: .3, tornado: .2 }, d: 'Der Wirbelsturm verteilt die Säure: Säurewolken 40 % größer, Säure +30 %, Wirbel +20 % Schaden.' },
   { id: 'regen', p: ['orbit', 'acid'], n: 'Säureregen', c: '#c8ff4a', b: { orbit: .25, acid: .25 }, d: 'Der Orbitalstrahl verdampft Säure: Er hinterlässt ätzende Pfützen, beide Waffen +25 % Schaden.' },
   { id: 'sichel', p: ['whip', 'boomer'], n: 'Sichelpeitsche', c: '#b8fff0', b: { whip: .35, boomer: .35 }, d: 'Die Peitsche schleudert den Bumerang schneller zurück: beide Waffen +35 % Schaden.' }
@@ -869,7 +869,7 @@ const maxWeapons = () => K2() ? 3 + 2 * TL('arsenal') + WP('k2slot') + (pNeed().
 /* Slots „voll“: alle gekauft ODER es gibt keine Waffe mehr, die noch einen Platz bräuchte (Rest ist verschmolzen) */
 const slotFull = () => K2() ? true : WP('slot') >= 10 || maxWeapons() >= owned().length + WEAP.filter(w => !w.hyb && inCh(w) && !WL(w.id)).length;
 const wpMx = (id, l) => l >= WARP.find(x => x.id === id).max || (id === 'slot' && slotFull()) || (id === 'k2slot' && maxWeapons() >= WEAP.filter(w => !w.hyb && inCh(w)).length);
-const NAMES = ['Kräuterhöhle', 'Rostrot', 'Violettia', 'Moosmond', 'Spießerstern', 'Frostkugel', 'Goldader'];
+const NAMES = ['Grünfels', 'Rostrot', 'Violettia', 'Moosmond', 'Blechstern', 'Frostkugel', 'Goldader'];
 // Große Zahlen abkürzen: 1.2K, 3.4M, 5.6B … danach aa, ab, ac … (wie in Idle-Spielen)
 const FMTU = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'].concat(Array.from({ length: 26 * 26 }, (_, i) => String.fromCharCode(97 + (i / 26 | 0)) + String.fromCharCode(97 + i % 26)));
 const fmt = n => { if (!isFinite(n)) return '∞'; if (n < 0) return '-' + fmt(-n); if (n < 1000) return n < 10 && n % 1 ? n.toFixed(1) : Math.floor(n).toString();
@@ -1017,7 +1017,7 @@ addEventListener('keydown', e => { if (!infNav || $('ov').classList.contains('hi
 const SKTXT = {
   gold: 'Dein Bohrer findet mehr: Jeder Block bringt mehr CR.', core: 'Verstärkt den Kern deines Schiffs: alle Waffen machen mehr Schaden.',
   dmg: 'Bündelt die Laser: noch mehr Schaden für alle Waffen.', cr: 'Mehr Gier, mehr Gold: noch mehr CR pro Block.',
-  crit: 'Chance, dass ein Treffer dreifachen Schaden macht.', boss: 'Mehr Schaden gegen Spießer-Festungen und Elite-Planeten.', exec: 'Fast kaputte Blöcke zerfallen sofort, der Rest-Schaden wird gespart.', kwucht: 'Kritische Treffer hauen noch härter rein (Grundwert x3).', spd: 'Alle Waffen schießen schneller.',
+  crit: 'Chance, dass ein Treffer dreifachen Schaden macht.', boss: 'Mehr Schaden gegen Raumfestungen und Elite-Planeten.', exec: 'Fast kaputte Blöcke zerfallen sofort, der Rest-Schaden wird gespart.', kwucht: 'Kritische Treffer hauen noch härter rein (Grundwert x3).', spd: 'Alle Waffen schießen schneller.',
   ore: 'Auf neuen Planeten gibt es mehr Erz-Blöcke (Erz bringt 10x bzw. 40x CR).', off: 'Wie lange dein Schiff weiter CR sammelt, wenn du nicht im Spiel bist.'
 };
 const skVal = (id, l) => ({ gold: '+' + 10 * l + ' % CR', core: '+' + 8 * l + ' % Schaden', dmg: '+' + 15 * l + ' % Schaden', cr: '+' + 15 * l + ' % CR', crit: 4 * l + ' % Krit', spd: '+' + 10 * l + ' % Feuerrate', ore: '+' + (1.5 * l).toFixed(1) + ' % Erze', boss: '+' + 15 * l + ' % Boss-Schaden', exec: 'unter ' + 3 * l + ' % Leben', kwucht: 'Krit x' + (3 + .5 * l).toFixed(1).replace('.', ','), off: offH(l) + ' h offline' })[id];
@@ -1175,7 +1175,7 @@ function buildPlanet(removed) {
     const pick = () => { for (let t = 0; t < 50; t++) { const i = ids[(rnd() * ids.length) | 0]; if (ore[i] < 3) return i; } return -1; };
     for (let k = 0; k < (TT.kris || 3); k++) { const i = pick(); if (i >= 0) ore[i] = 3; }
     if (rnd() < .35) { const n = rnd() < .5 ? 1 : 2; for (let k = 0; k < n; k++) { const i = pick(); if (i >= 0) ore[i] = 4; } } }
-  G = { p, pal, ox, oy, dst, alive, hp, mx, ore, dep, lit, total, v0, cx: ox + (ccx + .5) * CELL, cy: oy + (ccy + .5) * CELL, R: R * CELL, boss, name: boss ? 'Spießer-Festung ' + p / 10 : (TT.n ? TT.n + '-' : '') + NAMES[(p - 1) % NAMES.length] + ' ' + (Math.floor((p - 1) / NAMES.length) + 1), clearing: 0, type: ty, crM: TT.crM, dead: [], rg: 1, elite };
+  G = { p, pal, ox, oy, dst, alive, hp, mx, ore, dep, lit, total, v0, cx: ox + (ccx + .5) * CELL, cy: oy + (ccy + .5) * CELL, R: R * CELL, boss, name: boss ? 'Raumfestung ' + p / 10 : (TT.n ? TT.n + '-' : '') + NAMES[(p - 1) % NAMES.length] + ' ' + (Math.floor((p - 1) / NAMES.length) + 1), clearing: 0, type: ty, crM: TT.crM, dead: [], rg: 1, elite };
   G.left = total;
   // Fortschritt wiederherstellen: von außen nach innen abtragen
   let n = Math.min(removed | 0, total - 1);
@@ -1229,7 +1229,7 @@ const SPC = 1; // ◆ pro Kristall-Block
 // ================== Zufalls-Ereignisse: Weltraum-Händler & Wurmloch ==================
 var BON = null; // aktiver Bonus-Planet (Wurmloch)
 let trader = null, traderT = 100, worm = null, wormT = 320;
-const TRN = ['Zorgo', 'Krümel-Karl', 'Madame Nebula', 'Onkel Quark', 'Bubatz-Bernd'];
+const TRN = ['Zorgo', 'Krümel-Karl', 'Madame Nebula', 'Onkel Quark', 'Bohrer-Bernd'];
 const TROFF = [
   { id: 'myst', n: 'Mystery-Kiste', d: 'Ein Schiffsteil – bessere Chancen als im Shop', cur: 'chip', c: 3, go: () => openCrate({ id: 'tr', n: 'Mystery-Kiste', cost: 0, w: { g: 25, s: 47, e: 27.5, l: .5 }, c: '#ff9b3a', noAgain: 1 }) },
   { id: 'swap', n: 'Materie-Tausch', d: '✦5 gegen ◆15', cur: 'dm', c: 5, go: () => { S.cry += 15; return '+◆15'; } },
@@ -1424,7 +1424,7 @@ function step(dt) {
   // Lava: abgebaute Blöcke wachsen langsam nach (am Ende nicht mehr, damit man fertig wird)
   if (G.type === 'lava' && (G.rg -= dt) <= 0) { G.rg = .7; if (G.left > G.total * .1 && G.dead.length) { const k = (Math.random() * G.dead.length) | 0, i = G.dead[k]; G.dead.splice(k, 1);
     if (!G.alive[i]) { G.alive[i] = 1; G.hp[i] = G.mx[i] * .6; G.dst[i] = 0; G.ore[i] = 0; G.left++; G.dirty.add(i); tDirty = true; const [x, y] = cellXY(i); fx.push({ k: 'sq', x, y, t: .5, c: '#ff8a3a' }); } } }
-  // 1) Kobold-Strahl
+  // 1) Puls-Strahl
   curW = 'line';
   const dL = WD('line') * Rd;
   if (lineTarget < 0 || !G.alive[lineTarget]) lineTarget = nearest(ship.x + Math.cos(ship.orb + 1.57) * 30, ship.y + Math.sin(ship.orb + 1.57) * 30); // nächster Block in Flugrichtung
@@ -1501,7 +1501,7 @@ function step(dt) {
       if (!pick.length) { let nb = -1, bd = 1e9; for (let a = -3; a <= 3; a++) for (let b2 = -3; b2 <= 3; b2++) { const cc = c + a, rr = r + b2; if (cc < 0 || cc >= COLS || rr < 0 || rr >= ROWS) continue; const j = rr * COLS + cc; if (!G.alive[j] || used.has(j)) continue; const d = a * a + b2 * b2; if (d < bd) { bd = d; nb = j; } } if (nb >= 0) pick.push([nb, n.a, 0]); }
       for (const pk of pick) q0.push({ i: pk[0], px: x, py: y, g: n.g + 1, a: pk[1] }); }
     SND.fx.zap(); pts.forEach(p => { const dl = p[4] * .07; fx.push({ k: 'zap', x: p[0], y: p[1], x2: p[2], y2: p[3], t: .55 + dl, t0: .55 + dl, dl, lv: lvC }); }); }
-  // 8) Kräutersäge
+  // 8) Sternensäge
   curW = 'saw';
   const dW = WD('saw') * Rd;
   if (dW) { const sv = dt * Rv * sp75('saw'); sawA += sv * 1.2; const nsw = Math.min(HY('x_saegenring') ? 11 : 8, 2 + ST('saw') + (HY('x_saegenring') ? 3 : 0)); saws.length = nsw; // kleine Sägeblätter kreisen ums Schiff, mit jeder Meilenstein-Stufe kommt eins dazu
@@ -1610,7 +1610,7 @@ function step(dt) {
   curW = 'x'; abStep(dt); curW = null;
   shake = Math.max(0, shake - dt * 30); if (intro > 0) intro -= dt;
   { const e = eqItem('t'); if (Math.random() < dt * (e.smoke ? 30 : e.tr ? 18 : 10) && parts.length < 420) { const a = ship.ang - Math.PI / 2; parts.push({ x: ship.x + Math.cos(a) * 14, y: ship.y + Math.sin(a) * 14, vx: Math.cos(a) * 30 + (Math.random() - .5) * 20, vy: Math.sin(a) * 30 + (Math.random() - .5) * 20, t: e.smoke ? 1.1 : .5, c: e.smoke ? '#7fbf6a' : (e.col === 'rainbow' ? `hsl(${Math.random() * 360},100%,65%)` : e.col) }); } }
-  // Bubatz-Komet
+  // Glückskomet
   evStep(dt);
   if (!comet) { if ((cometT -= dt) <= 0) { const l = Math.random() < .5; comet = { x: cam.x + (l ? -W / 2 - 20 : W / 2 + 20), y: cam.y - H / 2 + H * (.12 + Math.random() * .35), vx: (l ? 1 : -1) * W / 7, vy: H * (.02 + Math.random() * .04), age: 0 }; } }
   else { comet.x += comet.vx * dt; comet.y += comet.vy * dt; comet.age += dt; if (comet.age > 2.2 && Math.hypot(comet.x - ship.x, comet.y - ship.y) < 260) { fx.push({ k: 'bolt', x: ship.x, y: ship.y, x2: comet.x, y2: comet.y, t: .25 }); grabComet(); } else if (Math.abs(comet.x - cam.x) > W / 2 + 60) { comet = null; cometT = nextComet(); } }
@@ -1635,7 +1635,7 @@ function grabComet() {
   S.cr += v; earnedSec += v;
   for (let k = 0; k < 24; k++) parts.push({ x: comet.x, y: comet.y, vx: (Math.random() - .5) * 260, vy: (Math.random() - .5) * 260, t: .7 + Math.random() * .5, c: k % 2 ? '#ffe36a' : '#fff6c8' });
   floats.push({ x: comet.x, y: comet.y - 12, t: 1.6, s: '+' + fmt(v) + ' CR', c: '#ffe36a' });
-  toast('Bubatz-Komet geschnappt! +' + fmt(v) + ' CR');
+  toast('Glückskomet geschnappt! +' + fmt(v) + ' CR');
   comet = null; cometT = nextComet(); save();
 }
 // Tippen macht keinen Schaden – das Schiff arbeitet allein. Kometen fliegt es selbst an.
@@ -1723,7 +1723,7 @@ const NB = document.createElement('canvas'), nbg = NB.getContext('2d');
 let nebKey = '', shake = 0, intro = 0, introName = '';
 // ---------- Universen: alle 10 Planeten ein neues, jedes mit eigenem Hintergrund ----------
 const UNI = [
-  { n: 'Kräuter-Nebel', bg: '#05060a', a: '#2bb7c2', b: '#7b5cff', fx: '' },
+  { n: 'Smaragd-Nebel', bg: '#05060a', a: '#2bb7c2', b: '#7b5cff', fx: '' },
   { n: 'Roter Riese', bg: '#0b0405', a: '#ff4f3a', b: '#ffb43a', fx: 'sun' },
   { n: 'Polarlicht', bg: '#030a08', a: '#3dff9a', b: '#2b7cff', fx: 'aurora' },
   { n: 'Spiralgalaxie', bg: '#07040d', a: '#b45cff', b: '#ff4fd8', fx: 'spiral' },
@@ -2575,10 +2575,10 @@ const isDesk = () => matchMedia('(min-width:900px)').matches;
 function applyFull() { const on = !!FULLT[tab] && !isDesk(), a = $('app'); if (on) a.style.setProperty('--hudh', document.querySelector('.hud').offsetHeight + 'px'); if (a.classList.contains('full') !== on) a.classList.toggle('full', on); }
 function fullHead(L) { if (!FULLT[tab]) return; const cur = tab === 'h' ? `✦ ${fmt(S.dm || 0)} · ⬢ ${fmt(S.chip || 0)}` : tab === 'st' ? '' : `◆ ${fmt(S.cry)}`;
   L.insertAdjacentHTML('afterbegin', `<div class="fhd"><b>${FULLT[tab]}</b><span class="fcur">${cur}</span><button id="fclose">Zum Spiel</button></div>`); $('fclose').onclick = () => goTab('w'); }
-// Jedes Raumschiff hat seine eigene Standardattacke (statt für alle den Kobold-Blaster) – gleicher Schaden, eigener Stil
+// Jedes Raumschiff hat seine eigene Standardattacke (statt für alle den Puls-Blaster) – gleicher Schaden, eigener Stil
 const LINEST = {
   h_pfeil: { n: 'Pfeil-Laser', d: 'Schnelle Laserpfeile, die durch einen Block mehr durchschlagen', c: '#5ce8f0', sk: 'arrow', v: 640, pierce: 1 },
-  h_kobold: { n: 'Kobold-Blaster', d: 'Schießt Energie-Kugeln auf den nächsten Block', c: '#8dff5a', sk: 'ball', v: 480 },
+  h_kobold: { n: 'Puls-Blaster', d: 'Schießt Energie-Kugeln auf den nächsten Block', c: '#b98cff', sk: 'ball', v: 480 },
   h_blatt: { n: 'Blattsalve', d: 'Feuert immer zwei Blätter im Fächer', c: '#7ddc4a', sk: 'leaf', v: 430, split: 1 },
   h_molly: { n: 'Sternsplitter', d: 'Wirbelnde Kristallsterne', c: '#ff5fe0', sk: 'star', v: 470 },
   h_geist: { n: 'Geisterfeuer', d: 'Langsame, wabernde Geisterflammen', c: '#cfe8ff', sk: 'wisp', v: 360 },
@@ -2864,7 +2864,7 @@ function planetDone() {
   let bgN = 0;
   if (window.BB) { BB.record('drill', S.p - 1, { n: ('U' + uniOf(S.p - 1) + ' · ' + old).slice(0, 20), w: S.pc || 0, d: Math.round(totalDps()) }); bgN = (BB.earn && BB.earn(10 + S.p * 4, 'Planet ' + (S.p - 1) + ' abgebaut', true)) || 0; if (S.p - 1 >= 10) BB.unlock('drill_10'); if (S.p - 1 >= 1) BB.unlock('drill_1'); }
   travel = travT0 = 2.6; built = false; shake = 10; G.clearing = 0; save('now');
-  toast(pInU(S.p) === 1 ? `Universum ${uniOf(S.p) - 1} geschafft! +◆${fmt(gain)} · Sprung nach ${uniName(uniOf(S.p))} · Warp bringt jetzt ✦${fmt(dmGain())}` : `Planet abgebaut! +◆${fmt(gain)}${chipT}${bgN ? ` · +${bgN} Bandengold` : ''} · Warp bringt jetzt ✦${fmt(dmGain())}`);
+  toast(pInU(S.p) === 1 ? `Universum ${uniOf(S.p) - 1} geschafft! +◆${fmt(gain)} · Sprung nach ${uniName(uniOf(S.p))} · Warp bringt jetzt ✦${fmt(dmGain())}` : `Planet abgebaut! +◆${fmt(gain)}${chipT}${bgN ? ` · +${bgN} Kronengold` : ''} · Warp bringt jetzt ✦${fmt(dmGain())}`);
   if (tokSync()) setTimeout(() => toast(`Warp-Token bekommen! (${wTok()} gespart) Hol dir ✦ im Warp-Tab.`), 2800);
   if (!document.hidden) { if (pInU(S.p) === 1) cele('UNIVERSUM ' + (uniOf(S.p) - 1) + '!', 'Sprung nach ' + uniName(uniOf(S.p)) + ' · +◆' + fmt(gain), 1); else cele(G.boss ? 'BOSS BESIEGT!' : 'PLANET ' + (S.p - 1) + '!', '+◆' + fmt(gain) + (chipT ? ' · +⬢' : '')); }
   render();
@@ -3059,15 +3059,15 @@ const RAR = { g: { n: 'Gewöhnlich', c: '#c9d1d3', b: .1 }, s: { n: 'Selten', c:
 const SLOT = { h: { n: 'Rumpf', st: 'Schaden' }, r: { n: 'Reaktor', st: 'CR' }, t: { n: 'Triebwerk', st: 'Feuerrate' } };
 const ITEMS = [
   { id: 'h_pfeil', s: 'h', r: 'g', n: 'Pfeilgleiter', col: '#f4fbff', poly: [[0, 14], [-10, -10], [0, -4], [10, -10]] },
-  { id: 'h_kobold', s: 'h', r: 'g', n: 'Kobold-Kreuzer', col: '#9dff6a', poly: [[0, 14], [-6, 6], [-13, 9], [-9, -2], [-11, -10], [0, -6], [11, -10], [9, -2], [13, 9], [6, 6]] },
-  { id: 'h_blatt', s: 'h', r: 's', n: 'Kräuterblatt', col: '#5fe36b', poly: [[0, 16], [-3, 6], [-12, 10], [-6, 1], [-13, -3], [-4, -4], [-2, -11], [0, -6], [2, -11], [4, -4], [13, -3], [6, 1], [12, 10], [3, 6]] },
-  { id: 'h_molly', s: 'h', r: 's', n: 'Mollys Sternjäger', col: '#6ab0ff', poly: [[0, 15], [-4, 4], [-14, 2], [-5, -2], [-8, -11], [0, -5], [8, -11], [5, -2], [14, 2], [4, 4]] },
+  { id: 'h_kobold', s: 'h', r: 'g', n: 'Gremlin-Kreuzer', col: '#b98cff', poly: [[0, 14], [-6, 6], [-13, 9], [-9, -2], [-11, -10], [0, -6], [11, -10], [9, -2], [13, 9], [6, 6]] },
+  { id: 'h_blatt', s: 'h', r: 's', n: 'Blattgleiter', col: '#5fe36b', poly: [[0, 16], [-3, 6], [-12, 10], [-6, 1], [-13, -3], [-4, -4], [-2, -11], [0, -6], [2, -11], [4, -4], [13, -3], [6, 1], [12, 10], [3, 6]] },
+  { id: 'h_molly', s: 'h', r: 's', n: 'Sternjäger', col: '#6ab0ff', poly: [[0, 15], [-4, 4], [-14, 2], [-5, -2], [-8, -11], [0, -5], [8, -11], [5, -2], [14, 2], [4, 4]] },
   { id: 'h_geist', s: 'h', r: 'e', n: 'Geisterschiff', col: '#dfe6ff', poly: [[0, 14], [-8, 10], [-11, 0], [-11, -10], [-7, -6], [-4, -11], [0, -7], [4, -11], [7, -6], [11, -10], [11, 0], [8, 10]] },
-  { id: 'h_don', s: 'h', r: 'e', n: 'DonPatrons Goldyacht', col: '#ffd23f', poly: [[0, 14], [-5, 10], [-14, 4], [-14, -4], [-6, -10], [6, -10], [14, -4], [14, 4], [5, 10]] },
+  { id: 'h_don', s: 'h', r: 'e', n: 'Goldyacht', col: '#ffd23f', poly: [[0, 14], [-5, 10], [-14, 4], [-14, -4], [-6, -10], [6, -10], [14, -4], [14, 4], [5, 10]] },
   { id: 'h_koenig', s: 'h', r: 'l', n: 'Königsfregatte', col: '#ffb43a', poly: [[0, 16], [-8, 6], [-12, -6], [-12, -12], [-6, -7], [0, -13], [6, -7], [12, -12], [12, -6], [8, 6]] },
   { id: 'h_drache', s: 'h', r: 'l', n: 'Nullraum-Drache', col: '#ff4f7a', poly: [[0, 16], [-3, 9], [-15, 12], [-8, 2], [-15, -6], [-5, -4], [0, -12], [5, -4], [15, -6], [8, 2], [15, 12], [3, 9]] },
   { id: 'r_basis', s: 'r', r: 'g', n: 'Kohle-Reaktor', col: '#ffb06a' },
-  { id: 'r_kraut', s: 'r', r: 'g', n: 'Kräuterkern', col: '#7dff6a' },
+  { id: 'r_kraut', s: 'r', r: 'g', n: 'Smaragdkern', col: '#7dff6a' },
   { id: 'r_plasma', s: 'r', r: 's', n: 'Plasmakern', col: '#5ce8f0' },
   { id: 'r_kristall', s: 'r', r: 's', n: 'Kristallherz', col: '#b48cff' },
   { id: 'r_geist', s: 'r', r: 'e', n: 'Geisterflamme', col: '#e9f4ff' },
@@ -3077,7 +3077,7 @@ const ITEMS = [
   { id: 't_doppel', s: 't', r: 'g', n: 'Doppeldüse', col: '#5ce8f0', f: 2 },
   { id: 't_ion', s: 't', r: 's', n: 'Ionen-Antrieb', col: '#6ab0ff', f: 1, tr: 1 },
   { id: 't_blitz', s: 't', r: 's', n: 'Blitzantrieb', col: '#ffe36a', f: 2 },
-  { id: 't_rauch', s: 't', r: 'e', n: 'Bubatz-Rauch', col: '#9dff6a', f: 1, smoke: 1 },
+  { id: 't_rauch', s: 't', r: 'e', n: 'Nebel-Düse', col: '#9dff6a', f: 1, smoke: 1 },
   { id: 't_regen', s: 't', r: 'e', n: 'Regenbogen-Schweif', col: 'rainbow', f: 2, tr: 1 },
   { id: 't_warp', s: 't', r: 'l', n: 'Warp-Triebwerk', col: '#ff4fd8', f: 3, tr: 1 }
 ];
@@ -3092,7 +3092,7 @@ const itemVal = (it, lv) => RAR[it.r].b * (1 + .35 * ((lv || 1) - 1)) * IK();
 // Jeder Raketen-Rumpf hat eine eigene Grundfähigkeit, die mit der Stufe wächst
 const HULLAB = {
   h_pfeil: { d: '+8 % Schaden und CR', dmg: .08, cr: .08 },
-  h_kobold: { d: 'Kobold-Blaster +30 % Schaden', w: { line: .3 } },
+  h_kobold: { d: 'Puls-Blaster +30 % Schaden', w: { line: .3 } },
   h_blatt: { d: '+3 % Krit-Chance', crit: .03 },
   h_molly: { d: 'Kristallstern +40 % Schaden', w: { star: .4 } },
   h_geist: { d: 'Plasma-Nova +25 % Radius und Schaden', w: { nova: .25 }, novaR: .25 },
@@ -3365,7 +3365,7 @@ const LOGIN = [{ cry: 10 }, { cry: 15 }, { chip: 1 }, { cry: 25 }, { dm: 3 }, { 
 const MPOOL = [
   { id: 'planets', t: 'Baue 5 Planeten ab', n: 5, rw: { cry: 20 } }, { id: 'cast', t: 'Zünde 12 Fähigkeiten', n: 12, rw: { cry: 15 } },
   { id: 'cry', t: 'Zerstöre 6 Kristall-Blöcke', n: 6, rw: { chip: 1 } }, { id: 'dm', t: 'Finde einen Dunkle-Materie-Block', n: 1, rw: { dm: 3 } },
-  { id: 'crate', t: 'Öffne 3 Kisten', n: 3, rw: { cry: 12 } }, { id: 'boss', t: 'Zerlege eine Spießer-Festung', n: 1, rw: { dm: 5 } },
+  { id: 'crate', t: 'Öffne 3 Kisten', n: 3, rw: { cry: 12 } }, { id: 'boss', t: 'Zerlege eine Raumfestung', n: 1, rw: { dm: 5 } },
   { id: 'wup', t: 'Kaufe 100 Waffen-Stufen', n: 100, rw: { cry: 15 } }, { id: 'melt', t: 'Schmelze 3 Teile ein', n: 3, rw: { chip: 1 } },
   { id: 'warp', t: 'Mach einen Warp-Sprung', n: 1, rw: { dm: 3 } }, { id: 'min', t: 'Spiele 15 Minuten', n: 15, rw: { cry: 15 } }
 ];
@@ -3401,7 +3401,7 @@ function updVid() { try { if (!S || Date.now() > UPD_BIS) return; } catch (e) { 
 function startScreen() {
   if (/[?&]tr\b/.test(location.search)) return; // Trailer-Aufnahme ohne Startbild
   const d = document.createElement('div'); d.id = 'start';
-  d.innerHTML = `<canvas id="stc"></canvas><div class="st-t"><small>Die Bubatzbande präsentiert</small><h1>Galaxie<br>Bohrer</h1></div><div class="st-go" id="stgo">Tippen zum Losbohren</div>`;
+  d.innerHTML = `<canvas id="stc"></canvas><div class="st-t"><small>Planet für Planet durch die Galaxie</small><h1>Galaxie<br>Bohrer</h1></div><div class="st-go" id="stgo">Tippen zum Losbohren</div>`;
   document.body.appendChild(d);
   const cv2 = d.querySelector('#stc'), x = cv2.getContext('2d'); let w = 0, h = 0, dpr = Math.min(2, devicePixelRatio || 1);
   const fit = () => { w = innerWidth; h = innerHeight; cv2.width = w * dpr; cv2.height = h * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.imageSmoothingEnabled = false; }; fit(); addEventListener('resize', fit);

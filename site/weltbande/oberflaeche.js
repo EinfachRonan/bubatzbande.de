@@ -85,7 +85,7 @@ export function starten({ wurzel, regeln, look, netz, solo }) {
     const offen = solo.offen(), codes = netz ? lager.codes() : [];
     const rein = e => { e.preventDefault(); const c = code.value.trim().toUpperCase(), z = lager.get('wb_zugang_' + c); if (z) raumSeite(netz, z); else if (c.length === 4) los(netz, ich => netz.beitreten(c, ich)); else info.textContent = 'Der Code hat vier Buchstaben.'; };
     zeige(h('main', { class: 'seite start' }, h('div', { class: 'blatt' },
-      h('h1', {}, 'Weltbande'),
+      h('h1', {}, 'Feldherr'),
       h('p', {}, 'Verteil deine Truppen, würfel dich durch und hol dir die Karte. Zu zweit bis zu fünft.'),
       offen && h('button', { class: 'haupt', onclick: () => raumSeite(solo, offen) }, 'Partie gegen Bots fortsetzen'),
       codes.length > 0 && h('div', { class: 'zeile' }, codes.map(c => h('button', { class: 'weit', onclick: () => raumSeite(netz, lager.get('wb_zugang_' + c)) }, `Zurück in Raum ${c}`))),
@@ -93,7 +93,7 @@ export function starten({ wurzel, regeln, look, netz, solo }) {
       netz && h('form', { class: 'feld', onsubmit: rein }, h('label', { for: 'code' }, h('b', {}, 'Raum-Code')), h('div', { class: 'zeile' }, h('div', { class: 'weit' }, code), h('button', { class: startCode() ? 'haupt' : null }, 'Beitreten'))),
       netz && h('button', { class: offen || startCode() ? null : 'haupt', onclick: () => los(netz, ich => netz.erstellen(ich, STANDARD)) }, 'Neuen Raum aufmachen'),
       h('button', { class: netz || offen ? null : 'haupt', onclick: () => los(solo, ich => solo.erstellen(ich, STANDARD)) }, offen ? 'Neue Partie gegen Bots' : 'Allein gegen Bots'),
-      globalThis.BB && h('a', { class: 'heim', href: '../' }, 'Zur Bubatzbande'),
+      globalThis.BB && h('a', { class: 'heim', href: '../' }, 'Zur Startseite'),
       info)));
   }
 

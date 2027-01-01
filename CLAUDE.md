@@ -39,3 +39,9 @@ Sagt Mario z. B. „Neues Spiel, in die Beta mit Code 1234“:
 6. Für **alle** freigeben (raus aus der Beta) kann nur Ronan: Ordnername in `site/mario-frei.json` eintragen.
 
 Ronan selbst darf wie bisher alles ändern und direkt auf `master` pushen.
+
+## Startseite: zwei Versionen
+
+Die Startseite liegt als Vorlage in `versionen/a/` (Windows-98-PC) und `versionen/b/` (Spielbrett). Eingesetzt wird sie mit `python3 scripts/version.py a` oder `b` (Name ändern: `--name "…" --os "…"`). Das schreibt `site/index.html`, Manifest und Icons und den Seitennamen in `site/bb.js`. Änderungen immer in `versionen/` machen und danach das Skript laufen lassen, nicht direkt in `site/index.html`.
+
+Die Seite hat kein Cannabis-Thema und keine alten Bande-Figuren mehr. Ausnahmen, die so bleiben: `site/schach/` und `site/kraeuterhoehle/`.

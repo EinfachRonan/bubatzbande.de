@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#121212">
-<title>Bubatz-Fabrik · v0.7</title>
+<title>Fabrikchef · v0.8</title>
 <script src="../bb.js?v=20261203f"></script>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -161,11 +161,11 @@ body.shot #title small{display:block;font-size:.26em;font-weight:600;color:#ddd;
 </div>
 <div id="modal"><div class="bx" id="mbx"></div></div>
 <div id="toast"></div>
-<div id="title">BUBATZ-<br><span>FABRIK</span><small>BAU DEIN KRÄUTER-IMPERIUM</small></div>
+<div id="title">FABRIK-<br><span>CHEF</span><small>VOM FLIESSBAND<br>ZUM IMPERIUM</small></div>
 <div id="load">Lädt …</div>
 <script>
 'use strict';
-const VER = '0.7';
+const VER = '0.8';
 const $ = id => document.getElementById(id);
 const SHOT = /[?&]shot=1/.test(location.search);
 if (SHOT) document.body.classList.add('shot');
@@ -183,13 +183,13 @@ const fmtT = s => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s / 3600
 /* ---------- Produkte (Linien) ---------- */
 // v = Wert pro Stück, cost = Freischalten, cb = Basispreis der Upgrades, lv = nötiges Fabrik-Level
 const LINES = [
-  { id: 'shirt', n: 'Bande-Shirt', v: 6, cost: 0, cb: 10, lv: 1 },
-  { id: 'kicks', n: 'Kräuter-Kicks', v: 56, cost: 750, cb: 120, lv: 1 },
-  { id: 'seife', n: 'Kräuterseife', v: 480, cost: 2.2e4, cb: 1.4e3, lv: 2 },
-  { id: 'brause', n: 'Bubatz-Brause', v: 4200, cost: 6e5, cb: 1.6e4, lv: 3 },
+  { id: 'shirt', n: 'Logo-Shirt', v: 6, cost: 0, cb: 10, lv: 1 },
+  { id: 'kicks', n: 'Turnschuhe', v: 56, cost: 750, cb: 120, lv: 1 },
+  { id: 'seife', n: 'Handseife', v: 480, cost: 2.2e4, cb: 1.4e3, lv: 2 },
+  { id: 'brause', n: 'Limonade', v: 4200, cost: 6e5, cb: 1.6e4, lv: 3 },
   { id: 'loescher', n: 'Drachen-Löscher', v: 3.6e4, cost: 1.8e7, cb: 1.8e5, lv: 5 },
-  { id: 'kappe', n: 'Bande-Cap', v: 3.2e5, cost: 6e8, cb: 2e6, lv: 7 },
-  { id: 'muehle', n: 'Kräutermühle', v: 3e6, cost: 2.2e10, cb: 2.3e7, lv: 9 },
+  { id: 'kappe', n: 'Cap', v: 3.2e5, cost: 6e8, cb: 2e6, lv: 7 },
+  { id: 'muehle', n: 'Kaffeemühle', v: 3e6, cost: 2.2e10, cb: 2.3e7, lv: 9 },
   { id: 'krone', n: 'Goldkrone', v: 3e7, cost: 9e11, cb: 2.6e8, lv: 12 }
 ];
 const MS = [50, 100, 250, 500, 1000, 2500, 5000, 1e4, 2.5e4, 5e4, 1e5, 2.5e5, 5e5, 1e6, 2.5e6, 5e6, 1e7];
@@ -293,10 +293,13 @@ drawSnd();
 
 /* ---------- Produkt-Icons (gezeichnet) ---------- */
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-function leaf(c, x, y, s, col = '#3fbf5a') {
-  c.save(); c.translate(x, y); c.fillStyle = col;
-  for (let k = -2; k <= 2; k++) { c.save(); c.rotate(k * .42); c.beginPath(); c.ellipse(0, -s * .5, s * .13, s * .5, 0, 0, Math.PI * 2); c.fill(); c.restore(); }
-  c.restore();
+// Firmenzeichen: Zahnrad mit Stern
+function leaf(c, x, y, s, col = '#ffb020') {
+  c.save(); c.translate(x, y - s * .3); c.fillStyle = col; c.beginPath();
+  for (let k = 0; k < 32; k++) { const a = (k - .5) / 32 * Math.PI * 2, r = s * (k % 4 < 2 ? .5 : .39); k ? c.lineTo(Math.cos(a) * r, Math.sin(a) * r) : c.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+  c.closePath();
+  for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 - k / 10 * Math.PI * 2, r = s * (k % 2 ? .12 : .27); k ? c.lineTo(Math.cos(a) * r, Math.sin(a) * r) : c.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+  c.closePath(); c.fill('evenodd'); c.restore();
 }
 function icon(c, id, x, y, s) {
   // zeichnet zentriert auf (x,y), Größe s
@@ -306,12 +309,12 @@ function icon(c, id, x, y, s) {
     c.beginPath(); c.moveTo(30, 14); c.lineTo(42, 18); c.quadraticCurveTo(50, 26, 58, 18); c.lineTo(70, 14); c.lineTo(92, 32); c.lineTo(80, 46); c.lineTo(72, 40); c.lineTo(72, 88); c.lineTo(28, 88); c.lineTo(28, 40); c.lineTo(20, 46); c.lineTo(8, 32); c.closePath();
     c.fillStyle = '#f4f4f2'; c.fill(); out();
     c.fillStyle = '#d9d9d6'; c.fillRect(30, 80, 40, 6);
-    c.beginPath(); c.arc(50, 52, 13, 0, Math.PI * 2); c.fillStyle = '#1e2a1e'; c.fill(); leaf(c, 50, 58, 20);
+    c.beginPath(); c.arc(50, 52, 13, 0, Math.PI * 2); c.fillStyle = '#22304a'; c.fill(); leaf(c, 50, 58, 20);
   } else if (id === 'kicks') {
     c.beginPath(); c.moveTo(10, 72); c.lineTo(12, 46); c.quadraticCurveTo(26, 46, 34, 32); c.lineTo(52, 36); c.quadraticCurveTo(60, 54, 82, 58); c.quadraticCurveTo(94, 62, 92, 74); c.closePath();
     c.fillStyle = '#f6f6f4'; c.fill(); out();
     c.beginPath(); c.moveTo(8, 72); c.lineTo(94, 74); c.lineTo(92, 84); c.lineTo(10, 84); c.closePath(); c.fillStyle = '#e6e6e2'; c.fill(); out();
-    c.fillStyle = '#3fbf5a'; c.beginPath(); c.moveTo(30, 60); c.quadraticCurveTo(48, 48, 66, 62); c.lineTo(62, 68); c.quadraticCurveTo(48, 58, 34, 68); c.closePath(); c.fill();
+    c.fillStyle = '#2f6fbf'; c.beginPath(); c.moveTo(30, 60); c.quadraticCurveTo(48, 48, 66, 62); c.lineTo(62, 68); c.quadraticCurveTo(48, 58, 34, 68); c.closePath(); c.fill();
     c.fillStyle = '#d63a3a'; c.fillRect(14, 50, 10, 16);
     c.strokeStyle = '#999'; c.lineWidth = 3; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(38 + k * 6, 36 + k * 3); c.lineTo(46 + k * 6, 40 + k * 3); c.stroke(); }
   } else if (id === 'seife') {
@@ -323,7 +326,7 @@ function icon(c, id, x, y, s) {
   } else if (id === 'brause') {
     rr(c, 28, 10, 44, 82, 8); c.fillStyle = '#2b6fd6'; c.fill(); out();
     c.fillStyle = '#c9d3e0'; c.fillRect(30, 10, 40, 8); c.fillRect(30, 84, 40, 7);
-    c.fillStyle = '#163d7a'; c.fillRect(30, 30, 40, 40); leaf(c, 50, 62, 22, '#7cf05a');
+    c.fillStyle = '#163d7a'; c.fillRect(30, 30, 40, 40); leaf(c, 50, 58, 26, '#ffe14a');
     c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(34, 20, 5, 62);
   } else if (id === 'loescher') {
     c.strokeStyle = '#1a1a1a'; c.lineWidth = 6; c.beginPath(); c.moveTo(46, 16); c.quadraticCurveTo(22, 14, 20, 40); c.lineTo(22, 62); c.stroke();
@@ -333,16 +336,19 @@ function icon(c, id, x, y, s) {
     c.fillStyle = '#ff8a1a'; c.beginPath(); c.moveTo(50, 50); c.quadraticCurveTo(60, 60, 50, 69); c.quadraticCurveTo(40, 60, 50, 50); c.fill();
     c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(37, 30, 5, 58);
   } else if (id === 'kappe') {
-    c.beginPath(); c.moveTo(14, 64); c.quadraticCurveTo(16, 22, 52, 20); c.quadraticCurveTo(84, 22, 84, 62); c.closePath(); c.fillStyle = '#2f8f45'; c.fill(); out();
-    c.beginPath(); c.moveTo(50, 62); c.quadraticCurveTo(80, 56, 96, 70); c.quadraticCurveTo(80, 80, 50, 74); c.closePath(); c.fillStyle = '#1f6a32'; c.fill(); out();
+    c.beginPath(); c.moveTo(14, 64); c.quadraticCurveTo(16, 22, 52, 20); c.quadraticCurveTo(84, 22, 84, 62); c.closePath(); c.fillStyle = '#2f6fbf'; c.fill(); out();
+    c.beginPath(); c.moveTo(50, 62); c.quadraticCurveTo(80, 56, 96, 70); c.quadraticCurveTo(80, 80, 50, 74); c.closePath(); c.fillStyle = '#1f4f8c'; c.fill(); out();
     c.fillStyle = '#1a1a1a'; c.beginPath(); c.arc(52, 22, 5, 0, Math.PI * 2); c.fill();
     c.beginPath(); c.arc(42, 44, 12, 0, Math.PI * 2); c.fillStyle = '#f4f4f2'; c.fill(); leaf(c, 42, 50, 18);
   } else if (id === 'muehle') {
-    rr(c, 18, 22, 64, 22, 8); c.fillStyle = '#3fbf5a'; c.fill(); out();
-    rr(c, 22, 44, 56, 42, 8); c.fillStyle = '#b9c0c8'; c.fill(); out();
-    c.fillStyle = '#8e969e'; for (let k = 0; k < 6; k++) c.fillRect(26 + k * 9, 50, 4, 30);
-    c.fillStyle = '#2a7a3c'; for (let k = 0; k < 5; k++) c.fillRect(24 + k * 12, 26, 6, 14);
-    c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(24, 28, 54, 4);
+    c.strokeStyle = '#1a1a1a'; c.lineWidth = 5; c.beginPath(); c.moveTo(50, 22); c.lineTo(50, 12); c.lineTo(80, 12); c.stroke();
+    c.beginPath(); c.arc(82, 12, 6, 0, Math.PI * 2); c.fillStyle = '#c0392b'; c.fill(); out();
+    c.beginPath(); c.moveTo(26, 44); c.quadraticCurveTo(28, 20, 50, 20); c.quadraticCurveTo(72, 20, 74, 44); c.closePath(); c.fillStyle = '#c9d0d6'; c.fill(); out();
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(40, 32, 4, 8, .5, 0, Math.PI * 2); c.fill();
+    rr(c, 20, 44, 60, 44, 6); c.fillStyle = '#9a5f33'; c.fill(); out();
+    rr(c, 16, 84, 68, 10, 3); c.fillStyle = '#6e4020'; c.fill(); out();
+    rr(c, 32, 56, 36, 22, 4); c.fillStyle = '#7c4826'; c.fill(); out('#3a2010', 3);
+    c.beginPath(); c.arc(50, 67, 4, 0, Math.PI * 2); c.fillStyle = '#e8c15a'; c.fill();
   } else if (id === 'krone') {
     c.beginPath(); c.moveTo(12, 78); c.lineTo(8, 30); c.lineTo(32, 52); c.lineTo(50, 18); c.lineTo(68, 52); c.lineTo(92, 30); c.lineTo(88, 78); c.closePath();
     c.fillStyle = '#f0b62a'; c.fill(); out();
@@ -443,7 +449,7 @@ function truck(i, t) {
   const tt = Math.min(3, bonN(S.L[i].tk)), TC = [['#f2f3f4', '#c8cbcf', '#e4e6e9'], ['#3f8fd6', '#2a6aa6', '#3580c4'], ['#3a3d44', '#24262b', '#2f3238'], ['#f2c230', '#b88a14', '#d9a91f']][tt];
   box(x, y0, .28, TRW, TRL, 1.15, TC[0], TC[1], TC[2], 'rgba(0,0,0,.2)');
   poly([P(x + TRW, y0 + .1, .55), P(x + TRW, y1 - .1, .55), P(x + TRW, y1 - .1, .68), P(x + TRW, y0 + .1, .68)], '#f2c230');
-  faceText(x + TRW, (y0 + y1) / 2, 1.02, 'BUBATZ', 46, tt === 1 || tt === 2 ? '#ffffff' : '#1d1d1d');
+  faceText(x + TRW, (y0 + y1) / 2, 1.02, 'EXPRESS', 46, tt === 1 || tt === 2 ? '#ffffff' : '#1d1d1d');
   // Warnschild hinten
   const w = P(x + TRW * .5, y1, .9); cx.fillStyle = '#f2c230'; cx.beginPath(); cx.moveTo(w[0], w[1] - 7); cx.lineTo(w[0] + 7, w[1] + 5); cx.lineTo(w[0] - 7, w[1] + 5); cx.closePath(); cx.fill(); cx.strokeStyle = '#1d1d1d'; cx.lineWidth = 1.5; cx.stroke();
   cx.fillStyle = '#1d1d1d'; cx.font = '800 8px Rubik,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('⚡', w[0], w[1] + 1);
@@ -732,7 +738,7 @@ function offline(show) {
   earned = base * dt + (S.boost.until > S.t ? base * (S.boost.m - 1) * Math.min(dt, bSec) : 0);
   S.L.forEach(l => { if (l.on) l.n += Math.floor(thr(l) / 60 * dt); });
   S.c += earned; S.run += earned; S.life += earned; S.t = now;
-  if (show && earned > 0) modal(`<h2>Willkommen zurück!</h2><p>Die Bande hat ${fmtT(dt)} für dich weitergeschuftet${dt >= (2 + S.f.st) * 3600 - 5 ? ' (Lager voll – bau die Lagerhalle aus)' : ''}.</p><div class="big"><span class="cn"></span>${fmt(earned)}</div><div class="row"><button class="btn" data-m="ok">Einsammeln</button></div>`);
+  if (show && earned > 0) modal(`<h2>Willkommen zurück!</h2><p>Deine Leute haben ${fmtT(dt)} für dich weitergeschuftet${dt >= (2 + S.f.st) * 3600 - 5 ? ' (Lager voll – bau die Lagerhalle aus)' : ''}.</p><div class="big"><span class="cn"></span>${fmt(earned)}</div><div class="row"><button class="btn" data-m="ok">Einsammeln</button></div>`);
 }
 
 /* ---------- UI ---------- */
@@ -781,7 +787,7 @@ function renderPanel() {
     const g = shareGain(), ok = S.lvl >= 10 && g >= 1;
     h += `<div class="card"><div class="fu"><div class="ico">📈</div><div class="t"><b>Börsengang</b><span>${S.lvl < 10 ? 'Ab Fabrik-Level 10. ' : ''}Fabrik verkaufen, neu starten – Anteile geben dauerhaft +10 % Ertrag.</span><em>Anteile: ${S.sh} (+${S.sh * 10} %) · beim Verkauf: +<span data-live="ipo">${g}</span></em></div><button class="btn${ok ? '' : ' off'}" data-a="ipo" data-ipo="1"><span class="c">📈 +<span data-live="ipo2">${g}</span></span><small>verkaufen</small></button></div></div>`;
     h += `<div class="sec">Statistik</div><div class="card"><div class="fu"><div class="ico">📊</div><div class="t"><span>Ertrag gesamt: <b style="color:#ddd">${fmt(S.life)}</b> Taler</span><span>Dieser Durchlauf: <b style="color:#ddd" data-live="run">${fmt(S.run)}</b></span><span>Fabrik-Bonus: ×${fmt(gMult())}</span></div></div></div>`;
-    h += `<div id="ver">Bubatz-Fabrik · v${VER} · Testphase</div>`;
+    h += `<div id="ver">Fabrikchef · v${VER} · Testphase</div>`;
   } else if (tab === 'o') {
     h += '<div class="sec">Großaufträge</div>';
     if (!S.orders.length) h += '<div class="empty">Gerade keine Aufträge – gleich kommt ein neuer.</div>';

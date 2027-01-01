@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kräuterschenke · v2.6</title>
+<title>Waldschenke · v2.7</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="../bb.js?v=20261203f"></script>
 <script>
@@ -73,7 +73,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
 #intro button:disabled{background:#4a4536;color:#8a826c;box-shadow:none}
 #acct{font-size:13px;color:#8dff3a;margin-top:8px}
 
-/* ===== v2.6: Pixel-Fantasy-Look (wie Kräuter-Kapitalist) ===== */
+/* ===== v2.6: Pixel-Fantasy-Look (wie Kronen-Kapitalist) ===== */
 @font-face{font-family:Pix;src:url(../fonts/pixelify-400.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Pix;src:url(../fonts/pixelify-700.woff2) format('woff2');font-weight:700;font-display:swap}
 :root{--gold:#f3c246;--gold2:#ffe08a;--golddk:#a8741c;--edge:#4a3a72;--herb:#8fd14f;--ink:#f4ead2;--mu:#ab9dcc;
@@ -131,14 +131,14 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-
   <div id="inv" class="pill"></div>
   <div id="joyBase"></div><div id="joyKnob"></div>
   <div id="bar"><span class="sp"></span><button id="mute" class="sm">🔊</button><button id="reset" class="sm">↺</button><button id="home" class="sm">⌂</button></div>
-  <div id="ver">Kräuterschenke v2.6</div>
+  <div id="ver">Waldschenke v2.7</div>
 </div>
 <div id="toast"></div>
 <div id="heroes" class="modal"><div class="box"><h2>Heldenwahl</h2><div class="sub">Dein Held jagt, trägt und bedient.</div><div id="hlist"></div><button class="mclose">Zurück zur Schenke</button></div></div>
 <div id="away" class="modal"><div class="box" style="text-align:center"><h2>Willkommen zurück!</h2><div class="sub" id="awT"></div><div class="big" id="awG"></div><div class="sub">Dein Team arbeitet höchstens 4 Stunden ohne dich.</div><button class="nxt" id="awB">Einsammeln</button></div></div>
-<div id="intro"><div class="box"><h1>Kräuterschenke</h1><div class="sub">Eine Taverne in der Kräuterhöhle</div>
+<div id="intro"><div class="box"><h1>Waldschenke</h1><div class="sub">Eine Taverne unter der Erde</div>
 <p>Jag Monster in der Höhle, brat ihr Fleisch am Grill und bewirte deine Gäste.</p>
-<p>Bau deine Schenke Stück für Stück aus: Kräutergarten, Braustube, Pilzsuppe, eigenes Team und lange Tafeln. Gekauft wird auf den Feldern am Boden.</p>
+<p>Bau deine Schenke Stück für Stück aus: Hopfengarten, Braustube, Pilzsuppe, eigenes Team und lange Tafeln. Gekauft wird auf den Feldern am Boden.</p>
 <div id="acct"></div><button id="go" disabled>Lädt…</button></div></div>
 <script>
 const SPR={"b2a":{"i":1,"a":1,"w":0,"L":0},"b_wyrm":{"i":1,"a":1,"w":0,"L":0},"b1":{"i":1,"a":1,"w":0,"L":0},"b2b":{"i":1,"a":1,"w":0,"L":0},"bl":{"i":1,"a":1,"w":0,"L":0},"bu1":{"i":1,"a":1,"w":0,"L":0},"e_eater":{"i":0,"a":1,"w":1,"L":1},"e_goblin":{"i":0,"a":1,"w":1,"L":1},"e_wolf":{"i":0,"a":1,"w":1,"L":1},"f1":{"i":1,"a":1,"w":0,"L":0},"f2b":{"i":1,"a":1,"w":0,"L":0},"f3a":{"i":1,"a":1,"w":0,"L":0},"fu1":{"i":1,"a":1,"w":0,"L":0},"k1":{"i":1,"a":1,"w":0,"L":0},"k2a":{"i":1,"a":1,"w":0,"L":0},"k2b":{"i":1,"a":1,"w":0,"L":0},"k3a":{"i":1,"a":1,"w":0,"L":0},"kl":{"i":1,"a":1,"w":0,"L":0},"ku1":{"i":1,"a":1,"w":0,"L":0},"ku2":{"i":1,"a":1,"w":0,"L":0},"m1":{"i":1,"a":1,"w":0,"L":0},"m2a":{"i":1,"a":1,"w":0,"L":0},"m2b":{"i":1,"a":1,"w":0,"L":0},"mu3":{"i":1,"a":1,"w":0,"L":0},"r1":{"i":1,"a":1,"w":0,"L":0},"r2a":{"i":1,"a":1,"w":0,"L":0},"s1":{"i":1,"a":1,"w":0,"L":0},"s2b":{"i":1,"a":1,"w":0,"L":0},"su1":{"i":1,"a":1,"w":0,"L":0},"w1":{"i":1,"a":1,"w":0,"L":0},"wu1":{"i":1,"a":1,"w":0,"L":0},"e_golem":{"i":0,"a":1,"w":1,"L":1},"e_imp":{"i":0,"a":1,"w":1,"L":1},"e_hound":{"i":0,"a":1,"w":1,"L":1},"e_spider":{"i":0,"a":1,"w":1,"L":1},"e_wisp":{"i":0,"a":1,"w":1,"L":1},"e_bat":{"i":0,"a":1,"w":1,"L":1},"w3a":{"i":1,"a":1,"w":0,"L":0},"w2a":{"i":1,"a":1,"w":0,"L":0},"fl":{"i":1,"a":1,"w":0,"L":0},"mu1":{"i":1,"a":1,"w":0,"L":0},"mu2":{"i":1,"a":1,"w":0,"L":0},"bu2":{"i":1,"a":1,"w":0,"L":0},"ku3":{"i":1,"a":1,"w":0,"L":0},"sl":{"i":1,"a":1,"w":0,"L":0},"ru1":{"i":1,"a":1,"w":0,"L":0},"s3a":{"i":1,"a":1,"w":0,"L":0},"fu2":{"i":1,"a":1,"w":0,"L":0},"fu3":{"i":1,"a":1,"w":0,"L":0},"m3a":{"i":1,"a":1,"w":0,"L":0},"k3b":{"i":1,"a":1,"w":0,"L":0},"w3b":{"i":1,"a":1,"w":0,"L":0},"wu2":{"i":1,"a":1,"w":0,"L":0},"r3b":{"i":1,"a":1,"w":0,"L":0},"f2a":{"i":1,"a":1,"w":0,"L":0},"s3b":{"i":1,"a":1,"w":0,"L":0},"su3":{"i":1,"a":1,"w":0,"L":0},"w2b":{"i":1,"a":1,"w":0,"L":0},"f3b":{"i":1,"a":1,"w":0,"L":0},"m3b":{"i":1,"a":1,"w":0,"L":0},"ml":{"i":1,"a":1,"w":0,"L":0},"bu3":{"i":1,"a":1,"w":0,"L":0},"e_shaman":{"i":0,"a":1,"w":1,"L":1},"e_prism":{"i":0,"a":1,"w":1,"L":1},"e_colossus":{"i":0,"a":1,"w":1,"L":1},"e_knight":{"i":0,"a":1,"w":1,"L":1},"e_abyss":{"i":0,"a":1,"w":1,"L":1},"e_prophet":{"i":0,"a":1,"w":1,"L":1},"su2":{"i":1,"a":1,"w":0,"L":0},"b3a":{"i":1,"a":1,"w":0,"L":0},"r2b":{"i":1,"a":1,"w":0,"L":0},"ru2":{"i":1,"a":1,"w":0,"L":0},"npc":{"i":1,"a":1,"w":0,"L":0},"r3a":{"i":1,"a":1,"w":0,"L":0},"ru3":{"i":1,"a":1,"w":0,"L":0},"rl":{"i":1,"a":1,"w":0,"L":0},"s2a":{"i":1,"a":1,"w":0,"L":0},"b3b":{"i":1,"a":1,"w":0,"L":0}};
@@ -154,7 +154,7 @@ function resize(){const a=innerWidth/innerHeight;VH=520;VW=VH*a;if(VW<300){VW=30
 addEventListener('resize',resize);resize();
 const FONT='"Lilita One","Nunito",system-ui,sans-serif';
 
-/* ================= Sprites (Marios Pixel-Figuren) ================= */
+/* ================= Sprites (Pixel-Figuren) ================= */
 const IMG={};
 function loadSpr(k){if(IMG[k]||!SPR[k])return IMG[k];const v=SPR[k];const o={L:v.L,base:new Image()};o.base.src='img/'+k+'.png';for(const [c,t] of [['i','idle'],['a','atk'],['w','walk']])if(v[c]){o[t]=new Image();o[t].src='img/'+k+'_'+t+'.png';}IMG[k]=o;return o;}
 for(const k of ['k1','r2a','m1','b1','mu3','k2a','b2b','f2b','f3a','bl','w1','wu1','su1','kl','e_goblin','e_wolf','e_eater'])loadSpr(k);
@@ -190,7 +190,7 @@ const COOKI=pix(MEAT,{a:'#4a2008',b:'#b5652c',c:'#f0a860',w:'#f4ead8'});
 const PLATEI=pix(["..pppppppp..",".pqqqqqqqqp.","pqqqqqqqqqqp",".pppppppppp."],{p:'#8a949c',q:'#f4f6f8'});
 const DIRTYI=pix(["..pppppppp..",".pqqbqqqqqp.","pqqbbqqqbqqp",".pppppppppp."],{p:'#8a949c',q:'#ddd6c6',b:'#7a4a22'});
 const COINI=pix(["..ggg..",".gyyyg.","gyyhyyg","gyyhyyg","gyyhyyg",".gyyyg.","..ggg.."],{g:'#7a4a00',y:'#f2c22a',h:'#fff3a0'});
-let HERBI=pix(["..g..g..",".gGg.gG.","gGGgGGg.",".gGGGg..","..gbg...","...b....","..bbb..."],{g:'#3c7a10',G:'#8dff3a',b:'#6b4428'});
+let HERBI=pix(["...bb...","..gGGg..",".gGlGlg.",".GlGlGG.",".gGlGlg.","..GlGG..","..gGGg..","...gg..."],{g:'#4f7a1c',G:'#9acb3a',l:'#dff08a',b:'#6b4428'});
 let MUSHI=pix(["..rrrr..",".rwrrwr.","rrrrrrrr","rrwrrrwr","...ss...","...ss...","..ssss.."],{r:'#c0392b',w:'#fff3e0',s:'#f2e2c4'});
 let BEERI=pix(["wwwwww..","wwwwwwa.","yyyyyya.","yhyyyyaa","yhyyyy.a","yhyyyyaa","yyyyyya.","aaaaaa.."],{w:'#fffbe8',y:'#e8a020',h:'#ffd870',a:'#8a5a2a'});
 const CRYSI=pix(["...o....","..oYo.o.",".oYYoYo.",".oYYoYYo","oYYYoYYo","oooooooo",".kkkkkk."],{o:'#a8281a',Y:'#ffb74d',k:'#3a2420'});
@@ -210,7 +210,7 @@ const SCHWERTI=pix([".......l","......ll",".....ll.","....ll..","b..ll...",".bll
 const SCHILDI=pix(["bbbbbb","bmrrmb","brmmrb","bmrrmb",".bmmb.","..bb.."],{b:'#5e3b22',m:'#a8a8b0',r:'#a8281a'});
 const RUESTI=pix([".m..m.","mmmmmm","mlmmlm",".mmmm.",".mlmm.",".mmmm.",".m..m."],{m:'#6a7480',l:'#dfe6ea'});
 let SOUPI=pix(["..s.s....","...s.s...","bbbbbbbbb","bppppgppb",".bbbbbbb.","..bbbbb.."],{s:'#ffffff',b:'#6b4428',p:'#c8a060',g:'#8dff3a'});
-const ITEM={metall:{im:METALLI,h:3,n:'Metall'},schwert:{im:SCHWERTI,h:4,n:'Schwert'},schild:{im:SCHILDI,h:6,n:'Schild'},ruest:{im:RUESTI,h:7,n:'Rüstung'},raw:{im:RAWI,h:4,n:'Fleisch'},cooked:{h:5,n:'Braten'},dirty:{im:DIRTYI,h:2,n:'Geschirr'},herb:{im:HERBI,h:5,n:'Hopfen'},mush:{im:MUSHI,h:5,n:'Pilze'},beer:{im:BEERI,h:7,n:'Kräuterbier'},soup:{im:SOUPI,h:5,n:'Pilzsuppe'}};
+const ITEM={metall:{im:METALLI,h:3,n:'Metall'},schwert:{im:SCHWERTI,h:4,n:'Schwert'},schild:{im:SCHILDI,h:6,n:'Schild'},ruest:{im:RUESTI,h:7,n:'Rüstung'},raw:{im:RAWI,h:4,n:'Fleisch'},cooked:{h:5,n:'Braten'},dirty:{im:DIRTYI,h:2,n:'Geschirr'},herb:{im:HERBI,h:5,n:'Hopfen'},mush:{im:MUSHI,h:5,n:'Pilze'},beer:{im:BEERI,h:7,n:'Hausbier'},soup:{im:SOUPI,h:5,n:'Pilzsuppe'}};
 let INGR=['raw','herb','mush'],SERVE=['cooked','beer','soup'];
 function drawCooked(x,y){if(FW()){g.drawImage(KLEIDI,Math.round(x-3),Math.round(y-6));return;}g.drawImage(PLATEI,Math.round(x-6),Math.round(y-2));g.drawImage(COOKI,Math.round(x-5),Math.round(y-7));}
 function drawItem(t,x,y){if(t==='cooked')return drawCooked(x,y);const im=ITEM[t].im;g.drawImage(im,Math.round(x-im.width/2),Math.round(y-im.height+2));}
@@ -269,11 +269,11 @@ const toastEl=document.getElementById('toast');let toastT=0;
 function toast(t,s){toastEl.innerHTML=t+(s?`<small>${s}</small>`:'');toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),2600);}
 
 /* ================= Welt =================
-   Höhle (links oben) · Kräutergarten (rechts oben) · Schenke (links unten) · Braustube (rechts unten) */
+   Höhle (links oben) · Hopfengarten (rechts oben) · Schenke (links unten) · Braustube (rechts unten) */
 const WW=840;let WH=1010,EXP=0,W=0;
 const CMW=[1,2.5,6,14,32,70],CM=()=>CMW[W],EMW=[1,2,4,8,16,32],EM=()=>EMW[W];const MW=()=>W===2||W===4;const GW=()=>W===5;const FW=()=>W===3;
 const TH=[
- {n:'Kräuterschenke',fl:['#3a3b2e','#424334','#34352a'],sc:['#2c2d22','#4a4b3a'],gr:['#3c5a26','#5a8a32','#2e4a1c','#8dff3a'],gf:['#2f3d22','#344526','#2a381e'],gs:['#4a6a2a','#3c5a22','#5a7a32'],fw:['#e8e070','#ff8ab0'],wall:['#1a2214','#3a4a2c','#2e3c22','#33422a'],ban:['#3c7a10','#2e5a12','#f3c246'],glow:'140,255,100'},
+ {n:'Waldschenke',fl:['#3a3b2e','#424334','#34352a'],sc:['#2c2d22','#4a4b3a'],gr:['#3c5a26','#5a8a32','#2e4a1c','#8dff3a'],gf:['#2f3d22','#344526','#2a381e'],gs:['#4a6a2a','#3c5a22','#5a7a32'],fw:['#e8e070','#ff8ab0'],wall:['#1a2214','#3a4a2c','#2e3c22','#33422a'],ban:['#3c7a10','#2e5a12','#f3c246'],glow:'140,255,100'},
  {n:'Frostschenke',fl:['#56677a','#5e7086','#4e5e70'],sc:['#3e4a58','#8a9cb0'],gr:['#c8dcec','#ffffff','#8aa8c0','#a8f0ff'],gf:['#64788a','#6c8094','#5c6e80'],gs:['#dce8f4','#b8cadc','#f4f8fc'],fw:['#a8f0ff','#ffffff'],wall:['#1a2430','#46586c','#3a4a5c','#52667a'],ban:['#2a5a8a','#1e4268','#e8f4ff'],glow:'140,220,255',snow:1},
  {n:'Glutschenke',fl:['#3a2622','#42292a','#33201c'],sc:['#24140f','#5a3226'],gr:['#7a2a10','#ff6a2a','#4a1a0c','#ffb74d'],gf:['#3a221a','#442820','#321c16'],gs:['#6a2a14','#5a2010','#8a3a1a'],fw:['#ffd24a','#ff6a2a'],wall:['#140a08','#3a2420','#2e1c18','#4a2a22'],ban:['#a8281a','#7a1a10','#ffd24a'],glow:'255,120,60',lava:1},
  {n:'Schmiedeschenke',fl:['#3a3228','#423a2e','#342c24'],sc:['#241e18','#5a4a38'],gr:['#4a5a2a','#7a9a3a','#2e3a1c','#c8e070'],gf:['#2f3d22','#344526','#2a381e'],gs:['#4a6a2a','#3c5a22','#5a7a32'],fw:['#e8e070','#c8c8d0'],wall:['#1a1612','#3a342c','#2e2a22','#463e34'],ban:['#5a5a64','#3a3a44','#e8a020'],glow:'255,190,120',forge:1},
@@ -422,7 +422,7 @@ const HAFEN={names:{u_sudtempo:['Kombüsenfeuer','Eintopf schneller'],garten:['H
 const SCHM={names:{u_sudtempo:['Schmiedehammer','Schwerter schneller'],garten:['Wald & Mine','neuer Raum'],brau:['Schmiede','Schmelzofen & Amboss'],pilze:['Holzfällerei','Holz & Schildwerkbank'],beete:['Neue Adern','+3 Erzadern'],u_duenger:['Grubenlampe','Erz & Holz wachsen schneller'],u_korb:['Erzkorb','Schürfer trägt +2'],u_sichel:['Spitzhacke','Chance auf doppeltes Erz'],kessel:['Schmelzofen','+1 Metall gleichzeitig'],u_hopfen:['Blasebalg','schmilzt schneller'],u_fass:['Härtebad','Schwert +3 Gold'],suppe:['Amboss','+1 Schwert gleichzeitig'],u_trueffel:['Holzkeil','Chance auf doppeltes Holz'],u_kraut:['Eisenbeschlag','Schild +3 Gold'],
    grill:['Webrahmen','+1 Platz am Webstuhl'],u_gewuerz:['Färberei','Kleidung +2 Gold'],u_bank:['Materiallager','mehr Platz für Material'],u_theke:['Ablage','+4 Ablageplätze'],u_falle:['Wolfsköder','Wölfe kommen schneller'],u_metzger:['Kürschnermesser','Chance auf Extra-Fell'],u_netz:['Fellsack','Jäger tragen +2'],tisch2:['Verkaufstheke','+2 Kundenplätze'],tisch3:['Verkaufstheke','+2 Kundenplätze'],tisch4:['Verkaufstheke','+2 Kundenplätze'],tisch5:['Verkaufstheke','+2 Kundenplätze'],tisch6:['Verkaufstheke','+2 Kundenplätze'],tisch7:['Verkaufstheke','+2 Kundenplätze'],tisch8:['Verkaufstheke','+2 Kundenplätze'],u_kamin:['Waffenständer','Kunden warten länger']},
   hire:{gaertner:['Erzschürfer','baut Erz ab'],pilzer:['Holzfäller','fällt Bäume'],koch:['Schneidermeister','webt schneller'],spueler:['Schmied','schmiedet: Metall vom Ofen zum Amboss'],jaeger:['Felljäger','jagt Wölfe für Fell'],kellner:['Händlerin','bringt Ware zu den Kunden']},skin:{gaertner:'w3a',pilzer:'w1'}};
-const KRIS={names:{u_sudtempo:['Metpresse','Met schneller'],garten:['Kornfeld','neuer Raum'],brau:['Backstube','Steinofen neben der Küche'],pilze:['Bienenstöcke','Waldhonig & Met'],beete:['Neue Äcker','+3 Kornäcker'],u_duenger:['Erntesegen','Korn wächst schneller'],u_korb:['Erntekorb','Schnitter trägt +2'],u_sichel:['Silbersense','Chance auf doppeltes Korn'],kessel:['Zweiter Ofen','+1 Brot gleichzeitig'],u_hopfen:['Feuerrune','backt schneller'],u_fass:['Kräuterkruste','Brot +3 Gold'],suppe:['Metkessel','+1 Met gleichzeitig'],u_trueffel:['Imkerhaube','Chance auf 2 Honig'],u_kraut:['Gewürzmet','Met +3 Gold'],u_kamin:['Lagerfeuer','Gäste warten länger']},
+const KRIS={names:{u_sudtempo:['Metpresse','Met schneller'],garten:['Kornfeld','neuer Raum'],brau:['Backstube','Steinofen neben der Küche'],pilze:['Bienenstöcke','Waldhonig & Met'],beete:['Neue Äcker','+3 Kornäcker'],u_duenger:['Erntesegen','Korn wächst schneller'],u_korb:['Erntekorb','Schnitter trägt +2'],u_sichel:['Silbersense','Chance auf doppeltes Korn'],kessel:['Zweiter Ofen','+1 Brot gleichzeitig'],u_hopfen:['Feuerrune','backt schneller'],u_fass:['Knusperkruste','Brot +3 Gold'],suppe:['Metkessel','+1 Met gleichzeitig'],u_trueffel:['Imkerhaube','Chance auf 2 Honig'],u_kraut:['Gewürzmet','Met +3 Gold'],u_kamin:['Lagerfeuer','Gäste warten länger']},
   hire:{gaertner:['Schnitter','mäht das Korn mit der Sense'],pilzer:['Imkerin','sammelt Waldhonig']},skin:{gaertner:'r1',pilzer:'bu1'}};
 const WCFG=()=>[null,null,GLUT,SCHM,HAFEN,KRIS][W];
 const ZONE={0:{g:'Garten',b:'Braukessel',z:'Zapftheke',s:'Suppenkessel',t:'Suppentheke'},2:{g:'Glutmine',b:'Glutkessel',z:'Trankausgabe',s:'Spießgrill',t:'Spießtheke'},5:{g:'Kornfeld',b:'Steinofen',z:'Brotkorb',s:'Metkessel',t:'Metausschank'},4:{g:'Hafenbecken',b:'Räucherofen',z:'Räucherfisch',s:'Eintopfkessel',t:'Eintopf'},3:{g:'Wald & Mine',b:'Schmelzofen',z:'Metall',s:'Amboss',t:'Schwerter'}};const ZN=()=>ZONE[W>=2?W:0];
@@ -814,8 +814,8 @@ let gold=0,shownGold=-1,kasseT=12;const gEl=document.getElementById('gv'),gBox=d
 function bump(){gBox.classList.add('bump');setTimeout(()=>gBox.classList.remove('bump'),120);}
 
 /* ================= Räume ================= */
-function openGarden(silent){ROOM.garden=true;delCol(lockG);activePlants();if(silent)LF.garden=0;else{wallBoom(396,OPEN.y1,28,OPEN.y2-OPEN.y1,T_().wall.slice(1));sfx('room');if(FW())toast('⛏️ Wald & Mine offen!','Oben Erz abbauen, unten Bäume fällen (kurz davor stehen bleiben).');else if(MW())toast('⛏️ '+ZN().g+' offen!',ITEM.herb.n+'e abbauen: kurz davor stehen bleiben. Als Nächstes die Küche nebenan kaufen.');else toast('🌿 Kräutergarten offen!','Durch die Höhle rechts rein. Als Nächstes die Braustube kaufen, dann werden die Kräuter zu Bier.');burst(410,231,['#8dff3a','#fff3c4'],30,90);}}
-function openBrau(silent){ROOM.brau=true;delCol(lockB);delCol(lockGT);if(silent)LF.brau=0;else wallBoom(404,IDOOR.y1,16,IDOOR.y2-IDOOR.y1,['#4a2e18','#5e3b22','#2a1a0e','#8a5a32']);for(const c of [[434,474,494,506],[494,474,574,506]])brauCols.push(addCol(...c));if(!silent){sfx('room');if(FW())toast('🔥 Schmiede eröffnet!','Erz in den Schmelzofen → Metall. Metall zum Amboss → Schwerter. Ein Schmied hier im Raum übernimmt das für dich.');else if(MW())toast('🔥 '+NAMES.brau[0]+' eröffnet!','Kristalle in den '+ZN().b+', '+ITEM.beer.n+' an der Ausgabe holen.');else toast('🍺 Braustube eröffnet!','Kräuter in den Braukessel, Bier an der Zapftheke holen. Neues Gartentor: direkt vom Garten runter!');burst(412,885,['#ffd870','#fff3c4'],30,90);}}
+function openGarden(silent){ROOM.garden=true;delCol(lockG);activePlants();if(silent)LF.garden=0;else{wallBoom(396,OPEN.y1,28,OPEN.y2-OPEN.y1,T_().wall.slice(1));sfx('room');if(FW())toast('⛏️ Wald & Mine offen!','Oben Erz abbauen, unten Bäume fällen (kurz davor stehen bleiben).');else if(MW())toast('⛏️ '+ZN().g+' offen!',ITEM.herb.n+'e abbauen: kurz davor stehen bleiben. Als Nächstes die Küche nebenan kaufen.');else toast('🌾 Hopfengarten offen!','Durch die Höhle rechts rein. Als Nächstes die Braustube kaufen, dann wird der Hopfen zu Bier.');burst(410,231,['#8dff3a','#fff3c4'],30,90);}}
+function openBrau(silent){ROOM.brau=true;delCol(lockB);delCol(lockGT);if(silent)LF.brau=0;else wallBoom(404,IDOOR.y1,16,IDOOR.y2-IDOOR.y1,['#4a2e18','#5e3b22','#2a1a0e','#8a5a32']);for(const c of [[434,474,494,506],[494,474,574,506]])brauCols.push(addCol(...c));if(!silent){sfx('room');if(FW())toast('🔥 Schmiede eröffnet!','Erz in den Schmelzofen → Metall. Metall zum Amboss → Schwerter. Ein Schmied hier im Raum übernimmt das für dich.');else if(MW())toast('🔥 '+NAMES.brau[0]+' eröffnet!','Kristalle in den '+ZN().b+', '+ITEM.beer.n+' an der Ausgabe holen.');else toast('🍺 Braustube eröffnet!','Hopfen in den Braukessel, Bier an der Zapftheke holen. Neues Gartentor: direkt vom Garten runter!');burst(412,885,['#ffd870','#fff3c4'],30,90);}}
 function openPilze(silent){ROOM.pilze=true;if(FW()&&!ST.schild.col)ST.schild.col=addCol(446,784,536,814);activePlants();if(silent)LF.pilze=0;else wallBoom(430,616,150,70,['#4a2e18','#5e3b22','#3a3a3a']);addCol(434,652,494,686);addCol(494,652,574,686);if(!silent){sfx('room');if(FW())toast('🪓 Holzfällerei offen!','Bäume fällen. Holz + Metall an die Schildwerkbank (unten in der Halle).');else if(MW())toast('🪲 '+NAMES.pilze[0]+' offen!',ITEM.mush.n+' krabbeln weg – fang sie und bring sie zum '+ZN().s+'.');else toast('🍄 Pilzbeete angelegt!','Pilze im Garten ernten, im Suppenkessel (Braustube unten) zu Pilzsuppe kochen.');}}
 
 /* ================= Kauf-Felder (Upgrade-Stationen) =================
@@ -944,7 +944,7 @@ const SLOTS=[
   I('u_bolzen','','','bolt',1000,null,()=>staffStats()),
   I('u_revier','','','skull',1600,()=>L('u_wams')>=3,rerollPrey)]},
  // Räume
- {x:368,y:231,big:1,q:[I('garten','KRÄUTERGARTEN','neuer Raum','herb',200,()=>L('tisch3'),()=>openGarden(loading))]},
+ {x:368,y:231,big:1,q:[I('garten','HOPFENGARTEN','neuer Raum','herb',200,()=>L('tisch3'),()=>openGarden(loading))]},
  {x:372,y:590,big:1,q:[I('brau','BRAUSTUBE','Raum nebenan','beer',350,()=>L('garten'),()=>openBrau(loading))]},
  {x:592,y:256,big:1,q:[I('pilze','PILZBEETE','Pilze & Suppe','mush',650,()=>L('brau'),()=>openPilze(loading))]},
  {x:44,y:560,big:1,q:[I('barde','SÄNGERIN','Preise +10 %','wu1',500,()=>L('brau'),spawnBarde)]},
@@ -993,14 +993,14 @@ const SLOTS=[
  {x:612,y:668,name:'Suppenküche',q:[
   I('suppe','SUPPE +1','kocht mehr','soup',220,()=>L('pilze'),()=>{ST.soup.slots++;}),
   I('u_trueffel','TRÜFFELNASE','Chance x2 Pilze','mush',250),
-  I('u_kraut','KRÄUTERSUD','Suppe +3 Gold','soup',300,()=>L('u_duenger')>=1),
+  I('u_kraut','GEWÜRZSUD','Suppe +3 Gold','soup',300,()=>L('u_duenger')>=1),
   I('suppe','SUPPE +1','kocht mehr','soup',420,null,()=>{ST.soup.slots++;}),
   I('u_trueffel','TRÜFFELNASE','Chance x2 Pilze','mush',550),
-  I('u_kraut','KRÄUTERSUD','Suppe +3 Gold','soup',650),
+  I('u_kraut','GEWÜRZSUD','Suppe +3 Gold','soup',650),
   I('u_sudtempo','','','soup',400,null),
   I('suppe','SUPPE +1','kocht mehr','soup',800,null,()=>{ST.soup.slots++;}),
   I('u_sudtempo','','','soup',900,null),
-  I('u_kraut','KRÄUTERSUD','Suppe +3 Gold','soup',1200),
+  I('u_kraut','GEWÜRZSUD','Suppe +3 Gold','soup',1200),
   I('suppe','SUPPE +1','kocht mehr','soup',1500,null,()=>{ST.soup.slots++;}),
   I('u_sudtempo','','','soup',1900,null)]},
  // Großer Ausbau (wenn im Hauptraum alles gekauft ist)
@@ -1050,10 +1050,10 @@ const NAMES={tisch2:['Tisch','+2 Sitzplätze'],tisch3:['Tisch','+2 Sitzplätze']
  u_preis:['Speisekarte','alle Preise +15 %'],u_trink:['Trinkgeldkrug','Chance auf doppeltes Gold'],u_kasse:['Goldkiste','sammelt ein, wenn ein Tisch voll bezahlt hat'],
  u_bank:['Vorratskammer','mehr Platz für Zutaten'],grill:['Grillrost','+1 Grillplatz'],u_gewuerz:['Gewürzregal','Braten +2 Gold'],u_theke:['Lange Theke','+4 Ablageplätze'],
  u_falle:['Monsterköder','Monster kommen schneller'],u_metzger:['Fleischermesser','Chance auf Extra-Keule'],u_netz:['Fangnetz','Jäger tragen +2'],u_revier:['Tiefere Höhle','stärkere Monster, mehr Fleisch'],u_wams:['Lederwams','Jäger +8 Leben'],u_bolzen:['Eisenbolzen','Jäger treffen härter'],
- garten:['Kräutergarten','neuer Raum'],brau:['Braustube','Raum neben der Küche'],pilze:['Pilzbeete','Pilze & Pilzsuppe'],barde:['Sängerin','Gäste zahlen 10 % mehr'],
- beete:['Neue Beete','+3 Hopfenbeete'],u_duenger:['Dünger','Beete wachsen schneller'],u_korb:['Kräuterkorb','Gärtnerin trägt +2'],u_sichel:['Sichel','Chance auf Doppelernte'],
+ garten:['Hopfengarten','neuer Raum'],brau:['Braustube','Raum neben der Küche'],pilze:['Pilzbeete','Pilze & Pilzsuppe'],barde:['Sängerin','Gäste zahlen 10 % mehr'],
+ beete:['Neue Beete','+3 Hopfenbeete'],u_duenger:['Dünger','Beete wachsen schneller'],u_korb:['Erntekorb','Gärtnerin trägt +2'],u_sichel:['Sichel','Chance auf Doppelernte'],
  kessel:['Braukessel','+1 Bier gleichzeitig'],u_hopfen:['Höhlenhopfen','braut schneller'],u_fass:['Eichenfass','Bier +3 Gold'],
- ausbau:['Großer Ausbau','neue Welt: Frostschenke'],tisch5:['Neue Tafel','mehr Sitzplätze'],tisch6:['Neue Tafel','mehr Sitzplätze'],tisch7:['Neue Tafel','mehr Sitzplätze'],tisch8:['Neue Tafel','mehr Sitzplätze'],suppe:['Suppentopf','+1 Suppe gleichzeitig'],u_trueffel:['Trüffelschwein','Chance auf doppelte Pilze'],u_kraut:['Kräutersud','Suppe +3 Gold'],u_sudtempo:['Großer Rührlöffel','kocht schneller'],hero:['Heldentafel','Held wechseln']};
+ ausbau:['Großer Ausbau','neue Welt: Frostschenke'],tisch5:['Neue Tafel','mehr Sitzplätze'],tisch6:['Neue Tafel','mehr Sitzplätze'],tisch7:['Neue Tafel','mehr Sitzplätze'],tisch8:['Neue Tafel','mehr Sitzplätze'],suppe:['Suppentopf','+1 Suppe gleichzeitig'],u_trueffel:['Trüffelschwein','Chance auf doppelte Pilze'],u_kraut:['Gewürzsud','Suppe +3 Gold'],u_sudtempo:['Großer Rührlöffel','kocht schneller'],hero:['Heldentafel','Held wechseln']};
 const HIRE={tuersteher:['Türsteher','lässt die Gäste rein'],pilzer:['Pilzsammler','sammelt Pilze für dich'],kellner:['Schankmaid','bringt Essen & Bier'],koch:['Grillmeister','legt fertiges Fleisch auf die Theke'],spueler:['Spülmagd','räumt ab & spült'],jaeger:['Jäger','jagt Monster für dich'],gaertner:['Gärtnerin','erntet für dich']};
 const STARSUB={tuersteher:'lässt schneller rein',pilzer:'schneller, trägt +2',kellner:'schneller, trägt +2',koch:'brät schneller',spueler:'schneller, trägt +2',jaeger:'schneller, trägt +2',gaertner:'schneller, trägt +2'};
 const ROM=['','I','II','III','IV','V'];
@@ -1357,7 +1357,7 @@ const PWALD={x1:18,x2:205,y1:230,y2:480};
 const pwolves=[],pdrops=[],pcust=[],pjaeger=[],pkell=[];let pguard=null,pSpawnT=2,pHint='';
 // Upgrade-Felder (wie überall: draufstellen, Gold zahlt sich ein)
 const PSLOTS=[
- {x:56,y:646,q:[['grill_rost','Grillrost','+1 Braten gleichzeitig','fire',30],['grill_feuer','Drachenfeuer','grillt schneller','fire',60],['grill_rost','Grillrost II','+1 Braten gleichzeitig','fire',140],['grill_feuer','Drachenfeuer II','grillt schneller','fire',260],['grill_gold','Wildkräuter','Braten +30 % Gold','fire',400],['grill_rost','Grillrost III','+1 Braten gleichzeitig','fire',600],['grill_feuer','Drachenfeuer III','grillt schneller','fire',800],['grill_rost','Riesenrost','+1 Braten gleichzeitig','fire',1000],['grill_rost','Drachenrost','+1 Braten gleichzeitig','fire',1400]]},
+ {x:56,y:646,q:[['grill_rost','Grillrost','+1 Braten gleichzeitig','fire',30],['grill_feuer','Drachenfeuer','grillt schneller','fire',60],['grill_rost','Grillrost II','+1 Braten gleichzeitig','fire',140],['grill_feuer','Drachenfeuer II','grillt schneller','fire',260],['grill_gold','Räuchersalz','Braten +30 % Gold','fire',400],['grill_rost','Grillrost III','+1 Braten gleichzeitig','fire',600],['grill_feuer','Drachenfeuer III','grillt schneller','fire',800],['grill_rost','Riesenrost','+1 Braten gleichzeitig','fire',1000],['grill_rost','Drachenrost','+1 Braten gleichzeitig','fire',1400]]},
  {x:410,y:722,tab:'t2',q:[['t2','Lagerfeuer','neues Feuer','table',35]]},
  {x:412,y:650,tab:'t3',q:[['t3','Lagerfeuer','neues Feuer','table',120]],req:()=>PU('t2')},
  {x:424,y:580,tab:'t4',q:[['t4','Lagerfeuer','neues Feuer','table',300]],req:()=>PU('t3')},

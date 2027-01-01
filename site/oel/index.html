@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#3a2414">
-<title>Ölrausch · v0.2</title>
+<title>Ölrausch · v0.3</title>
 <script src="../bb.js?v=20261216a"></script>
 <style>
 @font-face{font-family:"Lilita One";src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
@@ -86,7 +86,7 @@ canvas{position:absolute;display:block;touch-action:none}
 <div id="ov"></div>
 <script>
 'use strict';
-const VER = '0.2', KEY = 'ol_save', CLOUD = 'ol';
+const VER = '0.3', KEY = 'ol_save', CLOUD = 'ol';
 const $ = id => document.getElementById(id);
 const cv = $('c'), g = cv.getContext('2d');
 const DPR = Math.min(2, devicePixelRatio || 1);
@@ -96,13 +96,13 @@ const BTOP = 64, ROAD = 168, GROUND = 190, CHIP = 52;
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const MONTH_LEN = 22;
 const GEB = [
-  ['Kiffer-Wiese', 'Flach und ölig – perfekt zum Reinkommen.'],
-  ['Hanf-Hügel', 'Ein paar Felsen, ein bisschen Gas.'],
+  ['Sonnige Wiese', 'Flach und ölig – perfekt zum Reinkommen.'],
+  ['Kaktus-Hügel', 'Ein paar Felsen, ein bisschen Gas.'],
   ['Brösel-Prärie', 'Das Öl liegt tiefer. Rudi muss ran.'],
   ['Steinige Schlucht', 'Überall Felsen – scannen lohnt sich.'],
   ['Gasfeld Grünstich', 'Vorsicht, hier blubbert es überall.'],
   ['Tiefer Süden', 'Wenig, aber tiefes, fettes Öl.'],
-  ['Don Patrons Revier', 'Teures Land, gierige Konkurrenz.'],
+  ['Baron-Revier', 'Teures Land, gierige Konkurrenz.'],
   ['Teufelsgrund', 'Das Endgame. Viel Glück, Chef.']
 ];
 const gebName = n => n <= GEB.length ? GEB[n - 1][0] : 'Gebiet ' + n;
@@ -293,7 +293,7 @@ function drawBuilding(b, side) {
     b.fillStyle = '#9c6b3e'; b.fillRect(x0, BTOP + 30, w, ROAD - 10 - BTOP - 30);
     b.fillStyle = '#7a4f2b'; for (let y = BTOP + 34; y < ROAD - 10; y += 9) b.fillRect(x0, y, w, 2);
     b.fillStyle = '#b5814f'; b.fillRect(x0 + 10, BTOP + 6, w - 20, 28);
-    b.fillStyle = '#3b2412'; b.textAlign = 'center'; b.font = '10px Lilita One, sans-serif'; b.fillText('KRÄUTER-', x0 + w / 2, BTOP + 17); b.font = '14px Lilita One, sans-serif'; b.fillText('KONTOR', x0 + w / 2, BTOP + 30);
+    b.fillStyle = '#3b2412'; b.textAlign = 'center'; b.font = '13px Lilita One, sans-serif'; b.fillText('HANDELS-', x0 + w / 2, BTOP + 17); b.font = '14px Lilita One, sans-serif'; b.fillText('KONTOR', x0 + w / 2, BTOP + 30);
     b.fillStyle = '#4a2c14'; b.fillRect(x0 + 40, ROAD - 46, 22, 36);
     b.fillStyle = '#ffe9a8'; b.fillRect(x0 + 12, BTOP + 46, 22, 16); b.fillRect(x0 + 68, BTOP + 46, 22, 16);
     b.fillStyle = '#6b4226'; b.fillRect(x0 - 2, BTOP + 34, w + 4, 4);
@@ -305,7 +305,7 @@ function drawBuilding(b, side) {
     b.fillStyle = '#a7aab2'; b.beginPath(); b.ellipse(x0 + 34, ROAD - 40, 18, 30, 0, 0, 7); b.fill();
     b.fillStyle = '#7d8088'; b.fillRect(x0 + 16, ROAD - 40, 36, 30);
     b.textAlign = 'center';
-    b.fillStyle = '#f5e6c8'; b.fillRect(x0 + 44, BTOP + 50, 54, 20); b.fillStyle = '#3b2412'; b.font = '13px Lilita One, sans-serif'; b.fillText('BANDE-', x0 + 71, BTOP + 65);
+    b.fillStyle = '#f5e6c8'; b.fillRect(x0 + 44, BTOP + 50, 54, 20); b.fillStyle = '#3b2412'; b.font = '13px Lilita One, sans-serif'; b.fillText('GROSSE', x0 + 71, BTOP + 65);
     b.fillStyle = '#f5e6c8'; b.fillRect(x0 + 44, BTOP + 72, 54, 18); b.fillStyle = '#3b2412'; b.font = '9px Lilita One, sans-serif'; b.fillText('RAFFINERIE', x0 + 71, BTOP + 85);
   }
 }
@@ -421,7 +421,7 @@ function tap(x, y, vx, fromDrag) {
     const c = chipAt(vx);
     if (c === 'M') { camX = clampCam((vx - 156) / (VW - 312) * WW - VW / 2); return; }
     const b = c === 'L' ? buyers[0] : buyers[1];
-    if (selWag) { sendWag(selWag, { t: 'buy', b }, true); selWag = null; sfx.click(); toast('🐴 Wagen fährt zum ' + (c === 'L' ? 'Kräuter-Kontor' : 'Bande-Raffinerie')); return; }
+    if (selWag) { sendWag(selWag, { t: 'buy', b }, true); selWag = null; sfx.click(); toast('🐴 Wagen fährt zum ' + (c === 'L' ? 'Handelskontor' : 'Große Raffinerie')); return; }
     camX = clampCam(b.x - VW / 2); return;
   }
   if (tool === 'rig') return placeRig(x, y);
@@ -440,7 +440,7 @@ function tap(x, y, vx, fromDrag) {
   if (r) return rigPanel(r);
   if (y > ROAD && y < GROUND + 60) { const pl = plotAt(x); if (pl && pl.own !== 0) return plotPanel(pl); }
   const b = hitBuyer(x, y);
-  if (b) toast((b.side === 'L' ? 'Kräuter-Kontor' : 'Bande-Raffinerie') + ' zahlt ' + b.p.toFixed(2).replace('.', ',') + ' $ pro Fass');
+  if (b) toast((b.side === 'L' ? 'Handelskontor' : 'Große Raffinerie') + ' zahlt ' + b.p.toFixed(2).replace('.', ',') + ' $ pro Fass');
 }
 
 function placeRig(x, y) {
@@ -762,7 +762,7 @@ function update(dt) {
 function priceEvent() {
   const b = buyers[Math.random() < .5 ? 0 : 1], up = Math.random() < .55;
   b.ev = up ? 1.6 : .6; b.evT = MONTH_LEN;
-  const n = b.side === 'L' ? 'Kräuter-Kontor' : 'Bande-Raffinerie';
+  const n = b.side === 'L' ? 'Handelskontor' : 'Große Raffinerie';
   toast(up ? '📈 ' + n + ' zahlt diesen Monat extra!' : '📉 ' + n + ': Preissturz!');
 }
 
@@ -876,7 +876,7 @@ function drawChips(now) {
     g.fillStyle = 'rgba(26,15,6,.86)'; rr2(x, 4, w, CHIP - 8, 9); g.fill();
     g.strokeStyle = selWag ? `rgba(255,213,79,${.6 + .4 * Math.sin(now * 6)})` : best ? '#ffd54f' : '#6b4226'; g.lineWidth = 2; g.stroke();
     g.font = '10px Lilita One, sans-serif'; g.textAlign = L ? 'left' : 'right'; g.fillStyle = '#ffcc80';
-    g.fillText(L ? '◀ KRÄUTER-KONTOR' : 'RAFFINERIE ▶', L ? x + 8 : x + w - 8, 17);
+    g.fillText(L ? '◀ HANDELSKONTOR' : 'RAFFINERIE ▶', L ? x + 8 : x + w - 8, 17);
     g.font = '19px Lilita One, sans-serif'; g.fillStyle = best ? '#ffd54f' : '#fff';
     g.fillText('$' + b.p.toFixed(2).replace('.', ','), L ? x + 8 : x + w - 8, 38);
     const h = b.hist; if (h.length > 1) {
@@ -1023,7 +1023,7 @@ function endYear() {
     <table class="rank">${rows.map((r, i) => `<tr><td>${['🥇', '🥈', '🥉'][i]} <span style="color:${r[2]}">${r[0]}</span></td><td>${fmt(r[1])}</td></tr>`).join('')}</table>
     <div class="stat">Restöl (halber Preis): <b>${fmt(restVal)}</b> · Land zurück: <b>${fmt(land)}</b><br>Gewinn: <b style="color:${profit >= 0 ? '#c8f7a8' : '#ff8a65'}">${fmt(profit)}</b> / Ziel ${fmt(goal(G))}</div>
     ${newG ? `<h3 class="ol">🗺️ Neues Gebiet frei: ${gebName(G + 1)}</h3>` : ''}
-    <p>${gain > 0 ? '+' + fmt(gain) + ' wandern in die Bande-Kasse – im Saloon kaufst du damit dauerhafte Upgrades.' : 'Kein Gewinn – diesmal nichts für die Kasse.'}</p>
+    <p>${gain > 0 ? '+' + fmt(gain) + ' wandern in die Firmenkasse – im Saloon kaufst du damit dauerhafte Upgrades.' : 'Kein Gewinn – diesmal nichts für die Kasse.'}</p>
     <div class="row"><button class="btn" id="sal">🤠 Zum Saloon</button></div>`);
   $('sal').onclick = menu;
 }
@@ -1044,7 +1044,7 @@ function menu() {
     ups += `<button class="up ${mx ? 'max' : S.kasse < c ? 'no' : ''}" data-u="${u[0]}">${u[1]} ${u[2]}<small>${u[3](l)}${!mx ? '<br>→ ' + u[3](l + 1) : ''}</small><span class="c">${mx ? 'MAX' : fmt(c)}</span></button>`;
   }
   showOv(`<h1 class="ol">Ölrausch</h1>
-    <div class="kasse ol">Bande-Kasse: ${fmt(S.kasse)}</div>
+    <div class="kasse ol">Firmenkasse: ${fmt(S.kasse)}</div>
     <div class="gb">${gb}</div>
     <div class="row"><button class="btn" id="go">▶ Jahr starten</button><button class="btn b2" id="how">❓ So geht's</button></div>
     <h3 class="ol">🤠 Saloon – dauerhafte Upgrades</h3>

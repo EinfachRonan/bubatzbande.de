@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#12113a">
-<title>Spieleschmiede · v0.2</title>
+<title>Spieleschmiede · v0.3</title>
 <script src="../bb.js?v=20261203f"></script>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -162,8 +162,8 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer}
 </div>
 <script>
 'use strict';
-// ================= Spieleschmiede v0.1 – Studio-Sim nach dem Vorbild von Game Dev Story =================
-const VER = '0.2', KEY = 'st_save', CLOUD = 'st';
+// ================= Spieleschmiede v0.3 – Studio-Sim nach dem Vorbild von Game Dev Story =================
+const VER = '0.3', KEY = 'st_save', CLOUD = 'st';
 const $ = id => document.getElementById(id);
 const R = (a, b) => a + Math.random() * (b - a);
 const RI = (a, b) => Math.floor(R(a, b + 1));
@@ -180,15 +180,15 @@ const GENRES = [
   ['Jump\'n\'Run', 8], ['Sport', 8], ['Rollenspiel', 12], ['Simulation', 12], ['Shooter', 15], ['Strategie', 15], ['Horror', 20], ['Musik', 18], ['Kampfspiel', 14], ['Open World', 40]
 ];
 const THEMES = [
-  ['Ninja', 0], ['Weltraum', 0], ['Piraten', 0], ['Kräuter', 0],
+  ['Ninja', 0], ['Weltraum', 0], ['Piraten', 0], ['Garten', 0],
   ['Zombies', 6], ['Mittelalter', 6], ['Detektiv', 8], ['Kochen', 6], ['Roboter', 8], ['Dinosaurier', 8], ['Schule', 6], ['Liebe', 10], ['Mafia', 12], ['Fußball', 8], ['Pferde', 6], ['Magie', 12], ['Döner', 10], ['Aliens', 14], ['Wikinger', 12], ['Hacker', 16]
 ];
 // Super-Kombis (3) und gute (2); der Rest wird gemischt
 const COMBO = {
   'Action|Ninja': 3, 'Shooter|Zombies': 3, 'Horror|Zombies': 3, 'Shooter|Weltraum': 3, 'Abenteuer|Piraten': 3, 'Simulation|Kochen': 3, 'Rollenspiel|Magie': 3,
-  'Strategie|Mittelalter': 3, 'Jump\'n\'Run|Dinosaurier': 3, 'Puzzle|Detektiv': 3, 'Sport|Fußball': 3, 'Simulation|Pferde': 3, 'Simulation|Kräuter': 3, 'Kampfspiel|Ninja': 3,
+  'Strategie|Mittelalter': 3, 'Jump\'n\'Run|Dinosaurier': 3, 'Puzzle|Detektiv': 3, 'Sport|Fußball': 3, 'Simulation|Pferde': 3, 'Simulation|Garten': 3, 'Kampfspiel|Ninja': 3,
   'Musik|Liebe': 3, 'Open World|Mafia': 3, 'Rennspiel|Weltraum': 2, 'Abenteuer|Detektiv': 2, 'Action|Roboter': 2, 'Rollenspiel|Wikinger': 2, 'Strategie|Aliens': 3,
-  'Simulation|Döner': 3, 'Puzzle|Hacker': 2, 'Action|Hacker': 3, 'Horror|Schule': 2, 'Abenteuer|Liebe': 2, 'Jump\'n\'Run|Kräuter': 2, 'Open World|Wikinger': 2,
+  'Simulation|Döner': 3, 'Puzzle|Hacker': 2, 'Action|Hacker': 3, 'Horror|Schule': 2, 'Abenteuer|Liebe': 2, 'Jump\'n\'Run|Garten': 2, 'Open World|Wikinger': 2,
   'Rennspiel|Mafia': 2, 'Kampfspiel|Roboter': 2, 'Rollenspiel|Mittelalter': 2, 'Sport|Pferde': 2, 'Horror|Aliens': 2, 'Shooter|Aliens': 2,
   'Sport|Zombies': 0, 'Horror|Liebe': 0, 'Musik|Zombies': 0, 'Kochen|Shooter': 0, 'Puzzle|Fußball': 0, 'Rennspiel|Kochen': 0
 };
@@ -208,7 +208,7 @@ const PLATS = [
   { id: 'tmf', n: 'Taschenmeister Farbe', ic: '🌈', a: 10, b: 18, pk: 13, u: 1600, fee: 70000, likes: ['Puzzle', 'Rollenspiel', 'Musik'] },
   { id: 'wf', n: 'Wischfon', ic: '📱', a: 13, b: 99, pk: 99, u: 900, gr: 260, fee: 40000, likes: ['Puzzle', 'Simulation', 'Musik', 'Sport'] },
   { id: 'ks', n: 'Klotzstation', ic: '⬛', a: 12, b: 24, pk: 17, u: 3200, fee: 160000, likes: ['Shooter', 'Action', 'Sport', 'Open World'] },
-  { id: 'bx', n: 'Bubatz-Box', ic: '🟩', a: 15, b: 99, pk: 21, u: 3800, fee: 220000, likes: ['Open World', 'Shooter', 'Horror', 'Rennspiel'] }
+  { id: 'bx', n: 'Pixel-Box', ic: '🟩', a: 15, b: 99, pk: 21, u: 3800, fee: 220000, likes: ['Open World', 'Shooter', 'Horror', 'Rennspiel'] }
 ];
 const SIZES = [
   { n: 'Klein', w: 10, cost: 4000, y: 1, d: 'Schnell fertig, kleiner Preis' },
@@ -240,7 +240,7 @@ const HIRE = [
   { n: 'Headhunter', ic: '🕵️', c: 180000, t: 3 }
 ];
 const OFFICES = [{ n: 'Garage', desks: 4, c: 0 }, { n: 'Kleines Büro', desks: 6, c: 250000 }, { n: 'Studio-Loft', desks: 8, c: 1500000 }];
-const JOBTPL = ['Kassensystem für eine Dönerbude', 'Webseite für den Kräuterladen', 'Lernspiel für die Volkshochschule', 'Werbespiel für eine Limo-Marke', 'Banking-App testen', 'Fahrschul-Simulator', 'Speisekarten-App', 'Messestand-Animation', 'Bugfixing für ein fremdes Studio', 'Handy-Klingeltöne komponieren', 'Logo-Animation für die Stadtwerke', 'Kiosk-Bestellsystem'];
+const JOBTPL = ['Kassensystem für eine Dönerbude', 'Webseite für den Blumenladen', 'Lernspiel für die Volkshochschule', 'Werbespiel für eine Limo-Marke', 'Banking-App testen', 'Fahrschul-Simulator', 'Speisekarten-App', 'Messestand-Animation', 'Bugfixing für ein fremdes Studio', 'Handy-Klingeltöne komponieren', 'Logo-Animation für die Stadtwerke', 'Kiosk-Bestellsystem'];
 const RIVALS = ['Laser-Larry', 'Turbo-Toni', 'Ritter Rost', 'Weltraum-Willi', 'Mega Moped', 'Kommissar Kuller', 'Pixel-Party', 'Super Schnecke', 'Panzer-Paul', 'Drachenfeuer', 'Blechbüchsen-Bande', 'Rakete Rudi'];
 
 // ---------- Spielstand ----------
@@ -257,7 +257,7 @@ function fresh() {
   st[0].n = 'Du (Chef)'; st[0].boss = 1; st[0].sal = 0; st[0].p += 6; st[0].s += 4; st[0].look = { sk: 1, hr: 1, hs: 3, sh: 2 };
   return {
     v: 1, y: 1, mo: 0, wk: 0, money: 60000, fans: 0, ideas: 3, hype: 0, studio: 'Spieleschmiede', office: 0,
-    staff: st, lic: { pc: 1 }, gU: ['Action', 'Puzzle', 'Abenteuer', 'Rennspiel'], tU: ['Ninja', 'Weltraum', 'Piraten', 'Kräuter'],
+    staff: st, lic: { pc: 1 }, gU: ['Action', 'Puzzle', 'Abenteuer', 'Rennspiel'], tU: ['Ninja', 'Weltraum', 'Piraten', 'Garten'],
     known: {}, games: [], dev: null, job: null, trend: { g: 'Puzzle', t: 'Weltraum' }, awards: [], debt: 0, lastCombo: '', news: [], done20: 0, speed: 1, t: Date.now()
   };
 }
@@ -266,12 +266,14 @@ function save(now) {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
   try { if (cloudReady && window.BB && BB.loggedIn && BB.cloud) BB.cloud.put(CLOUD, S, now); } catch (e) {}
 }
-function load() { try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.v === 1) return j; } catch (e) {} return null; }
+// Thema hieß früher anders: alte Spielstände umschreiben
+const neu = j => j && JSON.parse(JSON.stringify(j).replace(/Kräuter/g, 'Garten').replace(/Bubatz-Box/g, 'Pixel-Box'));
+function load() { try { const j = neu(JSON.parse(localStorage.getItem(KEY) || 'null')); if (j && j.v === 1) return j; } catch (e) {} return null; }
 let cloudReady = false;
 async function cloudLoad() {
   try {
     if (!(window.BB && BB.loggedIn && BB.cloud)) { cloudReady = true; return; }
-    const c = await Promise.race([BB.cloud.get(CLOUD), new Promise(r => setTimeout(() => r(null), 6000))]);
+    const c = await Promise.race([BB.cloud.get(CLOUD).then(neu), new Promise(r => setTimeout(() => r(null), 6000))]);
     if (c && c.v === 1 && (!S || (c.t || 0) > (S.t || 0))) { S = c; ui(); toast('☁️ Spielstand aus dem Konto geladen'); }
   } catch (e) {}
   cloudReady = true; save(true);
@@ -704,7 +706,7 @@ const adFans = a => Math.round(a.f * Math.pow(1.15, S.y - 1));
 const mainStat = s => ['p', 's', 'g', 't'].sort((a, b) => s[b] - s[a])[0];
 const statName = k => ({ p: 'Programm', s: 'Szenario', g: 'Grafik', t: 'Sound' })[k];
 function autoName(g, t) {
-  const A = { Ninja: 'Ninja', Weltraum: 'Galaxie', Piraten: 'Piraten', Kräuter: 'Kräuter', Zombies: 'Zombie', Mittelalter: 'Ritter', Detektiv: 'Detektiv', Kochen: 'Koch', Roboter: 'Robo', Dinosaurier: 'Dino', Schule: 'Pausenhof', Liebe: 'Herzklopf', Mafia: 'Paten', Fußball: 'Kicker', Pferde: 'Pony', Magie: 'Zauber', Döner: 'Döner', Aliens: 'Alien', Wikinger: 'Wikinger', Hacker: 'Code' };
+  const A = { Ninja: 'Ninja', Weltraum: 'Galaxie', Piraten: 'Piraten', Garten: 'Garten', Zombies: 'Zombie', Mittelalter: 'Ritter', Detektiv: 'Detektiv', Kochen: 'Koch', Roboter: 'Robo', Dinosaurier: 'Dino', Schule: 'Pausenhof', Liebe: 'Herzklopf', Mafia: 'Paten', Fußball: 'Kicker', Pferde: 'Pony', Magie: 'Zauber', Döner: 'Döner', Aliens: 'Alien', Wikinger: 'Wikinger', Hacker: 'Code' };
   const B = { Action: ['Krawall', 'Fäuste', 'Chaos'], Puzzle: ['Rätsel', 'Knobel', 'Klötzchen'], Abenteuer: ['Abenteuer', 'Reise', 'Geheimnis'], Rennspiel: ['Rennen', 'Raser', 'Turbo'], 'Jump\'n\'Run': ['Hüpfer', 'Sprung', 'Lauf'], Sport: ['Liga', 'Pokal', 'Meister'], Rollenspiel: ['Saga', 'Legenden', 'Chroniken'], Simulation: ['Manager', 'Tycoon', 'Simulator'], Shooter: ['Feuer', 'Strike', 'Kommando'], Strategie: ['Imperium', 'Taktik', 'Eroberer'], Horror: ['Albtraum', 'Schrecken', 'Nacht'], Musik: ['Beat', 'Disco', 'Rhythmus'], Kampfspiel: ['Duell', 'Arena', 'Kampf'], 'Open World': ['Stadt', 'Welt', 'Freiheit'] };
   let n = (A[t] || t) + '-' + pick(B[g] || ['Spiel']);
   const same = S.games.filter(x => x.n.replace(/ \d+$/, '') === n).length;

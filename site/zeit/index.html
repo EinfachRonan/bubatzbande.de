@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#120d1c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Zeitenkrieg · v0.4</title>
+<title>Zeitenkrieg · v0.5</title>
 <script src="../bb.js?v=20261203f"></script>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -112,7 +112,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 
 <div class="ov" id="start">
   <div class="card">
-    <span class="tag">BETA · v0.4</span>
+    <span class="tag">BETA · v0.5</span>
     <h1>ZEITENKRIEG</h1>
     <p>Bilde deine Truppen aus, bau Türme und reiß die feindliche Festung ein. Besiegte Gegner bringen Gold und XP – mit genug XP steigst du ins nächste Zeitalter auf. ⬆ wertet eine Einheit auf. Wisch übers Schlachtfeld zum Scrollen.</p>
     <div class="dif">
@@ -144,7 +144,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 
 <script>
 'use strict';
-const VERSION = '0.4';
+const VERSION = '0.5';
 const $ = id => document.getElementById(id);
 const cv = $('cv'), cx = cv.getContext('2d');
 const mini = $('mini'), mx = mini.getContext('2d');
@@ -155,7 +155,7 @@ let GY = 430, VW = 960, camX = 0;             // Boden-Linie (passt sich an die 
 /* ---------- Bilder ---------- */
 const IM = {};
 // Figuren, die im Bild falsch herum schauen (Helden sollen nach rechts, Gegner nach links schauen)
-const FLIP = new Set(['e_prophet']);
+const FLIP = new Set(['e_prophet', 'e_colossus', 'e_knight', 'w3a']);
 function img(n) { if (!IM[n]) { const i = new Image(); i.src = 'img/' + n + '.png'; IM[n] = i; } return IM[n]; }
 
 /* ---------- Werte ---------- */
@@ -202,9 +202,9 @@ const TW = [ // 0 = schnell, 1 = Flächenschaden, 2 = Weitschuss
 ];
 const BASEUP = { max: 3, base: 300 };                // Burgausbau
 const DIFF = [
-  { n: 'Leicht', esp: 120, wave: 120, catchUp: 90, mul: 0.75, elite: 260, ages: [330, 700, 1100, 1550] },
-  { n: 'Normal', esp: 90, wave: 95, catchUp: 65, mul: 0.88, elite: 180, ages: [250, 560, 900, 1260] },
-  { n: 'Schwer', esp: 55, wave: 70, catchUp: 25, mul: 1.15, elite: 110, ages: [190, 430, 720, 1020] }
+  { n: 'Leicht', esp: 120, wave: 120, catchUp: 90, mul: 0.6, elite: 260, tire: 60, tireK: .14, ages: [330, 700, 1100, 1550] },
+  { n: 'Normal', esp: 90, wave: 95, catchUp: 65, mul: 0.7, elite: 180, tire: 120, tireK: .10, ages: [250, 560, 900, 1260] },
+  { n: 'Schwer', esp: 55, wave: 70, catchUp: 25, mul: 0.92, elite: 110, tire: 240, tireK: .07, ages: [190, 430, 720, 1020] }
 ];
 function stat(type, age, up) {
   const b = T[type], k = up ? UPM : 1;
@@ -466,10 +466,15 @@ function updAI(dt) {
     banner('Der Feind erreicht: ' + AGES[G.eAge].n);
   }
   const ramp = 6.2 + Math.min(G.t, 900) / 60 * .6 + Math.max(0, G.t - 900) / 60 * .35;
-  G.eBud += dt * C[G.eAge] * ramp * D.mul;
+  // Endspiel: Bist du lange genug im letzten Zeitalter, gehen dem Feind langsam die Kräfte aus (kein ewiges Patt)
+  if (G.age === 4) G.lastT = (G.lastT || 0) + dt;
+  const tired = Math.max(0, (G.lastT || 0) - D.tire);
+  if (tired > 0 && !G.tiredMsg) { G.tiredMsg = 1; banner('Der Feind wird schwächer – Angriff!'); }
+  const pow = D.mul * Math.max(.35, 1 - tired / 60 * D.tireK);
+  G.eBud += dt * C[G.eAge] * ramp * pow;
   G.eSpawnCd -= dt;
   G.wave = (G.wave || 0) + dt;
-  if (G.wave >= D.wave) { G.wave = 0; G.eBud += C[G.eAge] * ramp * D.mul * 22; banner('⚔ Sturmwelle!'); }
+  if (G.wave >= D.wave) { G.wave = 0; G.eBud += C[G.eAge] * ramp * pow * 22; banner('⚔ Sturmwelle!'); }
   if (!G.eNext) {
     const r = Math.random(), opts = AGES[G.eAge].f.map(f => f[0]);
     const rich = G.eBud > stat('t', G.eAge).cost * 4;

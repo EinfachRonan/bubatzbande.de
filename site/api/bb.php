@@ -312,7 +312,7 @@ $SECRET = [
   hash('sha256', 'bbcode:424') => ['g' => 'hw', 'name' => 'Höhlenwacht', 'v' => '1.7', 'url' => 'wacht/'],
   hash('sha256', 'bbcode:222') => ['g' => 'kk', 'name' => 'Kronen-Kapitalist', 'v' => '0.8', 'url' => 'kapital/'],
   hash('sha256', 'bbcode:666') => ['g' => 'kl', 'name' => 'Station 666', 'v' => '0.6', 'url' => 'klinik/'],
-  hash('sha256', 'bbcode:0000') => ['g' => 'zk', 'name' => 'Zeitenkrieg', 'v' => '0.4', 'url' => 'zeit/'],
+  hash('sha256', 'bbcode:0000') => ['g' => 'zk', 'name' => 'Zeitenkrieg', 'v' => '0.5', 'url' => 'zeit/'],
   hash('sha256', 'bbcode:187') => ['g' => 'sl', 'name' => 'Steinschleuder', 'v' => '0.5', 'url' => 'schleuder/'],
   hash('sha256', 'bbcode:777') => ['g' => 'bt', 'name' => 'Gartenwacht', 'v' => '0.1', 'url' => 'beet/'],
   hash('sha256', 'bbcode:78052') => ['g' => 'bw', 'name' => 'Bollwerk', 'v' => '0.5', 'url' => 'bollwerk/'],

@@ -395,7 +395,7 @@ function renderPanel(){
       <button class="btn herb ${gn?'':'no'}" data-a="asc">${gn?'Rückzug (+'+gn+')':'ab Stufe 40'}</button></div>`;
     TAL.forEach(T=>{const l=S.tal[T.id],mx=T.max&&l>=T.max,c=talCost(T,l);
       h+=`<div class="row"><div class="info"><div class="t">${T.n} <em>Stufe ${l}</em></div><div class="d">${T.d(l)}${mx?'':' → <b>'+T.d(l+1)+'</b>'}</div></div>
-      <button class="btn herb buy ${!mx&&S.cores>=c?'':'no'}" data-a="t_${T.id}">${mx?'Max':'🌿 '+c}</button></div>`;});
+      <button class="btn herb buy ${!mx&&S.cores>=c?'':'no'}" data-a="t_${T.id}">${mx?'Max':'💠 '+c}</button></div>`;});
   }
   $('panel').innerHTML=h;
   $('panel').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a));

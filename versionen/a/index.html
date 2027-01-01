@@ -98,6 +98,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:36px;border:0;border-radiu
 #setup{position:absolute;inset:0;background:#0000a8;color:#fff;font:clamp(23px,2vw,30px)/1.15 DOS,monospace;cursor:default;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}#setup h2{margin:0 0 12px;font:inherit;text-align:center;color:#ffff54}
 #setup .mitte{flex:1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);border:6px double #c8c8c8;min-height:0;overflow-y:auto}#setup .mitte>div{padding:14px}#setup .mitte>p{margin:0;padding:18px;border-left:2px solid #c8c8c8;color:#ffff54}
 #setup button{display:flex;width:100%;gap:12px;background:none;border:0;color:#ffff54;font:inherit;text-align:left;padding:8px 10px;min-height:46px;cursor:pointer;align-items:center}#setup button span{flex:1}#setup button b{font-weight:400;color:#fff}#setup button.da{background:#a80000;color:#fff}#setup button:focus-visible{outline:0}#setup .unten{display:flex;flex-wrap:wrap;gap:4px 28px;padding-top:12px;color:#c8c8c8}
+.gl{text-shadow:-3px 0 #ff3fa4,3px 0 #2fe6ff}
 #lg{position:absolute;inset:0;background:#1b1740}#lg canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}#lg div{position:absolute;left:0;right:0;top:40%;transform:translateY(-50%);text-align:center;color:#fff;font:700 clamp(54px,12vw,124px)/.9 MS;text-shadow:4px 4px 0 #0b0a26}#lg div svg{display:block;width:clamp(104px,17vw,168px);margin:0 auto 14px;filter:drop-shadow(5px 5px 0 #0b0a26)}#lg small{display:block;font:22px/1.2 MS;margin-top:18px;text-shadow:2px 2px 0 #0b0a26}
 #lg p{position:absolute;left:0;right:0;bottom:0;height:20px;margin:0;background:repeating-linear-gradient(90deg,#000080 0 40px,#1f4fc0 40px 80px,#63a8ff 80px 120px,#1f4fc0 120px 160px) 0 0/160px 100%}
 #aus{display:grid;place-items:center;text-align:center;color:#ff9a1f;font:700 clamp(28px,5vw,48px)/1.25 MS;padding:24px;cursor:pointer}#aus small{display:block;font:22px/1.3 MS;color:#a86a20;margin-top:22px}
@@ -138,7 +139,7 @@ body .bb-toasts{bottom:calc(var(--tb) + 14px)}body .bb-toasts.top{bottom:auto}bo
 </head>
 <body>
 <canvas id="wp" width="320" height="200" aria-hidden="true"></canvas>
-<div id="boot" aria-hidden="true"><div id="bios"></div><div id="lg" hidden><canvas id="lgC" width="320" height="200"></canvas><div><span id="lgI"></span>%OS%<small>Gute Spiele. Schlechte Verlierer.</small></div><p></p></div></div>
+<div id="boot" aria-hidden="true"><div id="bios"></div><div id="lg" hidden><canvas id="lgC" width="320" height="200"></canvas><div><span id="lgI"></span><span class="gl">%OS%</span><small>Gute Spiele. Schlechte Verlierer.</small></div><p></p></div></div>
 <main class="desk" id="desk"><nav class="ic" id="ap" aria-label="Programme"></nav><nav class="ic" id="sp" aria-label="Spiele"></nav></main>
 <section class="w up fl" id="wSpiel" data-t="Spiel" role="dialog" aria-label="Spiel" style="--b:640px" hidden><h2><span id="ti"></span></h2>
   <a class="dn sc" id="go1"><img id="im" alt=""><h1 id="na"></h1><em id="bd"></em></a>
@@ -374,7 +375,7 @@ async function hoch(){
   const skip=e=>{if(e&&e.target.closest&&e.target.closest('[data-setup]'))setup=true;weg=true;wecker&&wecker()},taste=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();if(e.key==='Delete'||e.key==='F2')setup=true;skip()};
   $('boot').addEventListener('click',skip);addEventListener('keydown',taste);
   const b=B(),d=new Date(),tou=matchMedia('(pointer:coarse)').matches,mhz=turbo?66:33;
-  bi.innerHTML=`<div class="kopf">${LOGO}<div><b>Daddel Modular BIOS v6.00</b>\nCopyright (C) 1998-${d.getFullYear()} %NAME%</div><div class="led"><span id="led">${seg(mhz)}</span>MHz</div></div><div id="bz" class="cur"></div><div class="fuss"><span>${tou?'<b>Tippen</b> zum Überspringen':'<b>ENTF</b> öffnet das Setup, <b>jede andere Taste</b> überspringt'}\n${d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})}-i440BX-DK98-0016</span><button data-setup>Setup</button></div>`;
+  bi.innerHTML=`<div class="kopf">${LOGO}<div><b>Glitch Modular BIOS v6.00</b>\nCopyright (C) 1998-${d.getFullYear()} %NAME%</div><div class="led"><span id="led">${seg(mhz)}</span>MHz</div></div><div id="bz" class="cur"></div><div class="fuss"><span>${tou?'<b>Tippen</b> zum Überspringen':'<b>ENTF</b> öffnet das Setup, <b>jede andere Taste</b> überspringt'}\n${d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})}-i440BX-DK98-0016</span><button data-setup>Setup</button></div>`;
   const z=$('bz');let txt='';const zeig=t=>{z.innerHTML=txt+t},zeile=t=>{txt+=t+'\n';zeig('')};
   await wart(420);PIEP();
   zeile('Hauptprozessor : <b>DX2 mit 66 MHz</b>');await wart(200);if(!turbo)$('led').innerHTML=seg(66);

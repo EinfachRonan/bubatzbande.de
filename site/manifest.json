@@ -1,12 +1,12 @@
 {
-  "name": "Bubatzbande",
-  "short_name": "Bubatzbande",
-  "description": "Die Spieleseite der Bubatzbande",
+  "name": "Glitchkeller",
+  "short_name": "Glitchkeller",
+  "description": "Viele kleine Spiele für Handy und PC",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0b0d12",
-  "theme_color": "#0b0d12",
+  "background_color": "#1b1740",
+  "theme_color": "#1b1740",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }

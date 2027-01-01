@@ -2,7 +2,7 @@
    Einbinden mit <script src="../bb.js"></script>, dann window.BB nutzen. */
 (function () {
   'use strict';
-  const SEITE = 'Daddelkiste'; // Name der Seite, gesetzt von scripts/version.py
+  const SEITE = 'Glitchkeller'; // Name der Seite, gesetzt von scripts/version.py
   const ROOT = new URL('.', document.currentScript ? document.currentScript.src : location.href).href;
   const API = ROOT + 'api/bb.php';
   const IMG = k => ROOT + 'start/av/' + k + '.png';

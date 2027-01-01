@@ -65,7 +65,7 @@ const art = g => ARTEN.includes(g.art) ? g.art : 'Mehr';
 // SHOT = beide da, KLEIN = nur klein (groß kommt dann das Startbild). Ohne Eintrag lädt überall das große Startbild, das kostet am Handy viel Speicher
 const SHOT = ['ernte', 'mm', 'drill', 'schach', 'kh'];
 const KLEIN = ['bw', 'kk', 'runner', 'wb', 'sf', 'kz', 'uf', 'sm', 'kr', 'wk', 'ol', 'kg', 'st', 'fb', 'bt', 'sl', 'zk', 'kl', 'kt', 'hl', 'hw', 'ks'];
-const klein = g => SHOT.includes(g.k) || KLEIN.includes(g.k) ? `start/${g.k}.webp?v=5` : g.img, gross = g => SHOT.includes(g.k) ? `start/${g.k}-g.webp?v=5` : g.img;
+const klein = g => SHOT.includes(g.k) || KLEIN.includes(g.k) ? `start/${g.k}.webp?v=6` : g.img, gross = g => SHOT.includes(g.k) ? `start/${g.k}-g.webp?v=6` : g.img;
 // Neue Spiele: 7 Tage lang „Neu“ und ganz oben, das neueste zuerst
 const REL_TAGE = 7;
 const relT = g => g && g.rel ? new Date(g.rel + 'T00:00:00').getTime() : 0;

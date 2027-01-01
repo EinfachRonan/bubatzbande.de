@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Münz-Mühle · v2.2</title>
 <script src="../bb.js?v=20261203f"></script>
-<script src="bande.js?v=1"></script>
+<script src="helden.js?v=1"></script>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -87,7 +87,7 @@ canvas{display:block;image-rendering:pixelated;touch-action:none}
     <div class="goal"><b>ZIEL</b><div class="bar px"><i id="barI"></i><span id="barT">0 / 5000</span></div></div>
     <div class="money px"><span id="mon">0</span><div class="bill"></div></div>
   </header>
-  <div id="sub"><div id="lvl">STUFE 1</div><div class="tb"><button class="sb" id="bBande">BANDE</button><button id="gear" aria-label="Einstellungen">⚙️</button></div></div>
+  <div id="sub"><div id="lvl">STUFE 1</div><div class="tb"><button class="sb" id="bBande">HELFER</button><button id="gear" aria-label="Einstellungen">⚙️</button></div></div>
   <div id="stage"><canvas id="cv"></canvas></div>
   <div id="hint">ERREICHE DAS ZIEL!</div>
   <div id="shop">
@@ -107,7 +107,7 @@ const TIERS = [
   { n: 'GOLD', c: '#ffc62b' }, { n: 'PLATIN', c: '#e8f0f2' }, { n: 'JADE', c: '#5fbf8a' }, { n: 'SMARAGD', c: '#2fd6a0' },
   { n: 'TOPAS', c: '#ffa53b' }, { n: 'RUBIN', c: '#ff4d6a' }, { n: 'SAPHIR', c: '#4a86ff' }, { n: 'AMETHYST', c: '#b066ff' },
   { n: 'OPAL', c: '#ffd6f0' }, { n: 'DIAMANT', c: '#c8f4ff' }, { n: 'OBSIDIAN', c: '#5b4a8a' }, { n: 'MONDSTEIN', c: '#b9c8ff' },
-  { n: 'SONNENSTEIN', c: '#ff7b2b' }, { n: 'NEBULA', c: '#d04bff' }, { n: 'KOSMOS', c: '#ff8fe0' }, { n: 'BUBATZ', c: '#7bea4f' }
+  { n: 'SONNENSTEIN', c: '#ff7b2b' }, { n: 'NEBULA', c: '#d04bff' }, { n: 'KOSMOS', c: '#ff8fe0' }, { n: 'KRONE', c: '#fff07a' }
 ];
 const MAXT = TIERS.length - 1;
 const VAL = t => 4 * Math.pow(3, t);           // Geld pro Pad-Treffer
@@ -116,13 +116,13 @@ const PAD_ORDER = [4];                            // nur noch ein Pad unten
 const SAVE_KEY = 'mm_save_v1';
 const GG = 2.75, MG = 1.75; // Ziel wächst x2,75 pro Stufe, Einnahmen-Bonus x1,75 pro Stufe
 const goalAt = n => Math.round(5000 * Math.pow(GG, Math.min(n, 20) - 1) * Math.pow(2.3, Math.max(0, n - 20))); // ab Stufe 20 wächst das Ziel langsamer (x2,3)
-// Bande-Helfer (Marios Pixel-Figuren)
+// Helfer
 const HELP = [
-  { k: 'kobold', n: 'Kobold', cost: goalAt(10) * 0.5, st: 10, max: 10, d: l => `1 Minute lang doppelter Gewinn, Abklingzeit ${mmss(kobCD(l))}` },
-  { k: 'geist', n: 'Grauer Geist', cost: goalAt(20) * 0.5, st: 20, max: 10, d: l => `+${l * 15} % auf alle Einnahmen` },
-  { k: 'lg3', n: 'LG3', cost: goalAt(30) * 0.5, st: 30, max: 10, d: l => `Fusioniert alle ${f1(lgT(l))} s gratis zwei gleiche Münzen` },
-  { k: 'marwin', n: 'Marwin', cost: goalAt(40) * 0.5, st: 40, max: 10, d: l => `${l * 4} % Chance auf Krit-Treffer (x5)` },
-  { k: 'foku', n: 'Fokuhilamann', cost: goalAt(50) * 0.5, st: 50, max: 10, d: l => `Alle 60 s Goldrausch: ${f1(rushT(l))} s lang x3` }
+  { k: 'kobold', n: 'Knappe Falk', cost: goalAt(10) * 0.5, st: 10, max: 10, d: l => `1 Minute lang doppelter Gewinn, Abklingzeit ${mmss(kobCD(l))}` },
+  { k: 'geist', n: 'Schnitter Hagen', cost: goalAt(20) * 0.5, st: 20, max: 10, d: l => `+${l * 15} % auf alle Einnahmen` },
+  { k: 'lg3', n: 'Lehrling Timo', cost: goalAt(30) * 0.5, st: 30, max: 10, d: l => `Fusioniert alle ${f1(lgT(l))} s gratis zwei gleiche Münzen` },
+  { k: 'marwin', n: 'Schütze Robin', cost: goalAt(40) * 0.5, st: 40, max: 10, d: l => `${l * 4} % Chance auf Krit-Treffer (x5)` },
+  { k: 'foku', n: 'Händlerin Greta', cost: goalAt(50) * 0.5, st: 50, max: 10, d: l => `Alle 60 s Goldrausch: ${f1(rushT(l))} s lang x3` }
 ];
 const f1 = n => (Math.round(n * 10) / 10).toString().replace('.', ',');
 const kobT = l => Math.max(1.5, 8 - (l - 1) * 0.7), lgT = l => Math.max(6, 40 - (l - 1) * 3.6), rushT = l => 4 + (l - 1) * 1.5;
@@ -170,7 +170,6 @@ const SPR = TIERS.map((T, t) => {
     else {
       const a = Math.atan2(dy, dx), rs = (r - 2.5) * (0.5 + 0.22 * Math.cos(5 * (a + Math.PI / 2)));
       col = d < rs ? cols.emb : cols.face;
-      if (t === MAXT && Math.abs(dx) < 0.8 && dy > -1) col = mix(T.c, -0.5); // Blattstiel
       if (dx + dy < -(r - 2)) col = cols.hi;
     }
     x.fillStyle = col; x.fillRect(px, py, 1, 1);
@@ -508,7 +507,7 @@ function drawFx() {
   for (const f of floats) { ctx.globalAlpha = Math.min(1, f.life * 2); txt(f.txt, f.x, f.y, f.big ? 7 : 6, f.col || '#5dff6a'); }
   ctx.globalAlpha = 1;
 }
-const HIMG = {}; try { for (const k in (window.BANDE_SPR || {})) { const im = new Image(); im.src = BANDE_SPR[k]; HIMG[k] = im; } } catch (e) {}
+const HIMG = {}; try { for (const k in (window.HELDEN_SPR || {})) { const im = new Image(); im.src = HELDEN_SPR[k]; HIMG[k] = im; } } catch (e) {}
 const HPOS = { kobold: 113, geist: 133, lg3: 152, marwin: 170, foku: 187 };
 function drawHelpers() {
   // Sims oben rechts
@@ -568,7 +567,7 @@ function startMerge(p) {
 function helpers(dt) {
   for (const k in hAnim) hAnim[k] = Math.max(0, hAnim[k] - dt * 2.5);
   if (hl('kobold')) { HT.kobold += dt; if (HT.kobold >= kobCD(hl('kobold'))) { // Abklingzeit vorbei → 1 Minute x2
-    HT.kobold = 0; kobEnd = time + KOB_ON; hAnim.kobold = 1; floatsMsg('KOBOLD: x2 FÜR 1 MINUTE!'); blip(587, 0.25, 'triangle', 0.06);
+    HT.kobold = 0; kobEnd = time + KOB_ON; hAnim.kobold = 1; floatsMsg('KNAPPE: x2 FÜR 1 MINUTE!'); blip(587, 0.25, 'triangle', 0.06);
   } }
   if (hl('lg3')) { HT.lg3 += dt; if (HT.lg3 >= lgT(hl('lg3')) && !coins.some(c => c.st === 'merge')) {
     const p = mergePair(); if (p) { HT.lg3 = 0; startMerge(p); hAnim.lg3 = 1; floats.push({ x: 150, y: 26, txt: 'AUTO-FUSION', life: 1.2, col: '#7bea4f' }); }
@@ -611,7 +610,7 @@ function nextWorld() {
   const w = (S.world || 1) + 1, snd = S.snd, h = S.h;
   blip(523, 0.2, 'triangle', 0.07); setTimeout(() => blip(784, 0.2, 'triangle', 0.07), 150); setTimeout(() => blip(1046, 0.35, 'triangle', 0.07), 300);
   const W2 = WORLDS[(w - 1) % WORLDS.length];
-  showBox(`<h2>WELT ${w - 1} GESCHAFFT!</h2><p>Stufe ${MAXL} erreicht – du startest neu in<br><span style="color:#ffc62b;font-size:12px">WELT ${w} · ${W2.n}</span><br><br>Alle Einnahmen dort dauerhaft x${fmt(Math.pow(3, w - 1))}.<br>Geld, Münzen und Pad fangen wieder bei null an – die Bande bleibt bei dir.</p><button class="btn px" id="bNext">AB IN WELT ${w}</button>`);
+  showBox(`<h2>WELT ${w - 1} GESCHAFFT!</h2><p>Stufe ${MAXL} erreicht – du startest neu in<br><span style="color:#ffc62b;font-size:12px">WELT ${w} · ${W2.n}</span><br><br>Alle Einnahmen dort dauerhaft x${fmt(Math.pow(3, w - 1))}.<br>Geld, Münzen und Pad fangen wieder bei null an – deine Helfer bleiben bei dir.</p><button class="btn px" id="bNext">AB IN WELT ${w}</button>`);
   $('bNext').onclick = () => { const best = Math.max(S.best | 0, MAXL), top = S.top | 0, tot = S.total; S = newS(); S.snd = snd; S.world = w; S.h = h || {}; S.best = 1; S.top = top; S.total = tot; S.wbest = ((w - 1) * MAXL); coins = [mkCoin(0, true)]; floats = []; rings = []; hideBox(); applyWorld(); save(true); };
 }
 function applyWorld() {
@@ -622,7 +621,7 @@ function levelUp() {
   if (S.level >= MAXL) return nextWorld();
   const next = S.level + 1;
   blip(523, 0.15, 'triangle', 0.07); setTimeout(() => blip(659, 0.15, 'triangle', 0.07), 140); setTimeout(() => blip(784, 0.25, 'triangle', 0.07), 280);
-  showBox(`<h2>ZIEL ERREICHT!</h2><p>Stufe ${next} ist frei.<br>Alle Einnahmen jetzt x${Math.pow(MG, next - 1) < 1000 ? f1(Math.pow(MG, next - 1)) : fmt(Math.pow(MG, next - 1))}.${next % 10 === 0 ? '<br><span style="color:#ffc62b">Münzkauf gibt jetzt ' + TIERS[Math.min(MAXT - 1, Math.floor(next / 10))].n + '! Ältere Münzen werden verkauft.</span>' : ''}${next % 10 === 0 && HELP.find(H => H.st === next) ? '<br><span style="color:#7cf05a">Neu in der Bande: ' + HELP.find(H => H.st === next).n + '!</span>' : ''}<br>Neues Ziel: $${fmt(goalAt(next))}</p><button class="btn px" id="bNext">WEITER</button>`);
+  showBox(`<h2>ZIEL ERREICHT!</h2><p>Stufe ${next} ist frei.<br>Alle Einnahmen jetzt x${Math.pow(MG, next - 1) < 1000 ? f1(Math.pow(MG, next - 1)) : fmt(Math.pow(MG, next - 1))}.${next % 10 === 0 ? '<br><span style="color:#ffc62b">Münzkauf gibt jetzt ' + TIERS[Math.min(MAXT - 1, Math.floor(next / 10))].n + '! Ältere Münzen werden verkauft.</span>' : ''}${next % 10 === 0 && HELP.find(H => H.st === next) ? '<br><span style="color:#7cf05a">Neuer Helfer: ' + HELP.find(H => H.st === next).n + '!</span>' : ''}<br>Neues Ziel: $${fmt(goalAt(next))}</p><button class="btn px" id="bNext">WEITER</button>`);
   $('bNext').onclick = () => { S.level = next; S.earned = 0; S.best = Math.max(S.best | 0, S.level); hideBox(); sellLow(); save(true); };
 }
 $('gear').onclick = () => {
@@ -638,18 +637,18 @@ $('gear').onclick = () => {
     $('bYes').onclick = () => { const snd = S.snd; S = newS(); S.snd = snd; coins = [mkCoin(0, true)]; floats = []; rings = []; hideBox(); save(true); };
   };
 };
-// ---------- Bande- und Pad-Panel ----------
+// ---------- Helfer- und Pad-Panel ----------
 let panel = null, panelKey = '';
 function rowBtn(cost, can, lbl) { return `<button class="bb ${can ? 'on' : ''}" ${can ? '' : 'aria-disabled="true"'}>${lbl || '$' + fmt(cost)}</button>`; }
 function renderPanel() {
   if (!panel) return;
   let h = '', key = '', cans = [];
   if (panel === 'bande') {
-    h = '<h2>DIE BANDE</h2><p>Heuer die Bande an – jeder hilft auf seine Art. Alle 10 Stufen kommt ein neues Bandenmitglied dazu.</p>';
+    h = '<h2>DEINE HELFER</h2><p>Heuer Helfer an – jeder hilft auf seine Art. Alle 10 Stufen kommt ein neuer Helfer dazu.</p>';
     for (const H of HELP) {
       const l = hl(H.k), op = hOpen(H), maxed = l >= H.max, c = hCost(H, l), can = op && !maxed && S.money >= c;
       key += l + ',' + (op ? 1 : 0) + ';'; cans.push(can);
-      h += `<div class="row ${l ? '' : 'lock'}" data-h="${H.k}"><div class="pic">${BANDE_SPR && BANDE_SPR[H.k] ? `<img src="${BANDE_SPR[H.k]}" alt="">` : ''}</div><div class="inf"><div class="t">${H.n} ${l ? `<em>STUFE ${l}</em>` : ''}</div><div class="d">${H.d(Math.max(1, l + (l ? 0 : 1) - (l ? 0 : 0)))}${l && !maxed ? `<br><span style="color:#7cf05a">Nächste: ${H.d(l + 1)}</span>` : ''}</div></div>${!op ? rowBtn(0, false, 'AB STUFE ' + H.st) : maxed ? rowBtn(0, false, 'MAX') : rowBtn(c, can, l ? '' : 'HOLEN $' + fmt(c))}</div>`;
+      h += `<div class="row ${l ? '' : 'lock'}" data-h="${H.k}"><div class="pic">${HELDEN_SPR && HELDEN_SPR[H.k] ? `<img src="${HELDEN_SPR[H.k]}" alt="">` : ''}</div><div class="inf"><div class="t">${H.n} ${l ? `<em>STUFE ${l}</em>` : ''}</div><div class="d">${H.d(Math.max(1, l + (l ? 0 : 1) - (l ? 0 : 0)))}${l && !maxed ? `<br><span style="color:#7cf05a">Nächste: ${H.d(l + 1)}</span>` : ''}</div></div>${!op ? rowBtn(0, false, 'AB STUFE ' + H.st) : maxed ? rowBtn(0, false, 'MAX') : rowBtn(c, can, l ? '' : 'HOLEN $' + fmt(c))}</div>`;
     }
   } else {
     h = '<h2>PAD-UPGRADES</h2><p>Gelten für alle Pads. Ab Stufe 5 das erste, dann alle 10 Stufen ein neues.' + (padOpen() ? '' : '<br><span style="color:#ffc62b">Erst wenn alle 7 Pads gekauft sind.</span>') + '</p>';
@@ -681,7 +680,7 @@ function openPanel(w) { panel = w; panelKey = ''; $('ov').classList.add('show');
 function buyHelper(k) {
   const H = HELP.find(x => x.k === k), l = hl(k), c = hCost(H, l);
   if (!hOpen(H) || l >= H.max || S.money < c) return no();
-  S.money -= c; S.h[k] = l + 1; hAnim[k] = 1; HT[k] = 0; if (k === 'kobold') { kobEnd = time + KOB_ON; floatsMsg('KOBOLD: x2 FÜR 1 MINUTE!'); } blip(392, 0.12, 'triangle', 0.06); setTimeout(() => blip(523, 0.14, 'triangle', 0.06), 90);
+  S.money -= c; S.h[k] = l + 1; hAnim[k] = 1; HT[k] = 0; if (k === 'kobold') { kobEnd = time + KOB_ON; floatsMsg('KNAPPE: x2 FÜR 1 MINUTE!'); } blip(392, 0.12, 'triangle', 0.06); setTimeout(() => blip(523, 0.14, 'triangle', 0.06), 90);
   save(); renderPanel();
 }
 function buyPU(k) {

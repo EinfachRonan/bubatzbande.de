@@ -6,7 +6,7 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 const GESAMT = 1389211;   // Bytes von modelle.json, für den Ladebalken
 export async function ladeModelle(fortschritt) {
   // Figuren und Bewegungen stecken als Base64 in einer JSON-Datei, weil Artefakte keine .glb ausliefern
-  const r = await fetch('assets/modelle.json'); if (!r.ok) throw new Error('modelle.json ' + r.status);
+  const r = await fetch('assets/modelle.json' + '?v=0.5'); if (!r.ok) throw new Error('modelle.json ' + r.status);
   const lader = new GLTFLoader(), aus = {}, text = new TextDecoder(); let da = 0, roh = ''; const l = r.body.getReader();
   for (;;) { const { done, value } = await l.read(); if (done) break; roh += text.decode(value, { stream: true }); da += value.length; fortschritt(Math.min(1, da / GESAMT)); }
   for (const [name, b64] of Object.entries(JSON.parse(roh))) aus[name] = await lader.parseAsync(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer, '');
@@ -18,26 +18,31 @@ export async function ladeModelle(fortschritt) {
 
 // Dorfbewohner (marta, bram, ylva) und Boss-Krone nachladen, nur wo sie gebraucht werden. Ergänzt das Ergebnis von ladeModelle.
 export async function ladeBewohner(m) {
-  const r = await fetch('assets/bewohner.json'); if (!r.ok) throw new Error('bewohner.json ' + r.status);
+  const r = await fetch('assets/bewohner.json' + '?v=0.5'); if (!r.ok) throw new Error('bewohner.json ' + r.status);
   const lader = new GLTFLoader(), arten = ['marta', 'bram', 'ylva', 'krone'], j = await r.json();
   await Promise.all(arten.map(async n => { m[n] = await lader.parseAsync(Uint8Array.from(atob(j[n]), c => c.charCodeAt(0)).buffer, ''); const t = m[n + 'Bild'] = await new THREE.TextureLoader().loadAsync(`assets/${n}.webp`); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; }));
   return m;
 }
 
 // Das Licht ist in die Textur gemalt, darum zählt das echte Licht nur zum Teil. Alpha unter 1 heißt: die Stelle glüht.
-function figurMat(map, u, rand, helle) {
+// art: '' = nur Textur, 'zonen' = Krieger mit umfärbbaren Bereichen, 'teil' = gebautes Ausrüstungsteil mit Eckfarben
+const ZONENCODE = `{ int z = int(vZone + .5); if (uAn[z] > .5) { vec3 c = diffuseColor.rgb; float mx = max(c.r, max(c.g, c.b)) + .001, hell = dot(c, vec3(.3, .59, .11)), blau = smoothstep(.55, .8, (c.b - c.r) / mx), gelb = smoothstep(.45, .7, (c.r - c.b) / mx);
+  vec3 f = mix(uStahl[z] * hell / .29, uZier[z] * hell / .4, gelb); f = mix(f, uTuch[z] * (hell / .085), blau); diffuseColor.rgb = mix(f, uLeucht[z], step(.02, leucht)); } }`;
+export function figurMat(map, u, rand, helle, art = '', zonen = {}) {
   const m = new THREE.MeshLambertMaterial({ map });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uBlitz: u.blitz, uGlut: u.glut, uPuls: u.puls, uRand: { value: new THREE.Color(rand) } });
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uBlitz, uPuls; uniform vec3 uGlut, uRand; float leucht;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\nleucht = clamp((1. - diffuseColor.a) * 2., 0., 1.); diffuseColor.a = 1.;')
+    Object.assign(s.uniforms, { uBlitz: u.blitz, uGlut: u.glut, uPuls: u.puls, uRand: { value: new THREE.Color(rand) } }, zonen);
+    const nach = art === 'teil' ? '#include <color_fragment>' : '#include <map_fragment>', z = art === 'zonen';
+    if (z) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float zone; varying float vZone;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvZone = zone;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uBlitz, uPuls; uniform vec3 uGlut, uRand; float leucht;' + (z ? 'varying float vZone; uniform float uAn[6]; uniform vec3 uStahl[6], uZier[6], uTuch[6], uLeucht[6];' : ''))
+      .replace(nach, nach + '\nleucht = clamp((1. - diffuseColor.a) * 2., 0., 1.); diffuseColor.a = 1.;' + (z ? ZONENCODE : ''))
       .replace('#include <opaque_fragment>', `float ra = pow(1. - abs(dot(normalize(vViewPosition), normal)), 3.); vec3 oben = (viewMatrix * vec4(0., 1., 0., 0.)).xyz;
         outgoingLight = mix(outgoingLight, diffuseColor.rgb * vec3(1.02, 1., 1.06), .34) * ${helle};
         outgoingLight += uRand * ra * (.12 + .75 * max(0., dot(normal, oben))) + uGlut * (.25 + ra);
         outgoingLight = mix(outgoingLight, diffuseColor.rgb * (1.5 + uPuls), leucht);
         outgoingLight = mix(outgoingLight, vec3(1.6, 1.5, 1.35), uBlitz);\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'figur' + helle; return m;
+  m.customProgramCacheKey = () => 'figur' + helle + art; return m;
 }
 
 const UNTEN = /^(root|pelvis|thigh|calf|foot|ball)/;

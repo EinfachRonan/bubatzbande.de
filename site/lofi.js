@@ -1,4 +1,4 @@
-/* Bubatzbande · Lofi-Radio
+/* Lofi-Radio
    Hintergrundmusik, die live im Browser erzeugt wird (Web Audio API).
    Keine Audiodatei, kein fremder Song → komplett frei von Copyright.
    Lautstärke folgt BB.vol().m (Einstellungen → Musik), An/Aus in localStorage „bb_lofi“. */
@@ -93,7 +93,7 @@
       const o = ctx.createOscillator(); o.type = type; o.frequency.value = f(m); o.detune.value = det;
       wob.connect(o.detune);
       const og = ctx.createGain(); og.gain.value = i ? 0.35 : 1; o.connect(og); og.connect(g);
-      o.start(t); o.stop(t + len + 2);
+      o.start(t); o.stop(t + len + 2); o.onended = () => { wob.disconnect(o.detune); o.disconnect(); og.disconnect(); if (!i) g.disconnect(); };
     });
   }
   function chord(c, t, len, v) { c.n.forEach((m, i) => key(m, t + i * 0.022 + Math.random() * 0.01, len, v * (0.85 + Math.random() * 0.3))); }
@@ -125,7 +125,7 @@
   function mel(m, t) {
     const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f(m); wob.connect(o.detune);
     const g = ctx.createGain(); env(g, t, 0.03, 1, 0.25, 0.3, 0.3, BEAT * 0.6);
-    o.connect(g); g.connect(melBus); o.start(t); o.stop(t + 2.5);
+    o.connect(g); g.connect(melBus); o.start(t); o.stop(t + 2.5); o.onended = () => { wob.disconnect(o.detune); o.disconnect(); g.disconnect(); };
   }
 
   // Glockenspiel (Weihnachts-Melodie) und Schlittenglöckchen
@@ -216,28 +216,37 @@
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + (sec || 0.4));
   }
   // iPhone/iPad: Web Audio ist sonst im Lautlos-Modus stumm → Audio-Sitzung auf „Wiedergabe“ stellen
-  let unlocked = false;
+  // Der stumme Ton MUSS eine echte Länge haben: mit 0 Sekunden springt die Schleife zigtausendmal pro Sekunde und legt die Seite lahm
+  let stumm = null;
+  function stille() {
+    const n = 8000 * 10, b = new Uint8Array(44 + n).fill(128), d = new DataView(b.buffer), s = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+    s(0, 'RIFF'); d.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+    d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); s(36, 'data'); d.setUint32(40, n, true);
+    return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+  }
   function unlockIOS() {
-    if (unlocked) return; unlocked = true;
+    if (stumm) { if (stumm.paused) { const p = stumm.play(); if (p && p.catch) p.catch(() => {}); } return; }
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-    try { const a = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='); a.loop = true; a.volume = 0; a.setAttribute('playsinline', ''); const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
+    try { const a = stumm = new Audio(stille()); a.loop = true; a.volume = 0; a.setAttribute('playsinline', ''); const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
   }
   function start() {
-    unlockIOS();
     xInit();
     if (!on || !vol()) return;
+    unlockIOS();
     if (!ctx && !build()) return;
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     // ganz kurzer stiller Ton – „weckt“ den Audio-Ausgang auf iOS sofort beim Antippen
     try { const b = ctx.createBuffer(1, 1, 22050), sr = ctx.createBufferSource(); sr.buffer = b; sr.connect(ctx.destination); sr.start(0); } catch (e) {}
-    if (!started) { started = true; next = ctx.currentTime + 0.1; timer = setInterval(tick, 30); }
+    if (!started) { started = true; next = ctx.currentTime + 0.1; timer = setInterval(tick, 30); } else if (!timer) { next = Math.max(next, ctx.currentTime + 0.1); timer = setInterval(tick, 30); }
     fade(level(), 2.5);
     try { window.dispatchEvent(new CustomEvent('bb-lofi', { detail: on })); } catch (e) {}
   }
+  // Radio aus oder Seite im Hintergrund: Takt und stummen Ton anhalten
+  function ruh() { clearInterval(timer); timer = 0; if (stumm) stumm.pause(); }
   function stop() {
     if (!ctx) return;
     fade(0, 0.4);
-    setTimeout(() => { if (!on && ctx) ctx.suspend(); }, 500);
+    setTimeout(() => { if (!on && ctx) { ctx.suspend(); ruh(); } }, 500);
   }
   function set(v) {
     on = !!v; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
@@ -251,10 +260,10 @@
   EV.forEach(e => addEventListener(e, first, true));
   // Versuch ohne Antippen (klappt nur, wenn der Browser Ton schon erlaubt, z. B. nach vorherigem Besuch)
   addEventListener('load', () => { try { if (on && vol() && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) start(); } catch (e) {} });
-  addEventListener('bb-vol', () => { if (!ctx) { start(); return; } if (on && ctx.state === 'suspended' && vol()) ctx.resume(); fade(level(), 0.15); });
+  addEventListener('bb-vol', () => { if (!ctx) { start(); return; } if (on && ctx.state === 'suspended' && vol()) start(); fade(level(), 0.15); });
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;
-    if (document.hidden) ctx.suspend(); else if (on && vol()) ctx.resume();
+    if (document.hidden) { ctx.suspend(); ruh(); } else if (on && vol()) start();
   });
   // Beim Wechsel in ein Spiel kurz ausblenden statt hart abschneiden
   addEventListener('pagehide', () => { if (ctx) fade(0, 0.1); });

@@ -1,11 +1,31 @@
-# Immer die neueste Version laden (Browser fragt kurz nach, ob sich was geändert hat)
+# Code: immer die neueste Version laden (Browser fragt kurz nach, ob sich was geändert hat)
+# Bilder (1 Stunde) und Schriften (30 Tage) merkt sich der Browser, damit nicht bei jedem Besuch alles nachgefragt wird.
+# Bild geändert und es soll sofort überall neu sein? Im Code ?v=… an den Dateinamen hängen.
 <IfModule mod_headers.c>
-  <FilesMatch "\.(html|js|css|php|jpg|png|webp)$">
+  <FilesMatch "\.(html|js|css|php)$">
     Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(jpg|png|webp)$">
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+  <FilesMatch "\.woff2$">
+    Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
 </IfModule>
 
-# Archivierte Spiele (vorerst raus): Startseite statt Spiel. Bilder in den Ordnern bleiben erreichbar.
+# Code gepackt schicken (rund ein Drittel der Größe)
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/javascript application/javascript text/css application/json
+  </IfModule>
+  # Gepackte Dateien bekommen die Kennung "…-gzip". Ohne diese Zeile erkennt der Server sie nicht wieder und schickt alles neu
+  <IfModule mod_headers.c>
+    RequestHeader edit "If-None-Match" "^(W/)?\"(.+)-gzip\"$" "$1\"$2-gzip\", $1\"$2\""
+  </IfModule>
+</IfModule>
+
+# Gelöschte Seiten und Spiele: Startseite statt Fehlerseite. krieg/img/ bleibt erreichbar, daraus lädt Schlagabtausch
 <IfModule mod_alias.c>
-  RedirectMatch 302 ^/(krieg|match|hof|duell|quiz)/?(index\.html)?$ /
+  RedirectMatch 302 ^/(spiele\.html|(bande|match|hof|duell|quiz|oel|kugel|titanen|fabrik|studio|flug|kerker)(/.*)?)$ /
+  RedirectMatch 302 ^/krieg/?(index\.html)?$ /
 </IfModule>

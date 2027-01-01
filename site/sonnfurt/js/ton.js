@@ -31,6 +31,7 @@ const T = {
   schaden: () => { klang(150, 50, .25, .9, 'sawtooth'); zisch(900, 200, .15, .7, .7); },
   voll: () => { klang(660, 990, .18, .2, 'triangle'); klang(990, 1320, .25, .15, 'sine', .08); },
   trank: () => { for (let i = 0; i < 4; i++) klang(420 + i * 160, 560 + i * 160, .16, .18, 'sine', i * .07); },
+  fund: () => { klang(784, 790, .12, .18, 'triangle'); klang(1175, 1180, .2, .16, 'triangle', .08); }, horn: () => { klang(196, 200, .7, .35, 'sawtooth'); klang(294, 300, .7, .22, 'sawtooth', .08); },
   leer: () => klang(150, 110, .12, .2, 'square'),
   erwacht: () => { klang(55, 85, 1.5, .55, 'sawtooth'); for (let i = 0; i < 9; i++) zisch(2200, 900, .05, .35, 4, .15 + i * .15 + Math.random() * .06); },
   gefahr: () => klang(230, 330, .3, .22, 'sawtooth'),

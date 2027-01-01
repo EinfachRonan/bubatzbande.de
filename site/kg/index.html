@@ -2800,7 +2800,7 @@ function musFade() {
 function musStop() { MWANT = null; musFade(); }
 const musicStart = () => musPlay('hof'), musicStop = () => {};
 function runIntro(fullStory) {
-  const d = $('intro'); d.innerHTML = `<canvas id="inC"></canvas><div class="in-t" id="inT"><small>DIE BUBATZBANDE PRÄSENTIERT</small><h1>KÖNIGSGOLD</h1></div><div class="in-go" id="inGo">👑 TIPP AUF DIE KRONE</div>
+  const d = $('intro'); d.innerHTML = `<canvas id="inC"></canvas><div class="in-t" id="inT"><small>EIN KÖNIG. EIN SCHATZ. ZU VIELE FEINDE.</small><h1>KÖNIGSGOLD</h1></div><div class="in-go" id="inGo">👑 TIPP AUF DIE KRONE</div>
     <div class="in-cap" id="inCap" style="display:none"><p id="inTx"></p><span>Tippen ▶</span></div><button class="in-sk" id="inSk" style="display:none">Überspringen ▶▶</button>`;
   d.classList.add('on');
   const cv2 = $('inC'), x = cv2.getContext('2d'), LW = 160; let LH = 100, sc = 1;

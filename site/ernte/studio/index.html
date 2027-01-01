@@ -6,7 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Erntezeit – Charakter-Studio</title>
 <meta name="claude:search" content="Charakter-Studio für den Zombie-Shooter Erntezeit: die 3D-Figuren des Spiels drehbar ansehen und ihre Bewegungen abspielen, etwa Schlurfen, Rennen, Humpeln mit einem Bein, Kriechen, Angriff und Umfallen. Körperteile lassen sich abtrennen, Tag und Nacht umschalten. Dunkle Werkstatt-Oberfläche wie ein Charakter-Viewer aus Spiele-Engines.">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../fonts/g/oswald.css">
+<link rel="stylesheet" href="../../fonts/g/barlow.css">
 <style>
 :root{color-scheme:dark;--bg:#0c0a08;--pan:#16110c;--line:#3a2e1e;--ink:#efe8da;--mut:#a89a82;--acc:#d8342a;--gold:#f3c64b}
 *{box-sizing:border-box;min-width:0}
@@ -56,9 +57,9 @@ h1,h2,button{font-family:Oswald,Impact,sans-serif;letter-spacing:1px}
     <p class="note">v2: ein Körper mit Skelett (53 Knochen) und echten Blender-Animationen (Stehen, Schlurfen, Angriff) – so läuft er jetzt im Spiel. Rennen, Humpeln, Treffer und Kriechen nutzen bei v2 vorerst das Schlurfen bzw. Stehen, eigene Animationen dafür kommen noch. v1: alte Einzelteil-Version zum Vergleich. Weitere Charaktere kommen nach und nach dazu.</p>
   </aside>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../../lib/three/three.min.js"></script>
+<script src="../../lib/three/GLTFLoader.js"></script>
+<script src="../../lib/three/OrbitControls.js"></script>
 <script>
 {
 const CHARS=[

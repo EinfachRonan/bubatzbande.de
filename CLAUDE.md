@@ -38,6 +38,13 @@ Sagt Mario z. B. „Neues Spiel, in die Beta mit Code 1234“:
 5. Konto-Funktionen: `<script src="../bb.js"></script>` einbinden; Spielstand im Konto mit `BB.cloud.put('m-<name>', daten)` / `await BB.cloud.get('m-<name>')`.
 6. Für **alle** freigeben (raus aus der Beta) kann nur Ronan: Ordnername in `site/mario-frei.json` eintragen.
 
+## Nichts von fremden Servern laden (gilt für alle, auch für Mario)
+
+`site/datenschutz.html` verspricht, dass beim Öffnen der Seite und der Spiele nichts von fremden Servern kommt. Deshalb kein Google Fonts und kein CDN einbauen:
+- Schriften: `<link rel="stylesheet" href="../fonts/g/<name>.css">` (Liste in `site/fonts/g/LIZENZEN.txt`), neue Schriften als woff2 dazulegen
+- Code: `../lib/` (three.js r128 mit Zusätzen in `../lib/three/`, PeerJS)
+- Speichert ein Spiel neue Daten über Spieler auf dem Server oder spricht es mit einem neuen Dienst, muss das in die Datenschutzerklärung. Außerhalb von Marios Ordnern macht das Ronan.
+
 Ronan selbst darf wie bisher alles ändern und direkt auf `master` pushen.
 
 ## Startseite: zwei Versionen

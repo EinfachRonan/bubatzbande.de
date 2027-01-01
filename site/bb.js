@@ -485,6 +485,7 @@
         <div class="bb-avs">${AV.map(k => `<button type="button" data-av="${k}" class="${k === av ? 'on' : ''}" title="${esc(CHAR[k])}"><img src="${IMG(k)}" alt=""></button>`).join('')}</div>` : ''}
         <div class="bb-msg" id="bbMsg"></div>
         <button class="bb-go" type="submit">${reg ? 'Konto anlegen' : 'Anmelden'}</button>
+        ${reg ? `<div class="bb-l" style="text-align:center">Was wir speichern, steht im <a href="${ROOT}datenschutz.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Datenschutz</a>.</div>` : ''}
       </form>
       <button class="bb-skip" id="bbSkip">Ohne Konto spielen</button>
     </div>`;

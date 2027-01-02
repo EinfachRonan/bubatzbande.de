@@ -11,7 +11,7 @@ const GAMES = [
   { k: 'kk', url: 'kapital/', name: 'Kronen-Kapitalist', art: 'Aufbau', img: 'kapital/key.jpg', pos: '50% 35%', text: 'Idle-Tycoon wie AdVenture Capitalist: vom Gemüsegarten zum Königreich, dein Hofstaat führt die Geschäfte.', tag: 'Idle · v0.8', rel: '2026-12-03', cls: 'xl' },
   { k: 'mm', url: 'muenzen/', name: 'Münz-Mühle', art: 'Aufbau', img: 'muenzen/key.jpg', pos: '50% 50%', text: 'Münzen springen auf Pads und bringen Geld. Fusionier sie bis zur Kronen-Münze.', tag: 'Idle · v2.2', neu: 1, rel: '2026-12-02', cls: 'xl' },
   { k: 'drill', url: 'drill/', name: 'Galaxie-Bohrer', art: 'Aufbau', img: 'drill/key.jpg', vid: 'drill/preview.mp4', pos: '50% 40%', text: 'Dein Schiff bohrt Planeten, auch offline.', tag: 'Idle', neu: 1, cls: 'big' },
-  { k: 'runner', url: 'runner/', name: 'Schatzrenner', art: 'Geschick', img: 'runner/key.jpg', pos: '50% 50%', text: 'Springen, rutschen, Gold sammeln.', tag: 'Endlos', cls: 'tall' },
+  { k: 'runner', url: 'runner/', name: 'Schatzrenner', art: 'Geschick', img: 'runner/key.jpg?v=2', pos: '50% 50%', text: 'Als Kobold mit dem Schatz durch drei Welten rennen: springen, rutschen, Gold sammeln.', tag: 'Endlos · v1.0', cls: 'tall' },
   { k: 'schach', url: 'schach/', name: 'Schlagabtausch', art: 'Strategie', img: 'krieg/img/koenig.jpg', pos: '50% 25%', text: '3D-Schach mit Ego-Duellen.', tag: 'Online', cls: 'tall' },
   { k: 'kh', url: 'kraeuterhoehle/', name: 'Die Legenden der Kräuterhöhle', art: 'Strategie', img: 'krieg/img/hoehle.jpg', pos: '50% 55%', text: 'Pakete knacken, Helden sammeln, die Höhle verteidigen.', tag: 'Auto-Battler · v0.6', cls: 'xl' },
   { k: 'ernte', url: 'ernte/', name: 'Erntezeit', art: 'Action', img: 'ernte/key.jpg', pos: '50% 40%', text: 'Zombie-Bauern, Traktor-Boss – auch zu zweit im Koop.', tag: 'Shooter · Koop', neu: 1, cls: 'xl' }
@@ -58,7 +58,7 @@ const art = g => ARTEN.includes(g.art) ? g.art : 'Mehr';
 // SHOT = beide da, KLEIN = nur klein (groß kommt dann das Startbild). Ohne Eintrag lädt überall das große Startbild, das kostet am Handy viel Speicher
 const SHOT = ['ernte', 'mm', 'drill', 'schach', 'kh'];
 const KLEIN = ['bw', 'kk', 'runner', 'wb', 'sf', 'sm', 'kr', 'wk', 'bt', 'sl', 'zk', 'kl', 'hl', 'hw', 'ks'];
-const klein = g => SHOT.includes(g.k) || KLEIN.includes(g.k) ? `start/${g.k}.webp?v=6` : g.img, gross = g => SHOT.includes(g.k) ? `start/${g.k}-g.webp?v=6` : g.img;
+const klein = g => SHOT.includes(g.k) || KLEIN.includes(g.k) ? `start/${g.k}.webp?v=7` : g.img, gross = g => SHOT.includes(g.k) ? `start/${g.k}-g.webp?v=7` : g.img;
 // Neue Spiele: 7 Tage lang „Neu“ und ganz oben, das neueste zuerst
 const REL_TAGE = 7;
 const relT = g => g && g.rel ? new Date(g.rel + 'T00:00:00').getTime() : 0;

@@ -151,6 +151,8 @@ function togglePause() {
 
 // ---------- Ablauf ----------
 const KRAFTFARBE = { magnet: '#9fd8ff', double: '#ffd24a', shield: '#5ab4ff', rocket: '#ff7a2a', gem: '#ff7ac8' };
+// Bei wenig Bildern pro Sekunde in kleinen Schritten rechnen, sonst springen Hindernisse bei Höchsttempo durch den Kobold durch
+function schritte(dt) { const n = Math.max(1, Math.ceil(dt / .02)); for (let i = 0; i < n; i++) update(dt / n); }
 function update(dt) {
   if (!G || paused || KR.frost) return;
   if (G.over) { G.crashT += dt; G.flash = Math.max(0, G.flash - dt * 2.4); G.shake = Math.max(0, G.shake - dt * 2.4); if (G.y > 0) { G.vy = Math.min(0, G.vy) - 26 * dt; G.y = Math.max(0, G.y + G.vy * dt); } return; }
@@ -223,7 +225,7 @@ let menueDist = 3, menueDreh = .35, jubel = 0, vorschau = null;
 function frame(now) {
   requestAnimationFrame(frame); if (!bereit) return;
   const roh = (now - last) / 1000, dt = Math.min(.04, Math.max(0, roh)); last = now;
-  update(dt); jubel = Math.max(0, jubel - dt);
+  schritte(dt); jubel = Math.max(0, jubel - dt);
   const p = $('#box').getBoundingClientRect(), offen = !$('#ov').classList.contains('hide'), hoch = innerWidth < innerHeight; let oben = 0, seite = 0;
   if (!G && offen) { if (hoch) oben = (.5 - (p.top + 20) / 2 / innerHeight) * 4; else seite = (.5 - p.left / 2 / innerWidth) * 3.4 * innerWidth / innerHeight; }
   Bild.zeichne(G, dt, { welt: worldAt, menuDist: menueDist, dreh: menueDreh, jubel, pause: paused, farben: KRAFTFARBE, oben, seite, roh, fest: KR_FEST, foto: KR.foto });
